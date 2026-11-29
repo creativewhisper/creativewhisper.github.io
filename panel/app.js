@@ -12,7 +12,7 @@ const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { retu
 const EN = () => CWIdioma.idioma === "en", t = (es, en) => (EN() ? en : es);
 const TOKEN = ss.get("cw-cuenta-token"), CUENTA = ss.get("cw-cuenta-elegida");
 const Q = 5 * 3600_000;   // la hora de la cuenta (Quito)
-let sesion = null, D = { inicio: null, arr: null, posts: null, cierre: null, semana: null, marca: null, archivos: null, cx: null, estado: null, ventana: null }, panelTok = null;
+let sesion = null, D = { inicio: null, arr: null, posts: null, cierre: null, semana: null, marca: null, archivos: null, cx: null, estado: null, ventana: null, merc: undefined }, panelTok = null;
 // El medidor de la prueba «desde cero»: toques y campos desde que empieza el arranque (se ve con ?medir=1; no se envía a ningún lado).
 const MED = { inicio: 0, clics: 0, campos: 0, hitos: {} }; window.__panel = { MED, D };
 const hito = (k) => { if (MED.inicio && !MED.hitos[k]) MED.hitos[k] = { clics: MED.clics, campos: MED.campos, seg: Math.round((Date.now() - MED.inicio) / 100) / 10 }; pintarMedidor(); };
@@ -63,7 +63,7 @@ function semanaActual() {   // la tanda más reciente que todavía se puede revi
 const clase = (p) => (OKP(p) ? "ok" : p.estado === "ajuste" ? "aj" : p.estado === "en_reserva" ? "res" : "");
 
 // ============================== Marco ==============================
-const NAV = () => [["inicio", "🏠", t("Inicio", "Home")], ["aprobar", "✅", t("Aprobar", "Approve")], ["semana", "🗓️", t("Tu semana", "Your week")], ["marca", "🎨", t("Tu marca", "Your brand")], ["canales", "🔌", t("Canales", "Channels")], ["flujo", "📋", t("Trae tu flujo", "Bring your workflow")], ["estado", "📡", t("Estado", "Status")]];
+const NAV = () => [["inicio", "🏠", t("Inicio", "Home")], ["aprobar", "✅", t("Aprobar", "Approve")], ...(D.merc?.activo ? [["mercado", "🔎", t("Mercado", "Market")]] : []), ["semana", "🗓️", t("Tu semana", "Your week")], ["marca", "🎨", t("Tu marca", "Your brand")], ["canales", "🔌", t("Canales", "Channels")], ["flujo", "📋", t("Trae tu flujo", "Bring your workflow")], ["estado", "📡", t("Estado", "Status")]];
 function marco(v, cu) {
   const n = (D.posts || []).filter(PEND).length, c = D.inicio?.cuenta || {};
   return `<div class="app"><aside class="lado"><div class="marca"><i>${esc((c.nombre || "·").slice(0, 1).toUpperCase())}</i><div><b>${esc(c.nombre || "")}</b><div class="mono" style="font-size:10px">${esc(planNombre())}</div></div></div>
@@ -372,7 +372,9 @@ async function pintar() {
       return;
     }
     if (!D.arr) D.arr = await api("arranque");
-    if (!ma && !["inicio", "aprobar", "semana", "marca", "canales", "flujo", "estado"].includes(v)) return ir(!D.arr.terminado && puede() && !(D.arr.pasos || []).every((p) => p.hecho) ? `#/arranque/${D.arr.paso}` : "#/inicio");
+    // Fase 11B · 8a: la pantalla «Mercado» solo existe para las cuentas que la tienen (se pregunta una vez).
+    if (D.merc === undefined && typeof Mercado !== "undefined") { D.merc = null; if (v === "mercado") await Mercado.sondear(); else Mercado.sondear().then((x) => { if (x.activo) pintar(); }); }
+    if (!ma && !["inicio", "aprobar", "semana", "marca", "canales", "flujo", "estado", ...(D.merc?.activo ? ["mercado"] : [])].includes(v)) return ir(!D.arr.terminado && puede() && !(D.arr.pasos || []).every((p) => p.hecho) ? `#/arranque/${D.arr.paso}` : "#/inicio");
     if (ma) {
       if (!MED.inicio) { MED.inicio = Date.now(); MED.clics = 0; MED.campos = 0; }
       const n = ma[1] === "ia" ? 0 : Math.min(6, Math.max(1, Number(ma[1])));
@@ -388,10 +390,11 @@ async function pintar() {
       if (v === "marca" && (!D.marca || app.dataset.v !== v)) { const [m, a, c] = await Promise.all([api("marca"), api("archivos"), api("conexiones")]); D.marca = m; D.archivos = a.archivos; D.cx = c.conexiones; MK = marcaDe(m); }
       if (v === "canales") { const c = await api("conexiones"); D.cx = c.conexiones; D.ventana = c.ventana_segura || null; }
       if (v === "estado") D.estado = await api("estado");
+      if (v === "mercado") await Mercado.cargar();
       const y = window.scrollY, misma = app.dataset.v === v;
-      app.innerHTML = { inicio: vInicio, aprobar: vAprobar, semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado }[v]();
+      app.innerHTML = { inicio: vInicio, aprobar: vAprobar, semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado, mercado: () => Mercado.vista() }[v]();
       if (misma) window.scrollTo(0, y); else window.scrollTo(0, 0);
-      enlazar(v); if (v === "marca") vistaPrevia();
+      if (v === "mercado") Mercado.enlazar(); else enlazar(v); if (v === "marca") vistaPrevia();
     }
     app.dataset.v = ma ? "arranque" : v; PANTALLA = ma ? "arranque" : v; pintarMedidor();
   } catch (x) {

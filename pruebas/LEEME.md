@@ -14,6 +14,7 @@ No envían formularios, no aceptan nada real y no usan claves.
 | `cliente.spec.mjs` | Cuenta, panel y alta sin haber entrado: dicen qué hacer, tienen ayuda y no dejan errores. |
 | `privacidad-cuenta.spec.mjs` | Fase 11.6b: `/privacidad/{cuenta}` (la política de cada empresa, que en GitHub Pages pasa por `404.html`) se pinta como texto sin HTML de afuera, con el aviso de borrador legal, las versiones y el inglés. La respuesta de la base se simula en la prueba. |
 | `politicas-estaticas.spec.mjs` | Fase 11.6c: las páginas estáticas de `/privacidad/{cuenta}` (las escribe `.github/politicas/generar.mjs`, que tiene sus propias pruebas en `generar.test.mjs`) responden 200, no piden nada a la base, no tienen scripts en línea y sus enlaces a versiones e inglés existen. `/privacidad` (la política de CW) sigue igual. |
+| `mercado.spec.mjs` | Fase 11B · 8a: la pantalla «Mercado» del panel. Están «Investigar el mercado» y «Recrear con mi marca», el ranking de 7, 14 y 30 días ordenado por tamaño de cuenta, el cruce con la escucha, la lista configurable y el asistente de la página. Lo que viene de otras cuentas se escribe como texto (sin HTML) y los enlaces solo van a Instagram. Lo recreado queda por aprobar. En inglés no quedan textos en español. Una cuenta sin el módulo no ve la pantalla. Las respuestas del servidor se simulan. |
 | `agentes.spec.mjs` | Cada página interactiva tiene su agente y se abre. Con `CON_AGENTES=1` le hace una pregunta a cada tipo de agente (gasta respuestas de IA). |
 
 ## Cómo correrlas
