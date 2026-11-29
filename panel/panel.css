@@ -157,3 +157,20 @@ html,body{overflow-x:clip}
 @media (max-width:560px){.cabeza #cuentaNombre{display:none}.cabeza{gap:8px}}
 .barra-ap .btn:not(.pri){color:var(--negro)}
 .btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--naranja,#F5A300);outline-offset:2px}
+
+/* Fase 11B · 8a · pantalla «Mercado» */
+.mk-s{margin-top:26px}.mk-s h2{font:800 28px/1 var(--f-d);text-transform:uppercase;margin:0 0 4px}
+.mk-d{margin:14px 0 0}.chips button.on{background:var(--negro);border-color:var(--negro);color:#fff}
+.mk-p{display:flex;gap:14px;margin-top:10px;padding:16px}.mk-n{font:900 34px/1 var(--f-d);color:var(--naranja-o);min-width:34px}.mk-c{flex:1;min-width:0}
+.mk-l1{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.mk-l2{margin-top:4px;font-size:11px}
+.mk-ch{margin-top:10px}.chips span{border:1.5px solid var(--linea);border-radius:999px;background:var(--papel);padding:6px 11px;font:500 12.5px/1.2 var(--f-m);display:inline-flex;gap:6px;align-items:center}
+.chips span.mal{border-color:#F5B8BF;background:#FDE8EA}.chips span button{border:0;background:none;padding:0 2px;cursor:pointer;min-width:24px;min-height:24px}
+.mk-pq{margin:10px 0 2px}.mk-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mk-x{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}.mk-x p{margin:2px 0 10px}
+.mk-r{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}.mk-r figure{margin:0;padding:10px}
+.mk-r img,.mk-v{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:var(--papel);display:grid;place-items:center}
+.mk-r figcaption{display:flex;flex-direction:column;gap:6px;margin-top:8px}.mk-t{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.mk-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.mk-f input{flex:1 1 200px;min-height:40px;border:1.5px solid var(--linea);border-radius:12px;padding:0 12px;background:#fff}.mk-f label{flex:0 0 100%}
+.mk-ch2 p{margin:6px 0;padding:10px 12px;border-radius:14px;max-width:640px}.mk-ch2 .yo{background:var(--negro);color:#fff;margin-left:auto;width:fit-content}.mk-ch2 .el{background:var(--papel);border:1px solid var(--linea)}
+.mk-pie{margin-top:26px}
+@media (max-width:560px){.mk-p{flex-direction:column;gap:6px}}
