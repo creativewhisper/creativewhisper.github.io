@@ -59,6 +59,8 @@ nav .num{background:var(--torote);color:#fff;border-radius:999px;font-size:12px;
 .card textarea{width:100%;margin-top:12px;min-height:46px;border-radius:12px;border:1px solid var(--linea);background:var(--tarjeta-2);padding:11px 12px;font-size:16px;resize:none}
 .card textarea::placeholder{color:#7d756b}
 .acciones{display:flex;gap:8px;margin-top:10px}
+#bibForm label{font-size:14px;color:var(--suave)}
+#bibForm input,#bibForm select,#bibForm textarea{width:100%;margin-top:4px;border-radius:12px;border:1px solid var(--linea);background:var(--tarjeta-2);padding:11px 12px;font-size:16px;color:var(--texto)}
 .btn{flex:1;padding:13px;border-radius:12px;font-weight:700;font-size:15px;background:var(--tarjeta-2);color:var(--texto)}
 .btn.pri{background:var(--cw-2);color:var(--cw)}
 .btn:disabled{opacity:.5}
@@ -179,6 +181,7 @@ details{margin-top:8px} summary{color:var(--suave);font-size:13px;cursor:pointer
     <button data-tab="wa">WhatsApp <span class="num oculto" id="numWa"></span></button>
     <button data-tab="chat">Chat</button>
     <button data-tab="cli">Clientes</button>
+    <button data-tab="bib">Biblioteca</button>
   </nav>
 </div>
 
@@ -615,6 +618,46 @@ async function llamarFn(fn, cuerpo) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
   return j;
+}
+
+// ---------- Fase 11B · 10 · Biblioteca de industria: el equipo carga piezas de referencia (unas 20 por semana) ----------
+// Se manda a la función «biblioteca» (acción «curar») con la sesión de admin. La captura NO se guarda: se analiza en el momento y se
+// descarta; de la pieza queda solo el análisis (gancho, escena, tema, cta, emoción). Los enlaces de redes no se leen: se sube captura o texto.
+const INDUSTRIAS_BIB = [["bebidas", "Bebidas"], ["ropa_deportiva", "Ropa deportiva"], ["cuidado_personal", "Cuidado personal"], ["automotriz", "Automotriz"]];
+let bibCargadas = 0;
+function pintarBiblioteca() {
+  $("#cuerpo").innerHTML = `<div class="card" style="--color:var(--cw-2)"><div class="marca">Biblioteca de industria</div>
+    <div class="sub" style="margin-top:4px">Sube una pieza que funcionó en otra marca de la industria. Solo se guarda el análisis (qué gancho, qué escena, qué llamado): ni la imagen ni el texto completo. Los enlaces de redes no se leen; usa captura o pega el texto.</div>
+    <form id="bibForm" style="margin-top:10px;display:grid;gap:8px" autocomplete="off">
+      <label>Industria <select id="bibInd" required>${INDUSTRIAS_BIB.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label>
+      <label>Captura (JPG, PNG o WebP, hasta 3 MB) <input id="bibImg" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <label>Texto de la pieza (opcional si hay captura) <textarea id="bibTxt" rows="3" maxlength="3000" placeholder="Pega aquí el pie o el texto"></textarea></label>
+      <label>Enlace (opcional, solo para no repetirla) <input id="bibUrl" type="url" maxlength="300" placeholder="https://…"></label>
+      <label>Marca (opcional) <input id="bibMarca" type="text" maxlength="60"></label>
+      <label>Nota de rendimiento (opcional) <input id="bibNota" type="text" maxlength="300" placeholder="Ej.: 2 M de vistas, 40 mil me gusta"></label>
+      <button type="submit" id="bibEnviar" class="btn">Analizar y guardar</button>
+    </form>
+    <div id="bibRes" class="sub" role="status" aria-live="polite" style="margin-top:10px"></div>
+    <div class="sub" id="bibCont" style="margin-top:6px"></div></div>`;
+  $("#bibCont").textContent = bibCargadas ? `Cargadas en esta sesión: ${bibCargadas}` : "";
+  $("#bibForm").addEventListener("submit", enviarBiblioteca);
+}
+const leerCaptura = (f) => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => mal(new Error("No pude leer la imagen")); r.readAsDataURL(f); });
+async function enviarBiblioteca(ev) {
+  ev.preventDefault();
+  const res = $("#bibRes"), boton = $("#bibEnviar"), f = $("#bibImg").files[0], txt = $("#bibTxt").value.trim();
+  if (!f && !txt) { res.textContent = "Sube una captura o pega el texto de la pieza."; return; }
+  if (f && f.size > 3_000_000) { res.textContent = "La imagen pesa más de 3 MB."; return; }
+  boton.disabled = true; res.textContent = "Analizando…";
+  try {
+    const j = await llamarFn("biblioteca", { accion: "curar", industria: $("#bibInd").value, captura: f ? await leerCaptura(f) : undefined, texto: txt || undefined, enlace: $("#bibUrl").value.trim() || undefined, marca: $("#bibMarca").value.trim() || undefined, nota: $("#bibNota").value.trim() || undefined });
+    const x = j.ficha || {};
+    bibCargadas++;
+    res.innerHTML = `Guardada (${esc(x.industria)}): <b>${esc(x.gancho)}</b> · ${esc(x.escena)} · tema ${esc(x.tema)} · cta ${esc(x.cta)} · ${esc(x.emocion)} · ${esc(x.puntos)} pts`;
+    $("#bibCont").textContent = `Cargadas en esta sesión: ${bibCargadas}`;
+    $("#bibImg").value = ""; $("#bibTxt").value = ""; $("#bibUrl").value = ""; $("#bibNota").value = "";
+  } catch (e) { res.textContent = "No se guardó: " + e.message; }
+  boton.disabled = false;
 }
 // ---------- Fase 5 · El servicio como producto: registro, planes, consumo con costo real y lo de cada cuenta ----------
 // Todo pasa por la función cuenta-cliente con la sesión de admin. Aquí se enciende lo que nace apagado (registro y cobros).
@@ -1069,11 +1112,12 @@ async function irA(t) {
   $("#pieChat").classList.toggle("oculto", !(t === "chat" || (t === "wa" && waChat)));
   $("#atajos").classList.toggle("oculto", t !== "chat");
   $("#filaAgentes").classList.toggle("oculto", t !== "chat");
-  $("#titulo").textContent = t === "chat" ? "Chat" : t === "wa" ? "WhatsApp" : t === "cli" ? "Clientes" : "Para ti";
+  $("#titulo").textContent = t === "chat" ? "Chat" : t === "wa" ? "WhatsApp" : t === "cli" ? "Clientes" : t === "bib" ? "Biblioteca" : "Para ti";
   try {
     if (t === "chat") await pintarChat();
     else if (t === "wa") { if (!waChat) $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarWa(); }
     else if (t === "cli") { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarClientes(); }
+    else if (t === "bib") pintarBiblioteca();
     else { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await cargarPara(); contador(); pintarPara(); }
   } catch (e) { $("#cuerpo").innerHTML = `<div class="vacio">No pude cargar: ${esc(e.message)}</div>`; }
 }
