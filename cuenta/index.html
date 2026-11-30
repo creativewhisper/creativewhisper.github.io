@@ -943,11 +943,14 @@ function aviso(sel, texto, ok) { const a = $(sel); if (!a) return; a.className =
 // Todo esto habla con la función api-cliente usando la SESIÓN de la persona (correo y código), nunca una clave. Los textos van
 // en los dos idiomas aquí mismo (los bloques llevan data-nt: no pasan por el diccionario y se vuelven a pintar al cambiar de idioma).
 const API_IA = SUPABASE_URL + "/functions/v1/api-cliente";
+// Enlace oficial de Claude que abre «Agregar conector personalizado» con el nombre y la dirección ya puestos. La persona
+// revisa y confirma en Claude: el enlace no agrega nada solo. https://claude.com/docs/connectors/building/directory-vs-custom
+const enlaceClaude = (mcp) => `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent("Digital Whisper")}&connectorUrl=${encodeURIComponent(mcp)}`;
 const IA_PIDE = /^[a-f0-9]{32}$/.test(q.get("ia") || "") ? q.get("ia") : null;
 const TI = {
   es: { titulo: "Conecta tu IA a tu cuenta", intro: "Claude, ChatGPT u otro agente pueden leer tu panel, revisar tu contenido o gestionar tus casos por ti. Tú eliges qué puede hacer cada conexión, permiso por permiso, y lo cambias o lo quitas cuando quieras.",
-    conector: "Con un conector (Claude, ChatGPT)", conectorTx: "Sin copiar claves. Agregas esta dirección en tu IA, entras con tu correo y marcas los permisos.", copiar: "Copiar", copiado: "Copiado ✓",
-    pasos: ["Copia la dirección.", "En tu IA, abre los conectores y agrega uno personalizado con esa dirección.", "Se abre tu cuenta: entra con tu correo y marca qué puede hacer."], guia: "Ver la guía con ejemplos",
+    conector: "Con un conector (Claude, ChatGPT)", conectorTx: "Sin copiar claves. Agregas el conector en tu IA, entras con tu correo y marcas los permisos.", copiar: "Copiar", copiado: "Copiado ✓", agregarClaude: "Agregar a Claude",
+    pasos: ["En Claude: toca «Agregar a Claude». Se abre con el nombre y la dirección ya puestos: confirma y toca «Conectar».", "En ChatGPT u otra IA: copia la dirección y agrégala como conector en sus ajustes (en ChatGPT, con el modo de desarrollador). Pegarla en un chat no conecta nada.", "Se abre tu cuenta: entra con tu correo y marca qué puede hacer."], guia: "Ver la guía con ejemplos",
     clave: "Con una clave de API (si programas)", claveTx: "Para tus propios programas. La clave se muestra una sola vez.", nombre: "Nombre de la clave", nombrePh: "Mi tablero de ventas", vence: "Vence en", dias: "días", crear: "Crear la clave",
     tus: "Tus conexiones", ninguna: "Todavía no hay ninguna conexión.", tipo: { oauth: "Conector", clave: "Clave de API" }, estado: { activa: "Activa", revocada: "Revocada", vencida: "Vencida" },
     creada: "Creada por", el: "el", venceEl: "vence el", ultimo: "último uso", nunca: "sin uso todavía", guardar: "Guardar permisos", revocar: "Revocar", seguro: "¿Revocar esta conexión? Deja de funcionar al instante y no se puede deshacer.",
@@ -966,8 +969,8 @@ const TI = {
       "tiktok:publicar": ["Llevar lo aprobado a TikTok", "Ve las publicaciones que ya aprobaste (imágenes y texto) para programarlas en tu TikTok Studio, y anota cuáles quedaron programadas. No aprueba nada ni recibe tu clave de TikTok."] },
     canalesTx: "También puede ayudarte a conectar WhatsApp, Instagram y tu web: te guía paso a paso y te manda un enlace seguro. La clave la pegas tú; la IA nunca la ve." },
   en: { titulo: "Connect your AI to your account", intro: "Claude, ChatGPT or another agent can read your dashboard, review your content or manage your cases for you. You choose what each connection may do, permission by permission, and you can change or remove it whenever you like.",
-    conector: "With a connector (Claude, ChatGPT)", conectorTx: "No keys to copy. Add this address in your AI, sign in with your email and tick the permissions.", copiar: "Copy", copiado: "Copied ✓",
-    pasos: ["Copy the address.", "In your AI, open connectors and add a custom one with that address.", "Your account opens: sign in with your email and tick what it may do."], guia: "See the guide with examples",
+    conector: "With a connector (Claude, ChatGPT)", conectorTx: "No keys to copy. Add the connector in your AI, sign in with your email and tick the permissions.", copiar: "Copy", copiado: "Copied ✓", agregarClaude: "Add to Claude",
+    pasos: ["In Claude: tap “Add to Claude”. It opens with the name and address already filled in: confirm and tap “Connect”.", "In ChatGPT or another AI: copy the address and add it as a connector in its settings (in ChatGPT, with developer mode). Pasting it into a chat connects nothing.", "Your account opens: sign in with your email and tick what it may do."], guia: "See the guide with examples",
     clave: "With an API key (if you code)", claveTx: "For your own programs. The key is shown only once.", nombre: "Key name", nombrePh: "My sales dashboard", vence: "Expires in", dias: "days", crear: "Create the key",
     tus: "Your connections", ninguna: "There are no connections yet.", tipo: { oauth: "Connector", clave: "API key" }, estado: { activa: "Active", revocada: "Revoked", vencida: "Expired" },
     creada: "Created by", el: "on", venceEl: "expires on", ultimo: "last used", nunca: "not used yet", guardar: "Save permissions", revocar: "Revoke", seguro: "Revoke this connection? It stops working at once and cannot be undone.",
@@ -1014,7 +1017,7 @@ function pintarIA(nota = "") {
   s.innerHTML = `<div class="tarjeta"><h2>${esc(L.titulo)}</h2><p class="ayuda">${esc(L.intro)}</p><p class="ayuda" id="iaCanales">🔗 ${esc(L.canalesTx)}</p>
     ${!r.admite?.ok ? `<div class="aviso info">${esc(L.noAdmite[r.admite?.motivo] || L.noAdmite.sin_plan)} ${r.puede_cambiar ? `<button class="btn chico pri" data-planes type="button" style="margin-left:6px">${esc(L.verPlanes)}</button>` : ""}</div>` : !r.puede_cambiar ? `<div class="aviso info">${esc(L.lector)}</div>` : ""}
     ${puede ? `<div class="ia-dos">
-      <div class="ia-con" style="margin:0"><h3>🔌 ${esc(L.conector)}</h3><p class="ayuda">${esc(L.conectorTx)}</p><div class="ia-url"><code id="iaUrl">${esc(r.mcp)}</code><button class="btn chico oscuro" type="button" data-copia-ia="${esc(r.mcp)}">${esc(L.copiar)}</button></div>
+      <div class="ia-con" style="margin:0"><h3>🔌 ${esc(L.conector)}</h3><p class="ayuda">${esc(L.conectorTx)}</p><a class="btn oscuro" href="${esc(enlaceClaude(r.mcp))}" target="_blank" rel="noopener" style="margin-top:10px">${esc(L.agregarClaude)} ↗</a><div class="ia-url"><code id="iaUrl">${esc(r.mcp)}</code><button class="btn chico oscuro" type="button" data-copia-ia="${esc(r.mcp)}">${esc(L.copiar)}</button></div>
         <ol class="ia-pasos">${L.pasos.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><p class="ayuda" style="margin-top:8px"><a href="../api/" target="_blank" rel="noopener">${esc(L.guia)} ↗</a></p></div>
       <div class="ia-con" style="margin:0"><h3>🔑 ${esc(L.clave)}</h3><p class="ayuda">${esc(L.claveTx)}</p><form id="iaForm" autocomplete="off">
         <label for="iaNombre">${esc(L.nombre)}</label><input id="iaNombre" type="text" name="cw-ia-nombre" maxlength="80" placeholder="${esc(L.nombrePh)}" autocomplete="off">
