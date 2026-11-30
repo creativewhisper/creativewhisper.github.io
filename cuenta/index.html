@@ -218,6 +218,14 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
       <div class="aviso mal" id="eCodigo" hidden></div>
       <div class="acciones"><button class="btn pri" type="submit" id="bCodigo">Entrar</button><button class="btn" type="button" id="otroCorreo">Usar otro correo</button></div>
     </form>
+    <!-- Solo cuentas de revisión (p. ej. revisores del directorio de conectores de Claude): se ve con ?revisor=1 -->
+    <form id="fClave" class="tarjeta" style="margin-top:16px" hidden>
+      <p class="ayuda" style="margin-top:0">Acceso con contraseña, solo para cuentas de revisión. Las cuentas de clientes entran con el código por correo.</p>
+      <label for="claveCorreo">Correo</label><input id="claveCorreo" type="email" name="cw-revisor-correo" autocomplete="username" required>
+      <label for="clave">Contraseña</label><input id="clave" type="password" name="cw-revisor-clave" autocomplete="current-password" required>
+      <div class="aviso mal" id="eClave" hidden></div>
+      <div class="acciones"><button class="btn pri" type="submit" id="bClave">Entrar</button></div>
+    </form>
     <p class="ayuda" style="margin-top:16px">¿Todavía no tienes cuenta? <a href="../susurro-digital/#solicitar" data-publica>Solicita tu prueba gratuita</a>.</p>
   </section>
   <section id="vSinCuenta" class="entrar" hidden>
@@ -325,6 +333,19 @@ $("#fCodigo").addEventListener("submit", async (e) => {
   const { error } = await sb.auth.verifyOtp({ email: correoEnCurso, token: $("#codigo").value.replace(/\D/g, ""), type: "email" });
   fin();
   if (error) { er.textContent = "Ese código no es correcto o ya venció. Pide uno nuevo."; er.hidden = false; return; }
+  await abrir();
+});
+// Revisores: entran con contraseña. La opción aparece con ?revisor=1 y el navegador la recuerda (así también sale en la
+// pantalla de permisos a la que vuelve Claude, que no lleva ese parámetro). Las cuentas de clientes no tienen contraseña,
+// así que para ellas esto no sirve; la contraseña de la cuenta de revisión la pone Creative Whisper en Supabase.
+const REVISOR = (() => { try { if (q.get("revisor") === "1") localStorage.setItem("cw-revisor", "1"); return localStorage.getItem("cw-revisor") === "1"; } catch (e) { return q.get("revisor") === "1"; } })();
+if (REVISOR) { $("#fClave").hidden = false; }
+$("#fClave").addEventListener("submit", async (e) => {
+  e.preventDefault(); const er = $("#eClave"); er.hidden = true;
+  const fin = ocupado($("#bClave"), "Entrando…");
+  const { error } = await sb.auth.signInWithPassword({ email: $("#claveCorreo").value.trim().toLowerCase(), password: $("#clave").value });
+  $("#clave").value = ""; fin();
+  if (error) { er.textContent = "El correo o la contraseña no son correctos."; er.hidden = false; return; }
   await abrir();
 });
 async function salir() { TOKEN = null; ss.set("cw-cuenta-token", null); ss.set("cw-cuenta-elegida", null); CUENTA = null; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } D = null; $("#fCodigo").hidden = true; $("#fCorreo").hidden = false; verEntrar(); }
