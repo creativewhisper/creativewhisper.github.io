@@ -1,10 +1,13 @@
-/* Pantalla «Mercado» del panel (fase 11B · 8a): «Investigar el mercado» y «Recrear con mi marca».
+/* Pantalla «Mercado» del panel (fase 11B · 8a y 8b): «Investigar el mercado», «Recrear con mi marca»,
+   «Recrear algo que me gustó» (desde un enlace o una captura) e «Ideas del día» (de las publicaciones propias).
    Habla con la función mercado-cliente usando el mismo enlace del panel. Usa los ayudantes de app.js (t, esc, marco, panel…).
-   Todo lo que llega del servidor se escribe escapado. De otras cuentas solo se muestran números y su enlace público. */
+   Todo lo que llega del servidor se escribe escapado. De otras cuentas solo se muestran números y su enlace público.
+   La captura que sube la persona se achica aquí mismo y se manda una sola vez: el servidor la borra al terminar. */
 "use strict";
 const Mercado = (() => {
   const API_M = () => SUPABASE_URL + "/functions/v1/mercado-cliente";   // app.js se carga después: se lee al usarlo
-  let E = null, R = null, REC = [], dias = 7, reloj = null, charla = [], cargando = false;
+  let E = null, R = null, REC = [], REFS = [], IDEAS = null, dias = 7, reloj = null, charla = [], cargando = false;
+  let refAbierta = false, refError = "", refBorrador = { enlace: "", texto: "", producto: "" }, refImagen = null, ideando = false, ideasPedidas = false, ideasMotivo = null;
   async function m(cuerpo, otra = true) {
     if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
     const r = await fetch(API_M(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: panelTok, idioma: CWIdioma.idioma, ...cuerpo }) }); const j = await r.json().catch(() => ({}));
@@ -14,10 +17,31 @@ const Mercado = (() => {
   }
   // ¿La cuenta tiene este módulo? Se pregunta una vez; si no, la pantalla ni aparece en el menú.
   async function sondear() { try { E = await m({ accion: "estado" }); D.merc = { activo: !!E.activo }; } catch (x) { D.merc = { activo: false }; } return D.merc; }
-  async function cargar() { if (cargando) return; cargando = true; try { const [e, r, c] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias }), m({ accion: "recreadas" })]); E = e; R = r; REC = c.recreadas || []; } finally { cargando = false; } vigilar(); }
+  const ponRecreadas = (c) => { REC = c.recreadas || []; REFS = c.referencias || []; };
+  async function cargar() {
+    if (cargando) return; cargando = true;
+    try { const [e, r, c] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias }), m({ accion: "recreadas" })]); E = e; R = r; ponRecreadas(c);
+      if (E.ideas) { try { const i = await m({ accion: "ideas", solo_leer: true }); IDEAS = (i.ideas || []).length ? i : { ...i, ideas: [], motivo: i.motivo || ideasMotivo }; } catch (x) { IDEAS = IDEAS || { ideas: [] }; } } else IDEAS = null;
+    } finally { cargando = false; }
+    idear(); vigilar();
+  }
+  // Las ideas de hoy se arman una vez al día, la primera vez que alguien abre la pantalla. No frena la carga, y desde
+  // esta página se piden una sola vez: si no salieron, se explica por qué y no se insiste.
+  async function idear() {
+    if (ideasPedidas || !E?.ideas || !puede() || !IDEAS || (IDEAS.ideas || []).length || IDEAS.motivo) return;
+    ideasPedidas = true; ideando = true;
+    try { IDEAS = await m({ accion: "ideas" }); } catch (x) { IDEAS = { ideas: [], motivo: "mas_tarde" }; }
+    if (!(IDEAS.ideas || []).length) ideasMotivo = IDEAS.motivo = IDEAS.motivo || "mas_tarde";
+    ideando = false; if (enMercado()) pintar();
+  }
+  const enMercado = () => (location.hash || "").indexOf("#/mercado") === 0;
+  // Lo que la persona lleva escrito en el formulario se guarda antes de cada repintado (la pantalla se vuelve a dibujar entera).
+  const guardaBorrador = () => { if (refAbierta && $("#mkRefEnlace")) refBorrador = { enlace: $("#mkRefEnlace").value, texto: $("#mkRefTexto").value, producto: $("#mkRefProd")?.value || "" }; };
   const corriendo = () => E?.ultima?.estado === "corriendo";
-  const armando = () => REC.some((x) => ["pendiente", "compuesta", "lista"].includes(x.estado));
-  function vigilar() { clearTimeout(reloj); if (!(corriendo() || armando()) || PANTALLA !== "mercado" && (location.hash || "").indexOf("#/mercado") !== 0) return; reloj = setTimeout(async () => { try { await cargar(); if ((location.hash || "").indexOf("#/mercado") === 0) pintar(); } catch (x) { /* se reintenta al volver */ } }, 5000); }
+  const armando = () => REC.some((x) => ["pendiente", "compuesta", "lista"].includes(x.estado)) || REFS.some((x) => ["procesando", "en_imagen"].includes(x.estado));
+  // Mientras algo se arma, se vuelve a preguntar cada 5 segundos. Si la persona está escribiendo en el formulario, no se repinta.
+  const escribiendo = () => refAbierta && !!document.activeElement && !!document.activeElement.closest && !!document.activeElement.closest("#mkRef");
+  function vigilar() { clearTimeout(reloj); if (!(corriendo() || armando()) || PANTALLA !== "mercado" && !enMercado()) return; reloj = setTimeout(async () => { try { await cargar(); if (enMercado() && !escribiendo()) pintar(); } catch (x) { /* se reintenta al volver */ } }, 5000); }
   const num = (n) => (n == null ? "—" : Number(n) >= 1e6 ? (n / 1e6).toFixed(1).replace(".", t(",", ".")) + " M" : Number(n) >= 1e4 ? Math.round(n / 1000) + " k" : Number(n).toLocaleString(EN() ? "en-US" : "es-EC"));
   const fecha = (iso) => new Date(iso).toLocaleDateString(EN() ? "en-US" : "es-EC", { day: "numeric", month: "short", timeZone: "America/Guayaquil" });
   const cuando = (iso) => new Date(iso).toLocaleString(EN() ? "en-US" : "es-EC", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" });
@@ -49,11 +73,73 @@ const Mercado = (() => {
   }
   const ESTADO = () => ({ pendiente: t("Armando la imagen…", "Building the image…"), compuesta: t("Revisando la calidad…", "Checking quality…"), lista: t("Pasando a tu cola…", "Moving to your queue…"), en_cola: t("Por aprobar", "Awaiting approval"), descartada: t("No se propuso", "Not proposed"), error: t("No se pudo", "Failed") });
   function vRecreadas() {
-    if (!REC.length) return "";
+    if (!REC.length && !REFS.length) return "";
     return `<section class="mk-s"><h2>${t("Recreadas con tu marca", "Recreated with your brand")}</h2><p class="ayuda">${t("Quedan por aprobar, como todo. Nada se publica solo.", "They wait for your approval, like everything. Nothing is published on its own.")}</p>
-      <div class="mk-r">${REC.map((x) => `<figure class="tarjeta">${x.url ? `<img src="${esc(x.url)}" alt="${esc(x.titulo || t("Pieza recreada", "Recreated piece"))}" loading="lazy">` : `<div class="mk-v" aria-hidden="true">${["pendiente", "compuesta", "lista"].includes(x.estado) ? '<span class="cargando"></span>' : "—"}</div>`}
-        <figcaption><span class="pill ${x.estado === "en_cola" ? "pend" : x.estado === "descartada" || x.estado === "error" ? "mal" : ""}">${esc(ESTADO()[x.estado] || x.estado)}</span><b>${esc(x.titulo || "")}</b>${x.motivo ? `<span class="ayuda">${esc(EN() ? ({ "Se parecía demasiado al original.": "It looked too much like the original.", "El control de calidad la descartó.": "Quality control discarded it.", "No se pudo armar la imagen.": "The image could not be built." }[x.motivo] || x.motivo) : x.motivo)}</span>` : ""}
-        ${x.texto ? `<span class="ayuda mk-t">${esc(x.texto)}</span>` : ""}${x.estado === "en_cola" && Number(x.post) > 0 && puede() ? `<button class="btn chico pri" type="button" data-aprobar="${Number(x.post)}">${t("Aprobar", "Approve")}</button>` : ""}</figcaption></figure>`).join("")}</div></section>`;
+      <div class="mk-r">${REFS.map((x) => `<figure class="tarjeta"><div class="mk-v" aria-hidden="true">${x.estado === "procesando" || x.estado === "en_imagen" ? '<span class="cargando"></span>' : "—"}</div>
+        <figcaption><span class="pill ${x.estado === "descartada" || x.estado === "error" ? "mal" : ""}">${esc(ESTADO_REF()[x.estado] || x.estado)}</span><b>${t("De tu referencia", "From your reference")}</b>${x.motivo ? `<span class="ayuda">${esc(msj(x.motivo))}</span>` : ""}
+        ${x.enlace ? `<a class="ayuda" href="${enlaceWeb(x.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver la referencia", "View the reference")} ↗</a>` : ""}${vAnalisis(x.analisis)}</figcaption></figure>`).join("")}${REC.map((x) => `<figure class="tarjeta">${x.url ? `<img src="${esc(x.url)}" alt="${esc(x.titulo || t("Pieza recreada", "Recreated piece"))}" loading="lazy">` : `<div class="mk-v" aria-hidden="true">${["pendiente", "compuesta", "lista"].includes(x.estado) ? '<span class="cargando"></span>' : "—"}</div>`}
+        <figcaption><span class="pill ${x.estado === "en_cola" ? "pend" : x.estado === "descartada" || x.estado === "error" ? "mal" : ""}">${esc(ESTADO()[x.estado] || x.estado)}</span><b>${esc(x.titulo || "")}</b>${x.fuente === "referencia" ? `<span class="mono">${t("De tu referencia", "From your reference")}</span>` : x.fuente === "idea" ? `<span class="mono">${t("De una idea del día", "From an idea of the day")}</span>` : ""}${x.motivo ? `<span class="ayuda">${esc(msj(x.motivo))}</span>` : ""}
+        ${x.texto ? `<span class="ayuda mk-t">${esc(x.texto)}</span>` : ""}${x.estado === "en_cola" && Number(x.post) > 0 && puede() ? `<button class="btn chico pri" type="button" data-aprobar="${Number(x.post)}">${t("Aprobar", "Approve")}</button>` : ""}${x.fuente === "referencia" ? vAnalisis(x.analisis) : ""}</figcaption></figure>`).join("")}</div></section>`;
+  }
+  // Mensajes del servidor que pueden salir en inglés (el servidor los guarda en español).
+  const EN_MSG = { "Se parecía demasiado al original.": "It looked too much like the original.", "El control de calidad la descartó.": "Quality control discarded it.", "No se pudo armar la imagen.": "The image could not be built.",
+    "Se parecía demasiado a tu referencia.": "It looked too much like your reference.", "No se pudo comparar con la referencia.": "It could not be compared with the reference.",
+    "El control de calidad descartó la imagen. No se cobró: puedes intentarlo otra vez.": "Quality control discarded the image. You were not charged: you can try again.",
+    "El texto salió demasiado parecido al de tu referencia. No se propone: se recrea la idea, no la pieza.": "The text came out too close to your reference. It is not proposed: we recreate the idea, not the piece.",
+    "La imagen salió demasiado parecida a tu referencia. No se propone: se recrea la idea, no la pieza.": "The image came out too close to your reference. It is not proposed: we recreate the idea, not the piece.",
+    "Eso no parece una publicación ni un anuncio que podamos usar de referencia. Prueba con otra.": "That does not look like a post or an ad we can use as a reference. Try another one.",
+    "No se pudo pasar la pieza a tu cola.": "The piece could not be moved to your queue.", "No se pudo guardar la captura. Inténtalo otra vez.": "The screenshot could not be saved. Please try again.",
+    "Se cortó antes de terminar. Inténtalo otra vez.": "It stopped before finishing. Please try again.", "No se pudo analizar la referencia. Inténtalo otra vez.": "The reference could not be analyzed. Please try again.",
+    "No se pudo completar. Inténtalo otra vez.": "It could not be completed. Please try again.", "Venció el plazo para compararla con la referencia.": "The time to compare it with the reference ran out.",
+    "Esa página no permite que la lean programas (su robots.txt). Sube una captura o pega el texto.": "That page does not allow programs to read it (its robots.txt). Upload a screenshot or paste the text.",
+    "No se pudo abrir esa página. Sube una captura o pega el texto.": "That page could not be opened. Upload a screenshot or paste the text.",
+    "Ese enlace no se puede abrir desde aquí. Sube una captura o pega el texto.": "That link cannot be opened from here. Upload a screenshot or paste the text.",
+    "En esa página no encontramos texto para leer. Sube una captura.": "We found no text to read on that page. Upload a screenshot.",
+    "Pega un enlace o sube una captura de lo que te gustó.": "Paste a link or upload a screenshot of what you liked.", "Ya hay una referencia en análisis. Espera a que termine.": "A reference is already being analyzed. Wait for it to finish.",
+    "Por hoy ya se usaron todas las referencias del día. Mañana puedes subir más.": "Today's references are used up. You can upload more tomorrow.",
+    "Ese enlace no es válido. Pégalo completo, como aparece al compartir la publicación.": "That link is not valid. Paste it in full, as shown when you share the post.",
+    "Ese enlace no se puede usar. Pega el enlace público de la publicación o de la página.": "That link cannot be used. Paste the public link of the post or page.",
+    "No se pudo leer la imagen. Súbela como JPG o PNG de hasta 3 MB.": "The image could not be read. Upload it as a JPG or PNG up to 3 MB." };
+  const RED_EN = { instagram: "Instagram", tiktok: "TikTok", red: "that social network" };
+  const msj = (s, j) => (!EN() ? s : j?.falta_captura ? `We don't read ${RED_EN[j.red] || "social network"} pages: we only use what you upload. Take a screenshot of the post, upload it here and, if you like, paste its text too.` : EN_MSG[s] || s);
+  const esRed = (u) => { try { const x = String(u || "").trim(), h = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(x) ? x : "https://" + x).hostname.toLowerCase(); return /(^|\.)(instagram\.com|instagr\.am|tiktok\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|threads\.net|threads\.com|youtube\.com|youtu\.be|linkedin\.com|pin\.it|pinterest\.[a-z.]+)$/.test(h); } catch (x) { return false; } };
+  const enlaceWeb = (u) => (/^https:\/\/[^\s<>"']+$/.test(String(u || "")) ? esc(u) : "#");
+  const NOTA = { formato: ["Formato", "Format"], gancho: ["Gancho", "Hook"], escena: ["Qué se ve", "What you see"], composicion: ["Cómo está armada", "How it is built"], texto_en_imagen: ["Cómo usa el texto", "How it uses text"], por_que: ["Por qué podría funcionar", "Why it could work"], idea: ["La idea de fondo", "The underlying idea"] };
+  const vAnalisis = (a) => (!a ? "" : `<details class="mk-an"><summary>${t("Lo que vimos en tu referencia", "What we saw in your reference")}</summary><dl>${Object.keys(NOTA).filter((k) => a[k]).map((k) => `<dt>${t(...NOTA[k])}</dt><dd>${esc(k === "formato" ? t(...(FMT[a[k]] || [a[k], a[k]])) : a[k])}</dd>`).join("")}</dl></details>`);
+  const costoRecrear = () => Number(E?.tarifa?.imagen_ia || 0) + Number(E?.tarifa?.pieza || 0);
+  // El formulario de «Recrear algo que me gustó». La imagen elegida se queda en memoria (achicada) hasta enviar.
+  function vReferencia() {
+    if (!E?.referencias || !puede() || !refAbierta) return "";
+    return `<section class="mk-s tarjeta mk-ref" id="mkRef" aria-labelledby="mkRefT"><h2 id="mkRefT">${t("Recrear algo que me gustó", "Recreate something I liked")}</h2>
+      <p class="ayuda">${t("Pega el enlace de una publicación o sube una captura. Miramos qué la hace funcionar y armamos una pieza nueva con tu producto y tu tono. Se recrea la idea, nunca la pieza.", "Paste a post link or upload a screenshot. We look at what makes it work and build a new piece with your product and your voice. We recreate the idea, never the piece.")}</p>
+      <form id="mkRefF" novalidate>
+        <label for="mkRefEnlace" class="mono">${t("Enlace (Instagram, TikTok o una web)", "Link (Instagram, TikTok or a website)")}</label>
+        <input id="mkRefEnlace" type="url" inputmode="url" maxlength="400" placeholder="https://…" autocomplete="off" autocapitalize="none" value="${esc(refBorrador.enlace)}">
+        <label for="mkRefArchivo" class="mono">${t("Captura o imagen de referencia", "Screenshot or reference image")}</label>
+        <div class="mk-arch"><input id="mkRefArchivo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="mkRefAy">${refImagen ? `<img src="${esc(refImagen.vista)}" alt="${t("Vista previa de tu captura", "Preview of your screenshot")}"><button class="btn chico fantasma" type="button" id="mkRefQuitar">${t("Quitar", "Remove")}</button>` : ""}</div>
+        <p class="ayuda" id="mkRefAy">${t("De Instagram y TikTok no leemos la página: hace falta la captura. De una web normal leemos solo el texto, si el sitio lo permite.", "We don't read Instagram or TikTok pages: the screenshot is needed. From a regular website we read only the text, if the site allows it.")}</p>
+        <label for="mkRefTexto" class="mono">${t("Texto de la publicación (opcional)", "Post text (optional)")}</label>
+        <textarea id="mkRefTexto" rows="3" maxlength="2200" placeholder="${t("Pégalo aquí si quieres que también lo tengamos en cuenta.", "Paste it here if you want us to consider it too.")}">${esc(refBorrador.texto)}</textarea>
+        ${(E.productos || []).length > 1 ? `<label for="mkRefProd" class="mono">${t("Tu producto", "Your product")}</label><select id="mkRefProd"><option value="">${t("El que mejor calce", "Whichever fits best")}</option>${E.productos.map((p) => `<option value="${Number(p.id)}" ${String(refBorrador.producto) === String(p.id) ? "selected" : ""}>${esc(p.nombre)}</option>`).join("")}</select>` : ""}
+        ${refError ? `<div class="aviso mal" role="alert" id="mkRefErr">${esc(refError)}</div>` : ""}
+        <div class="mk-b"><button class="btn pri" type="submit" id="mkRefEnviar">${t("Crear mi versión", "Create my version")}</button><button class="btn fantasma" type="button" id="mkRefCerrar">${t("Cancelar", "Cancel")}</button></div>
+        <p class="ayuda">🔒 ${t(`Tu captura se borra en cuanto terminamos de comparar; guardamos solo el enlace y nuestro análisis. Si la pieza llega a tu cola usa ${costoRecrear()} créditos; si no se propone, no se cobra.`, `Your screenshot is deleted as soon as we finish comparing; we keep only the link and our analysis. If the piece reaches your queue it uses ${costoRecrear()} credits; if it is not proposed, you are not charged.`)}</p>
+      </form></section>`;
+  }
+  const ESTADO_REF = () => ({ procesando: t("Analizando tu referencia…", "Analyzing your reference…"), en_imagen: t("Armando la imagen…", "Building the image…"), descartada: t("No se propuso", "Not proposed"), error: t("No se pudo", "Failed"), en_cola: t("Por aprobar", "Awaiting approval") });
+  function vIdeas() {
+    if (!E?.ideas || !IDEAS) return "";
+    const xs = (IDEAS.ideas || []).filter((i) => i.estado !== "descartada");
+    const vacio = ideando ? `<div class="aviso info" role="status"><span class="cargando"></span> ${t("Preparando tus ideas de hoy…", "Preparing today's ideas…")}</div>`
+      : `<div class="vacio">${{ sin_conexion: t("Conecta tu Instagram en «Canales» para ver ideas hechas con tus propias publicaciones.", "Connect your Instagram under “Channels” to see ideas built from your own posts."), pocas_publicaciones: t("Todavía hay pocas publicaciones tuyas para sacar ideas. Vuelve cuando haya al menos tres.", "There are still too few of your posts to draw ideas from. Come back when there are at least three."), sin_lectura: t("Hoy no se pudieron leer tus publicaciones. Mañana lo intentamos otra vez.", "Your posts could not be read today. We will try again tomorrow.") }[IDEAS.motivo] || ((IDEAS.ideas || []).length ? t("Ya revisaste las ideas de hoy. Mañana hay nuevas.", "You have gone through today's ideas. New ones tomorrow.") : puede() ? t("Las ideas de hoy todavía no están. Vuelve en un rato.", "Today's ideas are not ready yet. Come back in a while.") : t("Las ideas de hoy todavía no están.", "Today's ideas are not ready yet."))}</div>`;
+    return `<section class="mk-s" aria-labelledby="mkIdeasT"><h2 id="mkIdeasT">${t("Ideas del día", "Ideas of the day")}</h2><p class="ayuda">${t("Salen de tus propias publicaciones que mejor funcionaron. Desliza, guarda las que te sirvan y crea la que quieras.", "They come from your own best-performing posts. Swipe, save the ones you like and create the one you want.")}</p>
+      ${xs.length ? `<div class="mk-ideas" role="group" aria-label="${t("Ideas del día: desliza para ver más", "Ideas of the day: swipe to see more")}" tabindex="0">${xs.map((i, k) => `<article class="mk-idea tarjeta${i.estado === "guardada" ? " on" : ""}">
+        <div class="mk-l1"><span class="mono">${k + 1} / ${xs.length}</span>${i.estado === "guardada" ? `<span class="pill ok">${t("Guardada", "Saved")}</span>` : i.estado === "usada" ? `<span class="pill pend">${t("En marcha", "In progress")}</span>` : ""}</div>
+        <h3>${esc(i.titulo)}</h3><div class="chips mk-ch"><span>${esc(t(...(FMT[i.formato] || [i.formato, i.formato])))}</span><span>${esc(i.tema)}</span></div>
+        <p><b>${t("Qué publicar", "What to post")}:</b> ${esc(i.propuesta)}</p><p class="ayuda"><b>${t("Gancho", "Hook")}:</b> ${esc(i.gancho)}</p>
+        <p class="ayuda"><b>${t("De dónde sale", "Where it comes from")}:</b> ${esc(i.por_que)}${i.fuente?.publicado ? ` <span class="mono">${esc(fecha(i.fuente.publicado))} · ♥ ${num(i.fuente.me_gusta)} · 💬 ${num(i.fuente.comentarios)}</span>` : ""}</p>
+        <div class="mk-b">${i.fuente?.enlace ? `<a class="btn chico fantasma" href="${enlaceIG(i.fuente.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver tu publicación", "View your post")} ↗</a>` : ""}
+          ${puede() && i.estado !== "usada" ? `<button class="btn chico fantasma" type="button" data-idea="${Number(i.id)}" data-hacer="descartar">${t("Paso", "Skip")}</button>${i.estado !== "guardada" ? `<button class="btn chico" type="button" data-idea="${Number(i.id)}" data-hacer="guardar">${t("Guardar", "Save")}</button>` : ""}${E.imagenes ? `<button class="btn chico pri" type="button" data-idea="${Number(i.id)}" data-hacer="crear" title="${t(`Usa ${costoRecrear()} créditos si llega a tu cola`, `Uses ${costoRecrear()} credits if it reaches your queue`)}">${t("Crear con mi producto", "Create with my product")}</button>` : ""}` : ""}</div></article>`).join("")}</div>` : vacio}</section>`;
   }
   function vLista() {
     const act = (E?.cuentas || []).filter((c) => c.activo);
@@ -68,32 +154,65 @@ const Mercado = (() => {
       <form id="mkPreguntar" class="mk-f"><label for="mkPregunta" class="mono">${t("Tu pregunta", "Your question")}</label><input id="mkPregunta" type="text" maxlength="300" placeholder="${t("¿Qué me conviene recrear esta semana?", "What should I recreate this week?")}" autocomplete="off"><button class="btn chico osc" type="submit">${t("Preguntar", "Ask")}</button></form></section>`;
   }
   function vista() {
+    guardaBorrador();
     const lista = R?.cuentas || [], hs = R?.hashtags || [];
     return marco("mercado", `<div class="cab"><div><span class="mono">${t("Tu mercado", "Your market")}</span><h1>${t("Qué funciona allá afuera.", "What works out there.")}</h1></div>
-      <div class="der">${puede() ? `<button class="btn pri" id="mkInvestigar" type="button" ${corriendo() ? "disabled" : ""}>🔎 ${t("Investigar el mercado", "Research the market")}</button>` : ""}</div></div>
-      ${vUltima()}
+      <div class="der">${puede() ? `<button class="btn pri" id="mkInvestigar" type="button" ${corriendo() ? "disabled" : ""}>🔎 ${t("Investigar el mercado", "Research the market")}</button>${E?.referencias ? `<button class="btn osc" id="mkReferencia" type="button" aria-expanded="${refAbierta}" aria-controls="mkRef">✨ ${t("Recrear algo que me gustó", "Recreate something I liked")}</button>` : ""}` : ""}</div></div>
+      ${vReferencia()}${vUltima()}${vIdeas()}
       <div class="chips mk-d" role="group" aria-label="${t("Periodo", "Period")}">${[7, 14, 30].map((d) => `<button type="button" data-dias="${d}" class="${d === dias ? "on" : ""}" aria-pressed="${d === dias}">${d} ${t("días", "days")}</button>`).join("")}</div>
       <section class="mk-s"><h2>${t("Ranking", "Ranking")}</h2><p class="ayuda">${t("Ordenado por interacciones por cada 1.000 seguidores: así una cuenta chica compite con una grande.", "Sorted by interactions per 1,000 followers, so a small account can compete with a big one.")}</p>
         ${lista.length ? lista.map(tarjeta).join("") : `<div class="vacio">${t("Sin publicaciones en este periodo. Investiga el mercado o elige más días.", "No posts in this period. Research the market or choose more days.")}</div>`}</section>
       ${hs.length ? `<section class="mk-s"><h2>${t("Por hashtag", "By hashtag")}</h2><p class="ayuda">${t("Aquí no se conoce el tamaño de la cuenta: se ordena por interacciones.", "Account size is unknown here: sorted by interactions.")}</p>${hs.map(tarjeta).join("")}</section>` : ""}
       ${vCruce()}${vRecreadas()}${vLista()}${vChat()}
-      <p class="ayuda mk-pie">🔒 ${t("De otras cuentas guardamos solo números y su enlace público, con fecha. Se recrea la idea, nunca la pieza. Nada se publica sin tu aprobación.", "From other accounts we keep only numbers and their public link, with the date. We recreate the idea, never the piece. Nothing is published without your approval.")}</p>`);
+      <p class="ayuda mk-pie">🔒 ${t("De otras cuentas guardamos solo números y su enlace público, con fecha. De una referencia que subes guardamos solo el enlace y nuestro análisis: la captura se borra al terminar. Se recrea la idea, nunca la pieza. Nada se publica sin tu aprobación.", "From other accounts we keep only numbers and their public link, with the date. From a reference you upload we keep only the link and our analysis: the screenshot is deleted when we finish. We recreate the idea, never the piece. Nothing is published without your approval.")}</p>`);
   }
   function enlazar() {
     const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(x.message); } finally { fin(); pintar(); } };
     const bi = $("#mkInvestigar"); if (bi) bi.onclick = () => hacer(bi, t("Empezando…", "Starting…"), async () => { await m({ accion: "investigar" }); E = await m({ accion: "estado" }); toast(t("Investigando. Te aviso aquí cuando termine.", "Researching. I'll show it here when done.")); vigilar(); });
     $$("[data-dias]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { dias = Number(b.dataset.dias); R = await m({ accion: "ranking", dias }); })));
     $$("[data-recrear]").forEach((b) => (b.onclick = () => hacer(b, t("Creando…", "Creating…"), async () => { const r = await m({ accion: "recrear", post: Number(b.dataset.recrear), quien: quien() });
-      if (r.copia) toast(r.error); else toast(t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); REC = (await m({ accion: "recreadas" })).recreadas || []; vigilar(); })));
+      if (r.copia) toast(r.error); else toast(t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); })));
     $$("[data-aprobar]").forEach((b) => (b.onclick = () => hacer(b, t("Aprobando…", "Approving…"), async () => { const r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", aprobar: [Number(b.dataset.aprobar)] }); D.posts = null;
-      toast((r.rechazados || []).length ? r.rechazados[0].motivo : t("Aprobada. Sale en la fecha que ves en Aprobar.", "Approved. It goes out on the date shown under Approve.")); REC = (await m({ accion: "recreadas" })).recreadas || []; })));
+      toast((r.rechazados || []).length ? r.rechazados[0].motivo : t("Aprobada. Sale en la fecha que ves en Aprobar.", "Approved. It goes out on the date shown under Approve.")); ponRecreadas(await m({ accion: "recreadas" })); })));
     $$("[data-quitar]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { E = await m({ accion: "lista", quitar: Number(b.dataset.quitar) }); })));
     $$("[data-sugerida]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { E = await m({ accion: "lista", agregar: b.dataset.sugerida, sugerida: true }); })));
     const fa = $("#mkAgregar"); if (fa) fa.onsubmit = (e) => { e.preventDefault(); const u = $("#mkUsuario").value; if (u.trim()) hacer(e.submitter, "", async () => { E = await m({ accion: "lista", agregar: u }); }); };
     const fh = $("#mkHash"); if (fh) fh.onsubmit = (e) => { e.preventDefault(); const hs = $("#mkTags").value.split(/[\s,]+/).filter(Boolean); hacer(e.submitter, "", async () => { E = await m({ accion: "lista", hashtags: hs }); toast(t("Guardado.", "Saved.")); }); };
     const fp = $("#mkPreguntar"); if (fp) fp.onsubmit = (e) => { e.preventDefault(); const q = $("#mkPregunta").value.trim(); if (!q) return; charla.push({ role: "user", content: q });
       hacer(e.submitter, "", async () => { try { const r = await m({ accion: "guia", historial: charla.slice(-10) }); charla.push({ role: "assistant", content: String(r.texto || "").replace(/\[\[[^\]]*\]\]/g, "").trim() || t("No tengo una respuesta ahora.", "I have no answer right now.") }); } catch (x) { charla.pop(); throw x; } }); };
+    // --- Recrear algo que me gustó ---
+    const br = $("#mkReferencia"); if (br) br.onclick = () => { guardaBorrador(); refAbierta = !refAbierta; refError = ""; pintar(); if (refAbierta) setTimeout(() => $("#mkRefEnlace")?.focus(), 0); };
+    const bc = $("#mkRefCerrar"); if (bc) bc.onclick = () => { refAbierta = false; refError = ""; pintar(); };
+    const bq = $("#mkRefQuitar"); if (bq) bq.onclick = () => { guardaBorrador(); soltarImagen(); pintar(); };
+    const fa2 = $("#mkRefArchivo"); if (fa2) fa2.onchange = async () => { guardaBorrador(); const f = fa2.files && fa2.files[0]; if (!f) return; try { soltarImagen(); refImagen = await achicar(f); refError = ""; } catch (x) { refError = x.message; } pintar(); };
+    const fr = $("#mkRefF"); if (fr) fr.onsubmit = (e) => { e.preventDefault(); guardaBorrador(); const enlace = refBorrador.enlace.trim();
+      if (!enlace && !refImagen) { refError = t("Pega un enlace o sube una captura de lo que te gustó.", "Paste a link or upload a screenshot of what you liked."); pintar(); return; }
+      if (enlace && !refImagen && esRed(enlace)) { refError = t("De esa red no leemos la página: solo usamos lo que tú subes. Toma una captura de la publicación y súbela aquí.", "We don't read that network's pages: we only use what you upload. Take a screenshot of the post and upload it here."); pintar(); $("#mkRefArchivo")?.focus(); return; }
+      const fin = ocupado($("#mkRefEnviar"), t("Enviando…", "Sending…"));
+      m({ accion: "referencia", enlace, captura: refImagen ? refImagen.b64 : "", texto: refBorrador.texto, producto: Number(refBorrador.producto) || undefined, quien: quien() })
+        .then(async () => { refAbierta = false; refError = ""; refBorrador = { enlace: "", texto: "", producto: "" }; soltarImagen(); toast(t("Recibida. La analizamos y armamos tu versión: la verás abajo.", "Got it. We are analyzing it and building your version: you'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); })
+        .catch((x) => { refError = msj(x.message, x.json); })
+        .finally(() => { fin(); pintar(); if (refError) $("#mkRefErr")?.scrollIntoView({ block: "nearest" }); else vigilar(); }); };
+    // --- Ideas del día ---
+    $$("[data-idea]").forEach((b) => (b.onclick = () => hacer(b, b.dataset.hacer === "crear" ? t("Creando…", "Creating…") : "", async () => { const id = Number(b.dataset.idea), que = b.dataset.hacer;
+      await m({ accion: "idea", id, hacer: que, quien: quien() }); const i = (IDEAS?.ideas || []).find((x) => x.id === id); if (i) i.estado = que === "crear" ? "usada" : que === "guardar" ? "guardada" : "descartada";
+      if (que === "crear") { toast(t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); } })));
     vigilar();
+  }
+  const soltarImagen = () => { if (refImagen?.vista) { try { URL.revokeObjectURL(refImagen.vista); } catch (x) { /* nada */ } } refImagen = null; };
+  // Achica la imagen en el navegador (lado mayor de 1.600 px, JPG): sube menos, sin los datos ocultos de la foto.
+  async function achicar(archivo) {
+    if (!/^image\/(jpeg|png|webp)$/.test(archivo.type) || archivo.size > 25e6) throw new Error(t("Sube una imagen JPG, PNG o WebP de hasta 25 MB.", "Upload a JPG, PNG or WebP image up to 25 MB."));
+    const url = URL.createObjectURL(archivo);
+    try {
+      const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error(t("No se pudo abrir esa imagen.", "That image could not be opened."))); i.src = url; });
+      if (img.naturalWidth < 200 || img.naturalHeight < 200) throw new Error(t("La imagen es muy pequeña (mínimo 200 píxeles por lado).", "The image is too small (at least 200 pixels per side)."));
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.86)); if (!blob) throw new Error(t("No se pudo preparar la imagen.", "The image could not be prepared."));
+      const b64 = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => mal(new Error(t("No se pudo preparar la imagen.", "The image could not be prepared."))); r.readAsDataURL(blob); });
+      return { b64, vista: URL.createObjectURL(blob) };
+    } finally { URL.revokeObjectURL(url); }
   }
   return { sondear, cargar, vista, enlazar };
 })();
