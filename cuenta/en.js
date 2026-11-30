@@ -32,6 +32,7 @@
       "Entrar": "Sign in", "Usar otro correo": "Use a different email", "¿Todavía no tienes cuenta?": "No account yet?", "Solicita tu prueba gratuita": "Request your free trial", ".": ".",
       "Este correo no tiene una cuenta": "This email has no account", "Solicitar prueba gratuita": "Request a free trial", "Probar con otro correo": "Try a different email",
       "Escribe un correo válido.": "Please enter a valid email.", "Enviando…": "Sending…", "Entrando…": "Signing in…",
+      "Acceso con contraseña, solo para cuentas de revisión. Las cuentas de clientes entran con el código por correo.": "Password sign-in for review accounts only. Customer accounts sign in with the emailed code.", "Correo": "Email", "Contraseña": "Password", "El correo o la contraseña no son correctos.": "The email or password is incorrect.",
       "Acabamos de enviarte un código. Espera un minuto antes de pedir otro.": "We have just sent you a code. Please wait a minute before asking for another.",
       "Ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita y el equipo te escribe.": "That email does not have an account yet. Access is by approval: request your free trial and the team will get back to you.",
       "No pudimos enviar el código ahora. Inténtalo en un momento o escríbenos por WhatsApp.": "We could not send the code just now. Try again in a moment or message us on WhatsApp.",
