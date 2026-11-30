@@ -7,7 +7,7 @@
 const Mercado = (() => {
   const API_M = () => SUPABASE_URL + "/functions/v1/mercado-cliente";   // app.js se carga después: se lee al usarlo
   let E = null, R = null, REC = [], REFS = [], IDEAS = null, dias = 7, reloj = null, charla = [], cargando = false;
-  let refAbierta = false, refError = "", refBorrador = { enlace: "", texto: "", producto: "" }, refImagen = null, ideando = false, ideasPedidas = false, ideasMotivo = null;
+  let refAbierta = false, refError = "", refBorrador = { enlace: "", texto: "", producto: "" }, refImagen = null, ideando = false, ideasMotivo = null, ideasError = "";
   async function m(cuerpo, otra = true) {
     if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
     const r = await fetch(API_M(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: panelTok, idioma: CWIdioma.idioma, ...cuerpo }) }); const j = await r.json().catch(() => ({}));
@@ -23,15 +23,15 @@ const Mercado = (() => {
     try { const [e, r, c] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias }), m({ accion: "recreadas" })]); E = e; R = r; ponRecreadas(c);
       if (E.ideas) { try { const i = await m({ accion: "ideas", solo_leer: true }); IDEAS = (i.ideas || []).length ? i : { ...i, ideas: [], motivo: i.motivo || ideasMotivo }; } catch (x) { IDEAS = IDEAS || { ideas: [] }; } } else IDEAS = null;
     } finally { cargando = false; }
-    idear(); vigilar();
+    vigilar();
   }
-  // Las ideas de hoy se arman una vez al día, la primera vez que alguien abre la pantalla. No frena la carga, y desde
-  // esta página se piden una sola vez: si no salieron, se explica por qué y no se insiste.
+  // Las ideas de hoy se arman cuando la persona toca el botón (8c: cuesta créditos; al abrir la pantalla solo se leen).
+  // Si no salieron, se explica por qué y no se insiste. Si el plan no alcanza, el servidor responde 402 y se muestra el límite.
   async function idear() {
-    if (ideasPedidas || !E?.ideas || !puede() || !IDEAS || (IDEAS.ideas || []).length || IDEAS.motivo) return;
-    ideasPedidas = true; ideando = true;
-    try { IDEAS = await m({ accion: "ideas" }); } catch (x) { IDEAS = { ideas: [], motivo: "mas_tarde" }; }
-    if (!(IDEAS.ideas || []).length) ideasMotivo = IDEAS.motivo = IDEAS.motivo || "mas_tarde";
+    if (ideando || !E?.ideas || !puede() || !IDEAS || (IDEAS.ideas || []).length || IDEAS.motivo) return;
+    ideando = true; ideasError = ""; pintar();
+    try { IDEAS = await m({ accion: "ideas" }); if (!(IDEAS.ideas || []).length) ideasMotivo = IDEAS.motivo = IDEAS.motivo || "mas_tarde"; }
+    catch (x) { if (x.status === 402 || x.json?.limite) ideasError = msj(x.message); else { IDEAS = { ideas: [], motivo: "mas_tarde" }; ideasMotivo = "mas_tarde"; } }
     ideando = false; if (enMercado()) pintar();
   }
   const enMercado = () => (location.hash || "").indexOf("#/mercado") === 0;
@@ -99,7 +99,9 @@ const Mercado = (() => {
     "Por hoy ya se usaron todas las referencias del día. Mañana puedes subir más.": "Today's references are used up. You can upload more tomorrow.",
     "Ese enlace no es válido. Pégalo completo, como aparece al compartir la publicación.": "That link is not valid. Paste it in full, as shown when you share the post.",
     "Ese enlace no se puede usar. Pega el enlace público de la publicación o de la página.": "That link cannot be used. Paste the public link of the post or page.",
-    "No se pudo leer la imagen. Súbela como JPG o PNG de hasta 3 MB.": "The image could not be read. Upload it as a JPG or PNG up to 3 MB." };
+    "No se pudo leer la imagen. Súbela como JPG o PNG de hasta 3 MB.": "The image could not be read. Upload it as a JPG or PNG up to 3 MB.",
+    "Tu plan llegó a los créditos de este mes.": "Your plan has reached this month's credits.", "Tu plan llegó a su límite de uso de este mes.": "Your plan has reached its usage limit for this month.",
+    "Tu prueba gratuita terminó. Elige un plan para seguir.": "Your free trial has ended. Choose a plan to continue.", "Tu plan no lo permite.": "Your plan does not allow it." };
   const RED_EN = { instagram: "Instagram", tiktok: "TikTok", red: "that social network" };
   const msj = (s, j) => (!EN() ? s : j?.falta_captura ? `We don't read ${RED_EN[j.red] || "social network"} pages: we only use what you upload. Take a screenshot of the post, upload it here and, if you like, paste its text too.` : EN_MSG[s] || s);
   const esRed = (u) => { try { const x = String(u || "").trim(), h = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(x) ? x : "https://" + x).hostname.toLowerCase(); return /(^|\.)(instagram\.com|instagr\.am|tiktok\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|threads\.net|threads\.com|youtube\.com|youtu\.be|linkedin\.com|pin\.it|pinterest\.[a-z.]+)$/.test(h); } catch (x) { return false; } };
@@ -107,6 +109,8 @@ const Mercado = (() => {
   const NOTA = { formato: ["Formato", "Format"], gancho: ["Gancho", "Hook"], escena: ["Qué se ve", "What you see"], composicion: ["Cómo está armada", "How it is built"], texto_en_imagen: ["Cómo usa el texto", "How it uses text"], por_que: ["Por qué podría funcionar", "Why it could work"], idea: ["La idea de fondo", "The underlying idea"] };
   const vAnalisis = (a) => (!a ? "" : `<details class="mk-an"><summary>${t("Lo que vimos en tu referencia", "What we saw in your reference")}</summary><dl>${Object.keys(NOTA).filter((k) => a[k]).map((k) => `<dt>${t(...NOTA[k])}</dt><dd>${esc(k === "formato" ? t(...(FMT[a[k]] || [a[k], a[k]])) : a[k])}</dd>`).join("")}</dl></details>`);
   const costoRecrear = () => Number(E?.tarifa?.imagen_ia || 0) + Number(E?.tarifa?.pieza || 0);
+  const creditos = (n) => (n === 1 ? t("1 crédito", "1 credit") : t(`${n} créditos`, `${n} credits`));
+  const costoIdeas = () => Number(E?.tarifa?.ideas || 0);
   // El formulario de «Recrear algo que me gustó». La imagen elegida se queda en memoria (achicada) hasta enviar.
   function vReferencia() {
     if (!E?.referencias || !puede() || !refAbierta) return "";
@@ -130,7 +134,10 @@ const Mercado = (() => {
   function vIdeas() {
     if (!E?.ideas || !IDEAS) return "";
     const xs = (IDEAS.ideas || []).filter((i) => i.estado !== "descartada");
+    const boton = !ideando && !IDEAS.motivo && !(IDEAS.ideas || []).length && puede() ? `<div class="mk-b"><button class="btn pri" type="button" id="mkIdear">💡 ${t("Ideas del día", "Ideas of the day")}${costoIdeas() ? ` · ${creditos(costoIdeas())}` : ""}</button></div>
+      <p class="ayuda">${t("Se arman una vez al día con tus publicaciones. Volver a verlas no se cobra; si no salen, tampoco.", "They are built once a day from your posts. Viewing them again is free; if none come out, you are not charged.")}</p>` : "";
     const vacio = ideando ? `<div class="aviso info" role="status"><span class="cargando"></span> ${t("Preparando tus ideas de hoy…", "Preparing today's ideas…")}</div>`
+      : boton ? `${ideasError ? `<div class="aviso mal" role="alert" id="mkIdeasErr">${esc(ideasError)}</div>` : ""}${boton}`
       : `<div class="vacio">${{ sin_conexion: t("Conecta tu Instagram en «Canales» para ver ideas hechas con tus propias publicaciones.", "Connect your Instagram under “Channels” to see ideas built from your own posts."), pocas_publicaciones: t("Todavía hay pocas publicaciones tuyas para sacar ideas. Vuelve cuando haya al menos tres.", "There are still too few of your posts to draw ideas from. Come back when there are at least three."), sin_lectura: t("Hoy no se pudieron leer tus publicaciones. Mañana lo intentamos otra vez.", "Your posts could not be read today. We will try again tomorrow.") }[IDEAS.motivo] || ((IDEAS.ideas || []).length ? t("Ya revisaste las ideas de hoy. Mañana hay nuevas.", "You have gone through today's ideas. New ones tomorrow.") : puede() ? t("Las ideas de hoy todavía no están. Vuelve en un rato.", "Today's ideas are not ready yet. Come back in a while.") : t("Las ideas de hoy todavía no están.", "Today's ideas are not ready yet."))}</div>`;
     return `<section class="mk-s" aria-labelledby="mkIdeasT"><h2 id="mkIdeasT">${t("Ideas del día", "Ideas of the day")}</h2><p class="ayuda">${t("Salen de tus propias publicaciones que mejor funcionaron. Desliza, guarda las que te sirvan y crea la que quieras.", "They come from your own best-performing posts. Swipe, save the ones you like and create the one you want.")}</p>
       ${xs.length ? `<div class="mk-ideas" role="group" aria-label="${t("Ideas del día: desliza para ver más", "Ideas of the day: swipe to see more")}" tabindex="0">${xs.map((i, k) => `<article class="mk-idea tarjeta${i.estado === "guardada" ? " on" : ""}">
@@ -194,6 +201,7 @@ const Mercado = (() => {
         .catch((x) => { refError = msj(x.message, x.json); })
         .finally(() => { fin(); pintar(); if (refError) $("#mkRefErr")?.scrollIntoView({ block: "nearest" }); else vigilar(); }); };
     // --- Ideas del día ---
+    const bI = $("#mkIdear"); if (bI) bI.onclick = () => idear();
     $$("[data-idea]").forEach((b) => (b.onclick = () => hacer(b, b.dataset.hacer === "crear" ? t("Creando…", "Creating…") : "", async () => { const id = Number(b.dataset.idea), que = b.dataset.hacer;
       await m({ accion: "idea", id, hacer: que, quien: quien() }); const i = (IDEAS?.ideas || []).find((x) => x.id === id); if (i) i.estado = que === "crear" ? "usada" : que === "guardar" ? "guardada" : "descartada";
       if (que === "crear") { toast(t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); } })));

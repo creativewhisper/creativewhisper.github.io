@@ -5,7 +5,7 @@ import zlib from 'node:zlib';
 
 const MALO = '<img src=x onerror="window.__xss=1">';
 const estado = (extra = {}) => ({ activo: true, imagenes: true, referencias: true, ideas: true, industria: 'bebidas_energeticas', hashtags: [], cuentas: [], ultima: null, sugeridas: [],
-  productos: [{ id: 373, nombre: 'lata-pina-frente' }, { id: 376, nombre: 'lata-cereza-frente' }], tarifa: { investigacion: 10, imagen_ia: 3, pieza: 3 }, limite: { cuentas: 12, hashtags: 3, referencias_dia: 8 }, ...extra });
+  productos: [{ id: 373, nombre: 'lata-pina-frente' }, { id: 376, nombre: 'lata-cereza-frente' }], tarifa: { investigacion: 10, imagen_ia: 3, pieza: 3, ideas: 2 }, limite: { cuentas: 12, hashtags: 3, referencias_dia: 8 }, ...extra });
 const analisis = { formato: 'foto', gancho: 'pregunta directa', escena: `Una bebida sobre una mesa ${MALO}`, composicion: 'Producto al centro, fondo liso de color', texto_en_imagen: 'Un titular corto arriba', tema: 'producto frío', por_que: 'Se entiende en un segundo.', idea: 'Mostrar el producto en su mejor momento.' };
 const idea = (id, orden, extra = {}) => ({ id, orden, estado: 'nueva', imagen_id: null, titulo: `Idea ${orden} ${orden === 1 ? MALO : ''}`, formato: 'foto', gancho: 'pregunta directa', tema: 'sabor piña', por_que: 'Tu foto de la lata con hielo tuvo 120 me gusta.', propuesta: 'Muestra la lata de cereza en la misma mesa.',
   fuente: { enlace: orden === 2 ? 'javascript:alert(1)' : `https://www.instagram.com/p/Propia${orden}/`, publicado: '2026-11-20T18:00:00Z', tipo: 'foto', me_gusta: 120, comentarios: 8 }, ...extra });
@@ -142,15 +142,43 @@ test('Ideas del día: de 3 a 5 tarjetas para deslizar; guardar, pasar y crear pi
   expect(pedidos.some((p) => /publicar/.test(String(p.a)))).toBeFalsy();
 });
 
-test('Ideas del día: si hoy no hay, se piden una sola vez; sin conexión de Instagram se explica', async ({ page }) => {
+test('Ideas del día (8c): si hoy no hay, no se generan solas; el botón dice el costo y se piden una sola vez', async ({ page }) => {
   const pedidos = []; await abrir(page, { pedidos, ideasLeer: [] });
+  await expect(page.locator('#mkIdear')).toHaveText(/Ideas del día · 2 créditos/);
+  await expect(page.locator('.mk-s', { hasText: 'Ideas del día' })).toContainText('Volver a verlas no se cobra');
+  expect(pedidos.filter((p) => p.a === 'ideas' && !p.b.solo_leer).length).toBe(0);                                // abrir la pantalla no cobra
+  await page.locator('#mkIdear').click();
   await expect(page.locator('.mk-idea')).toHaveCount(4);
+  await expect(page.locator('#mkIdear')).toHaveCount(0);
   expect(pedidos.filter((p) => p.a === 'ideas' && !p.b.solo_leer).length).toBe(1);
-  const p2 = []; const otra = await page.context().newPage();
-  await abrir(otra, { pedidos: p2, responder: (b) => (b.accion === 'ideas' ? { json: { activo: true, dia: '2026-11-29', ideas: [], motivo: 'sin_conexion' } } : null) });
+});
+test('Ideas del día (8c): sin cupo, el 402 muestra el límite y no salen ideas; con 1 crédito dice «1 crédito»; en inglés, «credits»', async ({ page }) => {
+  const pedidos = []; await abrir(page, { pedidos, ideasLeer: [], responder: (b) => (b.accion === 'ideas' && !b.solo_leer ? { status: 402, json: { error: 'Tu plan llegó a los créditos de este mes.', limite: true } } : null) });
+  await page.locator('#mkIdear').click();
+  await expect(page.locator('#mkIdeasErr')).toHaveText('Tu plan llegó a los créditos de este mes.');
+  await expect(page.locator('#mkIdeasErr')).toHaveAttribute('role', 'alert');
+  await expect(page.locator('.mk-idea')).toHaveCount(0);
+  await expect(page.locator('#mkIdear')).toBeVisible();                                                          // se puede volver a intentar (p. ej. después de comprar créditos)
+  const uno = await page.context().newPage(); await abrir(uno, { ideasLeer: [], est: { tarifa: { investigacion: 10, imagen_ia: 3, pieza: 3, ideas: 1 } } });
+  await expect(uno.locator('#mkIdear')).toHaveText(/Ideas del día · 1 crédito$/);
+  const en = await page.context().newPage();
+  await abrir(en, { idioma: 'en', ideasLeer: [], responder: (b) => (b.accion === 'ideas' && !b.solo_leer ? { status: 402, json: { error: 'Tu plan llegó a los créditos de este mes.', limite: true } } : null) });
+  await expect(en.locator('#mkIdear')).toHaveText(/Ideas of the day · 2 credits/);
+  await en.locator('#mkIdear').click();
+  await expect(en.locator('#mkIdeasErr')).toHaveText("Your plan has reached this month's credits.");
+  const texto = await en.locator('#cont').innerText();
+  for (const es of ['Ideas del', 'créditos', 'Tu plan', 'cobra']) expect(texto, `quedó «${es}» en la versión en inglés`).not.toContain(es);
+});
+test('Ideas del día: sin conexión de Instagram se explica y no se insiste', async ({ page }) => {
+  const p2 = []; const otra = page;
+  await abrir(otra, { pedidos: p2, responder: (b) => (b.accion === 'ideas' ? { json: b.solo_leer ? { activo: true, dia: '2026-11-29', ideas: [] } : { activo: true, dia: '2026-11-29', ideas: [], motivo: 'sin_conexion' } } : null) });
   await expect(otra.locator('#mkIdeasT')).toBeVisible();
+  await expect(otra.locator('#mkIdear')).toBeVisible();
+  await otra.locator('#mkIdear').click();
   await expect(otra.locator('.mk-s', { hasText: 'Ideas del día' }).locator('.vacio')).toContainText('Conecta tu Instagram');
-  expect(p2.filter((p) => p.a === 'ideas' && !p.b.solo_leer).length).toBe(0);                                // con un motivo no se insiste
+  await expect(otra.locator('#mkIdear')).toHaveCount(0);
+  await otra.locator('[data-dias="14"]').click(); await expect(otra.locator('.mk-s', { hasText: 'Ideas del día' }).locator('.vacio')).toContainText('Conecta tu Instagram');
+  expect(p2.filter((p) => p.a === 'ideas' && !p.b.solo_leer).length).toBe(1);                                // con un motivo no se insiste
 });
 
 test('8b en inglés: sin textos en español', async ({ page }) => {
