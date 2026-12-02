@@ -582,6 +582,7 @@ async function vConexiones() {
   let cx, lectura = null, ventana = null; try { const r = await api("conexiones"); cx = r.conexiones; lectura = r.lectura_web || null; ventana = r.ventana_segura || null; D.conexiones = cx; } catch (x) { s.innerHTML = `<div class="tarjeta aviso mal">${esc(x.message)}</div>`; return; }
   const boton = (c) => !puedeCambiar() || !c.accion ? "" : c.canal === "web" ? `<button class="btn chico" data-con="web">${c.estado === "conectado" ? "Ver el código" : "Poner el chat en mi web"}</button>`
     : c.canal === "drive" ? (c.modo === "no_disponible" ? "" : c.estado === "conectado" ? `<button class="btn chico pri" data-con="drive-elegir">Elegir fotos, videos o una carpeta</button> ${/carpeta «/.test(c.detalle || "") ? `<button class="btn chico" data-con="drive-sinc">Traer lo nuevo de la carpeta</button> ` : ""}<button class="btn chico" data-con="drive-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="drive">Conectar</button>`)
+    : c.canal === "facebook" ? (c.accion === "quitar" ? `<button class="btn chico" data-con="facebook-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="facebook">Conectar con Facebook</button>`)
     : `<button class="btn chico pri" data-con="${esc(c.canal)}">${c.estado === "pendiente" ? "Ver cómo va" : "Conectar"}</button>`;
   s.innerHTML = `<div class="tarjeta"><h2>Tus canales</h2><p class="ayuda">Aquí conectas por dónde responde tu asistente y de dónde salen tus fotos. No necesitas saber de Meta.</p>
     ${cx.map((c) => `<div class="canal" data-canal="${esc(c.canal)}"><div class="ic">${ICONO[c.canal] || "🔌"}</div><div class="tx"><b>${esc(c.nombre)}</b><span class="pastilla ${esc(c.estado)}">${ESTADO[c.estado] || esc(c.estado)}</span>
@@ -728,6 +729,13 @@ async function conectar(que, b) {
     $("#webCopiar").onclick = async () => { try { await navigator.clipboard.writeText(codigo); $("#webCopiar").textContent = "Copiado ✓"; } catch (e) { /* se copia a mano */ } };
     return;
   }
+  // 2-dic-2026: «Conectar con Facebook» (Facebook Login for Business). Meta muestra los permisos y la persona elige su página.
+  if (que === "facebook") { const fin = ocupado(b, "Abriendo Facebook…"); try { const r = await api("facebook_iniciar"); location.href = r.url; } catch (x) { fin(); err(x); } return; }
+  if (que === "facebook-quitar") {
+    dialogo(`<h2>Desconectar tu página de Facebook</h2><p>Dejamos de leer tu mercado con tu página y borramos el acceso guardado. Lo que ya se analizó se queda en tu panel.</p><div class="acciones"><button class="btn peligro" id="fbSi" type="button">Desconectar</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>`);
+    $("#fbSi").onclick = async () => { try { const r = await api("facebook_desconectar"); cerrar(); await vConexiones(); $("#conDetalle").innerHTML = `<div class="aviso ok">Desconectada. ${esc(r.nota || "")}</div>`; } catch (x) { cerrar(); err(x); } };
+    return;
+  }
   if (que === "drive") { const fin = ocupado(b, "Abriendo Google…"); try { const r = await api("drive_iniciar"); location.href = r.url; } catch (x) { fin(); err(x); } return; }
   if (que === "drive-elegir") return elegirEnDrive(b);
   if (que === "drive-sinc") { const det = $("#conDetalle"), fin = ocupado(b, "Revisando tu carpeta…"); try { const r = await api("drive_sincronizar"); det.innerHTML = `<div class="aviso ${r.aviso ? "info" : "ok"}">${esc(r.aviso || `Listo: ${r.fotos} foto${r.fotos === 1 ? "" : "s"} y ${r.videos} video${r.videos === 1 ? "" : "s"} nuevos.${r.repetidos ? ` ${r.repetidos} ya estaban.` : ""}`)}</div>`; } catch (x) { det.innerHTML = `<div class="aviso mal">${esc(x.message)}</div>`; } finally { fin(); } return; }
@@ -772,6 +780,7 @@ async function despuesDeVolver() {
   if (!code) return;
   try {
     if (state.startsWith("ig.")) await api("instagram_conectar", { codigo: code, estado: state });
+    else if (state.startsWith("fb.")) { const r = await api("facebook_conectar", { codigo: code, estado: state }); setTimeout(() => dialogo(`<h2>Página conectada</h2><p>${esc(r.pagina || "")}${r.instagram ? ` · @${esc(r.instagram)}` : ""}</p><p class="ayuda">${r.sin_instagram ? "Esta página no tiene una cuenta de Instagram de empresa enlazada. Enlázala en Meta y vuelve a conectar." : "Ya puedes investigar tu mercado en tu panel."}</p><div class="acciones"><button class="btn pri" data-cerrar>Seguir</button></div>`), 50); }
     else if (state.startsWith("gd.")) { await api("drive_conectar", { codigo: code, estado: state }); setTimeout(() => elegirEnDrive(null), 400); }
     D = await api("inicio");
   } catch (x) { setTimeout(() => dialogo(`<h2>No se completó la conexión</h2><p>${esc(x.message)}</p><div class="acciones"><button class="btn" data-cerrar>Cerrar</button></div>`), 50); }
