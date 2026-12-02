@@ -68,7 +68,7 @@
       "Abrirla aquí": "Open it here", "La app": "The app", "Tu alta": "Your setup",
       "Todavía no disponible": "Not available yet", "Termina de configurar tu cuenta para abrir esta parte.": "Finish setting up your account to open this section.", "Tu panel": "Your dashboard",
       // Conexiones
-      "Conectado": "Connected", "En camino": "In progress", "Revisar": "Needs attention", "Sin conectar": "Not connected", "Pronto": "Coming soon",
+      "Conectado": "Connected", "En camino": "In progress", "Paddle (a tu correo)": "Paddle (sent to your email)", "Revisar": "Needs attention", "Sin conectar": "Not connected", "Pronto": "Coming soon",
       "Revisando tus canales…": "Checking your channels…", "Ver el código": "See the code", "Poner el chat en mi web": "Add the chat to my website", "Elegir fotos y videos": "Choose photos and videos",
       "Desconectar": "Disconnect", "Conectar": "Connect", "Ver cómo va": "See progress", "Tus canales": "Your channels",
       "Aquí conectas por dónde responde tu asistente y de dónde salen tus fotos. No necesitas saber de Meta.": "This is where you connect the channels your assistant replies on and where your photos come from. You do not need to know anything about Meta.",
