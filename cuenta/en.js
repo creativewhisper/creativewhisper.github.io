@@ -78,6 +78,15 @@
       "Tus fotos y videos se quedan en tu Drive: eliges cuáles usamos.": "Your photos and videos stay in your Drive: you choose which ones we use.",
       "El equipo lo está conectando contigo.": "The team is connecting it with you.", "Falta terminar la conexión.": "The connection still needs finishing.",
       "Se conecta junto con Instagram cuando el equipo lo hace por ti.": "It is connected together with Instagram when the team does it for you.",
+      // 2-dic-2026 · Conectar con Facebook
+      "Conectar con Facebook": "Connect with Facebook", "Abriendo Facebook…": "Opening Facebook…", "Página conectada": "Page connected",
+      "Conecta tu página y su Instagram para investigar tu mercado. Meta te muestra los permisos y tú eliges la página.": "Connect your Page and its Instagram account to research your market. Meta shows you the permissions and you choose the Page.",
+      "Desconectar tu página de Facebook": "Disconnect your Facebook Page",
+      "Dejamos de leer tu mercado con tu página y borramos el acceso guardado. Lo que ya se analizó se queda en tu panel.": "We stop reading your market with your Page and delete the saved access. What was already analysed stays in your dashboard.",
+      "Desconectada. Para retirar también el permiso en Facebook: Configuración → Integraciones comerciales → Digital Whisper → Eliminar.": "Disconnected. To also remove the permission in Facebook: Settings → Business integrations → Digital Whisper → Remove.",
+      "Esta página no tiene una cuenta de Instagram de empresa enlazada. Enlázala en Meta y vuelve a conectar.": "This Page has no Instagram business account linked. Link one in Meta and connect again.",
+      "Ya puedes investigar tu mercado en tu panel.": "You can now research your market in your dashboard.",
+      "enlazar una cuenta de Instagram de empresa a esta página": "link an Instagram business account to this Page",
       "Todavía no está encendido: mientras tanto sube tus fotos en Archivos.": "Not switched on yet: meanwhile, upload your photos in Files.",
       "que el equipo termine de conectar tu número": "the team still has to finish connecting your number", "que el equipo termine de conectar tu Instagram": "the team still has to finish connecting your Instagram",
       "entrar con Facebook y elegir el número": "sign in with Facebook and choose the number", "terminar de dar el permiso": "finish granting permission", "volver a intentar la conexión": "try the connection again",
@@ -162,6 +171,7 @@
       "Cuenta no encontrada": "Account not found", "No disponible": "Not available", "No autorizado": "Not authorized",
     },
     patrones: [
+      [/^(.+) · para investigar tu mercado$/, "$1 · for market research"],
       [/^Publicada: versión (\d+)\.$/, "Published: version $1."], [/^Leer el borrador \(versión (\d+)\)$/, "Read the draft (version $1)"], [/^Para aprobarla falta: (.+)\.$/, "To approve it you still need: $1."],
       [/^Borrador para revisión de abogado\. (.*)$/, "Draft for legal review. $1"], [/^Ya está en (.+)\. Tu asistente manda ese enlace en su primera respuesta\.$/, "It is now at $1. Your assistant sends that link in its first reply."],
       [/^Una IA conectada \(«(.+)»\) aprobó contenido por primera vez\. Puedes revisarlo o quitarle el permiso en Conexiones de IA\.$/, "A connected AI (“$1”) approved content for the first time. You can review it or remove its permission under AI connections."],
