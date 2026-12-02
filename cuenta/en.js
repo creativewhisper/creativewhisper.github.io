@@ -140,7 +140,7 @@
       "El archivo pesa más de 6 MB. Sube una foto más liviana o el PDF.": "The file is larger than 6 MB. Upload a lighter photo or the PDF.", "No se pudo leer el archivo.": "The file could not be read.",
       "Sube una foto (JPG, PNG o WebP) o un PDF del comprobante, de hasta 6 MB.": "Upload a photo (JPG, PNG or WebP) or a PDF of the receipt, up to 6 MB.",
       "Ese pago ya no está abierto. Elige tu plan otra vez.": "That payment is no longer open. Choose your plan again.", "Ese pago ya está aprobado: tu plan está activo.": "That payment is already approved: your plan is active.",
-      "No se pudo guardar el comprobante. Inténtalo otra vez.": "The receipt could not be saved. Please try again.", "Pago no encontrado": "Payment not found", "Pagar con tarjeta": "Pay by card", "Transferencia o Deuna": "Bank transfer or Deuna",
+      "No se pudo guardar el comprobante. Inténtalo otra vez.": "The receipt could not be saved. Please try again.", "Pago no encontrado": "Payment not found", "Pagar con tarjeta": "Pay by card", "Transferencia o Deuna": "Bank transfer or Deuna", "Transferencia bancaria": "Bank transfer",
       "Listo: cambiamos tu plan. Se cobra o se descuenta la diferencia en tu tarjeta.": "Done: we changed your plan. The difference is charged or credited to your card.",
       "Tu plan se activa en unos segundos. Paddle te manda la factura a tu correo.": "Your plan switches on in a few seconds. Paddle emails you the invoice.",
       "No se pudo abrir el pago con tarjeta. Revisa tu conexión.": "The card payment could not open. Check your connection.",
@@ -192,6 +192,7 @@
     patrones: [
       [/^(.+) · para investigar tu mercado$/, "$1 · for market research"],
       [/^\(US\$ ([\d.,]+) \+ IVA US\$ ([\d.,]+)\) por transferencia o Deuna a:$/, "(US$ $1 + VAT US$ $2) by bank transfer or Deuna to:"],
+      [/^\(US\$ ([\d.,]+) \+ IVA US\$ ([\d.,]+)\) por transferencia bancaria a:$/, "(US$ $1 + VAT US$ $2) by bank transfer to:"],
       [/^Recibimos tu comprobante \((.+)\)\. Activamos tu plan apenas confirmemos el pago, normalmente el mismo día hábil\. Si te equivocaste de archivo, sube otro\.$/, "We received your receipt ($1). We will switch on your plan as soon as we confirm the payment, usually the same business day. If you uploaded the wrong file, upload another one."],
       [/^No pudimos confirmar tu pago de US\$ ([\d.,]+)(: .+|\.) Si ya pagaste, escríbenos; si no, elige tu plan otra vez\.$/, "We could not confirm your payment of US$ $1$2 If you already paid, write to us; if not, choose your plan again."],
       [/^Publicada: versión (\d+)\.$/, "Published: version $1."], [/^Leer el borrador \(versión (\d+)\)$/, "Read the draft (version $1)"], [/^Para aprobarla falta: (.+)\.$/, "To approve it you still need: $1."],
