@@ -125,7 +125,7 @@
       "En qué se fue": "Where it went", "Qué": "What", "Cuántas": "How many", "Créditos": "Credits", "Por canal": "By channel", "Todavía sin respuestas este mes.": "No replies yet this month.", "Tus archivos": "Your files",
       "Elige tu plan": "Choose your plan", "Planes": "Plans",
       "Por ahora este es el plan disponible. Si necesitas más capacidad, cuéntale al equipo y te arman uno a tu medida:": "For now this is the plan available. If you need more capacity, tell the team and they will put one together for you:", "escribir al equipo": "message the team",
-      "Puedes cambiar cuando quieras. El cambio es inmediato.": "You can switch whenever you like. The change is immediate.", "Elige el que te sirva: el equipo te escribe hoy para activarlo.": "Choose the one that suits you: the team will message you today to switch it on.",
+      "Puedes cambiar cuando quieras. El cambio es inmediato.": "You can switch whenever you like. The change is immediate.", "Elige el que te sirva: el equipo te escribe hoy para activarlo.": "Choose the one that suits you: the team will message you today to switch it on.", "Elige tu plan y págalo aquí mismo.": "Choose your plan and pay for it right here.",
       "Sin costo y sin tarjeta": "Free, no card required", "Consulta con el equipo": "Ask the team", "Respuestas, canales y espacio a tu medida": "Replies, channels and storage sized for you", "Varias sedes y marcas en una cuenta": "Several locations and brands in one account",
       "Acompañamiento del equipo de Creative Whisper": "Hands-on support from the Creative Whisper team", "Hablemos": "Let’s talk", "Pedido: el equipo te escribe hoy": "Requested: the team will message you today",
       // Pago por transferencia o Deuna (2-dic-2026)
