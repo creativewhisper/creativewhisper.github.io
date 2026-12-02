@@ -834,7 +834,7 @@ function botonesPlan(x, r) {
   const una = (txt, metodo, pri = true) => `<button class="btn chico ${pri ? "pri" : ""}" data-plan="${esc(x.clave)}" ${metodo ? `data-metodo="${metodo}"` : ""} type="button">${txt}</button>`;
   if (x.gratis) return una("Bajar a gratis", "", false);
   const tarjeta = r.paddle || r.pagos_modo === "vivo", transf = !!r.transferencia?.activa;
-  if (tarjeta && transf) return `<div class="acciones" style="margin:0">${una("Pagar con tarjeta", r.paddle ? "paddle" : "payphone")}${una("Transferencia o Deuna", "transferencia", false)}</div>`;
+  if (tarjeta && transf) return `<div class="acciones" style="margin:0">${una("Pagar con tarjeta", r.paddle ? "paddle" : "payphone")}${una(r.transferencia.deuna ? "Transferencia o Deuna" : "Transferencia bancaria", "transferencia", false)}</div>`;
   return una("Mejorar a este plan", r.paddle && !transf ? "paddle" : "");
 }
 let paddleListo = null;
@@ -851,7 +851,7 @@ function pagoTransferencia(t) {
   if (!t.pendiente) return t.rechazado ? `<div class="tarjeta c12"><div class="aviso mal">No pudimos confirmar tu pago de US$ ${dinero(t.rechazado.total)}${t.rechazado.motivo ? `: ${esc(t.rechazado.motivo)}` : "."} Si ya pagaste, escríbenos; si no, elige tu plan otra vez.</div></div>` : "";
   const g = t.pendiente;
   return `<div class="tarjeta c12" id="pagoTr"><h2>Completa tu pago</h2>
-    <p>Plan <b data-nt>${esc(g.plan)}</b>: paga <b>US$ ${dinero(g.total)}</b> (US$ ${dinero(g.subtotal)} + IVA US$ ${dinero(g.iva)}) por transferencia o Deuna a:</p>
+    <p>Plan <b data-nt>${esc(g.plan)}</b>: paga <b>US$ ${dinero(g.total)}</b> (US$ ${dinero(g.subtotal)} + IVA US$ ${dinero(g.iva)}) ${/deuna/i.test(g.datos || "") ? "por transferencia o Deuna" : "por transferencia bancaria"} a:</p>
     ${g.datos ? `<div class="datos-pago" data-nt style="white-space:pre-wrap;font-family:inherit;background:rgba(128,128,128,.08);border-radius:12px;padding:12px 14px;margin:8px 0">${esc(g.datos)}</div>` : `<div class="aviso mal">El pago por transferencia no está disponible ahora. Escríbenos y te ayudamos.</div>`}
     <p class="ayuda">En el concepto o la descripción escribe la referencia <b data-nt>${esc(g.referencia)}</b>. Si tu empresa retiene impuestos, paga el total menos la retención y súbenos también el comprobante de retención.</p>
     ${g.comprobante ? `<div class="aviso ok">Recibimos tu comprobante${g.subido ? ` (${esc(fecha(g.subido))})` : ""}. Activamos tu plan apenas confirmemos el pago, normalmente el mismo día hábil. Si te equivocaste de archivo, sube otro.</div>` : ""}
