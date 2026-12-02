@@ -51,7 +51,8 @@ test.describe('computadora de 1920 px', () => {
     await sesion(page);
     await page.goto('/panel/#/inicio');
     await expect(page.locator('.cont').first()).toBeVisible();
-    expect((await page.locator('.cont').first().boundingBox()).width).toBeGreaterThan(1300);
+    // El panel vuelve a pintar .cont cuando llegan los datos: se mide hasta que quede, no en un instante en que puede no existir.
+    await expect.poll(async () => (await page.locator('.cont').first().boundingBox())?.width ?? 0).toBeGreaterThan(1300);
     expect(await desborde(page)).toBeLessThanOrEqual(1);
   });
 });
