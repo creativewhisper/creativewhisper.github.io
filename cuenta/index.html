@@ -263,6 +263,7 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } } };
 const num = (n) => Number(n ?? 0).toLocaleString(CWIdioma.loc(), { maximumFractionDigits: 1 });
+const dinero = (n) => Number(n ?? 0).toLocaleString(CWIdioma.loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });   // US$ siempre con 2 decimales
 const fecha = (f) => { try { return new Date(String(f).length === 10 ? f + "T12:00:00" : f).toLocaleDateString(CWIdioma.loc(), { day: "numeric", month: "long", timeZone: "America/Guayaquil" }); } catch (e) { return String(f); } };
 // Idioma: el botón de la cabecera cambia entre español e inglés sin salir de la página; la vista abierta se vuelve a pintar.
 CWIdioma.boton($("#idioma"));
@@ -416,7 +417,7 @@ function llamados(d) {
   const p = d.plan, out = [];
   if (!p) return out;
   const cta = D.usuario.rol === "lector" ? "" : `<button class="btn chico pri" type="button" data-planes>${p.prueba_vencida ? "Elegir un plan" : "Mejorar plan"}</button>`;
-  const pedido = p.plan_pedido ? `<span>Ya pediste un plan: el equipo te escribe hoy.</span>` : "";
+  const pedido = !p.plan_pedido ? "" : p.pago_transferencia ? `<span>Ya pediste un plan: termina el pago en «Plan y consumo».</span>` : `<span>Ya pediste un plan: el equipo te escribe hoy.</span>`;
   if (enPrueba(p)) {
     if (p.prueba_vencida) out.push(`<div class="c12 llamado tope" data-llamado="prueba-fin"><div class="tx"><b>Tu prueba terminó — elige un plan</b><span>Tu asistente dejó de responder y sigue escuchando. No se borró nada: todo lo tuyo está aquí.</span>${pedido}</div>${cta}</div>`);
     else out.push(`<div class="c12 llamado prueba" data-llamado="prueba"><div class="dias-n">${Number(p.prueba_dias)}<small>${Number(p.prueba_dias) === 1 ? "día" : "días"}</small></div><div class="tx"><b>${Number(p.prueba_dias) === 1 ? "Te queda 1 día de prueba" : `Te quedan ${Number(p.prueba_dias)} días de prueba`}</b><span>Termina el ${esc(fecha(p.prueba_hasta))}. Elige un plan antes para que tu asistente no deje de responder.</span>${pedido}</div>${cta}</div>`);
@@ -770,6 +771,7 @@ async function despuesDeVolver() {
   const code = q.get("code"), state = q.get("state") || "", pago = q.get("pago");
   if (!code && !pago && !q.get("error")) return;
   history.replaceState(null, "", location.pathname);
+  if (pago === "paddle") { ss.set("cw-cuenta-vista", "plan"); setTimeout(() => dialogo(`<h2>¡Pago recibido!</h2><p>Tu plan se activa en unos segundos. Paddle te manda la factura a tu correo.</p><div class="acciones"><button class="btn pri" data-cerrar>Seguir</button></div>`), 50); return; }
   if (pago) {
     try { const r = await api("pago_confirmar", { ref: pago, id: q.get("id") || "", ctoken: q.get("ctoken") || undefined }); ss.set("cw-cuenta-vista", "plan"); D = await api("inicio");
       setTimeout(() => dialogo(r.estado === "aprobado" ? `<h2>¡Pago recibido!</h2><p>Tu plan ya está activo. La factura llega a tu correo.</p><div class="acciones"><button class="btn pri" data-cerrar>Seguir</button></div>` : `<h2>El pago no se completó</h2><p>${esc(r.error || "No se cobró nada. Puedes intentarlo otra vez.")}</p><div class="acciones"><button class="btn" data-cerrar>Cerrar</button></div>`), 50);
@@ -827,6 +829,40 @@ const NOMBRE_TIPO = { respuesta: "Respuestas escritas", respuesta_voz: "Respuest
 const NOMBRE_CANAL = { whatsapp: "WhatsApp", web: "Chat de tu web", instagram: "Instagram", facebook: "Facebook", messenger: "Messenger", encuesta: "Encuestas" };
 const LIMITE = (l) => [l.creditos_mes != null ? `${num(l.creditos_mes)} créditos al mes` : "Créditos sin tope", l.canales != null ? `${l.canales} canal${l.canales === 1 ? "" : "es"}` : "Todos los canales", l.almacenamiento_mb != null ? `${mb(l.almacenamiento_mb * 1048576)} para tus archivos` : "Espacio sin tope",
   l.usuarios != null ? `${l.usuarios} persona${l.usuarios === 1 ? "" : "s"} con acceso` : null, l.tanda === false ? null : "Contenido semanal automático", l.publicar === false ? null : "Publicación en tus redes", l.voz === false ? null : "Asistente por voz"].filter(Boolean);
+// 2-dic-2026 · Cómo pagar un plan: tarjeta con Paddle, transferencia o Deuna, o la tarjeta local (PayPhone) si está encendida.
+function botonesPlan(x, r) {
+  const una = (txt, metodo, pri = true) => `<button class="btn chico ${pri ? "pri" : ""}" data-plan="${esc(x.clave)}" ${metodo ? `data-metodo="${metodo}"` : ""} type="button">${txt}</button>`;
+  if (x.gratis) return una("Bajar a gratis", "", false);
+  const tarjeta = r.paddle || r.pagos_modo === "vivo", transf = !!r.transferencia?.activa;
+  if (tarjeta && transf) return `<div class="acciones" style="margin:0">${una("Pagar con tarjeta", r.paddle ? "paddle" : "payphone")}${una("Transferencia o Deuna", "transferencia", false)}</div>`;
+  return una("Mejorar a este plan", r.paddle && !transf ? "paddle" : "");
+}
+let paddleListo = null;
+function abrirPaddle(pd) {
+  if (!paddleListo) paddleListo = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.paddle.com/paddle/v2/paddle.js"; sc.onload = ok; sc.onerror = () => no(new Error("No se pudo abrir el pago con tarjeta. Revisa tu conexión.")); document.head.appendChild(sc); })
+    .then(() => { if (pd.entorno === "sandbox") window.Paddle.Environment.set("sandbox");
+      window.Paddle.Initialize({ token: pd.token, eventCallback: (ev) => { if (ev?.name === "checkout.completed") setTimeout(() => { try { window.Paddle.Checkout.close(); } catch (e) { /* ya cerró */ } vPlan(); dialogo(`<h2>¡Pago recibido!</h2><p>Tu plan se activa en unos segundos. Paddle te manda la factura a tu correo.</p><div class="acciones"><button class="btn pri" data-cerrar>Seguir</button></div>`); setTimeout(vPlan, 6000); }, 2500); } }); });
+  return paddleListo.then(() => window.Paddle.Checkout.open({ items: [{ priceId: pd.precio, quantity: 1 }], ...(pd.correo ? { customer: { email: pd.correo } } : {}), customData: pd.custom,
+    settings: { displayMode: "overlay", locale: CWIdioma.idioma === "en" ? "en" : "es", successUrl: pd.exito } }));
+}
+// 2-dic-2026 · Pago por transferencia o Deuna: los datos que escribió el equipo, el total con IVA, la referencia y el comprobante.
+function pagoTransferencia(t) {
+  if (!t) return "";
+  if (!t.pendiente) return t.rechazado ? `<div class="tarjeta c12"><div class="aviso mal">No pudimos confirmar tu pago de US$ ${dinero(t.rechazado.total)}${t.rechazado.motivo ? `: ${esc(t.rechazado.motivo)}` : "."} Si ya pagaste, escríbenos; si no, elige tu plan otra vez.</div></div>` : "";
+  const g = t.pendiente;
+  return `<div class="tarjeta c12" id="pagoTr"><h2>Completa tu pago</h2>
+    <p>Plan <b data-nt>${esc(g.plan)}</b>: paga <b>US$ ${dinero(g.total)}</b> (US$ ${dinero(g.subtotal)} + IVA US$ ${dinero(g.iva)}) por transferencia o Deuna a:</p>
+    ${g.datos ? `<div class="datos-pago" data-nt style="white-space:pre-wrap;font-family:inherit;background:rgba(128,128,128,.08);border-radius:12px;padding:12px 14px;margin:8px 0">${esc(g.datos)}</div>` : `<div class="aviso mal">El pago por transferencia no está disponible ahora. Escríbenos y te ayudamos.</div>`}
+    <p class="ayuda">En el concepto o la descripción escribe la referencia <b data-nt>${esc(g.referencia)}</b>. Si tu empresa retiene impuestos, paga el total menos la retención y súbenos también el comprobante de retención.</p>
+    ${g.comprobante ? `<div class="aviso ok">Recibimos tu comprobante${g.subido ? ` (${esc(fecha(g.subido))})` : ""}. Activamos tu plan apenas confirmemos el pago, normalmente el mismo día hábil. Si te equivocaste de archivo, sube otro.</div>` : ""}
+    <label for="trArchivo">${g.comprobante ? "Cambiar el comprobante" : "Foto o PDF del comprobante"}</label><input id="trArchivo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+    <div class="aviso" id="trAviso" hidden></div><div class="acciones"><button class="btn pri" id="trSubir" type="button" data-ref="${esc(g.ref)}">Subir comprobante</button></div></div>`;
+}
+// Una foto del celular puede pesar 8 MB: se achica en el navegador (lado mayor de 2000 px, JPG) antes de subirla.
+function achicarFoto(datos, lado) {
+  return new Promise((ok) => { const i = new Image(); i.onload = () => { const k = Math.min(1, lado / Math.max(i.width, i.height)), c = document.createElement("canvas");
+    c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.85)); }; i.onerror = () => ok(datos); i.src = datos; });
+}
 async function vPlan() {
   const s = $('section[data-v="plan"]');
   s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Calculando tu consumo…</div>`;
@@ -834,7 +870,7 @@ async function vPlan() {
   const c = r.consumo || {}, p = r.plan, a = r.almacenamiento || {}, dias = c.por_dia || [], max = Math.max(1, ...dias.map((d) => Number(d.creditos))), hoy = dias.length - 1;
   const peso = Object.fromEntries((r.tarifa || []).map((t) => [t.tipo, Number(t.creditos)]));
   const porCanal = Object.entries(c.por_canal || {}).sort((x, y) => y[1] - x[1]);
-  const estado = !p ? "" : p.estado === "gracia" ? `<div class="aviso mal">No pudimos cobrar tu plan. Tienes hasta el ${esc(fecha(p.gracia_hasta))}; después pasa al plan gratis (no se borra nada).</div>` : p.cancelar_al_final ? `<div class="aviso info">Tu plan termina el ${esc(fecha(p.periodo_hasta))} y pasas al plan gratis. <a href="#" id="seguir">Quiero seguir con mi plan</a></div>` : p.plan_pedido ? `<div class="aviso ok">Pediste mejorar tu plan: el equipo te escribe hoy para activarlo.</div>` : "";
+  const estado = !p ? "" : p.estado === "gracia" ? `<div class="aviso mal">No pudimos cobrar tu plan. Tienes hasta el ${esc(fecha(p.gracia_hasta))}; después pasa al plan gratis (no se borra nada).</div>` : p.cancelar_al_final ? `<div class="aviso info">Tu plan termina el ${esc(fecha(p.periodo_hasta))} y pasas al plan gratis. <a href="#" id="seguir">Quiero seguir con mi plan</a></div>` : p.plan_pedido ? (r.transferencia?.pendiente ? "" : `<div class="aviso ok">Pediste mejorar tu plan: el equipo te escribe hoy para activarlo.</div>`) : "";
   s.innerHTML = `<div class="rejilla">
     ${llamados({ ...D, plan: p, consumo: c, almacenamiento: a }).join("")}
     <div class="tarjeta c8"><p class="et">${p ? "Tu plan" : "Plan a medida"}</p><h1 style="margin:4px 0 10px"${enPrueba(p) || !(p?.nombre || r.plan_etiqueta) ? "" : " data-nt"}>${esc(enPrueba(p) ? "Prueba gratuita" : p?.nombre || r.plan_etiqueta || "A medida")}</h1>${estado}
@@ -846,19 +882,37 @@ async function vPlan() {
       <h3>Por canal</h3><table class="t">${porCanal.map(([k, v]) => `<tr><td>${esc(NOMBRE_CANAL[k] || k)}</td><td class="n">${num(v)}</td></tr>`).join("") || `<tr><td class="ayuda">Todavía sin respuestas este mes.</td></tr>`}</table>
       <h3>Tus archivos</h3>${a.limite_bytes == null ? `<p class="ayuda">${mb(a.bytes || 0)} usados, sin tope.</p>` : `<div class="barra ${esc(a.nivel)}"><i style="width:${Math.min(100, a.pct || 0)}%"></i></div><p class="ayuda">${mb(a.bytes || 0)} de ${mb(a.limite_bytes)}</p>`}
       <p class="ayuda" style="margin-top:10px">1 crédito = 1 respuesta escrita de tu asistente. Una respuesta por voz gasta ${num(peso.respuesta_voz ?? 3)}, una pieza de contenido ${num(peso.pieza ?? 3)}, una historia ${num(peso.historia ?? 1)}, un reel con voz ${num(peso.reel_voz ?? 25)} y una tanda de ideas ${num(peso.ideas ?? 5)}. Escuchar y clasificar lo que te escriben no gasta.</p></div>
+    ${pagoTransferencia(r.transferencia)}
     ${p ? `<div class="tarjeta c12" id="planes"><h2>${enPrueba(p) ? "Elige tu plan" : "Planes"}</h2><p class="ayuda">${(r.planes || []).length < (enPrueba(p) ? 1 : 2) ? `Por ahora este es el plan disponible. Si necesitas más capacidad, cuéntale al equipo y te arman uno a tu medida: <a href="https://wa.me/593969235680" target="_blank" rel="noopener">escribir al equipo</a>.` : r.pagos_modo === "vivo" ? "Puedes cambiar cuando quieras. El cambio es inmediato." : "Elige el que te sirva: el equipo te escribe hoy para activarlo."}</p><div class="planes">${(r.planes || []).map((x) => `<div class="plan ${x.clave === p.plan ? "actual" : ""}" data-plan-tarjeta="${esc(x.clave)}"><b class="nombre" data-nt>${esc(x.nombre)}</b>
         <div class="precio">${x.gratis ? "Sin costo y sin tarjeta" : x.precio_mes_usd != null ? `US$ ${num(x.precio_mes_usd)} al mes + IVA` : "Consulta con el equipo"}</div><ul>${(x.contratable === false ? ["Respuestas, canales y espacio a tu medida", "Varias sedes y marcas en una cuenta", "Acompañamiento del equipo de Creative Whisper"] : LIMITE(x.limites || {})).map((t) => `<li>✓ ${esc(t)}</li>`).join("")}</ul>
-        ${x.clave === p.plan ? `<span class="pastilla conectado" style="margin:0">Tu plan</span>` : D.usuario.rol === "lector" ? "" : x.contratable === false ? `<a class="btn chico" href="https://wa.me/593969235680?text=${encodeURIComponent((CWIdioma.idioma === "en" ? "Hi, I would like to know more about the Empresas plan for " : "Hola, quiero conocer el plan Empresas para ") + (D.cuenta?.nombre || (CWIdioma.idioma === "en" ? "my business" : "mi negocio")))}" target="_blank" rel="noopener">Hablemos</a>` : p.plan_pedido === x.clave ? `<span class="pastilla pendiente" style="margin:0">Pedido: el equipo te escribe hoy</span>` : `<button class="btn chico ${x.gratis ? "" : "pri"}" data-plan="${esc(x.clave)}" type="button">${x.gratis ? "Bajar a gratis" : "Mejorar a este plan"}</button>`}</div>`).join("")}</div><div id="planAviso"></div></div>` : ""}
-    <div class="tarjeta c6"><h2>Pagos y facturas</h2>${(r.pagos || []).length ? `<table class="t"><tr><th>Fecha</th><th>Periodo</th><th class="n">Total</th><th>Factura</th></tr>${r.pagos.map((g) => `<tr><td>${esc(fecha(g.confirmado || g.creado))}</td><td>${esc(fecha(g.periodo_desde))} – ${esc(fecha(g.periodo_hasta))}</td><td class="n">${g.estado === "aprobado" ? "US$ " + num(g.total_usd) : "No aprobado"}</td><td>${g.factura?.url ? `<a href="${esc(g.factura.url)}" target="_blank" rel="noopener">${esc(g.factura.numero || "Ver")}</a>` : esc(g.factura?.numero || (g.estado === "aprobado" ? "En camino" : "—"))}</td></tr>`).join("")}</table>` : `<p class="ayuda">Todavía no hay pagos.</p>`}</div>
+        ${x.clave === p.plan ? `<span class="pastilla conectado" style="margin:0">Tu plan</span>` : D.usuario.rol === "lector" ? "" : x.contratable === false ? `<a class="btn chico" href="https://wa.me/593969235680?text=${encodeURIComponent((CWIdioma.idioma === "en" ? "Hi, I would like to know more about the Empresas plan for " : "Hola, quiero conocer el plan Empresas para ") + (D.cuenta?.nombre || (CWIdioma.idioma === "en" ? "my business" : "mi negocio")))}" target="_blank" rel="noopener">Hablemos</a>` : p.plan_pedido === x.clave && !(r.transferencia?.pendiente && p.estado !== "gracia" && x.clave === p.plan) ? `<span class="pastilla pendiente" style="margin:0">${r.transferencia?.pendiente ? "Pedido: falta tu pago" : "Pedido: el equipo te escribe hoy"}</span>` : botonesPlan(x, r)}</div>`).join("")}</div><div id="planAviso"></div></div>` : ""}
+    <div class="tarjeta c6"><h2>Pagos y facturas</h2>${(r.pagos || []).length ? `<table class="t"><tr><th>Fecha</th><th>Periodo</th><th class="n">Total</th><th>Factura</th></tr>${r.pagos.map((g) => `<tr><td>${esc(fecha(g.confirmado || g.creado))}</td><td>${esc(fecha(g.periodo_desde))} – ${esc(fecha(g.periodo_hasta))}</td><td class="n">${g.estado === "aprobado" ? "US$ " + dinero(g.total_usd) : "No aprobado"}</td><td>${g.factura?.url ? `<a href="${esc(g.factura.url)}" target="_blank" rel="noopener">${esc(g.factura.numero || "Ver")}</a>` : esc(g.factura?.numero || (g.estado === "aprobado" ? "En camino" : "—"))}</td></tr>`).join("")}</table>` : `<p class="ayuda">Todavía no hay pagos.</p>`}</div>
     ${p && D.usuario.rol === "dueno" && D.usuario.via === "sesion" ? `<div class="tarjeta c6"><h2>Datos para tu factura</h2><form id="fFac" autocomplete="off"><div class="fila"><div><label for="fRazon">Razón social</label><input id="fRazon" type="text" name="cw-razon" autocomplete="off" value="${esc(p.facturacion?.razon_social || "")}"></div><div><label for="fRuc">RUC o cédula</label><input id="fRuc" type="text" name="cw-ruc" inputmode="numeric" maxlength="13" autocomplete="off" value="${esc(p.facturacion?.ruc || "")}"></div></div>
       <label for="fCorreo2">Correo para la factura</label><input id="fCorreo2" type="email" name="cw-correo-factura" autocomplete="off" value="${esc(p.facturacion?.correo || D.usuario.correo || "")}"><label for="fDir">Dirección</label><input id="fDir" type="text" name="cw-dir-factura" autocomplete="off" value="${esc(p.facturacion?.direccion || "")}">
       <div class="aviso" id="facAviso" hidden></div><div class="acciones"><button class="btn" type="submit">Guardar</button></div></form></div>` : ""}
   </div>`;
   if (ss.get("cw-cuenta-planes")) { ss.set("cw-cuenta-planes", null); $("#planes")?.scrollIntoView({ block: "start" }); }
   if ($("#seguir")) $("#seguir").onclick = async (e) => { e.preventDefault(); try { await api("plan_seguir"); vPlan(); } catch (x) { /* queda como estaba */ } };
+  if ($("#trSubir")) $("#trSubir").onclick = async () => {
+    const f = $("#trArchivo").files?.[0], av = $("#trAviso"), b = $("#trSubir");
+    const mal = (t) => { av.className = "aviso mal"; av.textContent = t; av.hidden = false; };
+    if (!f) return mal("Elige la foto o el PDF del comprobante.");
+    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)) return mal("Sube una foto (JPG, PNG o WebP) o un PDF.");
+    const fin = ocupado(b, "Subiendo…");
+    try {
+      let datos = await new Promise((ok, no) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = () => no(new Error("No se pudo leer el archivo.")); l.readAsDataURL(f); });
+      if (f.type !== "application/pdf" && f.size > 2.5 * 1048576) datos = await achicarFoto(datos, 2000);
+      if (datos.length > 6 * 1048576 * 1.37) { fin(); return mal("El archivo pesa más de 6 MB. Sube una foto más liviana o el PDF."); }
+      await api("pago_comprobante", { ref: $("#trSubir").dataset.ref, datos, nombre: f.name });
+      fin(); await vPlan(); $("#pagoTr")?.scrollIntoView({ block: "start" });
+    } catch (x) { fin(); mal(x.message); }
+  };
   for (const b of $$("[data-plan]")) b.onclick = async () => {
     const fin = ocupado(b, "Un momento…"), av = $("#planAviso");
-    try { const x = await api("plan_pedir", { plan: b.dataset.plan }); if (x.url) { location.href = x.url; return; } fin();
+    try { const x = await api("plan_pedir", { plan: b.dataset.plan, ...(b.dataset.metodo ? { metodo: b.dataset.metodo } : {}) }); if (x.url) { location.href = x.url; return; } fin();
+      if (x.paddle) { await abrirPaddle(x.paddle); return; }
+      if (x.cambiado) { av.innerHTML = `<div class="aviso ok">Listo: cambiamos tu plan. Se cobra o se descuenta la diferencia en tu tarjeta.</div>`; setTimeout(vPlan, 4000); return; }
+      if (x.pedido && x.transferencia) { D = await api("inicio").catch(() => D); pintarMarco(); await vPlan(); $("#pagoTr")?.scrollIntoView({ block: "start" }); return; }
       if (x.pedido) { D = await api("inicio").catch(() => D); pintarMarco(); await vPlan(); $("#planAviso").innerHTML = `<div class="aviso ok" id="planPedido"><b>¡Recibido! El equipo te escribe hoy para activar tu plan.</b> Mientras tanto todo sigue funcionando.</div>`; $("#planAviso").scrollIntoView({ block: "center" }); return; }
       av.innerHTML = `<div class="aviso ok">${x.pedido ? "¡Recibido! El equipo te escribe hoy para activar tu plan." : x.cancelar_al_final ? `Listo: sigues con tu plan hasta el ${esc(fecha(x.hasta))} y después pasas al plan gratis. No se borra nada.` : "Ya tienes ese plan."}</div>`; }
     catch (x) { fin(); av.innerHTML = `<div class="aviso mal">${esc(x.message)}</div>`; }

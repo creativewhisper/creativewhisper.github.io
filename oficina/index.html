@@ -700,7 +700,7 @@ document.addEventListener("click", async (e) => {
 async function pintarProducto() {
   const el = $("#prodCuerpo"); if (!el) return;
   try {
-    const [p, c, so] = await Promise.all([cta({ accion: "planes" }), cta({ accion: "consumo_oficina" }), cta({ accion: "solicitudes" }).catch(() => null)]);
+    const [p, c, so, pr] = await Promise.all([cta({ accion: "planes" }), cta({ accion: "consumo_oficina" }), cta({ accion: "solicitudes" }).catch(() => null), cta({ accion: "pagos_por_revisar" }).catch(() => null)]);
     if (so?.prueba_dias) diasPruebaDefecto = Number(so.prueba_dias);
     const pendientes = (so?.solicitudes || []).filter((x) => x.estado === "pendiente"), decididas = (so?.solicitudes || []).filter((x) => x.estado !== "pendiente").slice(0, 8);
     const a = p.ajustes || {}, sw = (clave, on, si, no, txt) => `<label class="chk"><input type="checkbox" data-prod-ajuste="${clave}" data-si="${si}" data-no="${no}" ${on ? "checked" : ""}> ${txt}</label>`;
@@ -711,6 +711,24 @@ async function pintarProducto() {
       ${decididas.length ? `<details style="margin-top:8px"><summary style="cursor:pointer">Últimas decididas</summary>${decididas.map((x) => `<div style="margin-top:4px">${x.estado === "aprobada" ? "✅" : "✖️"} ${esc(x.negocio)} · ${esc(x.correo)} · ${esc(x.estado)}${x.dias_prueba ? ` (${x.dias_prueba} días${x.acceso === "enlace" ? ", entrada por enlace" : ""})` : ""}${x.decidido ? " · " + esc(hora(x.decidido)) : ""}</div>`).join("")}</details>` : ""}
       <div style="margin-top:12px"></div>
       ${sw("pagos_modo", a.pagos_modo === "vivo", "vivo", "apagado", `Cobros en línea (pasarela: ${esc(p.pasarela)}). Apagado: «Mejorar plan» te deja una tarjeta, al cliente le dice «El equipo te escribe hoy» y tú registras el pago`)}
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(128,128,128,.25)"><b>Pago por transferencia o Deuna</b> (el cliente ve estos datos al elegir un plan, paga y sube el comprobante; tú lo apruebas aquí y su plan se activa solo)</div>
+      ${sw("pagos_transferencia_activo", a.pagos_transferencia_activo === "si", "si", "no", "Ofrecer pago por transferencia o Deuna con comprobante")}
+      <label style="margin-top:6px">Datos que ve el cliente (banco, tipo y número de cuenta, titular, cédula o RUC, y tu número de Deuna). Escríbelos tú; no lleva claves.</label>
+      <textarea id="prodTransf" rows="5" style="width:100%" maxlength="1200" autocomplete="off" placeholder="Banco …&#10;Cuenta de ahorros N.º …&#10;Titular: …&#10;Cédula o RUC: …&#10;Deuna: 09…">${esc(a.pagos_transferencia || "")}</textarea>
+      <div class="acciones"><button class="btn" id="prodTransfGuardar" type="button">Guardar los datos</button></div>
+      <div style="margin-top:10px"><b>Pagos por revisar${pr?.pagos?.length ? ` (${pr.pagos.length})` : ""}</b></div>
+      ${!pr ? `<div class="sub">Todavía no disponible (falta desplegar la función nueva).</div>` : !pr.pagos.length ? `<div class="sub">Nada por revisar.</div>` : pr.pagos.map((g) => `<div data-pago-fila="${g.id}" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,128,128,.25)">
+        <b>${esc(g.cuenta)}</b> · plan ${esc(g.plan)} · <b>${usd(g.total)}</b> <span class="sub">(${usd(g.subtotal)} + IVA ${usd(g.iva)}) · referencia ${esc(g.referencia)} · pidió ${esc(hora(g.creado))}</span><br>
+        ${g.comprobante ? `<a href="${esc(g.comprobante)}" target="_blank" rel="noopener">Ver el comprobante</a> <span class="sub">(subido ${esc(hora(g.subido))})</span>` : `<span class="sub">Todavía no sube el comprobante.</span>`}
+        <div class="acciones"><button class="btn pri" data-pago-revisar="aprobar" data-id="${g.id}" ${g.comprobante ? "" : "disabled"}>Aprobar y activar su plan</button><button class="btn" data-pago-revisar="rechazar" data-id="${g.id}">Rechazar</button></div></div>`).join("")}
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(128,128,128,.25)"><b>Tarjeta internacional con Paddle</b> (Paddle cobra, factura al cliente y renueva cada mes; el plan se activa solo con su aviso firmado)</div>
+      <div class="sub">Claves (PADDLE_CLIENT_TOKEN y PADDLE_API_KEY): ${p.paddle?.claves ? "✅" : "➖ faltan"} · Aviso firmado (PADDLE_WEBHOOK_SECRET): ${p.paddle?.aviso_firmado ? "✅" : "➖ falta"} · Entorno: <b>${esc(p.paddle?.entorno || "sandbox")}</b> · ${p.paddle?.encendido ? "<b>Encendido</b>" : "Apagado"}</div>
+      ${sw("paddle_activo", a.paddle_activo === "si", "si", "no", "Ofrecer pago con tarjeta por Paddle")}
+      ${(() => { let pp = {}; try { pp = JSON.parse(a.paddle_precios || "{}"); } catch (x) { pp = {}; } const pagos = (p.planes || []).filter((x) => !x.gratis && x.precio_mes_usd != null);
+        return `<div class="fila2" style="align-items:flex-end;flex-wrap:wrap">${pagos.map((x) => `<div style="flex:1 1 220px"><label>Precio de Paddle · ${esc(x.nombre)} (US$ ${esc(x.precio_mes_usd)})</label><input type="text" data-paddle-precio="${esc(x.clave)}" value="${esc(pp[x.clave] || "")}" placeholder="pri_…" autocomplete="off"></div>`).join("")}
+          <button class="btn" style="flex:0 0 auto;padding:10px 12px" id="prodPaddleGuardar" type="button">Guardar precios</button></div>`; })()}
+      <div class="sub">Aviso de Paddle (Notifications → destino): <code>https://jlyrymgbykhpktabvlkl.supabase.co/functions/v1/pagos-paddle</code></div>
+      <div style="margin-top:12px"></div>
       ${sw("planes_precios_visibles", a.planes_precios_visibles === "si", "si", "no", "Mostrar los precios de los planes dentro de la cuenta del cliente")}
       <div style="margin-top:6px">Botones de conexión: WhatsApp de un toque ${p.botones?.whatsapp ? "✅" : "➖ (hoy: «lo hacemos por ti»)"} · Telnyx ${p.botones?.telnyx ? "✅" : "➖ falta la clave"} · Instagram ${p.botones?.instagram ? "✅" : "➖"} · Google Drive ${p.botones?.drive ? "✅" : "➖"}</div>
       <div style="margin-top:12px"><b>Planes</b> (lo que no tiene precio no se puede contratar; «visible» lo muestra en la cuenta del cliente; un límite vacío quiere decir «sin límite»)</div>
@@ -759,11 +777,26 @@ document.addEventListener("change", async (e) => {
   const c = e.target.closest("[data-prod-ajuste]"); if (!c || tab !== "cli") return;
   const clave = c.dataset.prodAjuste, valor = c.checked ? c.dataset.si : c.dataset.no;
   if (c.checked && clave === "pagos_modo" && !confirm("¿Encender los cobros en línea? Los clientes podrán pagar su plan con tarjeta.")) { c.checked = false; return; }
+  if (c.checked && clave === "pagos_transferencia_activo" && ($("#prodTransf")?.value.trim().length || 0) < 10) { toast("Escribe y guarda primero los datos de pago."); c.checked = false; return; }
+  if (c.checked && clave === "paddle_activo" && !confirm("¿Ofrecer el pago con tarjeta por Paddle? Antes revisa que estén las claves, el aviso firmado y los precios.")) { c.checked = false; return; }
   try { const r = await cta({ accion: "ajuste", clave, valor }); toast(r.aviso || "Guardado"); } catch (x) { toast("No se pudo: " + x.message); c.checked = !c.checked; }
 });
 $("#cuerpo").addEventListener("click", async (e) => {
   if (tab !== "cli") return;
   if (e.target.closest("#prodDiasGuardar")) { try { await cta({ accion: "ajuste", clave: "prueba_dias", valor: String(Math.round(Number($("#prodDias").value))) }); diasPruebaDefecto = Math.round(Number($("#prodDias").value)); toast("Guardado: las próximas pruebas duran " + diasPruebaDefecto + " días"); } catch (x) { toast("No se pudo: " + x.message); } return; }
+  if (e.target.closest("#prodPaddleGuardar")) { try { const pp = {}; for (const i of document.querySelectorAll("[data-paddle-precio]")) if (i.value.trim()) pp[i.dataset.paddlePrecio] = i.value.trim(); await cta({ accion: "ajuste", clave: "paddle_precios", valor: JSON.stringify(pp) }); toast("Precios de Paddle guardados"); } catch (x) { toast("No se pudo: " + x.message + " (cada precio empieza con pri_)"); } return; }
+  if (e.target.closest("#prodTransfGuardar")) { try { await cta({ accion: "ajuste", clave: "pagos_transferencia", valor: $("#prodTransf").value.trim() }); toast("Datos de pago guardados"); } catch (x) { toast("No se pudo: " + x.message); } return; }
+  const pv = e.target.closest("[data-pago-revisar]");
+  if (pv) {
+    const aprobar = pv.dataset.pagoRevisar === "aprobar";
+    let motivo = "";
+    if (aprobar && !confirm("¿Ya viste que el dinero llegó a tu cuenta? Al aprobar, su plan se activa al instante.")) return;
+    if (!aprobar) { motivo = prompt("¿Por qué lo rechazas? El cliente verá este motivo en su cuenta.", "El pago no llegó o el comprobante no se pudo verificar."); if (motivo === null) return; }
+    pv.disabled = true;
+    try { const r = await cta({ accion: "pago_revisar", id: Number(pv.dataset.id), decision: aprobar ? "aprobar" : "rechazar", motivo }); toast(aprobar ? `Aprobado: plan activo hasta el ${r.hasta}. Te dejé la tarjeta de la factura.` : "Rechazado: el cliente ve el motivo en su cuenta"); pintarProducto(); }
+    catch (x) { pv.disabled = false; toast("No se pudo: " + x.message); }
+    return;
+  }
   if (e.target.closest("#prodTarifa")) { try { for (const i of document.querySelectorAll("[data-tarifa]")) await cta({ accion: "tarifa_guardar", tipo: i.dataset.tarifa, creditos: Number(i.value) }); toast("Tarifas guardadas"); } catch (x) { toast("No se pudo: " + x.message); } return; }
   if (e.target.closest("#prodVocesGuardar")) { try { const lista = $("#prodVoces").value.split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((l) => l[0]).map(([id, nombre, idioma]) => ({ id, nombre: nombre || id, idioma: idioma === "en" ? "en" : "es" })); await cta({ accion: "ajuste", clave: "reel_voces", valor: JSON.stringify(lista) }); toast(`Voces guardadas: ${lista.length}`); } catch (x) { toast("No se pudo: " + x.message); } return; }
   const g = e.target.closest("[data-plan-guardar]");
