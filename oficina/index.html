@@ -721,6 +721,13 @@ async function pintarProducto() {
         <b>${esc(g.cuenta)}</b> · plan ${esc(g.plan)} · <b>${usd(g.total)}</b> <span class="sub">(${usd(g.subtotal)} + IVA ${usd(g.iva)}) · referencia ${esc(g.referencia)} · pidió ${esc(hora(g.creado))}</span><br>
         ${g.comprobante ? `<a href="${esc(g.comprobante)}" target="_blank" rel="noopener">Ver el comprobante</a> <span class="sub">(subido ${esc(hora(g.subido))})</span>` : `<span class="sub">Todavía no sube el comprobante.</span>`}
         <div class="acciones"><button class="btn pri" data-pago-revisar="aprobar" data-id="${g.id}" ${g.comprobante ? "" : "disabled"}>Aprobar y activar su plan</button><button class="btn" data-pago-revisar="rechazar" data-id="${g.id}">Rechazar</button></div></div>`).join("")}
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(128,128,128,.25)"><b>Tarjeta internacional con Paddle</b> (Paddle cobra, factura al cliente y renueva cada mes; el plan se activa solo con su aviso firmado)</div>
+      <div class="sub">Claves (PADDLE_CLIENT_TOKEN y PADDLE_API_KEY): ${p.paddle?.claves ? "✅" : "➖ faltan"} · Aviso firmado (PADDLE_WEBHOOK_SECRET): ${p.paddle?.aviso_firmado ? "✅" : "➖ falta"} · Entorno: <b>${esc(p.paddle?.entorno || "sandbox")}</b> · ${p.paddle?.encendido ? "<b>Encendido</b>" : "Apagado"}</div>
+      ${sw("paddle_activo", a.paddle_activo === "si", "si", "no", "Ofrecer pago con tarjeta por Paddle")}
+      ${(() => { let pp = {}; try { pp = JSON.parse(a.paddle_precios || "{}"); } catch (x) { pp = {}; } const pagos = (p.planes || []).filter((x) => !x.gratis && x.precio_mes_usd != null);
+        return `<div class="fila2" style="align-items:flex-end;flex-wrap:wrap">${pagos.map((x) => `<div style="flex:1 1 220px"><label>Precio de Paddle · ${esc(x.nombre)} (US$ ${esc(x.precio_mes_usd)})</label><input type="text" data-paddle-precio="${esc(x.clave)}" value="${esc(pp[x.clave] || "")}" placeholder="pri_…" autocomplete="off"></div>`).join("")}
+          <button class="btn" style="flex:0 0 auto;padding:10px 12px" id="prodPaddleGuardar" type="button">Guardar precios</button></div>`; })()}
+      <div class="sub">Aviso de Paddle (Notifications → destino): <code>https://jlyrymgbykhpktabvlkl.supabase.co/functions/v1/pagos-paddle</code></div>
       <div style="margin-top:12px"></div>
       ${sw("planes_precios_visibles", a.planes_precios_visibles === "si", "si", "no", "Mostrar los precios de los planes dentro de la cuenta del cliente")}
       <div style="margin-top:6px">Botones de conexión: WhatsApp de un toque ${p.botones?.whatsapp ? "✅" : "➖ (hoy: «lo hacemos por ti»)"} · Telnyx ${p.botones?.telnyx ? "✅" : "➖ falta la clave"} · Instagram ${p.botones?.instagram ? "✅" : "➖"} · Google Drive ${p.botones?.drive ? "✅" : "➖"}</div>
@@ -771,11 +778,13 @@ document.addEventListener("change", async (e) => {
   const clave = c.dataset.prodAjuste, valor = c.checked ? c.dataset.si : c.dataset.no;
   if (c.checked && clave === "pagos_modo" && !confirm("¿Encender los cobros en línea? Los clientes podrán pagar su plan con tarjeta.")) { c.checked = false; return; }
   if (c.checked && clave === "pagos_transferencia_activo" && ($("#prodTransf")?.value.trim().length || 0) < 10) { toast("Escribe y guarda primero los datos de pago."); c.checked = false; return; }
+  if (c.checked && clave === "paddle_activo" && !confirm("¿Ofrecer el pago con tarjeta por Paddle? Antes revisa que estén las claves, el aviso firmado y los precios.")) { c.checked = false; return; }
   try { const r = await cta({ accion: "ajuste", clave, valor }); toast(r.aviso || "Guardado"); } catch (x) { toast("No se pudo: " + x.message); c.checked = !c.checked; }
 });
 $("#cuerpo").addEventListener("click", async (e) => {
   if (tab !== "cli") return;
   if (e.target.closest("#prodDiasGuardar")) { try { await cta({ accion: "ajuste", clave: "prueba_dias", valor: String(Math.round(Number($("#prodDias").value))) }); diasPruebaDefecto = Math.round(Number($("#prodDias").value)); toast("Guardado: las próximas pruebas duran " + diasPruebaDefecto + " días"); } catch (x) { toast("No se pudo: " + x.message); } return; }
+  if (e.target.closest("#prodPaddleGuardar")) { try { const pp = {}; for (const i of document.querySelectorAll("[data-paddle-precio]")) if (i.value.trim()) pp[i.dataset.paddlePrecio] = i.value.trim(); await cta({ accion: "ajuste", clave: "paddle_precios", valor: JSON.stringify(pp) }); toast("Precios de Paddle guardados"); } catch (x) { toast("No se pudo: " + x.message + " (cada precio empieza con pri_)"); } return; }
   if (e.target.closest("#prodTransfGuardar")) { try { await cta({ accion: "ajuste", clave: "pagos_transferencia", valor: $("#prodTransf").value.trim() }); toast("Datos de pago guardados"); } catch (x) { toast("No se pudo: " + x.message); } return; }
   const pv = e.target.closest("[data-pago-revisar]");
   if (pv) {
