@@ -139,5 +139,68 @@ test('Mercado: lo recreado como carrusel dice cuántas láminas tiene y que las 
   await expect(page.getByText('Carrusel · 5 láminas')).toBeVisible();
   await expect(page.getByText('Terminando las láminas…')).toBeVisible();
   await page.locator('.mk-p').first().locator('[data-recrear]').click();
-  await expect(page.getByText('carrusel de 5 láminas', { exact: false })).toBeVisible();
+  await page.locator('dialog#stDialogo button[value="si"]').click();   // primero se confirma el costo
+  await expect(page.getByText('Se está armando un carrusel de 5 láminas', { exact: false })).toBeVisible();
+});
+
+// Créditos a la vista (2-dic): medidor, ficha de la cabecera, costo antes de recrear y «Mejorar plan» si no alcanza.
+async function conCreditos(page, consumo, estadoExtra = {}) {
+  await page.addInitScript(() => { sessionStorage.setItem('cw-cuenta-token', 'a'.repeat(32)); });
+  const pedidos = [];
+  await page.route('**/functions/v1/cuenta-cliente', async (r) => { const b = r.request().postDataJSON() || {}; pedidos.push('cuenta:' + b.accion + (b.permitir != null ? ':' + b.permitir : ''));
+    const j = b.accion === 'inicio' ? { cuenta: { nombre: 'Bataka', etapa: 'activa' }, usuario: { nombre: 'Prueba', rol: 'admin' }, plan: { nombre: 'Esencial' }, conexiones: [], panel: { token: 'b'.repeat(32) }, consumo }
+      : b.accion === 'arranque' ? { terminado: true, paso: 6, pasos: [] } : b.accion === 'panel_token' ? { token: 'b'.repeat(32) } : b.accion === 'consumo' ? { consumo } : b.accion === 'fotos_permiso' ? { ok: true, disponible: true, permiso: true } : {};
+    await r.fulfill({ json: j }); });
+  await page.route('**/functions/v1/panel-cliente', (r) => r.fulfill({ json: { posts: [] } }));
+  await page.route('**/functions/v1/mercado-cliente', async (r) => { const b = r.request().postDataJSON() || {}; pedidos.push('mercado:' + b.accion);
+    const j = b.accion === 'estado' ? { activo: true, imagenes: true, permiso_fotos: true, cuentas: [], hashtags: [], sugeridas: [], productos: [{ id: 1, nombre: 'Lata' }], tarifa: { imagen_ia: 4, pieza: 3, investigacion: 10, ideas: 2 }, ultima: null, creditos: consumo, ...estadoExtra }
+      : b.accion === 'ranking' ? { dias: 7, total: 1, cuentas: [post(21, { tipo: 'CAROUSEL_ALBUM', laminas: 5 })], hashtags: [] }
+      : b.accion === 'recreadas' ? { recreadas: [], referencias: [] } : b.accion === 'recrear' ? { ok: true, id: 1, laminas: 5 } : b.accion === 'gustos' ? { gustos: null } : {};
+    await r.fulfill({ json: j }); });
+  await page.route('**/functions/v1/agente-*', (r) => r.fulfill({ json: {} }));
+  return pedidos;
+}
+const ok = { usados: 40, total: 300, restantes: 260, pct: 13.3, nivel: 'ok', reinicia: '2027-01-01' };
+
+test('Créditos: el costado y la cabecera muestran lo que queda y siempre «Mejorar plan»', async ({ page, isMobile }) => {
+  await conCreditos(page, ok);
+  await page.goto('/panel/?lang=es#/inicio');
+  await expect(page.locator('#credChip')).toHaveText(/260 créditos/);
+  await expect(page.locator('#credChip')).toHaveAttribute('href', '../cuenta/#plan');
+  if (isMobile) await expect(page.locator('.credito-inicio .credito a')).toHaveText(/Mejorar plan/);
+  if (!isMobile) { await expect(page.locator('.lado .credito')).toContainText('de 300 te quedan'); await expect(page.locator('.lado .credito a')).toHaveText(/Mejorar plan/); }
+});
+
+test('Créditos: recrear dice el costo antes de gastar y se puede cancelar', async ({ page }) => {
+  const pedidos = await conCreditos(page, ok);
+  await page.goto('/panel/?lang=es#/mercado');
+  const b = page.locator('[data-recrear]').first();
+  await expect(b).toContainText('hasta 23 créditos');
+  await b.click();
+  const d = page.locator('dialog#stDialogo');
+  await expect(d).toContainText('carrusel de 5 láminas'); await expect(d).toContainText('Te quedan 260');
+  await d.locator('button[value="cancelar"]').click();
+  expect(pedidos.includes('mercado:recrear')).toBe(false);
+  await b.click(); await d.locator('button[value="si"]').click();
+  await expect.poll(() => pedidos.includes('mercado:recrear')).toBe(true);
+});
+
+test('Créditos: si no alcanza, el botón es «Mejorar plan» y no se gasta', async ({ page }) => {
+  const pedidos = await conCreditos(page, { usados: 296, total: 300, restantes: 4, pct: 98.7, nivel: 'cerca', reinicia: '2027-01-01' });
+  await page.goto('/panel/?lang=es#/mercado');
+  await expect(page.locator('a', { hasText: 'Mejorar plan para recrear' })).toHaveAttribute('href', '../cuenta/#plan');
+  await expect(page.locator('a', { hasText: 'Mejorar plan para investigar' })).toBeVisible();
+  await expect(page.locator('#credChip')).toHaveClass(/cerca/);
+  expect(pedidos.includes('mercado:recrear')).toBe(false);
+});
+
+test('Recrear: sin permiso para usar la foto del producto, lo pide antes de gastar', async ({ page }) => {
+  const pedidos = await conCreditos(page, ok, { permiso_fotos: false });
+  await page.goto('/panel/?lang=es#/mercado');
+  await page.locator('[data-recrear]').first().click();
+  const d = page.locator('dialog#stDialogo');
+  await expect(d).toContainText('Permite usar la foto de tu producto');
+  await d.locator('button[value="si"]').click();
+  await expect.poll(() => pedidos.includes('cuenta:fotos_permiso:true')).toBe(true);
+  await expect(d).toContainText('carrusel de 5 láminas');
 });

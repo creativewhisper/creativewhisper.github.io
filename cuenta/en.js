@@ -127,7 +127,7 @@
       "Subir fotos o videos": "Upload photos or videos", "Elegir de mi Drive": "Choose from my Drive", "Conectar mi Drive": "Connect my Drive", "Subiendo…": "Uploading…", "Quitar": "Remove", "Todavía no hay archivos.": "No files yet.",
       "La subida se interrumpió. Inténtalo otra vez.": "The upload was interrupted. Please try again.",
       // Plan y consumo
-      "Respuestas escritas": "Written replies", "Respuestas por voz": "Voice replies", "Piezas de contenido": "Content pieces", "Tandas de ideas": "Idea batches", "Chat de tu web": "Website chat", "Encuestas": "Surveys",
+      "Respuestas escritas": "Written replies", "Imágenes con IA (Recrear y Crear un post)": "AI images (Recreate and Create a post)", "Investigaciones de mercado": "Market research runs", "Ideas del día": "Ideas of the day", "Respuestas por voz": "Voice replies", "Piezas de contenido": "Content pieces", "Tandas de ideas": "Idea batches", "Chat de tu web": "Website chat", "Encuestas": "Surveys",
       "Créditos sin tope": "Unlimited credits", "Todos los canales": "All channels", "Espacio sin tope": "Unlimited storage", "Contenido semanal automático": "Automatic weekly content", "Publicación en tus redes": "Publishing to your social accounts", "Asistente por voz": "Voice assistant",
       "Calculando tu consumo…": "Working out your usage…", "Quiero seguir con mi plan": "I want to keep my plan", "Pediste mejorar tu plan: el equipo te escribe hoy para activarlo.": "You asked to upgrade: the team will message you today to switch it on.",
       "Tu plan": "Your plan", "Plan a medida": "Tailored plan", "A medida": "Tailored", "A este ritmo cierras el mes en": "At this pace you will end the month at",

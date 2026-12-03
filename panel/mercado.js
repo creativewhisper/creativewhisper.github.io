@@ -21,7 +21,7 @@ const Mercado = (() => {
   const ponRecreadas = (c) => { REC = c.recreadas || []; REFS = c.referencias || []; };
   async function cargar() {
     if (cargando) return; cargando = true;
-    try { const [e, r, c] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias }), m({ accion: "recreadas" })]); E = e; R = r; ponRecreadas(c);
+    try { const [e, r, c] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias }), m({ accion: "recreadas" })]); E = e; R = r; ponRecreadas(c); window.ponerCreditos?.(E.creditos);
       if (E.ideas) { try { const i = await m({ accion: "ideas", solo_leer: true }); IDEAS = (i.ideas || []).length ? i : { ...i, ideas: [], motivo: i.motivo || ideasMotivo }; } catch (x) { IDEAS = IDEAS || { ideas: [] }; } } else IDEAS = null;
     } finally { cargando = false; }
     vigilar();
@@ -30,9 +30,10 @@ const Mercado = (() => {
   // Si no salieron, se explica por qué y no se insiste. Si el plan no alcanza, el servidor responde 402 y se muestra el límite.
   async function idear() {
     if (ideando || !E?.ideas || !puede() || !IDEAS || (IDEAS.ideas || []).length || IDEAS.motivo) return;
+    { const a = alcanza(costoIdeas()); if (!a.ok) return void sinCreditos(t("Las ideas del día", "Today's ideas"), costoIdeas(), a.restantes); }
     ideando = true; ideasError = ""; pintar();
-    try { IDEAS = await m({ accion: "ideas" }); if (!(IDEAS.ideas || []).length) ideasMotivo = IDEAS.motivo = IDEAS.motivo || "mas_tarde"; }
-    catch (x) { if (x.status === 402 || x.json?.limite) ideasError = msj(x.message); else { IDEAS = { ideas: [], motivo: "mas_tarde" }; ideasMotivo = "mas_tarde"; } }
+    try { IDEAS = await m({ accion: "ideas" }); if (!(IDEAS.ideas || []).length) ideasMotivo = IDEAS.motivo = IDEAS.motivo || "mas_tarde"; else window.refrescarCreditos?.(); }
+    catch (x) { if (x.status === 402 || x.json?.limite) { ideasError = msj(x.message); sinCreditos(t("Las ideas del día", "Today's ideas"), costoIdeas(), alcanza(0).restantes); } else { IDEAS = { ideas: [], motivo: "mas_tarde" }; ideasMotivo = "mas_tarde"; } }
     ideando = false; if (enMercado()) pintar();
   }
   const enMercado = () => (location.hash || "").indexOf("#/mercado") === 0;
@@ -74,7 +75,7 @@ const Mercado = (() => {
       ${a ? `<div class="chips mk-ch"><span>${esc(t(...(FMT[a.formato] || [a.formato, a.formato])))}</span><span>${esc(a.tema)}</span><span>${t("Gancho", "Hook")}: ${esc(a.gancho)}</span></div>
         <p class="mk-pq"><b>${t("Por qué funcionó", "Why it worked")}:</b> ${esc(a.por_que)}</p><p class="ayuda">${t("Qué se ve", "What you see")}: ${esc(a.escena)}</p>` : `<p class="ayuda">${p.cuenta && E?.imagenes ? t("Sin explicación todavía: si la recreas, primero la analizamos.", "No explanation yet: if you recreate it, we analyse it first.") : t("Sin explicación todavía: sale en la próxima investigación.", "No explanation yet: it comes with the next research.")}</p>`}
       <div class="mk-b"><button class="btn chico" type="button" data-ver="${enlaceIG(p.enlace)}">${t("Ver aquí", "View here")}</button><a class="btn chico fantasma" href="${enlaceIG(p.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver en Instagram", "View on Instagram")} ↗</a>
-        ${p.cuenta && E?.imagenes && puede() ? `<button class="btn chico pri" type="button" data-recrear="${Number(p.id)}">${t("Recrear con mi marca", "Recreate with my brand")}</button>` : ""}</div></div></article>`;
+        ${p.cuenta && E?.imagenes && puede() ? (alcanza(costoRecrear()).ok ? `<button class="btn chico pri" type="button" data-recrear="${Number(p.id)}">${t("Recrear con mi marca", "Recreate with my brand")}${costoRecrear() ? ` · ${Number(p.laminas) > 1 ? t("hasta ", "up to ") : ""}${creditos(costoRecrearN(Number(p.laminas) || 1))}` : ""}</button>` : `<a class="btn chico pri" href="${PLAN}" title="${t("No te alcanzan los créditos de este mes", "Not enough credits this month")}">⬆ ${t("Mejorar plan para recrear", "Upgrade to recreate")}</a>`) : ""}</div></div></article>`;
   }
   function vUltima() {
     const u = E?.ultima; if (!u) return `<div class="aviso info" role="status">${t("Todavía no has investigado tu mercado. Toca el botón: tarda cerca de un minuto.", "You have not researched your market yet. Tap the button: it takes about a minute.")}</div>`;
@@ -127,6 +128,21 @@ const Mercado = (() => {
   const costoRecrear = () => Number(E?.tarifa?.imagen_ia || 0) + Number(E?.tarifa?.pieza || 0);
   const creditos = (n) => (n === 1 ? t("1 crédito", "1 credit") : t(`${n} créditos`, `${n} credits`));
   const costoIdeas = () => Number(E?.tarifa?.ideas || 0);
+  // Recrear: una imagen por lámina (cada una se cobra solo si pasa el control) y la pieza al llegar a la cola.
+  const costoRecrearN = (n) => Number(E?.tarifa?.imagen_ia || 0) * Math.max(1, n) + Number(E?.tarifa?.pieza || 0);
+  const alcanza = (c) => (window.alcanza ? window.alcanza(c) : { ok: true, restantes: null });
+  const PLAN = "../cuenta/#plan";
+  const sinCreditos = (que, costo, quedan) => window.preguntar({ titulo: t("No te alcanzan los créditos", "Not enough credits"),
+    cuerpo: `<p>${t(`${que} usa ${creditos(costo)}${quedan != null ? ` y te quedan ${quedan}` : ""} este mes.`, `${que} uses ${creditos(costo)}${quedan != null ? ` and you have ${quedan} left` : ""} this month.`)}</p><p>${t("Mejora tu plan para seguir ahora, o espera a que se reinicien.", "Upgrade your plan to keep going now, or wait until they reset.")}</p>`,
+    botones: [{ texto: t("Ahora no", "Not now"), valor: "cancelar" }, { texto: t("Mejorar plan", "Upgrade plan"), href: PLAN, pri: true }] });
+  // Sin permiso para usar la foto del producto, «Recrear» no puede hacer las fotos: se pide aquí, antes de gastar.
+  async function pedirPermiso() {
+    const v = await window.preguntar({ titulo: t("Permite usar la foto de tu producto", "Allow using your product photo"),
+      cuerpo: `<p>${t("Para recrear con escenas como las del original (tu producto en manos, en un carrito, varias veces) la IA necesita ver la foto recortada de tu producto. Se la enviamos a nuestro proveedor de imágenes (Higgsfield), que puede usarla para mejorar sus modelos.", "To recreate with scenes like the original (your product in hands, in a cart, several times) the AI needs to see the cut-out photo of your product. We send it to our image provider (Higgsfield), which may use it to improve its models.")}</p><p class="ayuda">${t("Puedes apagarlo cuando quieras en Tu marca. Sin este permiso tu foto no sale de Digital Whisper.", "You can turn it off anytime in Your brand. Without it your photo never leaves Digital Whisper.")}</p>`,
+      botones: [{ texto: t("Ahora no", "Not now"), valor: "cancelar" }, { texto: t("Permitir y seguir", "Allow and continue"), valor: "si", pri: true }] });
+    if (v !== "si") return false;
+    try { await api("fotos_permiso", { permitir: true }); E.permiso_fotos = true; return true; } catch (x) { toast(x.message); return false; }
+  }
   // El formulario de «Recrear algo que me gustó». La imagen elegida se queda en memoria (achicada) hasta enviar.
   function vReferencia() {
     if (!E?.referencias || !puede() || !refAbierta) return "";
@@ -180,7 +196,7 @@ const Mercado = (() => {
     guardaBorrador();
     const lista = R?.cuentas || [], hs = R?.hashtags || [];
     return marco("mercado", `<div class="cab"><div><span class="mono">${t("Tu mercado", "Your market")}</span><h1>${t("Qué funciona allá afuera.", "What works out there.")}</h1></div>
-      <div class="der">${puede() ? `<button class="btn pri" id="mkInvestigar" type="button" ${corriendo() ? "disabled" : ""}>🔎 ${t("Investigar el mercado", "Research the market")}</button>${E?.referencias ? `<button class="btn osc" id="mkReferencia" type="button" aria-expanded="${refAbierta}" aria-controls="mkRef">✨ ${t("Recrear algo que me gustó", "Recreate something I liked")}</button>` : ""}` : ""}</div></div>
+      <div class="der">${puede() ? (alcanza(Number(E?.tarifa?.investigacion || 0)).ok ? `<button class="btn pri" id="mkInvestigar" type="button" ${corriendo() ? "disabled" : ""}>🔎 ${t("Investigar el mercado", "Research the market")}${Number(E?.tarifa?.investigacion) ? ` · ${creditos(Number(E.tarifa.investigacion))}` : ""}</button>` : `<a class="btn pri" href="${PLAN}">⬆ ${t("Mejorar plan para investigar", "Upgrade to research")}</a>`) + `${E?.referencias ? `<button class="btn osc" id="mkReferencia" type="button" aria-expanded="${refAbierta}" aria-controls="mkRef">✨ ${t("Recrear algo que me gustó", "Recreate something I liked")}</button>` : ""}` : ""}</div></div>
       ${vReferencia()}${vUltima()}${vIdeas()}
       <div class="chips mk-d" role="group" aria-label="${t("Periodo", "Period")}">${[7, 14, 30].map((d) => `<button type="button" data-dias="${d}" class="${d === dias ? "on" : ""}" aria-pressed="${d === dias}">${d} ${t("días", "days")}</button>`).join("")}</div>
       <section class="mk-s"><h2>${t("Ranking", "Ranking")}</h2><p class="ayuda">${t("Ordenado por interacciones por cada 1.000 seguidores: así una cuenta chica compite con una grande.", "Sorted by interactions per 1,000 followers, so a small account can compete with a big one.")}</p>
@@ -191,13 +207,37 @@ const Mercado = (() => {
   }
   function enlazar() {
     const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(x.message); } finally { fin(); pintar(); } };
-    const bi = $("#mkInvestigar"); if (bi) bi.onclick = () => hacer(bi, t("Empezando…", "Starting…"), async () => { await m({ accion: "investigar" }); E = await m({ accion: "estado" }); toast(t("Investigando. Te aviso aquí cuando termine.", "Researching. I'll show it here when done.")); vigilar(); });
+    const bi = $("#mkInvestigar"); if (bi) bi.onclick = () => hacer(bi, t("Empezando…", "Starting…"), async () => {
+      try { await m({ accion: "investigar" }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Investigar el mercado", "Researching the market"), Number(E?.tarifa?.investigacion || 0), alcanza(0).restantes); throw x; }
+      E = await m({ accion: "estado" }); window.ponerCreditos?.(E.creditos); toast(t("Investigando. Te aviso aquí cuando termine.", "Researching. I'll show it here when done.")); vigilar(); });
     $$("[data-dias]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { dias = Number(b.dataset.dias); R = await m({ accion: "ranking", dias }); })));
     $$("[data-ver]").forEach((b) => (b.onclick = () => verAqui(b.dataset.ver)));
     // Una portada que Instagram ya no sirve (venció) se cambia por el ícono, sin romper la tarjeta.
     $$(".mk-portada img").forEach((im) => { const q = () => { im.parentNode.classList.add("sin"); im.remove(); }; if (im.complete && !im.naturalWidth) q(); else im.onerror = q; });
-    $$("[data-recrear]").forEach((b) => (b.onclick = () => hacer(b, t("Creando…", "Creating…"), async () => { const r = await m({ accion: "recrear", post: Number(b.dataset.recrear), quien: quien() });
-      if (r.copia) toast(r.error); else toast(Number(r.laminas) > 1 ? t(`Se está armando un carrusel de ${Number(r.laminas)} láminas con tu producto: tarda unos minutos. Lo verás abajo.`, `Building a ${Number(r.laminas)}-slide carousel with your product: it takes a few minutes. You'll see it below.`) : t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); })));
+    // Recrear: primero el permiso de la foto (si falta) y el costo; si no alcanza, «Mejorar plan». Nada se gasta antes de confirmar.
+    $$("[data-recrear]").forEach((b) => (b.onclick = async () => {
+      const p = [...(R?.cuentas || []), ...(R?.hashtags || [])].find((x) => Number(x.id) === Number(b.dataset.recrear));
+      const n = Math.max(1, Number(p?.laminas) || 1), img = Number(E?.tarifa?.imagen_ia || 0), pz = Number(E?.tarifa?.pieza || 0), costo = costoRecrearN(n), minimo = costoRecrearN(1);
+      if (E?.imagenes && E.permiso_fotos === false && !(await pedirPermiso())) return;
+      const a = alcanza(minimo);
+      if (!a.ok) return void sinCreditos(t("Recrear", "Recreating"), minimo, a.restantes);
+      const k = a.restantes != null && a.restantes < costo && img > 0 ? Math.max(1, Math.min(n, Math.floor((a.restantes - pz) / img))) : n;
+      const v = await window.preguntar({ titulo: n > 1 ? t(`Recrear este carrusel de ${n} láminas`, `Recreate this ${n}-slide carousel`) : t("Recrear esta publicación", "Recreate this post"),
+        cuerpo: `<p>${t("Hacemos el mismo formato con tu producto real y frases propias. Llega a «Aprobar»: nada se publica sin ti.", "We make the same format with your real product and your own lines. It goes to «Approve»: nothing is published without you.")}</p>
+          <p class="ayuda">${t(`Usa hasta ${creditos(costo)}: ${creditos(img)} por lámina que pase el control de calidad y ${creditos(pz)} al llegar a tu cola. Lo que no pasa, no se cobra.`, `Uses up to ${creditos(costo)}: ${creditos(img)} per slide that passes quality control and ${creditos(pz)} when it reaches your queue. What does not pass is not charged.`)}${a.restantes != null ? " " + t(`Te quedan ${a.restantes}.`, `You have ${a.restantes} left.`) : ""}</p>
+          ${k < n ? `<p class="aviso info">${t(`Te alcanza para ${k} de ${n} láminas: se hace con esas.`, `You have enough for ${k} of ${n} slides: it will be made with those.`)} <a href="${PLAN}">${t("Mejorar plan", "Upgrade plan")}</a></p>` : ""}`,
+        botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t("Recrear", "Recreate"), valor: "si", pri: true }] });
+      if (v !== "si") return;
+      await hacer(b, t("Creando…", "Creating…"), async () => {
+      let r;
+      try { r = await m({ accion: "recrear", post: Number(b.dataset.recrear), quien: quien() }); }
+      catch (x) {
+        if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) b.click(); return; }
+        if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Recrear", "Recreating"), minimo, alcanza(0).restantes);
+        throw x;
+      }
+      window.refrescarCreditos?.();
+      if (r.copia) toast(r.error); else toast(Number(r.laminas) > 1 ? t(`Se está armando un carrusel de ${Number(r.laminas)} láminas con tu producto: tarda unos minutos. Lo verás abajo.`, `Building a ${Number(r.laminas)}-slide carousel with your product: it takes a few minutes. You'll see it below.`) : t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); }); }));
     $$("[data-aprobar]").forEach((b) => (b.onclick = () => hacer(b, t("Aprobando…", "Approving…"), async () => { const r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", aprobar: [Number(b.dataset.aprobar)] }); D.posts = null;
       toast((r.rechazados || []).length ? r.rechazados[0].motivo : t("Aprobada. Sale en la fecha que ves en Aprobar.", "Approved. It goes out on the date shown under Approve.")); ponRecreadas(await m({ accion: "recreadas" })); })));
     $$("[data-quitar]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { E = await m({ accion: "lista", quitar: Number(b.dataset.quitar) }); })));
