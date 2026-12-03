@@ -962,7 +962,8 @@ function personalizar(cu) {
 }
 
 const mayus = (s) => String(s || "").charAt(0).toUpperCase() + String(s || "").slice(1);
-const igCfg = () => S.cuenta?.config?.redes?.instagram || {};
+// config.redes.instagram puede ser texto («@usuario») o un objeto ({ usuario, bio, web }).
+const igCfg = () => { const ig = S.cuenta?.config?.redes?.instagram; return typeof ig === "string" ? { usuario: ig.replace(/^@/, "").trim() } : ig && typeof ig === "object" && !Array.isArray(ig) ? ig : {}; };
 const igUsuario = () => igCfg().usuario || String(S.cuenta?.nombre || "cuenta").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
 const igBio = () => [...String(igCfg().bio || "").split("\n").filter(Boolean).map(esc), igCfg().web ? `<span class="ig-h">${esc(igCfg().web)}</span>` : ""].filter(Boolean).join("<br>");
 function aplicarConfig(cu) {
@@ -1943,16 +1944,16 @@ function pintarTel() {
     const k = Math.min(CS.slide, p.slides.length - 1);
     const cap = esc(p.texto || "").replace(/(#[\wáéíóúñÁÉÍÓÚÑ]+)/g, '<span class="ig-h">$1</span>').replace(/\n/g, "<br>");
     t.innerHTML = `<div class="ig-bar"><button data-tel="perfil">‹</button><b>Publicaciones</b><span></span></div>
-      <div class="ig-ph">${av}<div><b>ccelbosqueoficial</b><small>${p.estado === "aprobado" ? "Programado" : "Propuesta"} · ${esc(fechaPost(p.programar_en))}</small></div></div>
+      <div class="ig-ph">${av}<div><b>${esc(igUsuario())}</b><small>${p.estado === "aprobado" ? "Programado" : "Propuesta"} · ${esc(fechaPost(p.programar_en))}</small></div></div>
       <div class="ig-img"><img src="${esc(p.slides[k] || "")}" alt="">${p.slides.length > 1 ? `<span class="ig-n">${k + 1}/${p.slides.length}</span>${k > 0 ? `<button class="ig-f iz" data-tel="ant">‹</button>` : ""}${k < p.slides.length - 1 ? `<button class="ig-f de" data-tel="sig">›</button>` : ""}` : ""}</div>
       <div class="ig-ac"><span>♡</span><span>💬</span><span>➤</span>${p.slides.length > 1 ? `<span class="ig-pts">${p.slides.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</span>` : "<span class='ig-pts'></span>"}<span>🔖</span></div>
-      <div class="ig-cap"><b>ccelbosqueoficial</b> ${cap}</div>
+      <div class="ig-cap"><b>${esc(igUsuario())}</b> ${cap}</div>
       <div class="ig-est">${(ESTADO_P[p.estado] || [p.estado])[0]}${p.estado === "aprobado" && !CS.redes ? " · se programa al conectar sus cuentas" : ""}</div>`;
     return;
   }
   if (CS.vista === "historia" && CS.historia) {
     const p = CS.posts.find((x) => x.id === CS.historia);
-    t.innerHTML = `<div class="ig-hist"><img src="${esc(p?.slides[0] || "")}" alt=""><div class="ig-hbar"><i></i></div><div class="ig-hcab">${av}<b>ccelbosqueoficial</b><small>${esc(fechaPost(p?.programar_en))}</small><button data-tel="perfil">✕</button></div></div>`;
+    t.innerHTML = `<div class="ig-hist"><img src="${esc(p?.slides[0] || "")}" alt=""><div class="ig-hbar"><i></i></div><div class="ig-hcab">${av}<b>${esc(igUsuario())}</b><small>${esc(fechaPost(p?.programar_en))}</small><button data-tel="perfil">✕</button></div></div>`;
     return;
   }
   t.innerHTML = `<div class="ig-bar"><span></span><b>${esc(igUsuario())} ⌄</b><span>☰</span></div>
