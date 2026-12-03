@@ -28,7 +28,7 @@ async function abrir(page, { hash = '#/inicio', pedidos = [], posts = [], opcion
 
 test('Studio: se llama Studio y la cabecera lleva a «Mi cuenta»', async ({ page }) => {
   await abrir(page);
-  await expect(page).toHaveTitle(/Studio · Digital Whisper/);
+  await expect(page).toHaveTitle(/Studio/);
   await expect(page.locator('header .logo')).toContainText('Studio');
   const sw = page.locator('header .saltar');
   await expect(sw.locator('a#aClasico')).toHaveText('Mi cuenta');

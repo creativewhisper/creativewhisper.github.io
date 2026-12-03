@@ -187,7 +187,7 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:no-preference){.mk-ideas{scroll-behavior:smooth}}
 
 /* Studio (2-dic-2026): nombre y selector «Mi cuenta | Studio», el mismo en las dos cabeceras */
-.cabeza .logo em{font-style:normal;color:var(--naranja-o,#C46A00)}
+.cabeza .logo em{font-style:normal;color:#8A4A00}
 .saltar{display:inline-flex;border:1.5px solid var(--linea);border-radius:999px;padding:3px;gap:2px;background:var(--papel,#F7F3EC)}
 .saltar a,.saltar span{font:600 13.5px/1 var(--f-b,inherit);padding:8px 14px;border-radius:999px;text-decoration:none;color:inherit;white-space:nowrap}
 .saltar a:hover{background:rgba(0,0,0,.06)}.saltar .on{background:var(--negro,#0A0908);color:#fff}
