@@ -24,6 +24,14 @@ async function api(accion, datos = {}) {
   if (!r.ok) throw Object.assign(new Error(j.error || t("No se pudo completar. Inténtalo otra vez.", "It could not be completed. Please try again.")), { status: r.status, json: j });
   return j;
 }
+// mercado-cliente con el mismo enlace del panel (para lo aprendido de las aprobaciones; Mercado y Crear tienen la suya).
+async function mercadoApi(cuerpo, otra = true) {
+  if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
+  const r = await fetch(SUPABASE_URL + "/functions/v1/mercado-cliente", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: panelTok, idioma: CWIdioma.idioma, ...cuerpo }) }); const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && otra) { panelTok = null; return mercadoApi(cuerpo, false); }
+  if (!r.ok) throw Object.assign(new Error(j.error || t("No se pudo completar.", "It could not be completed.")), { status: r.status, json: j });
+  return j;
+}
 async function panel(cuerpo, otra = true) {
   if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
   const r = await fetch(API_PANEL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: panelTok, v: 3, ...cuerpo }) }); const j = await r.json().catch(() => ({}));
@@ -70,11 +78,47 @@ const clase = (p) => (OKP(p) ? "ok" : p.estado === "ajuste" ? "aj" : p.estado ==
 
 // ============================== Marco ==============================
 const NAV = () => [["inicio", "🏠", t("Inicio", "Home")], ["aprobar", "✅", t("Aprobar", "Approve")], ...(puede() && typeof Crear !== "undefined" ? [["crear", "➕", t("Crear un post", "Create a post")]] : []), ...(D.merc?.activo ? [["mercado", "🔎", t("Mercado", "Market")]] : []), ["semana", "🗓️", t("Tu semana", "Your week")], ["marca", "🎨", t("Tu marca", "Your brand")], ["canales", "🔌", t("Canales", "Channels")], ["flujo", "📋", t("Trae tu flujo", "Bring your workflow")], ["estado", "📡", t("Estado", "Status")]];
+// ============================== Créditos a la vista (2-dic-2026) ==============================
+// Como en ElevenLabs: siempre se ve cuánto queda del mes, cada acción que gasta dice su costo antes, y si no alcanza el botón
+// se cambia por «Mejorar plan». Los números son los mismos de «Plan y consumo» (cli_creditos_mes).
+const CRED = () => D.inicio?.consumo || null;
+const nCred = (n) => Math.round(Number(n) || 0).toLocaleString(EN() ? "en-US" : "es-EC");
+const credNivel = (c) => (!c || c.total == null ? "sin" : c.nivel === "agotado" ? "agotado" : c.nivel === "cerca" ? "cerca" : "ok");
+const PLAN_URL = "../cuenta/#plan";
+function credLado() {
+  const c = CRED(); if (!c) return "";
+  const n = credNivel(c), fecha = c.reinicia ? new Date(c.reinicia + "T12:00:00Z").toLocaleDateString(EN() ? "en-US" : "es-EC", { day: "numeric", month: "long", timeZone: "UTC" }) : "";
+  const cuerpo = n === "sin" ? `<div class="credito-n"><b>${nCred(c.usados)}</b><small>${t("usados este mes · plan sin tope", "used this month · no cap")}</small></div>`
+    : `<div class="credito-n"><b>${nCred(c.restantes)}</b><small>${t(`de ${nCred(c.total)} te quedan`, `of ${nCred(c.total)} left`)}</small></div><div class="credito-barra" role="progressbar" aria-valuenow="${Math.round(Number(c.pct) || 0)}" aria-valuemin="0" aria-valuemax="100" aria-label="${t("Créditos usados", "Credits used")}"><i style="width:${Math.min(100, Number(c.pct) || 0)}%"></i></div>
+      <small class="credito-t">${n === "agotado" ? t("Se acabaron los de este mes. ", "This month's are used up. ") : n === "cerca" ? t("Ya usaste más del 80 %. ", "You've used over 80%. ") : ""}${fecha ? t(`Se reinician el ${fecha}.`, `They reset on ${fecha}.`) : ""}</small>`;
+  return `<div class="credito ${n}"><span class="mono">${t("Créditos del mes", "Credits this month")}</span>${cuerpo}<a class="btn chico ${n === "agotado" || n === "cerca" ? "pri" : ""}" href="${PLAN_URL}">⬆ ${t("Mejorar plan", "Upgrade plan")}</a></div>`;
+}
+function pintarCredChip() {
+  const a = $("#credChip"), c = CRED(); if (!a) return;
+  if (!c) { a.hidden = true; return; }
+  const n = credNivel(c); a.hidden = false; a.className = `cred-chip ${n}`; a.href = PLAN_URL;
+  a.innerHTML = n === "sin" ? `⚡ <b>${nCred(c.usados)}</b><span class="tx"> ${t("usados", "used")}</span>` : `⚡ <b>${nCred(c.restantes)}</b><span class="tx"> ${t("créditos", "credits")}</span>`;
+  a.title = n === "sin" ? t("Créditos usados este mes. Toca para ver tu plan.", "Credits used this month. Tap to see your plan.") : t(`Te quedan ${nCred(c.restantes)} de ${nCred(c.total)} créditos este mes. Toca para mejorar tu plan.`, `${nCred(c.restantes)} of ${nCred(c.total)} credits left this month. Tap to upgrade.`);
+}
+// Lo llaman Mercado y «Crear un post» al recibir los números del servidor, y después de gastar.
+window.ponerCreditos = (c) => { if (!c || !D.inicio) return; D.inicio.consumo = { ...(D.inicio.consumo || {}), ...c }; const l = $("#credLado"); if (l) l.innerHTML = credLado(); pintarCredChip(); };
+window.refrescarCreditos = async () => { try { const r = await api("consumo"); if (r?.consumo) window.ponerCreditos(r.consumo); } catch (x) { /* el medidor se pone al día en la próxima carga */ } };
+// ¿Alcanza para algo que cuesta `costo` créditos? Sin tope, siempre alcanza.
+window.alcanza = (costo) => { const c = CRED(); if (!c || c.total == null) return { ok: true, restantes: null, total: null }; const r = Number(c.restantes) || 0; return { ok: r >= costo, restantes: r, total: Number(c.total) || 0 }; };
+// Un aviso con botones (para el costo, el permiso o «Mejorar plan»). Devuelve el valor del botón elegido, o null.
+window.preguntar = ({ titulo, cuerpo, botones }) => new Promise((ok) => {
+  let d = $("#stDialogo");
+  if (!d) { d = document.createElement("dialog"); d.id = "stDialogo"; d.className = "st-dialogo"; document.body.appendChild(d); }
+  d.innerHTML = `<form method="dialog"><h3>${esc(titulo)}</h3><div class="st-d-c">${cuerpo}</div><div class="st-d-b">${botones.map((b) => b.href ? `<a class="btn chico ${b.pri ? "pri" : ""}" href="${esc(b.href)}">${esc(b.texto)}</a>` : `<button class="btn chico ${b.pri ? "pri" : ""}" value="${esc(b.valor)}">${esc(b.texto)}</button>`).join("")}</div></form>`;
+  const fin = () => { d.removeEventListener("close", fin); ok(d.returnValue && d.returnValue !== "cancelar" ? d.returnValue : null); };
+  d.returnValue = ""; d.addEventListener("close", fin); d.addEventListener("click", (e) => { if (e.target === d) d.close("cancelar"); }, { once: true }); d.showModal();
+});
+
 function marco(v, cu) {
   const n = (D.posts || []).filter(PEND).length, c = D.inicio?.cuenta || {};
   return `<div class="app"><aside class="lado"><div class="marca"><i>${esc((c.nombre || "·").slice(0, 1).toUpperCase())}</i><div><b>${esc(c.nombre || "")}</b><div class="mono" style="font-size:10px">${esc(planNombre())}</div></div></div>
     ${NAV().map((x) => `<a href="#/${x[0]}" class="${v === x[0] ? "on" : ""}"><span>${x[1]}</span>${x[2]}${x[0] === "aprobar" && n ? `<span class="cnt">${n}</span>` : ""}</a>`).join("")}
-    <div class="abajo"><span class="pill ok">✓ ${t("Nada sale sin tu aprobación", "Nothing goes out unapproved")}</span><span class="pill">🔒 ${t("Claves cifradas", "Encrypted keys")}</span></div></aside>
+    <div class="abajo"><div id="credLado">${credLado()}</div><span class="pill ok">✓ ${t("Nada sale sin tu aprobación", "Nothing goes out unapproved")}</span><span class="pill">🔒 ${t("Claves cifradas", "Encrypted keys")}</span></div></aside>
     <main class="cont" id="cont">${cu}</main>
     <nav class="movil-nav">${NAV().slice(0, 5).map((x) => `<a href="#/${x[0]}" class="${v === x[0] ? "on" : ""}"><em>${x[1]}</em>${x[2]}</a>`).join("")}</nav></div>`;
 }
@@ -174,6 +218,16 @@ async function esperarMuestras() {
 }
 
 // ============================== Inicio ==============================
+// Lo que la cuenta aprendió de tus aprobaciones (2-dic-2026): se ve aquí y lo usan las ideas, Recrear y lo que se escribe.
+function gustosHtml() {
+  const g = D.gustos;
+  if (!g || !((g.le_gusta || []).length || (g.evita || []).length)) return `<div class="tarjeta" style="margin-top:6px"><h3 style="font-size:22px">🧠 ${t("Aprendiendo tus gustos", "Learning your taste")}</h3><p class="ayuda" style="margin:8px 0 0">${t("Con cada publicación que apruebas o pides cambiar, Studio aprende qué te gusta. Con unas cuantas decisiones más, aquí verás lo aprendido y las ideas te lo tendrán en cuenta.", "Every post you approve or ask to change teaches Studio what you like. After a few more decisions you will see what it learned here, and the ideas will take it into account.")}</p></div>`;
+  const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join("");
+  return `<div class="tarjeta" style="margin-top:6px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h3 style="font-size:22px">🧠 ${t("Lo que aprendimos de tus aprobaciones", "What we learned from your approvals")}</h3><span class="ayuda">${t(`De ${g.basado_en} decisiones`, `From ${g.basado_en} decisions`)}</span></div>
+    ${(g.le_gusta || []).length ? `<b style="display:block;margin-top:10px">${t("Te gusta", "You like")}</b><ul class="ayuda" style="margin:4px 0 0;padding-left:18px">${li(g.le_gusta)}</ul>` : ""}
+    ${(g.evita || []).length ? `<b style="display:block;margin-top:10px">${t("Sueles cambiar o no aprobar", "You usually change or skip")}</b><ul class="ayuda" style="margin:4px 0 0;padding-left:18px">${li(g.evita)}</ul>` : ""}
+    <p class="ayuda" style="margin:10px 0 0">${t("Las ideas del día, «Recrear» y lo que escribimos para ti ya lo tienen en cuenta.", "Today's ideas, «Recreate» and what we write for you already take it into account.")}</p></div>`;
+}
 function vInicio() {
   const S = semanaActual(), I = D.inicio, A = D.arr, pend = (D.posts || []).filter(PEND), np = pend.filter((p) => !esH(p)).length, nh = pend.filter(esH).length, ap = S.posts.filter(OKP).length;
   const c = D.cierre, plazo = c?.activo && c.plazo && !c.cerrado ? new Date(c.plazo) : null, cx = I.conexiones || [], ig = cx.find((x) => x.canal === "instagram");
@@ -191,7 +245,8 @@ function vInicio() {
   return marco("inicio", `<div class="cab"><div><span class="mono">${S.lote ? esc(rango(S.lote)) : t("Studio", "Studio")}</span><h1>${pend.length ? t("Hola. Tu semana está lista.", "Hi. Your week is ready.") : S.lote ? t("Hola. Todo va en orden.", "Hi. Everything is on track.") : t("Hola. Empecemos.", "Hi. Let's get started.")}</h1></div>${pend.length ? `<div class="der"><a class="btn pri" href="#/aprobar">${t("Revisar y aprobar", "Review and approve")}</a></div>` : ""}</div>
     <div class="cifras"><div class="cifra entra"><b>${pend.length}</b><span>${t("piezas por aprobar", "pieces to approve")}</span>${plazo ? `<small>${t("plazo", "deadline")}: ${esc(cuando(plazo))}</small>` : ""}</div><div class="cifra entra" style="animation-delay:.05s"><b>${ap}</b><span>${t("publicaciones aprobadas", "posts approved")}</span><small>${t("salen solas a su hora", "they go out on time")}</small></div>
       <div class="cifra entra" style="animation-delay:.1s"><b>${I.resumen?.mensajes_7d ?? 0}</b><span>${t("mensajes recibidos", "messages received")}</span><small style="color:var(--gris)">${t("últimos 7 días", "last 7 days")}</small></div><div class="cifra entra" style="animation-delay:.15s"><b>${I.resumen?.casos_abiertos ?? 0}</b><span>${t("casos abiertos", "open cases")}</span>${I.resumen?.graves_7d ? `<small style="color:#8A5A00">${t(`${I.resumen.graves_7d} graves esta semana`, `${I.resumen.graves_7d} serious this week`)}</small>` : ""}</div></div>
-    <div class="rej2"><div>${tarjetas.join("")}
+    <div class="credito-inicio">${credLado()}</div>
+    <div class="rej2"><div>${tarjetas.join("")}${gustosHtml()}
       <div class="tarjeta" style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="font-size:26px">${t("Calendario de la semana", "This week's calendar")}</h3><span class="ayuda">▬ ${t("publicación", "post")} · ▬ ${t("historia", "story")}</span></div>
         ${dias.length ? `<div class="cal" style="margin-top:12px">${dias.map((d) => `<div><b>${esc(diaCorto(d))}</b>${S.posts.filter((p) => diaQ(p.programar_en) === d).map((p) => `<i class="p ${OKP(p) ? "ok" : ""}" title="${esc(p.codigo || p.titulo)}"></i>`).join("")}${(() => { const h = S.hist.filter((p) => diaQ(p.programar_en) === d); return h.length ? `${"<i class='h'></i>".repeat(Math.min(4, h.length))}<span class="ayuda" style="font-size:11px">${h.length} ${t("hist.", "st.")}</span>` : ""; })()}</div>`).join("")}</div>` : `<div class="vacio" style="margin-top:12px"><b>${t("Aquí verás tu semana", "Your week will show here")}</b><br>${t("Cada publicación y cada historia, en su día. La primera tanda se arma el día que elijas en «Tu semana».", "Every post and story, on its day. The first batch is prepared on the day you choose in “Your week”.")}</div>`}</div></div>
       <div><div class="tarjeta"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:26px">${t("Tu arranque", "Your setup")}</h3><span class="mono">${hechos}/${L.length}</span></div>
@@ -308,6 +363,15 @@ const semCuerpo = (s) => ({ cantidades: { posts_semana: s.posts, historias_dia: 
 let MK = null, vistaT = 0, vistaN = 0, cola = [];
 const marcaDe = (m) => { const e = m.marca.estilo || {}, p = e.paleta || {}, c = m.marca.colores || {}; return { plantilla: e.plantilla === "ritmo" ? "ritmo" : "clasica", titulo: e.fuentes?.titulo || "anton", texto: e.fuentes?.texto || "space_grotesk", dato: e.fuentes?.dato || "space_mono", a: p.a || c.principal || "#0a0908", b: p.b || c.acento || "#f5a300", tinta: p.tinta || "#0e0e0e", papel: p.papel || "#f3eee4", etiqueta: e.etiqueta || "", web: e.web || "", sello: e.sello || "", usuario: e.usuario || "", fondo: "a", recorte: m.recortes[0]?.id || null }; };
 const estiloDe = (k) => (k.plantilla === "ritmo" ? { plantilla: "ritmo", fuentes: { titulo: k.titulo, texto: k.texto, dato: k.dato }, paleta: { a: k.a, b: k.b, tinta: k.tinta, papel: k.papel }, etiqueta: k.etiqueta, web: k.web, sello: k.sello, usuario: k.usuario } : { plantilla: "clasica" });
+// Permiso para usar la foto del producto con el proveedor de imágenes (2-dic-2026). Apagado de entrada; queda anotado quién y cuándo.
+function fotosPermisoHtml() {
+  const F = D.fotos; if (!F?.disponible) return "";
+  const cuando = F.en ? new Date(F.en).toLocaleDateString(EN() ? "en-US" : "es-EC", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Guayaquil" }) : "";
+  return `<div class="tarjeta" id="fotosPermiso"><h3 style="font-size:24px">${t("Fotos completas con tu producto", "Full photos with your product")}</h3>
+    <label class="permiso" style="margin-top:12px"><input type="checkbox" id="fpCheck" ${F.permiso ? "checked" : ""} ${puede() ? "" : "disabled"}><span><b>${t("Usar la foto de mi producto para hacer fotos completas", "Use my product photo to make full photos")}</b>
+      <span class="ayuda" style="display:block;margin-top:4px">${t("Con esto, «Recrear» y las imágenes nuevas hacen fotos donde tu producto sale en manos, en una mesa o varias veces, como en los posts que funcionan. Para eso enviamos la foto recortada de tu producto a nuestro proveedor de imágenes (Higgsfield), que puede usarla para mejorar sus modelos. Si lo dejas apagado, tu foto no sale de Digital Whisper, pero esas fotos no se pueden hacer.", "With this, «Recreate» and new images make photos where your product appears in hands, on a table or several times, like the posts that work. To do that we send the cut-out photo of your product to our image provider (Higgsfield), which may use it to improve its models. If you leave it off, your photo never leaves Digital Whisper, but those photos cannot be made.")}</span></span></label>
+    ${F.por && cuando ? `<p class="ayuda" style="margin:8px 0 0">${F.permiso ? t(`Encendido por ${F.por} el ${cuando}.`, `Turned on by ${F.por} on ${cuando}.`) : t(`Apagado por ${F.por} el ${cuando}.`, `Turned off by ${F.por} on ${cuando}.`)}</p>` : ""}</div>`;
+}
 function vMarca() {
   const M = D.marca, k = MK, ed = M.puede_cambiar ? "" : "disabled", fs = M.fuentes || {}, fotos = (D.archivos || []).filter((f) => f.tipo === "foto" && f.url).slice(0, 24), drive = (D.cx || []).find((c) => c.canal === "drive");
   const sel = (campo, uso) => `<select class="campo" data-fuente="${campo}" ${ed} aria-label="${uso}">${Object.entries(fs).filter(([, f]) => f.uso.includes(uso)).map(([id, f]) => `<option value="${esc(id)}" ${k[campo] === id ? "selected" : ""}>${esc(f.nombre)}</option>`).join("")}</select>`;
@@ -317,6 +381,7 @@ function vMarca() {
       ${ed ? "" : `<div class="tarjeta"><h3 style="font-size:24px">${t("Trae todo de una vez", "Bring everything at once")}</h3><div class="zona" id="zona" style="margin-top:12px" tabindex="0" role="button" aria-label="${t("Elegir archivos, o soltar aquí una carpeta o un zip", "Choose files, or drop a folder or a zip here")}"><b>${t("Arrastra aquí una carpeta, un .zip o tus imágenes", "Drag a folder, a .zip or your images here")}</b><div class="ayuda">${t("Las clasificamos solas: logos, productos recortados, fondos y fotos. Después puedes corregir cada una. Un PNG con transparencia nunca se convierte a JPG.", "We sort them for you: logos, product cut-outs, backgrounds and photos. You can fix each one afterwards. A PNG with transparency is never converted to JPG.")}</div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn chico" type="button" id="zCarpeta">${t("Elegir una carpeta", "Choose a folder")}</button><a class="btn chico" href="../cuenta/?volver=panel#archivos">${drive?.estado === "conectado" ? t("Google Drive: elegir carpeta", "Google Drive: choose folder") : "Google Drive"}</a>${drive?.modo === "no_disponible" ? `<span class="ayuda" style="align-self:center">${t("Drive todavía no está encendido.", "Drive is not switched on yet.")}</span>` : ""}</div>
         <div id="zCola" aria-live="polite">${colaHtml()}</div></div>`}
+      ${fotosPermisoHtml()}
       <div class="tarjeta"><h3 style="font-size:24px">Logo</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${[["logo", t("Para fondo claro", "For light backgrounds"), "#fff", "var(--negro)"], ["logo_claro", t("Para fondo oscuro", "For dark backgrounds"), "var(--negro)", "#fff"]].map((l) => `<div style="background:${l[2]};color:${l[3]};border:1px solid var(--linea);border-radius:12px;padding:16px;text-align:center;min-height:120px;display:grid;place-items:center;gap:6px">${M.marca[l[0]] ? `<img src="${esc(M.marca[l[0]])}" alt="${esc(l[1])}" style="max-height:60px;max-width:100%">` : `<span class="ayuda" style="color:inherit;opacity:.7">${t("Sin logo", "No logo")}</span>`}<span class="mono" style="color:inherit">${l[1]}</span>${ed ? "" : `<button class="btn chico" type="button" data-logo="${l[0]}">${M.marca[l[0]] ? t("Cambiar", "Change") : t("Subir", "Upload")}</button>`}</div>`).join("")}</div><input type="file" id="mkLogo" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden></div>
       <div class="tarjeta"><h3 style="font-size:24px">${t("Colores", "Colours")}</h3><div class="col" style="margin-top:12px">${[["a", t("Principal", "Main")], ["b", t("Acento", "Accent")], ["tinta", t("Oscuro", "Dark")], ["papel", t("Claro", "Light")]].map((c) => `<label><input type="color" value="${esc(k[c[0]])}" data-mcol="${c[0]}" ${ed}><span>${c[1]}</span><code id="hex-${c[0]}">${esc(k[c[0]].toUpperCase())}</code></label>`).join("")}</div><p class="ayuda" style="margin:10px 0 0">${t("Tócalos para cambiarlos. La vista previa se actualiza sola.", "Tap to change them. The preview updates itself.")}</p></div>
       <div class="tarjeta"><h3 style="font-size:24px">${t("Plantilla y fuentes", "Template and fonts")}</h3><div class="chips" style="margin-top:12px">${[["clasica", t("Clásica (foto + texto)", "Classic (photo + text)")], ["ritmo", t("Producto protagonista", "Product hero")]].map((p) => `<button type="button" data-plant="${p[0]}" class="${k.plantilla === p[0] ? "on" : ""}" aria-pressed="${k.plantilla === p[0]}" ${ed}>${p[1]}</button>`).join("")}</div>
@@ -422,7 +487,7 @@ async function pintar() {
   try {
     if (!listo) return;   // todavía no se sabe si hay sesión: el arranque de abajo vuelve a pintar
     if (!TOKEN && !sesion) { app.innerHTML = vEntrar(); return; }
-    if (!D.inicio) { D.inicio = await api("inicio"); D.cx = D.inicio.conexiones; $("#cuentaNombre").textContent = D.inicio.cuenta.nombre; }
+    if (!D.inicio) { D.inicio = await api("inicio"); D.cx = D.inicio.conexiones; $("#cuentaNombre").textContent = D.inicio.cuenta.nombre; pintarCredChip(); }
     if (D.inicio.cuenta?.etapa === "alta") {
       app.innerHTML = vAlta(); app.dataset.v = "alta"; PANTALLA = "alta";
       if ($("#irAlta")) $("#irAlta").onclick = async (e) => { const fin = ocupado(e.currentTarget, t("Abriendo…", "Opening…")); try { const x = await api("alta_enlace"); location.href = "../alta/" + new URL(x.alta).hash; } catch (err) { fin(); $("#altaMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(err.message)}</div>`; } };
@@ -444,7 +509,8 @@ async function pintar() {
       if (app.dataset.v !== v) app.innerHTML = cargandoV(v);
       if (v === "inicio" || v === "aprobar") { if (!D.posts || app.dataset.v !== v) await cargarPosts(); if (v === "inicio") D.arr = await api("arranque"); }
       if (v === "semana" && (!D.semana || app.dataset.v !== v)) { D.semana = await api("semana"); SM = semDe(D.semana); }
-      if (v === "marca" && (!D.marca || app.dataset.v !== v)) { const [m, a, c] = await Promise.all([api("marca"), api("archivos"), api("conexiones")]); D.marca = m; D.archivos = a.archivos; D.cx = c.conexiones; MK = marcaDe(m); }
+      if (v === "marca" && (!D.marca || app.dataset.v !== v)) { const [m, a, c, fp] = await Promise.all([api("marca"), api("archivos"), api("conexiones"), api("fotos_permiso").catch(() => null)]); D.fotos = fp; D.marca = m; D.archivos = a.archivos; D.cx = c.conexiones; MK = marcaDe(m); }
+      if (v === "inicio" && D.gustos === undefined) D.gustos = await mercadoApi({ accion: "gustos" }).then((r) => r.gustos ?? null).catch(() => null);
       if (v === "canales") { const c = await api("conexiones"); D.cx = c.conexiones; D.ventana = c.ventana_segura || null; }
       if (v === "estado") D.estado = await api("estado");
       if (v === "mercado") await Mercado.cargar();
@@ -538,6 +604,7 @@ function enlazar(v) {
     on("#igRef", async () => { const fin = ocupado($("#igRef"), t("Leyendo tus publicaciones…", "Reading your posts…")); try { const r = await api("instagram_referencia"); D.semana.referencia = r.referencia; toast(t(`Leímos ${r.publicaciones_leidas} publicaciones. Tu estilo quedó guardado.`, `We read ${r.publicaciones_leidas} posts. Your style is saved.`)); pintar(); } catch (x) { fin(); toast(x.message); } });
   }
   if (v === "marca") {
+    const fp = $("#fpCheck"); if (fp) fp.onchange = async () => { fp.disabled = true; try { D.fotos = await api("fotos_permiso", { permitir: fp.checked }); toast(fp.checked ? t("Listo: tu producto ya puede salir en fotos completas.", "Done: your product can now appear in full photos.") : t("Apagado: tu foto no sale de Digital Whisper.", "Off: your photo stays in Digital Whisper.")); pintar(); } catch (x) { fp.checked = !fp.checked; toast(x.message); } finally { fp.disabled = !puede(); } };
     const k = MK, cambio = () => vistaPrevia();
     $$("[data-mcol]").forEach((i) => i.addEventListener("input", () => { k[i.dataset.mcol] = i.value; $("#hex-" + i.dataset.mcol).textContent = i.value.toUpperCase(); cambio(); }));
     $$("[data-fuente]").forEach((s) => s.addEventListener("change", () => { k[s.dataset.fuente] = s.value; cambio(); }));
@@ -574,7 +641,7 @@ document.addEventListener("change", (e) => { if (MED.inicio && e.target.matches(
 window.addEventListener("hashchange", pintar);
 // Idioma y cabecera
 CWIdioma.boton($("#idioma"));
-const cabecera = () => { document.documentElement.lang = CWIdioma.idioma; $("#aClasico").textContent = t("Mi cuenta", "My account"); $("#aClasico").title = t("Plan, pagos, conexiones, archivos y ajustes", "Plan, payments, connections, files and settings"); $(".saltar").setAttribute("aria-label", t("Mi cuenta o Studio", "My account or Studio")); document.title = t("Studio · Digital Whisper", "Digital Whisper Studio"); };
+const cabecera = () => { document.documentElement.lang = CWIdioma.idioma; $("#aClasico").textContent = t("Mi cuenta", "My account"); $("#aClasico").title = t("Plan, pagos, conexiones, archivos y ajustes", "Plan, payments, connections, files and settings"); $(".saltar").setAttribute("aria-label", t("Mi cuenta o Studio", "My account or Studio")); document.title = t("Studio · Digital Whisper", "Digital Whisper Studio"); pintarCredChip(); };
 CWIdioma.alCambiar(() => { cabecera(); pintar(); }); cabecera();
 // El asistente, en todas las pantallas: sabe en cuál está la persona. No recibe claves.
 sb.auth.onAuthStateChange((_e, s) => { sesion = s; });

@@ -225,3 +225,20 @@ html,body{overflow-x:clip}
 
 /* Corregir el texto o pedir un cambio dentro del detalle de una pieza */
 mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-ed{margin-top:12px;padding:12px;border:1px solid var(--linea,#E5E0D8);border-radius:14px;background:#FFFCF6;display:grid;gap:8px}.pz-ed textarea{width:100%;resize:vertical;font:inherit;line-height:1.45}
+
+/* Créditos a la vista (2-dic-2026): medidor del costado, ficha de la cabecera y avisos con botones */
+.lado{overflow-y:auto}.lado .abajo{flex:none}
+.credito{border:1px solid var(--linea);border-radius:14px;padding:10px 12px;display:grid;gap:6px;background:var(--papel)}
+.credito .mono{font-size:10px;color:var(--gris)}.credito-n{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.credito-n b{font:800 24px/1 var(--f-d)}.credito-n small,.credito-t{font-size:12px;color:var(--gris);line-height:1.3}
+.credito-barra{height:6px;border-radius:99px;background:#ECE6DC;overflow:hidden}.credito-barra i{display:block;height:100%;background:#1F7A6D;border-radius:99px}
+.credito.cerca .credito-barra i{background:#C98A00}.credito.agotado .credito-barra i{background:#B3261E}.credito.agotado{border-color:#F2B8B5;background:#FDF1F0}.credito.cerca{border-color:#F5D58C;background:#FFFBF2}
+.credito .btn{justify-content:center}
+.credito-inicio{display:none;margin-top:14px}
+.cred-chip{font:600 12px/1 var(--f-m);text-decoration:none;color:var(--negro);border:1px solid var(--linea);border-radius:99px;padding:8px 10px;white-space:nowrap;background:#fff;margin-right:6px}
+.cred-chip.cerca{background:#FFF4E0;border-color:#F5D58C;color:#6B4600}.cred-chip.agotado{background:#FDE8EA;border-color:#F2B8B5;color:#A3121F}
+@media (max-width:860px){.credito-inicio{display:block}.credito-inicio .credito{background:#fff}}
+@media (max-width:560px){.cred-chip .tx{display:none}.cred-chip{padding:7px 8px;margin-right:4px}}
+.st-dialogo{border:0;border-radius:18px;padding:0;max-width:440px;width:calc(100% - 32px)}.st-dialogo::backdrop{background:rgba(10,9,8,.45)}
+.st-dialogo form{padding:20px;display:grid;gap:12px}.st-dialogo h3{font-size:22px;margin:0}.st-d-c{font-size:15px;line-height:1.45}.st-d-c p{margin:0 0 8px}
+.st-d-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.permiso{display:flex;gap:12px;align-items:flex-start}.permiso input{width:22px;height:22px;margin-top:2px;accent-color:#1F7A6D;flex:none}
