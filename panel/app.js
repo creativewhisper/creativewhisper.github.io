@@ -122,6 +122,25 @@ function marco(v, cu) {
     <main class="cont" id="cont">${cu}</main>
     <nav class="movil-nav">${NAV().slice(0, 5).map((x) => `<a href="#/${x[0]}" class="${v === x[0] ? "on" : ""}"><em>${x[1]}</em>${x[2]}</a>`).join("")}</nav></div>`;
 }
+// Volver a pintar la misma pantalla sin parpadeo (2-dic-2026). Cuando algo llega por detrás (lo aprendido, Mercado que se
+// actualiza cada 5 s mientras recrea, los créditos), la página se arma de nuevo; antes se veía como si se recargara: las
+// imágenes se volvían a cargar y las tarjetas repetían la animación de entrada. Ahora las imágenes y videos ya cargados se
+// conservan (misma ruta aunque cambie la firma temporal) y la animación solo corre al llegar a una pantalla.
+const claveMedio = (s) => (/\/object\/sign\//.test(s || "") ? String(s).split("?")[0] : String(s || ""));
+function ponerHtml(el, html, misma) {
+  if (!misma) { el.innerHTML = html; return; }
+  const viejos = new Map(), listo = (x) => (x.tagName === "IMG" ? x.complete && x.naturalWidth > 0 : x.readyState >= 1);
+  el.querySelectorAll("img[src], video[src]").forEach((x) => { const k = x.tagName + claveMedio(x.getAttribute("src")); if (listo(x) && !viejos.has(k)) viejos.set(k, x); });
+  el.innerHTML = html;
+  el.querySelectorAll(".entra").forEach((n) => n.classList.remove("entra"));
+  if (viejos.size) el.querySelectorAll("img[src], video[src]").forEach((n) => {
+    const k = n.tagName + claveMedio(n.getAttribute("src")), v = viejos.get(k); if (!v) return; viejos.delete(k);
+    for (const a of [...v.attributes]) if (a.name !== "src" && !n.hasAttribute(a.name)) v.removeAttribute(a.name);
+    for (const a of [...n.attributes]) if (a.name !== "src") v.setAttribute(a.name, a.value);
+    n.replaceWith(v);
+  });
+}
+window.ponerHtml = ponerHtml;
 const enPrueba = () => !!(D.inicio?.plan?.gratis && D.inicio?.plan?.prueba_hasta && !D.inicio?.plan?.prueba_vencida);
 const planNombre = () => (enPrueba() ? t("Prueba gratuita", "Free trial") : D.inicio?.plan?.nombre || D.inicio?.plan_etiqueta || "");
 // Un plan sin contenido semanal (la prueba gratuita): en vez de ofrecer ritmos de «0 publicaciones», se explica qué incluye.
@@ -518,7 +537,7 @@ async function pintar() {
       if (v === "mercado") await Mercado.cargar();
       if (v === "crear") await Crear.cargar();
       const y = window.scrollY, misma = app.dataset.v === v;
-      app.innerHTML = { inicio: vInicio, aprobar: vAprobar, crear: () => Crear.vista(), semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado, mercado: () => Mercado.vista() }[v]();
+      ponerHtml(app, { inicio: vInicio, aprobar: vAprobar, crear: () => Crear.vista(), semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado, mercado: () => Mercado.vista() }[v](), misma);
       if (misma) window.scrollTo(0, y); else window.scrollTo(0, 0);
       if (v === "mercado") Mercado.enlazar(); else if (v === "crear") Crear.enlazar(); else enlazar(v); if (v === "marca") vistaPrevia();
     }

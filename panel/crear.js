@@ -81,7 +81,7 @@ const Crear = (() => {
         <p class="ayuda">${t("Queda en «Aprobar»: nada se publica sin que lo apruebes.", "It goes to “Approve”: nothing is published until you approve it.")}</p>
       </div>`);
   }
-  function pintar() { if ((location.hash || "").indexOf("#/crear") !== 0) return; const a = $("#app"); if (!a) return; a.innerHTML = vista(); enlazar(); }
+  function pintar() { if ((location.hash || "").indexOf("#/crear") !== 0) return; const a = $("#app"); if (!a) return; if (window.ponerHtml) window.ponerHtml(a, vista(), true); else a.innerHTML = vista(); enlazar(); }
   async function esperar(id) {
     armando = id; pintar();
     for (let i = 0; i < 60 && armando === id; i++) {

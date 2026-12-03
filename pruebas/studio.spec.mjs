@@ -204,3 +204,17 @@ test('Recrear: sin permiso para usar la foto del producto, lo pide antes de gast
   await expect.poll(() => pedidos.includes('cuenta:fotos_permiso:true')).toBe(true);
   await expect(d).toContainText('carrusel de 5 láminas');
 });
+
+test('Studio: volver a pintar la misma pantalla no recarga las imágenes ni repite la animación (sin parpadeo)', async ({ page }) => {
+  await abrir(page, { hash: '#/mercado' });
+  const sel = 'img[src*="scontent.cdninstagram.com"]';
+  await page.locator(sel).first().scrollIntoViewIfNeeded();
+  await page.waitForFunction((s) => { const i = document.querySelector(s); return !!i && i.complete && i.naturalWidth > 0; }, sel);
+  await page.evaluate((s) => { document.querySelector(s)._vieja = true; }, sel);
+  await page.evaluate(() => window.pintar());   // lo mismo que hace Mercado cada 5 s mientras recrea
+  expect(await page.evaluate((s) => document.querySelector(s)._vieja === true, sel)).toBe(true);
+  await page.evaluate(() => { location.hash = '#/inicio'; });
+  await page.waitForFunction(() => document.querySelector('#app')?.dataset.v === 'inicio');
+  await page.evaluate(() => window.pintar());   // lo mismo que pasa cuando llega «lo aprendido»
+  await expect(page.locator('#cont .entra')).toHaveCount(0);
+});
