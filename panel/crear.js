@@ -65,7 +65,7 @@ const Crear = (() => {
     const fichas = sel.map((x, i) => `<figure class="cr-f">${x.vista ? `<img src="${esc(x.vista)}" alt="">` : ""}${x.video ? `<span class="cr-v" aria-hidden="true">▶</span>` : ""}<button type="button" data-quitar="${i}" aria-label="${t("Quitar", "Remove")}">×</button></figure>`).join("");
     const armandoTx = armando ? `<div class="aviso info"><span class="cargando"></span>${t("Armando tu imagen con tu producto. Puede tardar un par de minutos; puedes seguir en otra pantalla, la verás en «Aprobar».", "Building your image with your product. It can take a couple of minutes; you can keep working elsewhere, you'll see it in “Approve”.")}</div>` : "";
     return marco("crear", `<div class="cab"><div><span class="mono">${t("Tú dices qué, nosotros lo armamos", "You say what, we build it")}</span><h1>${t("Crear un post", "Create a post")}</h1></div></div>
-      ${armandoTx}${aviso ? `<div class="aviso ${aviso.ok ? "ok" : "mal"}">${esc(aviso.texto)}</div>` : ""}
+      ${armandoTx}${aviso ? `<div class="aviso ${aviso.ok ? "ok" : "mal"}">${esc(aviso.texto)}${aviso.revision ? vRevisionCr(aviso) : ""}</div>` : ""}
       <div class="tarjeta cr">
         <label for="crDesc"><b>${t("¿Qué quieres publicar?", "What do you want to post?")}</b></label>
         <textarea id="crDesc" rows="4" maxlength="1200" placeholder="${t("Ej.: Este viernes lanzamos el sabor maracuyá. Algo fresco, que invite a probarlo.", "E.g.: This Friday we launch the passion fruit flavour. Something fresh that invites people to try it.")}">${esc(desc)}</textarea>
@@ -82,17 +82,28 @@ const Crear = (() => {
       </div>`);
   }
   function pintar() { if ((location.hash || "").indexOf("#/crear") !== 0) return; const a = $("#app"); if (!a) return; if (window.ponerHtml) window.ponerHtml(a, vista(), true); else a.innerHTML = vista(); enlazar(); }
+  // Lo que no pasó el control (3-dic): la imagen, por qué, qué hacer para que salga mejor, y la persona decide si va igual.
+  const NOTA_CR = () => ({ forma: t("Forma", "Shape"), etiqueta: t("Etiqueta", "Label"), logo: "Logo", color: "Color", escena: t("Escena", "Scene"), integracion: t("Integración", "Blending") });
+  function vRevisionCr(a) {
+    const r = a.revision, n = Object.entries(r.notas || {});
+    return `<div class="cr-rev">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(r.url)}" alt="${esc(t("La imagen que no pasó", "The image that did not pass"))}"></a>` : ""}<div>
+      <b>${t("Por qué no pasó", "Why it did not pass")}</b>${r.motivo ? `<p>${esc(r.motivo)}</p>` : ""}${n.length ? `<p class="mono">${n.map(([k, v]) => `${esc(NOTA_CR()[k] || k)} ${Number(v)}/10`).join(" · ")}</p>` : ""}
+      ${(r.consejos || []).length ? `<b>${t("Para que salga mejor", "To get a better result")}</b><ul>${r.consejos.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+      ${a.revisable && puede() ? `<div class="cr-rev-b"><button class="btn chico pri" type="button" data-cr-usar>${t("Usarla igual", "Use it anyway")}</button><button class="btn chico" type="button" data-cr-quitar>${t("Descartar", "Discard")}</button></div><p class="ayuda">${t("Si la usas, pasa a «Aprobar» y se cobra como cualquier imagen. Igual no se publica sin tu aprobación.", "If you use it, it goes to Approve and is charged like any image. It is still not published without your approval.")}</p>` : ""}</div></div>`;
+  }
   async function esperar(id) {
     armando = id; pintar();
     for (let i = 0; i < 60 && armando === id; i++) {
       await new Promise((ok) => setTimeout(ok, 5000));
       let r; try { r = await mc({ accion: "crear_estado", imagen: id }); } catch (x) { continue; }
       if (r.estado === "en_cola") { armando = null; sel = []; desc = ""; D.posts = null; toast(t("Tu post está listo en «Aprobar».", "Your post is ready in “Approve”.")); if ((location.hash || "").indexOf("#/crear") === 0) { pzSel = r.post; ir("#/aprobar"); } return; }
-      if (r.estado === "descartada" || r.estado === "error") { armando = null; aviso = { ok: false, texto: r.motivo || t("No se pudo hacer la imagen.", "The image could not be made.") }; pintar(); return; }
+      if (r.estado === "descartada" || r.estado === "error") { armando = null; aviso = { ok: false, texto: r.motivo || t("No se pudo hacer la imagen.", "The image could not be made."), revision: r.revision || null, revisable: !!r.revisable, imagen: r.imagen || id }; pintar(); return; }
     }
     if (armando === id) { armando = null; aviso = { ok: true, texto: t("Sigue armándose. La verás en «Aprobar» cuando esté lista.", "Still building. You'll see it in “Approve” when it's ready.") }; pintar(); }
   }
   function enlazar() {
+    const bu = $("[data-cr-usar]"); if (bu) bu.onclick = async () => { const id = aviso?.imagen; bu.disabled = true; try { const r = await mc({ accion: "revisar_descartada", id, decision: "usar" }); window.ponerCreditos?.(r.creditos); aviso = null; esperar(id); } catch (x) { bu.disabled = false; toast(x.message); } };
+    const bq = $("[data-cr-quitar]"); if (bq) bq.onclick = async () => { const id = aviso?.imagen; try { await mc({ accion: "revisar_descartada", id, decision: "descartar" }); } catch (x) { /* ya no se podía revisar */ } aviso = null; pintar(); };
     if (!$("#crCrear")) return;
     $("#crDesc").oninput = () => { desc = $("#crDesc").value; };
     $("#crElegir").onclick = () => $("#crArchivos").click();

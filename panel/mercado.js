@@ -9,7 +9,9 @@ const Mercado = (() => {
   const API_M = () => SUPABASE_URL + "/functions/v1/mercado-cliente";   // app.js se carga después: se lee al usarlo
   let E = null, R = null, REC = [], REFS = [], IDEAS = null, dias = 7, reloj = null, charla = [], cargando = false;
   let refAbierta = false, refError = "", refBorrador = { enlace: "", texto: "", producto: "" }, refImagen = null, ideando = false, ideasMotivo = null, ideasError = "";
+  let verTodas = false, hayMas = false;   // «Ver todas» las recreadas (3-dic): sin esto solo salen las 12 últimas
   async function m(cuerpo, otra = true) {
+    if (cuerpo.accion === "recreadas" && verTodas) cuerpo = { ...cuerpo, todas: true };
     if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
     const r = await fetch(API_M(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: panelTok, idioma: CWIdioma.idioma, ...cuerpo }) }); const j = await r.json().catch(() => ({}));
     if (r.status === 401 && otra) { panelTok = null; return m(cuerpo, false); }
@@ -18,7 +20,7 @@ const Mercado = (() => {
   }
   // ¿La cuenta tiene este módulo? Se pregunta una vez; si no, la pantalla ni aparece en el menú.
   async function sondear() { try { E = await m({ accion: "estado" }); D.merc = { activo: !!E.activo }; } catch (x) { D.merc = { activo: false }; } return D.merc; }
-  const ponRecreadas = (c) => { REC = c.recreadas || []; REFS = c.referencias || []; };
+  const ponRecreadas = (c) => { REC = c.recreadas || []; REFS = c.referencias || []; hayMas = !!c.hay_mas; };
   async function cargar() {
     if (cargando) return; cargando = true;
     try { const [e, r, c] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias }), m({ accion: "recreadas" })]); E = e; R = r; ponRecreadas(c); window.ponerCreditos?.(E.creditos);
@@ -91,11 +93,12 @@ const Mercado = (() => {
   const ESTADO = () => ({ pendiente: t("Armando la imagen…", "Building the image…"), compuesta: t("Revisando la calidad…", "Checking quality…"), lista: t("Pasando a tu cola…", "Moving to your queue…"), en_cola: t("Por aprobar", "Awaiting approval"), descartada: t("No se propuso", "Not proposed"), error: t("No se pudo", "Failed") });
   function vRecreadas() {
     if (!REC.length && !REFS.length) return "";
-    return `<section class="mk-s"><h2>${t("Recreadas con tu marca", "Recreated with your brand")}</h2><p class="ayuda">${t("Quedan por aprobar, como todo. Nada se publica solo.", "They wait for your approval, like everything. Nothing is published on its own.")}</p>
+    return `<section class="mk-s"><h2>${t("Recreadas con tu marca", "Recreated with your brand")}</h2><p class="ayuda">${t("Quedan por aprobar, como todo. Nada se publica solo.", "They wait for your approval, like everything. Nothing is published on its own.")}</p>${hayMas || verTodas ? `<button class="btn chico" type="button" data-todas>${verTodas ? t("Ver solo las últimas", "Show only the latest") : t("Ver todas", "See all")}</button>` : ""}
       <div class="mk-r">${REFS.map((x) => `<figure class="tarjeta"><div class="mk-v" aria-hidden="true">${x.estado === "procesando" || x.estado === "en_imagen" ? '<span class="cargando"></span>' : "—"}</div>
         <figcaption><span class="pill ${x.estado === "descartada" || x.estado === "error" ? "mal" : ""}">${esc(ESTADO_REF()[x.estado] || x.estado)}</span><b>${t("De tu referencia", "From your reference")}</b>${x.motivo ? `<span class="ayuda">${esc(msj(x.motivo))}</span>` : ""}
-        ${x.enlace ? `<a class="ayuda" href="${enlaceWeb(x.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver la referencia", "View the reference")} ↗</a>` : ""}${vAnalisis(x.analisis)}</figcaption></figure>`).join("")}${REC.map((x) => `<figure class="tarjeta">${x.url ? `<img src="${esc(x.url)}" alt="${esc(x.titulo || t("Pieza recreada", "Recreated piece"))}" loading="lazy">` : `<div class="mk-v" aria-hidden="true">${["pendiente", "compuesta", "lista"].includes(x.estado) ? '<span class="cargando"></span>' : "—"}</div>`}
+        ${x.enlace ? `<a class="ayuda" href="${enlaceWeb(x.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver la referencia", "View the reference")} ↗</a>` : ""}${vAnalisis(x.analisis)}</figcaption></figure>`).join("")}${REC.map((x) => `<figure class="tarjeta"><button class="mk-abrir" type="button" data-detalle="${Number(x.id)}" aria-label="${esc(t("Ver detalle", "See details"))}">${x.url ? `<img src="${esc(x.url)}" alt="${esc(x.titulo || t("Pieza recreada", "Recreated piece"))}" loading="lazy">` : `<div class="mk-v" aria-hidden="true">${["pendiente", "compuesta", "lista"].includes(x.estado) ? '<span class="cargando"></span>' : "—"}</div>`}</button>
         <figcaption><span class="pill ${x.estado === "en_cola" ? "pend" : x.estado === "descartada" || x.estado === "error" ? "mal" : ""}">${esc(x.estado === "lista" && Number(x.laminas) > 1 ? t("Terminando las láminas…", "Finishing the slides…") : ESTADO()[x.estado] || x.estado)}</span><b>${esc(x.titulo || "")}</b>${Number(x.laminas) > 1 ? `<span class="mono">${t(`Carrusel · ${Number(x.laminas)} láminas`, `Carousel · ${Number(x.laminas)} slides`)}</span>` : ""}${x.fuente === "referencia" ? `<span class="mono">${t("De tu referencia", "From your reference")}</span>` : x.fuente === "idea" ? `<span class="mono">${t("De una idea del día", "From an idea of the day")}</span>` : ""}${x.motivo ? `<span class="ayuda">${esc(msj(x.motivo))}</span>` : ""}
+        <span class="mk-rev-b"><button class="btn chico" type="button" data-detalle="${Number(x.id)}">${x.estado === "descartada" || x.estado === "error" ? t("Ver qué pasó", "See what happened") : t("Ver detalle", "See details")}</button>${x.estado === "en_cola" && Number(x.post) > 0 ? `<button class="btn chico" type="button" data-abrir-post="${Number(x.post)}">${t("Abrir en Aprobar", "Open in Approve")}</button>` : ""}</span>
         ${x.revision ? vRevision(x) : ""}${x.texto ? `<span class="ayuda mk-t">${esc(x.texto)}</span>` : ""}${x.estado === "en_cola" && Number(x.post) > 0 && puede() ? `<button class="btn chico pri" type="button" data-aprobar="${Number(x.post)}">${t("Aprobar", "Approve")}</button>` : ""}${x.fuente === "referencia" ? vAnalisis(x.analisis) : ""}</figcaption></figure>`).join("")}</div></section>`;
   }
   // Lo que el control de calidad descartó (2-dic-2026): se ve la imagen y lo que vio el control, y la persona decide.
@@ -103,8 +106,26 @@ const Mercado = (() => {
   function vRevision(x) {
     const r = x.revision || {}, n = Object.entries(r.notas || {});
     return `<div class="mk-rev"><b>${t("Lo que vio el control de calidad", "What the quality check saw")}</b>${r.motivo ? `<span class="ayuda">${esc(r.motivo)}</span>` : ""}
-      ${n.length ? `<span class="mono">${n.map(([k, v]) => `${esc(NOTA_CONTROL()[k] || k)} ${Number(v)}/10`).join(" · ")}</span>` : ""}${r.intrusos ? `<span class="ayuda">${t("Apareció algo que no es de tu marca.", "Something that is not from your brand appeared.")}</span>` : ""}${r.entera === false ? `<span class="ayuda">${t("Tu producto no sale entero.", "Your product is not fully visible.")}</span>` : ""}
+      ${n.length ? `<span class="mono">${n.map(([k, v]) => `${esc(NOTA_CONTROL()[k] || k)} ${Number(v)}/10`).join(" · ")}</span>` : ""}${r.intrusos ? `<span class="ayuda">${t("Apareció algo que no es de tu marca.", "Something that is not from your brand appeared.")}</span>` : ""}${r.entera === false ? `<span class="ayuda">${t("Tu producto no sale entero.", "Your product is not fully visible.")}</span>` : ""}${(r.consejos || []).length ? `<b>${t("Para que salga mejor", "To get a better result")}</b><ul class="mk-cons">${r.consejos.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
       ${puede() ? `<span class="mk-rev-b"><button class="btn chico pri" type="button" data-rev-usar="${Number(x.id)}" data-laminas="${Number(x.laminas) || 1}">${t("Usarla igual", "Use it anyway")}</button><button class="btn chico" type="button" data-rev-quitar="${Number(x.id)}">${t("Descartar", "Discard")}</button></span>` : ""}</div>`;
+  }
+  // «Ver qué pasó» (3-dic): cada opción que sacó y cada lámina, grandes, con lo que vio el control; y desde ahí decidir.
+  async function verDetalle(id) {
+    let d; try { d = await m({ accion: "detalle_recreada", id }); } catch (x) { return toast(x.message); }
+    const notas = (x) => { const n = Object.entries(x.notas || {}); return n.length ? `<span class="mono">${n.map(([k, v]) => `${esc(NOTA_CONTROL()[k] || k)} ${Number(v)}/10`).join(" · ")}</span>` : ""; };
+    const ver = (x) => (x.veredicto === "pasa" ? `<span class="pill ok">${t("Pasó el control", "Passed the check")}</span>` : x.sin_vision ? `<span class="pill">${t("Sin revisar", "Not checked")}</span>` : x.veredicto ? `<span class="pill mal">${t("No pasó", "Did not pass")}</span>` : "");
+    const bloque = (x, titulo) => `<div class="mk-det">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt=""></a>` : `<div class="mk-v">—</div>`}<div><b>${esc(titulo)}</b> ${ver(x)}${x.motivo ? `<p class="ayuda">${esc(x.motivo)}</p>` : ""}${notas(x)}${x.intrusos ? `<p class="ayuda">${t("Apareció algo que no es de tu marca.", "Something that is not from your brand appeared.")}</p>` : ""}${x.aviso ? `<p class="ayuda">${esc(msj(x.aviso))}</p>` : ""}${x.url ? "" : `<p class="ayuda">${t("Esta imagen no se guardó.", "This image was not kept.")}</p>`}</div></div>`;
+    const varias = d.intentos.length > 1, uno = d.laminas.length ? t("Lámina 1", "Slide 1") : t("La imagen", "The image");
+    const cuerpo = `${d.frase ? `<p class="ayuda">${t("Frase encima", "Overlay phrase")}: «${esc(d.frase)}»</p>` : ""}${d.intentos.map((x) => bloque(x, varias ? `${uno} · ${x.cual === 1 ? t("primera opción", "first option") : t("segunda opción", "second option")}` : uno)).join("")}${d.laminas.map((x) => bloque(x, t(`Lámina ${x.n}`, `Slide ${x.n}`))).join("")}${(d.consejos || []).length ? `<b>${t("Para que salga mejor", "To get a better result")}</b><ul class="mk-cons">${d.consejos.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}${d.texto ? `<p class="ayuda" style="white-space:pre-wrap">${esc(d.texto)}</p>` : ""}`;
+    const botones = [{ valor: "cancelar", texto: t("Cerrar", "Close") }];
+    if (d.revisable && puede()) { botones.unshift({ valor: "descartar", texto: t("Descartar", "Discard") }); botones.push({ valor: "usar", texto: t("Usarla igual", "Use it anyway"), pri: true }); }
+    if (Number(d.post) > 0) botones.push({ valor: "abrir", texto: t("Abrir en Aprobar", "Open in Approve"), pri: true });
+    const p = window.preguntar({ titulo: d.titulo || t("Pieza recreada", "Recreated piece"), cuerpo, botones });
+    $("#stDialogo")?.classList.add("ancho");
+    const v = await p; $("#stDialogo")?.classList.remove("ancho");
+    if (v === "usar") $(`[data-rev-usar="${id}"]`)?.click();
+    if (v === "descartar") $(`[data-rev-quitar="${id}"]`)?.click();
+    if (v === "abrir") { pzSel = Number(d.post); D.posts = null; location.hash = "#/aprobar"; }
   }
   // Mensajes del servidor que pueden salir en inglés (el servidor los guarda en español).
   const EN_MSG = { "Se parecía demasiado al original.": "It looked too much like the original.", "El control de calidad la descartó.": "Quality control discarded it.", "No se pudo armar la imagen.": "The image could not be built.",
@@ -246,6 +267,9 @@ const Mercado = (() => {
       }
       window.refrescarCreditos?.();
       if (r.copia) toast(r.error); else toast(Number(r.laminas) > 1 ? t(`Se está armando un carrusel de ${Number(r.laminas)} láminas con tu producto: tarda unos minutos. Lo verás abajo.`, `Building a ${Number(r.laminas)}-slide carousel with your product: it takes a few minutes. You'll see it below.`) : t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); }); }));
+    $$("[data-detalle]").forEach((b) => (b.onclick = () => verDetalle(Number(b.dataset.detalle))));
+    $$("[data-abrir-post]").forEach((a) => (a.onclick = () => { pzSel = Number(a.dataset.abrirPost); D.posts = null; location.hash = "#/aprobar"; }));
+    const bTodas = $("[data-todas]"); if (bTodas) bTodas.onclick = () => hacer(bTodas, "", async () => { verTodas = !verTodas; ponRecreadas(await m({ accion: "recreadas" })); });
     $$("[data-rev-usar]").forEach((b) => (b.onclick = async () => {
       const n = Number(b.dataset.laminas) || 1, cobra = Number(E?.tarifa?.imagen_ia || 0) * n, min = costoRecrearN(n), a = window.alcanza ? window.alcanza(min) : { ok: true };
       if (!a.ok) return void sinCreditos(t("Usar esta imagen", "Using this image"), min, a.restantes);
