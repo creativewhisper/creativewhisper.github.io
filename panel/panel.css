@@ -242,3 +242,5 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
 .st-dialogo form{padding:20px;display:grid;gap:12px}.st-dialogo h3{font-size:22px;margin:0}.st-d-c{font-size:15px;line-height:1.45}.st-d-c p{margin:0 0 8px}
 .st-d-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .permiso{display:flex;gap:12px;align-items:flex-start}.permiso input{width:22px;height:22px;margin-top:2px;accent-color:#1F7A6D;flex:none}
+/* Mercado · lo que descartó el control de calidad: la persona lo ve y decide (2-dic-2026) */
+.mk-rev{display:grid;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--linea)}.mk-rev-b{display:flex;gap:8px;flex-wrap:wrap}

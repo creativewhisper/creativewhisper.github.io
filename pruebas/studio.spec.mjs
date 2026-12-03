@@ -7,7 +7,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const post = (id, extra = {}) => ({ id, cuenta: 'marcachica', hashtag: null, enlace: `https://www.instagram.com/p/AbC${id}/`, tipo: 'IMAGE', publicado: '2026-11-27T18:00:00Z', me_gusta: 1200, comentarios: 40, vistas: null, seguidores: 9000, puntaje: 140, dia: 'viernes', hora: 13, analisis: null, ...extra });
 const manual = { id: 501, lote: '2026-11-30', formato: 'Post', titulo: 'Lanzamiento maracuyá', origen: 'manual', clase: 'post', estado: 'por_revisar', programar_en: '2026-12-04T18:00:00Z', slides: ['https://ejemplo.test/a.jpg'], texto: 'Nuevo sabor.', senal: { id: 'PEDIDO' }, por_que: 'Lo pediste tú.', codigo: null };
 
-async function abrir(page, { hash = '#/inicio', pedidos = [], posts = [], opciones = { ia: false, productos: [], max_fotos: 10 }, rol = 'admin' } = {}) {
+async function abrir(page, { hash = '#/inicio', pedidos = [], posts = [], opciones = { ia: false, productos: [], max_fotos: 10 }, rol = 'admin', recreadas = [] } = {}) {
   await page.addInitScript(() => { sessionStorage.setItem('cw-cuenta-token', 'a'.repeat(32)); });
   await page.route('**/functions/v1/cuenta-cliente', async (r) => { const b = r.request().postDataJSON() || {}; pedidos.push({ a: 'cuenta:' + b.accion, b });
     const j = b.accion === 'inicio' ? { cuenta: { nombre: 'Bataka', etapa: 'activa' }, usuario: { nombre: 'Prueba', rol }, plan: { nombre: 'Empresas' }, conexiones: [], panel: { token: 'b'.repeat(32) } }
@@ -17,7 +17,7 @@ async function abrir(page, { hash = '#/inicio', pedidos = [], posts = [], opcion
   await page.route('**/functions/v1/mercado-cliente', async (r) => { const b = r.request().postDataJSON() || {}; pedidos.push({ a: b.accion, b });
     const j = b.accion === 'estado' ? { activo: true, imagenes: false, cuentas: [], hashtags: [], sugeridas: [], productos: [], tarifa: {}, ultima: null }
       : b.accion === 'ranking' ? { dias: 7, total: 2, cuentas: [post(11, { portada: 'https://scontent.cdninstagram.com/v/x.jpg' }), post(12, { tipo: 'VIDEO', portada: 'https://otro.ejemplo/x.jpg' })], hashtags: [] }
-      : b.accion === 'recreadas' ? { recreadas: [], referencias: [] } : b.accion === 'crear_opciones' ? opciones
+      : b.accion === 'recreadas' ? { recreadas, referencias: [] } : b.accion === 'crear_opciones' ? opciones
       : b.accion === 'crear_post' ? { ok: true, post: 501, formato: 'Post' } : {};
     await r.fulfill({ json: j }); });
   await page.route('https://scontent.cdninstagram.com/**', (r) => r.fulfill({ body: PNG, contentType: 'image/png' }));
@@ -218,3 +218,18 @@ test('Studio: volver a pintar la misma pantalla no recarga las imágenes ni repi
   await page.evaluate(() => window.pintar());   // lo mismo que pasa cuando llega «lo aprendido»
   await expect(page.locator('#cont .entra')).toHaveCount(0);
 });
+
+test('Recrear: se ve la imagen que descartó el control, con lo que vio, y la persona decide usarla', async ({ page }) => {
+  const pedidos = [];
+  const rec = { id: 140, creado: '2026-12-02T20:00:00Z', estado: 'descartada', post: null, motivo: 'El control de calidad la descartó.', titulo: 'Sala secreta en medio de la nada', texto: null, url: 'https://scontent.cdninstagram.com/v/descartada.jpg', fuente: 'mercado', laminas: 3,
+    revision: { motivo: 'La lata sale torcida y el logo se ve borroso.', notas: { forma: 5, logo: 4, escena: 8 }, intrusos: false, entera: true } };
+  await abrir(page, { hash: '#/mercado', pedidos, recreadas: [rec] });
+  const tarjeta = page.locator('figure', { hasText: 'Sala secreta en medio de la nada' });
+  await expect(tarjeta.locator('img[src*="descartada.jpg"]')).toBeVisible();
+  await expect(tarjeta).toContainText('La lata sale torcida');
+  await expect(tarjeta).toContainText('Logo 4/10');
+  await tarjeta.getByRole('button', { name: 'Usarla igual' }).click();
+  await page.locator('dialog#stDialogo button[value="si"]').click();
+  await expect.poll(() => pedidos.find((x) => x.a === 'revisar_descartada')?.b).toMatchObject({ id: 140, decision: 'usar' });
+});
+
