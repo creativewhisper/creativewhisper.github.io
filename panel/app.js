@@ -540,7 +540,7 @@ document.addEventListener("change", (e) => { if (MED.inicio && e.target.matches(
 window.addEventListener("hashchange", pintar);
 // Idioma y cabecera
 CWIdioma.boton($("#idioma"));
-const cabecera = () => { document.documentElement.lang = CWIdioma.idioma; $("#aClasico").textContent = t("Mi cuenta", "My account"); $("#aClasico").title = t("Plan, pagos, conexiones, archivos y ajustes", "Plan, payments, connections, files and settings"); $(".saltar").setAttribute("aria-label", t("Mi cuenta o Studio", "My account or Studio")); document.title = t("Studio · Digital Whisper", "Studio · Digital Whisper"); };
+const cabecera = () => { document.documentElement.lang = CWIdioma.idioma; $("#aClasico").textContent = t("Mi cuenta", "My account"); $("#aClasico").title = t("Plan, pagos, conexiones, archivos y ajustes", "Plan, payments, connections, files and settings"); $(".saltar").setAttribute("aria-label", t("Mi cuenta o Studio", "My account or Studio")); document.title = t("Studio · Digital Whisper", "Digital Whisper Studio"); };
 CWIdioma.alCambiar(() => { cabecera(); pintar(); }); cabecera();
 // El asistente, en todas las pantallas: sabe en cuál está la persona. No recibe claves.
 sb.auth.onAuthStateChange((_e, s) => { sesion = s; });

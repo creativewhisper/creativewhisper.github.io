@@ -28,7 +28,7 @@ async function abrir(page, { hash = '#/inicio', pedidos = [], posts = [], opcion
 
 test('Studio: se llama Studio y la cabecera lleva a «Mi cuenta»', async ({ page }) => {
   await abrir(page);
-  await expect(page).toHaveTitle(/Studio · Digital Whisper/);
+  await expect(page).toHaveTitle(/Studio/);
   await expect(page.locator('header .logo')).toContainText('Studio');
   const sw = page.locator('header .saltar');
   await expect(sw.locator('a#aClasico')).toHaveText('Mi cuenta');
@@ -76,4 +76,16 @@ test('Crear un post: con su foto tal cual llega al servidor y queda en «Aprobar
 test('Crear un post: quien solo puede leer no ve el formulario', async ({ page }) => {
   await abrir(page, { hash: '#/crear', rol: 'lector' });
   await expect(page.locator('aside.lado a[href="#/crear"]')).toHaveCount(0);
+});
+
+test('Mercado: cualquier post de una cuenta de la lista se puede recrear, aunque no tenga explicación todavía', async ({ page }) => {
+  await abrir(page);
+  await page.route('**/functions/v1/mercado-cliente', async (r) => { const b = r.request().postDataJSON() || {};
+    const j = b.accion === 'estado' ? { activo: true, imagenes: true, cuentas: [], hashtags: [], sugeridas: [], productos: [{ id: 1, nombre: 'Lata' }], tarifa: {}, ultima: null }
+      : b.accion === 'ranking' ? { dias: 7, total: 2, cuentas: [post(21), post(22, { cuenta: null, hashtag: 'energydrink' })], hashtags: [] } : b.accion === 'recreadas' ? { recreadas: [], referencias: [] } : {};
+    await r.fulfill({ json: j }); });
+  await page.goto('/panel/?lang=es&x=1#/mercado');
+  await expect(page.locator('.mk-p').first().locator('[data-recrear]')).toBeVisible();          // sin explicación, pero de una cuenta
+  await expect(page.locator('.mk-p').first()).toContainText('si la recreas, primero la analizamos');
+  await expect(page.locator('.mk-p').nth(1).locator('[data-recrear]')).toHaveCount(0);           // de un hashtag: no se recrea
 });
