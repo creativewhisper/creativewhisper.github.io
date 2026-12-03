@@ -14,6 +14,8 @@ export const PUBLICAS = [
   { ruta: '/terms.html', idioma: 'en', pareja: '/terminos.html', agente: 'cw', cookies: true },
   { ruta: '/reembolsos.html', idioma: 'es', pareja: '/refunds.html', agente: 'cw', cookies: true },
   { ruta: '/refunds.html', idioma: 'en', pareja: '/reembolsos.html', agente: 'cw', cookies: true },
+  { ruta: '/precios.html', idioma: 'es', pareja: '/pricing.html', agente: 'cw', cookies: true },
+  { ruta: '/pricing.html', idioma: 'en', pareja: '/precios.html', agente: 'cw', cookies: true },
   { ruta: '/susurro-digital/', idioma: 'es', pareja: '/digital-whisper/', agente: 'dw', cookies: true },
   { ruta: '/digital-whisper/', idioma: 'en', pareja: '/susurro-digital/', agente: 'dw', cookies: true },
   { ruta: '/cotizacion-generica.html', idioma: 'es', agente: null, cookies: true },
