@@ -179,6 +179,13 @@ dialog::backdrop{background:rgba(10,9,8,.55)}
 dialog .in{padding:22px}
 dialog h2{font:900 32px/1 var(--fd);text-transform:uppercase;margin-bottom:8px}
 iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px solid var(--linea);border-radius:var(--r);background:#fff}
+/* Contraseña (2-dic-2026) */
+.clave-caja{position:relative}.clave-caja input{padding-right:84px}
+.ver-clave{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--suave);font:inherit;font-size:13.5px;font-weight:600;padding:6px 8px;border-radius:8px;cursor:pointer}
+.ver-clave:hover{color:var(--negro,#0A0908);background:rgba(0,0,0,.05)}
+.reglas{list-style:none;padding:0;margin:10px 0 2px;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13.5px;color:var(--suave)}
+.reglas li::before{content:"○";display:inline-block;width:18px}.reglas li.ok{color:#1E5E57}.reglas li.ok::before{content:"✓";font-weight:700}
+@media (max-width:480px){.reglas{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -202,29 +209,30 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <main>
   <div id="vCargando" class="tarjeta"><span class="cargando"></span>Abriendo tu cuenta…</div>
 
-  <!-- Entrar con el correo -->
+  <!-- Ingresar (2-dic-2026): con correo y contraseña. La primera vez, o si la olvidó, con un código por correo y crea su contraseña. -->
   <section id="vEntrar" class="entrar" hidden>
-    <h1>Entra a tu cuenta</h1>
-    <p class="ayuda">Escribe el correo de tu cuenta. Te enviamos un código de 6 números: no hay contraseñas que recordar.</p>
-    <form id="fCorreo" class="tarjeta" style="margin-top:16px">
-      <label for="correo" style="margin-top:0">Tu correo</label><input id="correo" type="email" name="cw-correo-cuenta" autocomplete="email" required>
+    <h1>Ingresa a tu cuenta</h1>
+    <p class="ayuda">Con tu correo y tu contraseña. ¿Primera vez o la olvidaste? Ingresa con un código por correo y creas tu contraseña.</p>
+    <form id="fClave" class="tarjeta" style="margin-top:16px">
+      <label for="claveCorreo" style="margin-top:0">Tu correo</label><input id="claveCorreo" type="email" name="cw-correo" autocomplete="username" required>
+      <label for="clave">Tu contraseña</label><div class="clave-caja"><input id="clave" type="password" name="cw-clave" autocomplete="current-password" maxlength="72" required><button type="button" class="ver-clave" data-ver="clave">Mostrar</button></div>
+      <div class="aviso mal" id="eClave" hidden></div>
+      <div class="acciones"><button class="btn pri" type="submit" id="bClave">Ingresar</button></div>
+      <p class="ayuda" style="margin-top:12px"><a href="#" id="conCodigo">¿Primera vez o olvidaste tu contraseña? Ingresa con un código</a></p>
+    </form>
+    <form id="fCorreo" class="tarjeta" style="margin-top:16px" hidden>
+      <p class="ayuda" style="margin-top:0">Te enviamos un código por correo. Al ingresar creas tu contraseña.</p>
+      <label for="correo">Tu correo</label><input id="correo" type="email" name="cw-correo-cuenta" autocomplete="email" required>
       <div class="aviso mal" id="eCorreo" hidden></div>
       <div class="acciones"><button class="btn pri" type="submit" id="bCorreo">Enviarme el código</button></div>
+      <p class="ayuda" style="margin-top:12px"><a href="#" id="conClave">Ingresar con correo y contraseña</a></p>
     </form>
     <form id="fCodigo" class="tarjeta" style="margin-top:16px" hidden>
       <label for="codigo" style="margin-top:0">El código que llegó a <span id="aCorreo"></span></label>
       <input id="codigo" type="text" name="cw-codigo" inputmode="numeric" maxlength="10" autocomplete="one-time-code" pattern="[0-9]{6,10}" required>
       <p class="ayuda" style="margin-top:6px">Llega en menos de un minuto. Revisa también el correo no deseado. Si el correo trae un botón «Entrar», también sirve.</p>
       <div class="aviso mal" id="eCodigo" hidden></div>
-      <div class="acciones"><button class="btn pri" type="submit" id="bCodigo">Entrar</button><button class="btn" type="button" id="otroCorreo">Usar otro correo</button></div>
-    </form>
-    <!-- Solo cuentas de revisión (p. ej. revisores del directorio de conectores de Claude): se ve con ?revisor=1 -->
-    <form id="fClave" class="tarjeta" style="margin-top:16px" hidden>
-      <p class="ayuda" style="margin-top:0">Acceso con contraseña, solo para cuentas de revisión. Las cuentas de clientes entran con el código por correo.</p>
-      <label for="claveCorreo">Correo</label><input id="claveCorreo" type="email" name="cw-revisor-correo" autocomplete="username" required>
-      <label for="clave">Contraseña</label><input id="clave" type="password" name="cw-revisor-clave" autocomplete="current-password" required>
-      <div class="aviso mal" id="eClave" hidden></div>
-      <div class="acciones"><button class="btn pri" type="submit" id="bClave">Entrar</button></div>
+      <div class="acciones"><button class="btn pri" type="submit" id="bCodigo">Ingresar</button><button class="btn" type="button" id="otroCorreo">Usar otro correo</button></div>
     </form>
     <p class="ayuda" style="margin-top:16px">¿Todavía no tienes cuenta? <a href="../susurro-digital/#solicitar" data-publica>Solicita tu prueba gratuita</a>.</p>
   </section>
@@ -252,7 +260,7 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <script src="../assets/imagenes-cw.js"></script>
 <script src="../assets/agente-escucha.js?v=111"></script>
 <script src="../assets/idioma.js"></script>
-<script src="en.js?v=111"></script>
+<script src="en.js?v=112"></script>
 <script>
 "use strict";
 const SUPABASE_URL = "https://jlyrymgbykhpktabvlkl.supabase.co";
@@ -297,8 +305,8 @@ function primerNombre(n) { const p = String(n || "").trim().split(/\s+/).filter(
 function dialogo(html) { $("#dlgIn").innerHTML = html; const d = $("#dlg"); if (!d.open) d.showModal(); return d; }
 function cerrar() { const d = $("#dlg"); if (d.open) d.close(); }
 // Fase 9: la ventana segura (#canalSeguro) NO se cierra al tocar fuera ni con Esc: solo con «Cerrar». Y mientras siga vigente se puede reabrir.
-$("#dlg").addEventListener("click", (e) => { if (e.target.closest("[data-cerrar]") || (e.target === $("#dlg") && !$("#canalSeguro"))) cerrar(); });
-$("#dlg").addEventListener("cancel", (e) => { if ($("#canalSeguro")) e.preventDefault(); });
+$("#dlg").addEventListener("click", (e) => { if (e.target.closest("[data-cerrar]") || (e.target === $("#dlg") && !$("#canalSeguro") && !$("#crearClave[data-obligatoria]"))) cerrar(); });
+$("#dlg").addEventListener("cancel", (e) => { if ($("#canalSeguro") || $("#crearClave[data-obligatoria]")) e.preventDefault(); });
 // Muro de pago suave: explica qué pasó y ofrece ver los planes. Nunca bloquea lo demás.
 function muro(j) {
   dialogo(`<h2>${j.motivo === "prueba_terminada" ? "Tu prueba terminó" : "Llegaste al límite de tu plan"}</h2><p>${esc(j.error || "Tu plan no lo permite.")}</p><p class="ayuda" style="margin-top:8px">No se borra nada y todo lo demás sigue funcionando.</p>
@@ -312,7 +320,7 @@ const ocupado = (b, texto) => { b.disabled = true; b.dataset.t = b.textContent; 
 const tituloEntrada = () => { if (!D) document.title = `${CWIdioma.t("Mi cuenta")} · Digital Whisper`; };
 CWIdioma.alCambiar(tituloEntrada);
 let correoEnCurso = "";
-let agentePublico = null, yaEntro = false;
+let agentePublico = null, yaEntro = false, porClave = false;
 function verEntrar() { tituloEntrada();
   if (!agentePublico && !yaEntro) { const T = CWIdioma.t; agentePublico = AgenteEscucha({ api: API, accion: "agente_publico", idioma: CWIdioma.idioma, titulo: "Digital Whisper", boton: T("¿Dudas? Pregúntame"), saludo: T("Hola. Si no te llega el código o todavía no tienes cuenta, te ayudo."), sugerencias: ["No me llega el código", "¿Cómo pido la prueba gratuita?"].map(T), datos: () => ({ idioma: CWIdioma.idioma }) }); }
   for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#salir").hidden = true; $("#mejorar").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
@@ -330,26 +338,39 @@ $("#fCorreo").addEventListener("submit", async (e) => {
 $("#otroCorreo").onclick = () => { $("#fCodigo").hidden = true; $("#fCorreo").hidden = false; $("#codigo").value = ""; };
 $("#fCodigo").addEventListener("submit", async (e) => {
   e.preventDefault(); const er = $("#eCodigo"); er.hidden = true;
-  const fin = ocupado($("#bCodigo"), "Entrando…");
+  const fin = ocupado($("#bCodigo"), "Ingresando…");
   const { error } = await sb.auth.verifyOtp({ email: correoEnCurso, token: $("#codigo").value.replace(/\D/g, ""), type: "email" });
   fin();
   if (error) { er.textContent = "Ese código no es correcto o ya venció. Pide uno nuevo."; er.hidden = false; return; }
   await abrir();
 });
-// Revisores: entran con contraseña. La opción aparece con ?revisor=1 y el navegador la recuerda (así también sale en la
-// pantalla de permisos a la que vuelve Claude, que no lleva ese parámetro). Las cuentas de clientes no tienen contraseña,
-// así que para ellas esto no sirve; la contraseña de la cuenta de revisión la pone Creative Whisper en Supabase.
-const REVISOR = (() => { try { if (q.get("revisor") === "1") localStorage.setItem("cw-revisor", "1"); return localStorage.getItem("cw-revisor") === "1"; } catch (e) { return q.get("revisor") === "1"; } })();
-if (REVISOR) { $("#fClave").hidden = false; }
+// Ingresar con correo y contraseña es lo principal; el código por correo sirve la primera vez o si olvidó la contraseña.
+// (?revisor=1, que usaban los revisores de Meta y de Claude, ya no hace falta: la contraseña está a la vista.)
+function verClave() { $("#fCorreo").hidden = true; $("#fCodigo").hidden = true; $("#fClave").hidden = false;
+  const c = $("#correo").value.trim(); if (c && !$("#claveCorreo").value) $("#claveCorreo").value = c;
+  ($("#claveCorreo").value ? $("#clave") : $("#claveCorreo")).focus(); }
+function verCodigo() { $("#fClave").hidden = true; $("#fCodigo").hidden = true; $("#fCorreo").hidden = false;
+  const c = $("#claveCorreo").value.trim(); if (c && !$("#correo").value) $("#correo").value = c;
+  $("#correo").focus(); }
+$("#conClave").onclick = (e) => { e.preventDefault(); verClave(); };
+$("#conCodigo").onclick = (e) => { e.preventDefault(); verCodigo(); };
+// «Mostrar» / «Ocultar» la contraseña (en la entrada y al crearla).
+document.addEventListener("click", (e) => { const b = e.target.closest(".ver-clave"); if (!b) return; const i = document.getElementById(b.dataset.ver); if (!i) return;
+  const ver = i.type === "password"; i.type = ver ? "text" : "password"; b.textContent = CWIdioma.t(ver ? "Ocultar" : "Mostrar"); i.focus(); });
 $("#fClave").addEventListener("submit", async (e) => {
   e.preventDefault(); const er = $("#eClave"); er.hidden = true;
-  const fin = ocupado($("#bClave"), "Entrando…");
-  const { error } = await sb.auth.signInWithPassword({ email: $("#claveCorreo").value.trim().toLowerCase(), password: $("#clave").value });
+  const correo = $("#claveCorreo").value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(correo)) { er.textContent = "Escribe un correo válido."; er.hidden = false; return; }
+  const fin = ocupado($("#bClave"), "Ingresando…");
+  const { error } = await sb.auth.signInWithPassword({ email: correo, password: $("#clave").value });
   $("#clave").value = ""; fin();
-  if (error) { er.textContent = "El correo o la contraseña no son correctos."; er.hidden = false; return; }
+  if (error) { er.textContent = /confirm/i.test(error.message || "") ? "Ese correo todavía no está confirmado. Ingresa con un código por correo."
+    : /rate|too many|seconds/i.test(error.message || "") ? "Hubo muchos intentos seguidos. Espera unos minutos o ingresa con un código por correo."
+    : "El correo o la contraseña no son correctos. ¿Primera vez o la olvidaste? Ingresa con un código por correo."; er.hidden = false; return; }
+  porClave = true;
   await abrir();
 });
-async function salir() { TOKEN = null; ss.set("cw-cuenta-token", null); ss.set("cw-cuenta-elegida", null); CUENTA = null; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } D = null; $("#fCodigo").hidden = true; $("#fCorreo").hidden = false; verEntrar(); }
+async function salir() { TOKEN = null; ss.set("cw-cuenta-token", null); ss.set("cw-cuenta-elegida", null); CUENTA = null; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } D = null; $("#fCodigo").hidden = true; $("#fCorreo").hidden = true; $("#fClave").hidden = false; verEntrar(); }
 $("#salir").onclick = salir; $("#salir2").onclick = salir;
 
 // ---------- Abrir la cuenta ----------
@@ -366,12 +387,15 @@ async function abrir() {
   try { D = await api("inicio"); }
   catch (x) {
     $("#vCargando").hidden = true;
+    // Entró con contraseña, pero esta cuenta no la acepta (hoy solo las de revisión): se dice claro en vez de volver en silencio.
+    if (porClave && x.status === 401 && !TOKEN) { porClave = false; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } verEntrar(); verClave();
+      $("#eClave").textContent = "No pudimos abrir tu cuenta con la contraseña. Ingresa con un código por correo."; $("#eClave").hidden = false; return; }
     if (x.status === 403 && !TOKEN) { $("#tSinCuenta").textContent = `Entraste con ${sesion?.user?.email || "tu correo"}, pero ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita. Si te invitaron, pide que revisen cómo escribieron tu correo.`; $("#vSinCuenta").hidden = false; $("#salir").hidden = false; return; }
     // Un enlace que no abre la cuenta (vencido, o el compartido de antes): se dice por qué y se ofrece entrar con el correo.
     const porQue = TOKEN && x.status === 403 ? x.message : null;
     if (TOKEN) { TOKEN = null; ss.set("cw-cuenta-token", null); }
     verEntrar();
-    if (porQue) { $("#eCorreo").textContent = porQue; $("#eCorreo").hidden = false; }
+    if (porQue) { verCodigo(); $("#eCorreo").textContent = porQue; $("#eCorreo").hidden = false; }
     return;
   }
   // Fase 10 · quien viene del panel nuevo: si solo venía a entrar, vuelve enseguida; si venía a conectar algo, se le deja un botón para volver.
@@ -387,6 +411,7 @@ async function abrir() {
   { const h = location.hash.replace("#", ""); ir((/^[a-z]+$/.test(h) && h !== "permiso" && $(`section[data-v="${h}"]`) ? h : null) || ss.get("cw-cuenta-vista") || "inicio"); }   // …/cuenta/#ia abre esa pestaña
   agente();
   if (CANAL && !IA_PIDE) abrirCanal();
+  else if (!IA_PIDE && D.usuario.via === "sesion" && D.usuario.clave === false) setTimeout(() => crearClave(true), 300);
 }
 function pintarMarco() {
   const c = D.cuenta, m = c.marca || {};
@@ -754,7 +779,7 @@ async function elegirEnDrive(b) {
     const { selector: sel } = await api("drive_selector");
     if (!window.google?.picker) { await new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://apis.google.com/js/api.js"; s.onload = () => gapi.load("picker", ok); s.onerror = () => mal(new Error("No se pudo abrir el selector de Google.")); document.head.appendChild(s); }); }
     const vistaDocs = new google.picker.DocsView(google.picker.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes("image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime,application/vnd.google-apps.folder");
-    const p = new google.picker.PickerBuilder().addView(vistaDocs).enableFeature(google.picker.Feature.MULTISELECT_ENABLED).setOAuthToken(sel.token).setLocale("es").setTitle("Elige tus fotos y videos")
+    const p = new google.picker.PickerBuilder().addView(vistaDocs).enableFeature(google.picker.Feature.MULTISELECT_ENABLED).setOAuthToken(sel.token).setLocale(CWIdioma.idioma === "en" ? "en" : "es").setTitle(CWIdioma.t("Elige tus fotos y videos"))
       .setCallback(async (d) => {
         if (d.action !== google.picker.Action.PICKED) return;
         if (det) det.innerHTML = `<div class="aviso info"><span class="cargando"></span>Trayendo lo que elegiste…</div>`;
@@ -929,6 +954,44 @@ async function vPlan() {
   if ($("#fFac")) $("#fFac").onsubmit = async (e) => { e.preventDefault(); const av = $("#facAviso"); try { await api("facturacion_guardar", { razon_social: $("#fRazon").value, ruc: $("#fRuc").value, correo: $("#fCorreo2").value, direccion: $("#fDir").value }); av.className = "aviso ok"; av.textContent = "Guardado."; } catch (x) { av.className = "aviso mal"; av.textContent = x.message; } av.hidden = false; };
 }
 
+// ---------- Contraseña (2-dic-2026) ----------
+// Mismas reglas que el servidor (clave_poner): al menos 10 caracteres, mayúsculas y minúsculas, un número y un símbolo.
+const REGLAS_CLAVE = { largo: (c) => c.length >= 10, caso: (c) => /[a-z]/.test(c) && /[A-Z]/.test(c), num: (c) => /[0-9]/.test(c), sim: (c) => /[!-\/:-@[-`{-~]/.test(c) };
+// ¿La sesión de ahora entró con el código? Si entró con la contraseña, para cambiarla se pide la actual.
+function sesionConCodigo() { try { const p = sesion?.access_token?.split(".")[1]; const j = JSON.parse(atob(p.replace(/-/g, "+").replace(/_/g, "/")));
+  return (j.amr || []).some((a) => ["otp", "magiclink", "recovery", "invite"].includes(a?.method ?? a)); } catch (e) { return true; } }
+function crearClave(obligatoria) {
+  const tiene = D?.usuario?.clave === true, pideActual = tiene && !sesionConCodigo();
+  dialogo(`<h2>${tiene ? "Cambia tu contraseña" : "Crea tu contraseña"}</h2>
+    <p class="ayuda">${obligatoria ? "Desde ahora ingresas con tu correo y esta contraseña. Si un día la olvidas, ingresas con un código por correo y creas otra." : "Si la olvidas, ingresas con un código por correo y creas otra."}</p>
+    <form id="crearClave" ${obligatoria ? "data-obligatoria" : ""}>
+      <input type="email" name="cw-correo" autocomplete="username" value="${esc(D?.usuario?.correo || "")}" hidden readonly>
+      <div id="cActualCaja" ${pideActual ? "" : "hidden"}><label for="cActual">Tu contraseña actual</label><div class="clave-caja"><input id="cActual" type="password" autocomplete="current-password" maxlength="72"><button type="button" class="ver-clave" data-ver="cActual">Mostrar</button></div></div>
+      <label for="cNueva">${tiene ? "Nueva contraseña" : "Tu contraseña"}</label><div class="clave-caja"><input id="cNueva" type="password" autocomplete="new-password" maxlength="72" required><button type="button" class="ver-clave" data-ver="cNueva">Mostrar</button></div>
+      <ul class="reglas" id="cReglas"><li data-r="largo">Al menos 10 caracteres</li><li data-r="caso">Mayúsculas y minúsculas</li><li data-r="num">Un número</li><li data-r="sim">Un símbolo (! ? # $ %…)</li></ul>
+      <label for="cRepite">Escríbela otra vez</label><input id="cRepite" type="password" autocomplete="new-password" maxlength="72" required>
+      <div class="aviso mal" id="cError" hidden></div>
+      <div class="acciones"><button class="btn pri" type="submit" id="cGuardar">Guardar contraseña</button>${obligatoria ? `<button class="btn" type="button" id="cSalir">Salir de la cuenta</button>` : `<button class="btn" type="button" data-cerrar>Cancelar</button>`}</div>
+    </form>`);
+  const marcar = () => { const c = $("#cNueva").value; for (const li of $$("#cReglas li")) li.classList.toggle("ok", REGLAS_CLAVE[li.dataset.r](c)); };
+  $("#cNueva").oninput = marcar; marcar();
+  if ($("#cSalir")) $("#cSalir").onclick = () => { cerrar(); salir(); };
+  ($("#cActualCaja").hidden ? $("#cNueva") : $("#cActual")).focus();
+  $("#crearClave").addEventListener("submit", async (e) => {
+    e.preventDefault(); const er = $("#cError"); er.hidden = true;
+    const nueva = $("#cNueva").value, mal = (t) => { er.textContent = CWIdioma.t(t); er.hidden = false; };
+    if (!Object.values(REGLAS_CLAVE).every((f) => f(nueva))) return mal("A tu contraseña todavía le falta algo de la lista.");
+    if (nueva !== $("#cRepite").value) return mal("Las dos contraseñas no son iguales.");
+    const fin = ocupado($("#cGuardar"), "Guardando…");
+    try { await api("clave_poner", { clave: nueva, ...($("#cActualCaja").hidden ? {} : { actual: $("#cActual").value }) }); }
+    catch (x) { fin(); if (x.json?.falta_actual) { $("#cActualCaja").hidden = false; $("#cActual").focus(); } return mal(x.message); }
+    fin(); for (const id of ["#cNueva", "#cRepite", "#cActual"]) $(id).value = "";
+    D.usuario.clave = true; cerrar();
+    dialogo(`<h2>${tiene ? "Contraseña cambiada" : "Contraseña creada"}</h2><p>Desde ahora ingresas con tu correo y tu contraseña.</p><div class="acciones"><button class="btn pri" type="button" data-cerrar>Listo</button></div>`);
+    if ($('section[data-v="ajustes"]') && !$('section[data-v="ajustes"]').hidden) vAjustes();
+  });
+}
+
 // ---------- Ajustes ----------
 let recorte = null;
 async function vAjustes() {
@@ -949,10 +1012,12 @@ async function vAjustes() {
       <input type="file" id="mArchivo" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden><div class="acciones"><button class="btn chico" id="mElegir" type="button" ${ro}>Cambiar el logo</button><span class="ayuda" id="mNota">PNG, SVG o WebP. Si pesa mucho lo achicamos solos.</span></div>
       <div class="fila"><div><label for="mPrin">Color principal</label><input type="color" id="mPrin" value="${esc(m.colores?.principal || "#0A0908")}" style="width:100%;height:44px;border:1px solid var(--linea);border-radius:10px;padding:2px" ${ro}></div><div><label for="mAcen">Color de acento</label><input type="color" id="mAcen" value="${esc(m.colores?.acento || "#F5A300")}" style="width:100%;height:44px;border:1px solid var(--linea);border-radius:10px;padding:2px" ${ro}></div></div>
       <div class="aviso" id="mAviso" hidden></div><div class="acciones"><button class="btn pri" id="mGuardar" type="button" ${ro}>Guardar</button></div></div>
-    <div class="tarjeta c12"><h2>Personas con acceso</h2><p class="ayuda">${r.puede_equipo ? "Cada persona entra con su correo y un código. Quien «usa el panel» ve las conversaciones y el contenido, pero no cambia conexiones, archivos, plan ni ajustes." : D.usuario.via === "enlace" ? "Entraste con un enlace personal. Para manejar quién entra, la dueña o el dueño de la cuenta entra con su correo." : "Solo la dueña o el dueño de la cuenta maneja quién entra."}</p>
+    ${D.usuario.via === "sesion" ? `<div class="tarjeta c12"><h2>Tu contraseña</h2><p class="ayuda">${D.usuario.clave ? "Ingresas con tu correo y tu contraseña. Si la olvidas, ingresa con un código por correo y créala de nuevo aquí." : "Todavía no tienes contraseña. Créala para ingresar con tu correo y tu contraseña."}</p><div class="acciones"><button class="btn" type="button" id="cCambiar">${D.usuario.clave ? "Cambiar contraseña" : "Crear contraseña"}</button></div></div>` : ""}
+    <div class="tarjeta c12"><h2>Personas con acceso</h2><p class="ayuda">${r.puede_equipo ? "Cada persona ingresa con su correo: la primera vez con un código y luego con su propia contraseña. Quien «usa el panel» ve las conversaciones y el contenido, pero no cambia conexiones, archivos, plan ni ajustes." : D.usuario.via === "enlace" ? "Entraste con un enlace personal. Para manejar quién entra, la dueña o el dueño de la cuenta entra con su correo." : "Solo la dueña o el dueño de la cuenta maneja quién entra."}</p>
       <table class="t">${(r.equipo || []).map((u) => `<tr><td><b>${esc(u.nombre || u.correo)}</b><br><span class="ayuda">${esc(u.correo)}</span></td><td>${{ dueno: "Dueño", admin: "Administra", lector: "Usa el panel" }[u.rol] || esc(u.rol)}</td><td class="n">${r.puede_equipo && u.correo !== D.usuario.correo ? `<button class="btn chico peligro" data-quitar="${u.id}" type="button">Quitar</button>` : ""}</td></tr>`).join("")}</table>
       ${r.puede_equipo ? `<form id="fInv" autocomplete="off"><div class="fila"><div><label for="iCorreo">Correo de la persona</label><input id="iCorreo" type="email" name="cw-invitado" autocomplete="off"></div><div><label for="iRol">Puede</label><select id="iRol"><option value="admin">Administrar la cuenta</option><option value="lector">Usar el panel y la app</option></select></div></div><div class="aviso" id="iAviso" hidden></div><div class="acciones"><button class="btn" type="submit">Dar acceso</button></div></form>` : ""}</div>
   </div>`;
+  if ($("#cCambiar")) $("#cCambiar").onclick = () => crearClave(false);
   if (m.logo) $("#mLogo").style.setProperty("--logo", `url("${String(m.logo).replace(/"/g, "%22")}")`);
   // Foto del asistente: vista previa redonda con acercar y arrastrar.
   const cv = $("#aLienzo"), cx = cv.getContext("2d"); recorte = { img: null, zoom: 1, dx: 0, dy: 0, quitar: false };

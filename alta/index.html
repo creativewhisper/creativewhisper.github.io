@@ -168,7 +168,7 @@ a.btn{text-decoration:none;display:inline-block}
 
 <main>
   <div id="vCargando" class="tarjeta"><span class="cargando"></span>Abriendo tu alta…</div>
-  <div id="vError" class="tarjeta oculto"><h2>No pudimos abrir el enlace</h2><p class="ayuda" id="errorTxt"></p><p class="ayuda">¿Ya tienes cuenta? <a href="../cuenta/">Entra con tu correo</a> y sigue tu alta desde ahí.</p></div>
+  <div id="vError" class="tarjeta oculto"><h2>No pudimos abrir el enlace</h2><p class="ayuda" id="errorTxt"></p><p class="ayuda">¿Ya tienes cuenta? <a href="../cuenta/">Ingresa con tu correo</a> y sigue tu alta desde ahí.</p></div>
 
   <!-- 0. Bienvenida -->
   <section class="tarjeta oculto" data-paso="inicio">
@@ -346,7 +346,7 @@ a.btn{text-decoration:none;display:inline-block}
     <div class="aviso mal oculto" data-error="listo"></div>
     <div id="final" class="oculto">
       <div class="aviso ok" id="finalTxt"></div>
-      <div class="acciones" style="justify-content:flex-start"><a class="btn pri" id="linkCuenta" href="../cuenta/">Entrar a mi cuenta</a><span class="ayuda" id="comoEntrar" style="margin:0"></span></div>
+      <div class="acciones" style="justify-content:flex-start"><a class="btn pri" id="linkCuenta" href="../cuenta/">Ingresar a mi cuenta</a><span class="ayuda" id="comoEntrar" style="margin:0"></span></div>
       <div class="qr">
         <div><b>Tu panel en vivo</b><div id="qrPanel"></div><a id="linkPanel" target="_blank" rel="noopener">Abrir el panel</a></div>
         <div><b>La app para tu celular</b><div id="qrApp"></div><a id="linkApp" target="_blank" rel="noopener">Abrir la app</a></div>
@@ -362,7 +362,7 @@ a.btn{text-decoration:none;display:inline-block}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <script src="../assets/imagenes-cw.js"></script>
 <script src="../assets/idioma.js"></script>
-<script src="en.js?v=111"></script>
+<script src="en.js?v=112"></script>
 <script src="../assets/agente-escucha.js"></script>
 <script src="guia.js"></script>
 <script>
@@ -664,7 +664,7 @@ function pintarFinal(r) {
   $("#final").classList.remove("oculto"); $("#terminar").classList.add("oculto"); $("#atrasListo").classList.add("oculto");
   $("#tituloListo").textContent = "¡Listo! Tu asistente ya está funcionando"; $("#ayudaListo").textContent = "Desde tu cuenta ves todo: lo que dice tu gente, tus canales, tus archivos y tu plan. Con estos códigos abres el panel y la app desde el celular.";
   if (r.cuenta) $("#linkCuenta").href = "../cuenta/" + new URL(r.cuenta).hash;
-  $("#comoEntrar").textContent = r.correo ? `Después entras cuando quieras con tu correo (${r.correo}): te llega un código, sin contraseñas.` : "";
+  $("#comoEntrar").textContent = r.correo ? `Después ingresas con tu correo (${r.correo}): la primera vez te llega un código y creas tu contraseña.` : "";
   const min = r.segundos ? Math.max(1, Math.round(r.segundos / 60)) : null;
   $("#finalTxt").textContent = min ? `Completaste el alta en ${min} minuto${min === 1 ? "" : "s"}.` : "Alta completada.";
   $("#linkPanel").href = r.panel; $("#linkApp").href = r.app; qr("#qrPanel", r.panel); qr("#qrApp", r.app);
