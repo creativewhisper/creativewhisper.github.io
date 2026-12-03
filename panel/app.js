@@ -221,6 +221,7 @@ async function esperarMuestras() {
 // Lo que la cuenta aprendió de tus aprobaciones (2-dic-2026): se ve aquí y lo usan las ideas, Recrear y lo que se escribe.
 function gustosHtml() {
   const g = D.gustos;
+  if (g === "cargando") return "";
   if (!g || !((g.le_gusta || []).length || (g.evita || []).length)) return `<div class="tarjeta" style="margin-top:6px"><h3 style="font-size:22px">🧠 ${t("Aprendiendo tus gustos", "Learning your taste")}</h3><p class="ayuda" style="margin:8px 0 0">${t("Con cada publicación que apruebas o pides cambiar, Studio aprende qué te gusta. Con unas cuantas decisiones más, aquí verás lo aprendido y las ideas te lo tendrán en cuenta.", "Every post you approve or ask to change teaches Studio what you like. After a few more decisions you will see what it learned here, and the ideas will take it into account.")}</p></div>`;
   const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join("");
   return `<div class="tarjeta" style="margin-top:6px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h3 style="font-size:22px">🧠 ${t("Lo que aprendimos de tus aprobaciones", "What we learned from your approvals")}</h3><span class="ayuda">${t(`De ${g.basado_en} decisiones`, `From ${g.basado_en} decisions`)}</span></div>
@@ -510,7 +511,8 @@ async function pintar() {
       if (v === "inicio" || v === "aprobar") { if (!D.posts || app.dataset.v !== v) await cargarPosts(); if (v === "inicio") D.arr = await api("arranque"); }
       if (v === "semana" && (!D.semana || app.dataset.v !== v)) { D.semana = await api("semana"); SM = semDe(D.semana); }
       if (v === "marca" && (!D.marca || app.dataset.v !== v)) { const [m, a, c, fp] = await Promise.all([api("marca"), api("archivos"), api("conexiones"), api("fotos_permiso").catch(() => null)]); D.fotos = fp; D.marca = m; D.archivos = a.archivos; D.cx = c.conexiones; MK = marcaDe(m); }
-      if (v === "inicio" && D.gustos === undefined) D.gustos = await mercadoApi({ accion: "gustos" }).then((r) => r.gustos ?? null).catch(() => null);
+      // Lo aprendido no frena el inicio: si hay que recalcularlo (una vez cada 12 horas) tarda unos segundos; llega después.
+      if (v === "inicio" && D.gustos === undefined) { D.gustos = "cargando"; mercadoApi({ accion: "gustos" }).then((r) => r.gustos ?? null).catch(() => null).then((g) => { D.gustos = g; if (location.hash.startsWith("#/inicio") || !location.hash) pintar(); }); }
       if (v === "canales") { const c = await api("conexiones"); D.cx = c.conexiones; D.ventana = c.ventana_segura || null; }
       if (v === "estado") D.estado = await api("estado");
       if (v === "mercado") await Mercado.cargar();
