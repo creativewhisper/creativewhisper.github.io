@@ -221,7 +221,7 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
       <p class="ayuda" style="margin-top:12px"><a href="#" id="conCodigo">¿Primera vez o olvidaste tu contraseña? Ingresa con un código</a></p>
     </form>
     <form id="fCorreo" class="tarjeta" style="margin-top:16px" hidden>
-      <p class="ayuda" style="margin-top:0">Te enviamos un código de 6 números. Al ingresar creas tu contraseña.</p>
+      <p class="ayuda" style="margin-top:0">Te enviamos un código por correo. Al ingresar creas tu contraseña.</p>
       <label for="correo">Tu correo</label><input id="correo" type="email" name="cw-correo-cuenta" autocomplete="email" required>
       <div class="aviso mal" id="eCorreo" hidden></div>
       <div class="acciones"><button class="btn pri" type="submit" id="bCorreo">Enviarme el código</button></div>
@@ -956,7 +956,7 @@ async function vPlan() {
 
 // ---------- Contraseña (2-dic-2026) ----------
 // Mismas reglas que el servidor (clave_poner): al menos 10 caracteres, mayúsculas y minúsculas, un número y un símbolo.
-const REGLAS_CLAVE = { largo: (c) => c.length >= 10, caso: (c) => /[a-zñáéíóúü]/.test(c) && /[A-ZÑÁÉÍÓÚÜ]/.test(c), num: (c) => /[0-9]/.test(c), sim: (c) => /[^A-Za-z0-9ñÑáéíóúüÁÉÍÓÚÜ]/.test(c) };
+const REGLAS_CLAVE = { largo: (c) => c.length >= 10, caso: (c) => /[a-z]/.test(c) && /[A-Z]/.test(c), num: (c) => /[0-9]/.test(c), sim: (c) => /[!-\/:-@[-`{-~]/.test(c) };
 // ¿La sesión de ahora entró con el código? Si entró con la contraseña, para cambiarla se pide la actual.
 function sesionConCodigo() { try { const p = sesion?.access_token?.split(".")[1]; const j = JSON.parse(atob(p.replace(/-/g, "+").replace(/_/g, "/")));
   return (j.amr || []).some((a) => ["otp", "magiclink", "recovery", "invite"].includes(a?.method ?? a)); } catch (e) { return true; } }
