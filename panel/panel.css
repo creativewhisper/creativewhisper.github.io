@@ -222,3 +222,6 @@ html,body{overflow-x:clip}
 .cr-modo input{margin-top:4px;width:18px;height:18px;flex:none}
 .cr-modo small{display:block;color:var(--suave,#666);font-size:13.5px;line-height:1.35;margin-top:3px}
 .cr select{width:100%;margin-top:6px;border:1px solid var(--linea);border-radius:12px;padding:10px;font:inherit;background:var(--campo,#fff)}
+
+/* Corregir el texto o pedir un cambio dentro del detalle de una pieza */
+mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-ed{margin-top:12px;padding:12px;border:1px solid var(--linea,#E5E0D8);border-radius:14px;background:#FFFCF6;display:grid;gap:8px}.pz-ed textarea{width:100%;resize:vertical;font:inherit;line-height:1.45}

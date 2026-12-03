@@ -89,3 +89,40 @@ test('Mercado: cualquier post de una cuenta de la lista se puede recrear, aunque
   await expect(page.locator('.mk-p').first()).toContainText('si la recreas, primero la analizamos');
   await expect(page.locator('.mk-p').nth(1).locator('[data-recrear]')).toHaveCount(0);           // de un hashtag: no se recrea
 });
+
+test('Aprobar: un dato «[confirmar…]» se corrige ahí mismo y lo creado por la cuenta también puede pedir un cambio', async ({ page }) => {
+  const pedidos = [];
+  const conDato = { ...manual, id: 502, titulo: 'Carrito de gracias', texto: 'Este jueves, [confirmar: 10%] de descuento en tu carrito.', confirmar: ['10%'] };
+  await abrir(page, { hash: '#/aprobar', pedidos, posts: [conDato, { ...manual, id: 503, titulo: 'Otro creado' }] });
+  await page.locator('[data-pz="502"]').click();
+  const d = page.locator('#detalle');
+  await expect(d.locator('mark.conf')).toHaveText('[confirmar: 10%]');
+  await expect(d.locator('.aviso')).toContainText('10%');
+  await expect(d.locator('[data-ac="aprobar"]')).toBeDisabled();
+  await d.locator('[data-ac="editar"]').click();
+  const ta = d.locator('#edTexto');
+  await expect(ta).toBeFocused();
+  expect(await ta.evaluate((x) => x.value.slice(x.selectionStart, x.selectionEnd))).toBe('[confirmar: 10%]');
+  // Si se guarda con el «[confirmar…]» todavía, no se manda.
+  await d.locator('#fEdTexto button[type="submit"]').click();
+  await page.keyboard.type('15%');
+  await d.locator('#fEdTexto button[type="submit"]').click();
+  await expect.poll(() => pedidos.filter((x) => x.a === 'panel:revisar_posts').length).toBe(1);
+  const ed = pedidos.find((x) => x.a === 'panel:revisar_posts').b.editar;
+  expect(ed).toEqual({ id: 502, texto: 'Este jueves, 15% de descuento en tu carrito.' });
+  // Lo creado por la cuenta no tiene código: «Pedir cambio» va por la pieza.
+  await page.locator('[data-pz="503"]').click();
+  await page.locator('#detalle [data-ac="cambio"]').click();
+  await page.locator('#edCambio').fill('Que la foto sea más clara.');
+  await page.locator('#fEdCambio button[type="submit"]').click();
+  await expect.poll(() => pedidos.filter((x) => x.a === 'panel:revisar_posts').length).toBe(2);
+  expect(pedidos.filter((x) => x.a === 'panel:revisar_posts')[1].b.ajustar).toEqual({ id: 503, comentario: 'Que la foto sea más clara.' });
+});
+
+test('Aprobar: quien solo puede leer ve el dato por confirmar pero no los botones', async ({ page }) => {
+  const conDato = { ...manual, id: 502, texto: 'Hoy [confirmar: precio] la lata.', confirmar: ['precio'] };
+  await abrir(page, { hash: '#/aprobar', posts: [conDato], rol: 'lector' });
+  await page.locator('[data-pz="502"]').click();
+  await expect(page.locator('#detalle .aviso')).toContainText('precio');
+  await expect(page.locator('#detalle [data-ac]')).toHaveCount(0);
+});
