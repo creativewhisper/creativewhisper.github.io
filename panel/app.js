@@ -50,6 +50,9 @@ function pintarMedidor() { let m = $("#medidor"); if (!/[?&]medir=1/.test(locati
 // ============================== Datos ==============================
 async function cargarPosts() { const r = await panel({ accion: "posts" }); D.posts = r.posts || []; D.cierre = r.cierre || null; return D.posts; }
 const esH = (p) => p.clase === "historia";
+// El texto de una pieza se puede corregir mientras no se esté publicando (si estaba aprobada, vuelve a «por revisar»).
+const EDITABLE = (p) => ["por_revisar", "ajuste", "aprobado", "programado"].includes(p.estado) && !p.prueba;
+const marcarConfirmar = (tx) => esc(tx || "").replace(/\[confirmar[^\]]*\]/gi, (m) => `<mark class="conf">${m}</mark>`);
 const PEND = (p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba;
 const OKP = (p) => ["aprobado", "programado", "publicando", "publicado"].includes(p.estado);
 function semanaActual() {   // la tanda más reciente que todavía se puede revisar (o la última que hubo)
@@ -203,8 +206,8 @@ let diaSel = null, pzSel = null;
 function detalleDe(sel) {
   const c = D.cierre;
   return `<div class="tarjeta entra" id="detalle" style="margin-top:14px"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><span class="pill osc">${esc(sel.codigo || sel.formato)}</span><b>${esc(sel.titulo)}</b><span class="pill ${OKP(sel) ? "ok" : sel.estado === "ajuste" ? "pend" : ""}">${esc(({ por_revisar: t("Por revisar", "To review"), aprobado: t("Aprobada", "Approved"), programado: t("Programada", "Scheduled"), ajuste: t("En ajuste", "Being adjusted"), en_reserva: t("Reserva", "Backup"), publicado: t("Publicada", "Published") })[sel.estado] || sel.estado)}</span></div>
-      <div class="detalle"><div>${sel.video_url ? `<video src="${esc(sel.video_url)}" poster="${esc(sel.slides[0] || "")}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;margin-bottom:6px"></video>` : sel.slides.slice(0, 5).map((u) => `<img src="${esc(u || "")}" alt="" style="margin-bottom:6px">`).join("")}</div><div><p style="margin-top:0;white-space:pre-wrap">${esc(sel.texto || "")}</p><p class="ayuda">${sel.programar_en ? `${esc(diaCorto(diaQ(sel.programar_en)))} · ${esc(horaQ(sel.programar_en))}` : t("Sin fecha (reserva)", "No date (backup)")}${sel.slides.length > 1 ? ` · ${sel.slides.length} ${t("láminas", "slides")}` : ""}</p>${sel.comentario && sel.estado === "ajuste" ? `<p class="aviso info">✏️ ${t("Pediste", "You asked")}: «${esc(sel.comentario)}»</p>` : ""}${(sel.confirmar || []).length ? `<p class="aviso info">${t("Tiene un dato por confirmar: no se puede aprobar hasta corregirlo.", "It has a detail to confirm: it cannot be approved until fixed.")}</p>` : ""}
-        ${puede() ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${PEND(sel) ? `<button class="btn pri chico" type="button" data-ac="aprobar">${t("Aprobar", "Approve")}</button>` : ""}${["aprobado", "programado"].includes(sel.estado) ? `<button class="btn chico" type="button" data-ac="deshacer">${t("Deshacer", "Undo")}</button>` : ""}${PEND(sel) && !esH(sel) && sel.clase !== "reel" && c?.activo && c.con_reservas ? `<button class="btn chico" type="button" data-ac="reserva">🛟 ${t("Guardar como reserva", "Save as backup")}</button>` : ""}${sel.estado === "en_reserva" ? `<button class="btn chico" type="button" data-ac="quitar">${t("Quitar de las reservas", "Remove from backups")}</button>` : ""}${PEND(sel) && sel.codigo ? `<button class="btn chico" type="button" data-ac="cambio">✏️ ${t("Pedir cambio", "Request change")}</button>` : ""}</div>` : ""}</div></div></div>`;
+      <div class="detalle"><div>${sel.video_url ? `<video src="${esc(sel.video_url)}" poster="${esc(sel.slides[0] || "")}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;margin-bottom:6px"></video>` : sel.slides.slice(0, 5).map((u) => `<img src="${esc(u || "")}" alt="" style="margin-bottom:6px">`).join("")}</div><div><p style="margin-top:0;white-space:pre-wrap" id="pzTexto">${marcarConfirmar(sel.texto)}</p><p class="ayuda">${sel.programar_en ? `${esc(diaCorto(diaQ(sel.programar_en)))} · ${esc(horaQ(sel.programar_en))}` : t("Sin fecha (reserva)", "No date (backup)")}${sel.slides.length > 1 ? ` · ${sel.slides.length} ${t("láminas", "slides")}` : ""}</p>${sel.comentario && sel.estado === "ajuste" ? `<p class="aviso info">✏️ ${t("Pediste", "You asked")}: «${esc(sel.comentario)}»</p>` : ""}${(sel.confirmar || []).length ? `<p class="aviso info">⚠️ ${t("Falta confirmar", "To confirm")}: ${sel.confirmar.map((x) => `<b>${esc(x)}</b>`).join(", ")}. ${puede() ? t("Toca «Corregir el texto» y pon el dato correcto (o quítalo): después ya se puede aprobar.", "Tap “Fix the text” and put the right detail (or remove it): then it can be approved.") : t("No se puede aprobar hasta corregirlo.", "It cannot be approved until fixed.")}</p>` : ""}
+        ${puede() ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${(sel.confirmar || []).length && EDITABLE(sel) ? `<button class="btn pri chico" type="button" data-ac="editar">✏️ ${t("Corregir el texto", "Fix the text")}</button>` : ""}${PEND(sel) ? `<button class="btn ${(sel.confirmar || []).length ? "" : "pri"} chico" type="button" data-ac="aprobar" ${(sel.confirmar || []).length ? `disabled title="${t("Primero corrige el dato por confirmar", "Fix the detail to confirm first")}"` : ""}>${t("Aprobar", "Approve")}</button>` : ""}${["aprobado", "programado"].includes(sel.estado) ? `<button class="btn chico" type="button" data-ac="deshacer">${t("Deshacer", "Undo")}</button>` : ""}${PEND(sel) && !esH(sel) && sel.clase !== "reel" && c?.activo && c.con_reservas ? `<button class="btn chico" type="button" data-ac="reserva">🛟 ${t("Guardar como reserva", "Save as backup")}</button>` : ""}${sel.estado === "en_reserva" ? `<button class="btn chico" type="button" data-ac="quitar">${t("Quitar de las reservas", "Remove from backups")}</button>` : ""}${!(sel.confirmar || []).length && EDITABLE(sel) && !esH(sel) ? `<button class="btn chico" type="button" data-ac="editar">✏️ ${t("Editar el texto", "Edit the text")}</button>` : ""}${PEND(sel) ? `<button class="btn chico" type="button" data-ac="cambio">💬 ${t("Pedir cambio", "Request change")}</button>` : ""}</div><div id="pzEditor"></div>` : ""}</div></div></div>`;
 }
 function vAprobar() {
   const S = semanaActual(), c = D.cierre, dias = [...new Set(S.posts.map((p) => diaQ(p.programar_en)))].sort(), dh = [...new Set(S.hist.map((p) => diaQ(p.programar_en)))].sort();
@@ -237,6 +240,36 @@ function vAprobar() {
           <div class="hoja" style="margin-top:12px">${dh.map((d) => `<div class="dia-h"><b>${esc(DIAS()[(new Date(d + "T12:00:00Z").getUTCDay() + 6) % 7])}</b><div class="tira">${S.hist.filter((h) => diaQ(h.programar_en) === d).map((h) => `<figure class="${clase(h)}" data-pz="${h.id}" tabindex="0" role="button" aria-label="${esc(h.codigo || h.titulo)}"><img src="${esc(h.slides[0] || "")}" alt="" loading="lazy"><figcaption>${esc(h.codigo || horaQ(h.programar_en))}</figcaption></figure>`).join("")}</div></div>`).join("")}</div></div>` : ""}
         ${S.reservas.length ? `<div class="tarjeta" style="margin-top:14px"><h3 style="font-size:26px">🛟 ${t("Reservas guardadas", "Saved backups")}</h3><div class="grid3" style="max-width:520px;margin-top:10px">${S.reservas.map((p) => fig(p, t("reserva", "backup"))).join("")}</div></div>` : ""}</div></div>
     ${puede() ? `<form class="barra-ap" id="fCod"><button class="btn pri chico" type="button" id="apTodo" ${pr + hr ? "" : "disabled"}>${t("Aprobar todo", "Approve everything")}${pr + hr ? ` (${pr + hr})` : ""}</button><span class="sp"></span><label class="mono" style="color:#fff" for="codK">${t("Pedir cambio", "Request change")}</label><input class="campo" id="codK" placeholder="lun-1" size="7" maxlength="10" autocapitalize="none" autocomplete="off" spellcheck="false"><input class="campo" id="codT" placeholder="${t("¿Qué cambiamos?", "What should change?")}" style="flex:1 1 160px" maxlength="800" aria-label="${t("Qué cambiar", "What to change")}"><button class="btn chico" type="submit">${t("Enviar", "Send")}</button></form>` : ""}`);
+}
+// Corregir el texto en el mismo detalle: se abre con el primer «[confirmar…]» seleccionado para escribir encima.
+function editorTexto(p) {
+  const caja = $("#pzEditor"); if (!caja) return;
+  const vuelve = ["aprobado", "programado"].includes(p.estado);
+  caja.innerHTML = `<form class="pz-ed" id="fEdTexto"><label for="edTexto"><b>${t("Texto de la publicación", "Post text")}</b></label>
+    <textarea class="campo" id="edTexto" rows="9" maxlength="2200">${esc(p.texto || "")}</textarea>
+    <p class="ayuda">${(p.confirmar || []).length ? t("Cambia cada [confirmar: …] por el dato correcto, o bórralo si no aplica.", "Replace each [confirmar: …] with the right detail, or delete it if it does not apply.") : ""} ${vuelve ? t("Al guardar vuelve a «por revisar» y hay que aprobarla otra vez.", "Saving puts it back to “to review”: it must be approved again.") : ""}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri chico" type="submit">${t("Guardar el texto", "Save the text")}</button><button class="btn chico" type="button" data-cerrar>${t("Cancelar", "Cancel")}</button></div></form>`;
+  const ta = $("#edTexto"), marcar = () => { const m = /\[confirmar[^\]]*\]/i.exec(ta.value); ta.focus(); if (m) ta.setSelectionRange(m.index, m.index + m[0].length); };
+  marcar();
+  caja.querySelector("[data-cerrar]").onclick = () => (caja.innerHTML = "");
+  $("#fEdTexto").onsubmit = (e) => { e.preventDefault(); const tx = ta.value.trim();
+    if (/\[confirmar/i.test(tx)) return marcar(), toast(t("Todavía queda un [confirmar: …]: pon el dato correcto o bórralo.", "There is still a [confirmar: …]: put the right detail or delete it."));
+    if (tx.length < 10) return toast(t("Escribe el texto de la publicación.", "Write the post text."));
+    revisar({ editar: { id: p.id, texto: tx } }, t("Texto corregido. Ya la puedes aprobar.", "Text fixed. You can approve it now.")); };
+}
+// Pedir un cambio sobre la pieza abierta (sirve también para lo creado por la cuenta, que no tiene código).
+function editorCambio(p) {
+  const caja = $("#pzEditor"); if (!caja) return;
+  caja.innerHTML = `<form class="pz-ed" id="fEdCambio"><label for="edCambio"><b>${t("¿Qué cambiamos?", "What should change?")}</b></label>
+    <textarea class="campo" id="edCambio" rows="3" maxlength="800" placeholder="${t("Por ejemplo: la foto más clara, otro título, sin precio…", "For example: a brighter photo, another title, no price…")}"></textarea>
+    <p class="ayuda">${t("Lo revisa nuestro equipo y la pieza vuelve a ti corregida.", "Our team reviews it and the piece comes back to you fixed.")}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri chico" type="submit">${t("Pedir el cambio", "Request the change")}</button><button class="btn chico" type="button" data-cerrar>${t("Cancelar", "Cancel")}</button></div></form>`;
+  $("#edCambio").focus();
+  caja.querySelector("[data-cerrar]").onclick = () => (caja.innerHTML = "");
+  $("#fEdCambio").onsubmit = (e) => { e.preventDefault(); const tx = $("#edCambio").value.trim();
+    if (tx.length < 3) return toast(t("Cuéntanos qué hay que cambiar.", "Tell us what to change."));
+    const nom = p.codigo || p.titulo || "";
+    revisar({ ajustar: { id: p.id, comentario: tx } }, t(`Cambio pedido para «${nom}». Vuelve a ti corregida.`, `Change requested for “${nom}”. It comes back fixed.`)); };
 }
 async function revisar(cuerpo, ok) {
   try { const r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", ...cuerpo }); await cargarPosts(); toast((r.rechazados || []).length ? `${r.aprobados ?? 0} ${t("aprobadas", "approved")}. ${r.rechazados.length} ${t("no se pudo", "could not be")}: ${r.rechazados[0].motivo}` : ok); pintar(); }
@@ -483,7 +516,8 @@ function enlazar(v) {
       if (a === "deshacer") revisar({ reabrir: id }, t("Vuelve a «por revisar».", "Back to “to review”."));
       if (a === "reserva") revisar({ reserva: { id, guardar: true } }, t("Guardada como reserva: sale solo si nadie aprueba a tiempo.", "Saved as backup: it only goes out if nobody approves in time."));
       if (a === "quitar") revisar({ reserva: { id, guardar: false } }, t("Vuelve a la lista por revisar.", "Back to the review list."));
-      if (a === "cambio") { $("#codK").value = p?.codigo || ""; $("#codT").focus(); } }));
+      if (a === "editar" && p) editorTexto(p);
+      if (a === "cambio" && p) editorCambio(p); }));
     const f = $("#fCod"); if (f) f.onsubmit = (e) => { e.preventDefault(); const k = $("#codK").value.trim(), tx = $("#codT").value.trim();
       if (!/^(S-|R-)?(lun|mar|mie|jue|vie|sab|dom)-\d{1,2}$/i.test(k)) return toast(t("Escribe el código como aparece en la pieza: lun-1, S-mar-2…", "Type the code as shown on the piece: lun-1, S-mar-2…"));
       if (tx.length < 3) return toast(t("Cuéntanos qué hay que cambiar.", "Tell us what to change."));
