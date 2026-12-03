@@ -1,7 +1,8 @@
 /* Pantalla «Mercado» del panel (fase 11B · 8a y 8b): «Investigar el mercado», «Recrear con mi marca»,
    «Recrear algo que me gustó» (desde un enlace o una captura) e «Ideas del día» (de las publicaciones propias).
    Habla con la función mercado-cliente usando el mismo enlace del panel. Usa los ayudantes de app.js (t, esc, marco, panel…).
-   Todo lo que llega del servidor se escribe escapado. De otras cuentas solo se muestran números y su enlace público.
+   Todo lo que llega del servidor se escribe escapado. De otras cuentas se muestran números, su enlace público y (desde el
+   2-dic-2026) su portada servida por Instagram; «Ver aquí» abre el post con el embed oficial de Instagram dentro del panel.
    La captura que sube la persona se achica aquí mismo y se manda una sola vez: el servidor la borra al terminar. */
 "use strict";
 const Mercado = (() => {
@@ -48,16 +49,31 @@ const Mercado = (() => {
   const DIA = { domingo: "Sunday", lunes: "Monday", martes: "Tuesday", "miércoles": "Wednesday", jueves: "Thursday", viernes: "Friday", "sábado": "Saturday" };
   const FMT = { foto: ["Foto", "Photo"], carrusel: ["Carrusel", "Carousel"], reel: ["Reel", "Reel"], video: ["Video", "Video"] };
   const enlaceIG = (u) => (/^https:\/\/www\.instagram\.com\//.test(String(u || "")) ? esc(u) : "#");
+  // El código del post (instagram.com/p/<código>/ o /reel/<código>/) para el embed oficial.
+  const codigoIG = (u) => { const x = String(u || "").match(/^https:\/\/www\.instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})/); return x ? x[1] : null; };
+  const portadaOk = (u) => /^https:\/\/[a-z0-9.-]+\.(cdninstagram\.com|fbcdn\.net)\//i.test(String(u || ""));
+  const ICONO = { VIDEO: "▶", CAROUSEL_ALBUM: "▦", IMAGE: "◼" };
+  function verAqui(enlace) {
+    const c = codigoIG(enlace); if (!c) { window.open(enlaceIG(enlace), "_blank", "noopener"); return; }
+    let d = $("#mkVer");
+    if (!d) { d = document.createElement("dialog"); d.id = "mkVer"; d.className = "mk-ver"; document.body.appendChild(d);
+      d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-cerrar]")) d.close(); }); d.addEventListener("close", () => { d.innerHTML = ""; }); }
+    d.innerHTML = `<div class="mk-ver-cab"><b>${t("Post de Instagram", "Instagram post")}</b><span class="sp"></span><a class="btn chico fantasma" href="${enlaceIG(enlace)}" target="_blank" rel="noopener noreferrer">${t("Abrir en Instagram", "Open in Instagram")} ↗</a><button type="button" class="btn chico" data-cerrar>${t("Cerrar", "Close")}</button></div>
+      <iframe src="https://www.instagram.com/p/${encodeURIComponent(c)}/embed/captioned/" title="${t("Post de Instagram", "Instagram post")}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    d.showModal();
+  }
 
   function tarjeta(p, i) {
     const a = p.analisis, de = p.cuenta ? "@" + p.cuenta : "#" + (p.hashtag || "");
-    return `<article class="mk-p tarjeta"><div class="mk-n" aria-hidden="true">${i + 1}</div><div class="mk-c">
+    const portada = portadaOk(p.portada) ? `<img src="${esc(p.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "";
+    return `<article class="mk-p tarjeta"><div class="mk-n" aria-hidden="true">${i + 1}</div>
+      <button type="button" class="mk-portada ${portada ? "" : "sin"}" data-ver="${enlaceIG(p.enlace)}" aria-label="${t("Ver el post aquí", "View the post here")}">${portada}<span class="mk-ic" aria-hidden="true">${ICONO[p.tipo] || "◼"}</span><span class="mk-vt">${t("Ver aquí", "View here")}</span></button><div class="mk-c">
       <div class="mk-l1"><b>${esc(de)}</b>${p.puntaje != null ? `<span class="pill ok" title="${t("Me gusta más dos veces los comentarios, por cada 1.000 seguidores", "Likes plus twice the comments, per 1,000 followers")}">${esc(String(p.puntaje).replace(".", t(",", ".")))} ${t("por 1.000 seguidores", "per 1,000 followers")}</span>` : ""}
         <span class="mono">♥ ${num(p.me_gusta)} · 💬 ${num(p.comentarios)}${p.vistas ? ` · ▶ ${num(p.vistas)}` : ""}</span></div>
       <div class="mono mk-l2">${esc(fecha(p.publicado))} · ${esc(EN() ? DIA[p.dia] || p.dia : p.dia)} ${String(Number(p.hora) || 0).padStart(2, "0")}:00${p.seguidores ? ` · ${num(p.seguidores)} ${t("seguidores", "followers")}` : ""}</div>
       ${a ? `<div class="chips mk-ch"><span>${esc(t(...(FMT[a.formato] || [a.formato, a.formato])))}</span><span>${esc(a.tema)}</span><span>${t("Gancho", "Hook")}: ${esc(a.gancho)}</span></div>
         <p class="mk-pq"><b>${t("Por qué funcionó", "Why it worked")}:</b> ${esc(a.por_que)}</p><p class="ayuda">${t("Qué se ve", "What you see")}: ${esc(a.escena)}</p>` : `<p class="ayuda">${t("Sin explicación todavía: sale en la próxima investigación.", "No explanation yet: it comes with the next research.")}</p>`}
-      <div class="mk-b"><a class="btn chico fantasma" href="${enlaceIG(p.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver en Instagram", "View on Instagram")} ↗</a>
+      <div class="mk-b"><button class="btn chico" type="button" data-ver="${enlaceIG(p.enlace)}">${t("Ver aquí", "View here")}</button><a class="btn chico fantasma" href="${enlaceIG(p.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver en Instagram", "View on Instagram")} ↗</a>
         ${a && p.cuenta && E?.imagenes && puede() ? `<button class="btn chico pri" type="button" data-recrear="${Number(p.id)}">${t("Recrear con mi marca", "Recreate with my brand")}</button>` : ""}</div></div></article>`;
   }
   function vUltima() {
@@ -177,6 +193,9 @@ const Mercado = (() => {
     const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(x.message); } finally { fin(); pintar(); } };
     const bi = $("#mkInvestigar"); if (bi) bi.onclick = () => hacer(bi, t("Empezando…", "Starting…"), async () => { await m({ accion: "investigar" }); E = await m({ accion: "estado" }); toast(t("Investigando. Te aviso aquí cuando termine.", "Researching. I'll show it here when done.")); vigilar(); });
     $$("[data-dias]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { dias = Number(b.dataset.dias); R = await m({ accion: "ranking", dias }); })));
+    $$("[data-ver]").forEach((b) => (b.onclick = () => verAqui(b.dataset.ver)));
+    // Una portada que Instagram ya no sirve (venció) se cambia por el ícono, sin romper la tarjeta.
+    $$(".mk-portada img").forEach((im) => { const q = () => { im.parentNode.classList.add("sin"); im.remove(); }; if (im.complete && !im.naturalWidth) q(); else im.onerror = q; });
     $$("[data-recrear]").forEach((b) => (b.onclick = () => hacer(b, t("Creando…", "Creating…"), async () => { const r = await m({ accion: "recrear", post: Number(b.dataset.recrear), quien: quien() });
       if (r.copia) toast(r.error); else toast(t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); })));
     $$("[data-aprobar]").forEach((b) => (b.onclick = () => hacer(b, t("Aprobando…", "Approving…"), async () => { const r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", aprobar: [Number(b.dataset.aprobar)] }); D.posts = null;
