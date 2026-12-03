@@ -79,7 +79,7 @@ const Crear = (() => {
         ${modo === "ia" && ia ? (OP.productos || []).length ? `<label for="crProd">${t("Producto", "Product")}</label><select id="crProd">${OP.productos.map((p) => `<option value="${Number(p.id)}" ${Number(p.id) === producto ? "selected" : ""}>${esc(p.nombre || t("Producto", "Product"))}</option>`).join("")}</select>` : `<p class="aviso info">${t("Primero sube tu producto con fondo transparente en «Tu marca».", "First upload your product with a transparent background in “Your brand”.")} <a href="#/marca">${t("Ir a Tu marca", "Go to Your brand")}</a></p>` : ""}
         <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">⬆ ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}</button>`}</div>
         <p class="ayuda">${t("Queda en «Aprobar»: nada se publica sin que lo apruebes.", "It goes to “Approve”: nothing is published until you approve it.")}</p>
-      </div>`);
+      </div>${vPorRevisar()}`);
   }
   function pintar() { if ((location.hash || "").indexOf("#/crear") !== 0) return; const a = $("#app"); if (!a) return; if (window.ponerHtml) window.ponerHtml(a, vista(), true); else a.innerHTML = vista(); enlazar(); }
   // Lo que no pasó el control (3-dic): la imagen, por qué, qué hacer para que salga mejor, y la persona decide si va igual.
@@ -89,7 +89,14 @@ const Crear = (() => {
     return `<div class="cr-rev">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(r.url)}" alt="${esc(t("La imagen que no pasó", "The image that did not pass"))}"></a>` : ""}<div>
       <b>${t("Por qué no pasó", "Why it did not pass")}</b>${r.motivo ? `<p>${esc(r.motivo)}</p>` : ""}${n.length ? `<p class="mono">${n.map(([k, v]) => `${esc(NOTA_CR()[k] || k)} ${Number(v)}/10`).join(" · ")}</p>` : ""}
       ${(r.consejos || []).length ? `<b>${t("Para que salga mejor", "To get a better result")}</b><ul>${r.consejos.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
-      ${a.revisable && puede() ? `<div class="cr-rev-b"><button class="btn chico pri" type="button" data-cr-usar>${t("Usarla igual", "Use it anyway")}</button><button class="btn chico" type="button" data-cr-quitar>${t("Descartar", "Discard")}</button></div><p class="ayuda">${t("Si la usas, pasa a «Aprobar» y se cobra como cualquier imagen. Igual no se publica sin tu aprobación.", "If you use it, it goes to Approve and is charged like any image. It is still not published without your approval.")}</p>` : ""}</div></div>`;
+      ${a.revisable && puede() ? `<div class="cr-rev-b"><button class="btn chico pri" type="button" data-cr-usar="${Number(a.imagen)}">${t("Usarla igual", "Use it anyway")}</button><button class="btn chico" type="button" data-cr-quitar="${Number(a.imagen)}">${t("Descartar", "Discard")}</button></div><p class="ayuda">${t("Si la usas, pasa a «Aprobar» y se cobra como cualquier imagen. Igual no se publica sin tu aprobación.", "If you use it, it goes to Approve and is charged like any image. It is still not published without your approval.")}</p>` : ""}</div></div>`;
+  }
+  // (3-dic) Lo que el control no aprobó en los últimos 7 días queda aquí, con su imagen y su motivo: no se pierde al recargar.
+  function vPorRevisar() {
+    const l = (OP?.por_revisar || []).filter((x) => x.id !== aviso?.imagen);
+    if (!l.length) return "";
+    return `<div class="tarjeta" style="margin-top:14px"><h3 style="font-size:22px">${t("Lo que no pasó el control de calidad", "What did not pass the quality check")}</h3><p class="ayuda">${t("Mírala, lee por qué y decide si va igual. Nada se cobra hasta que la uses.", "Look at it, read why and decide if it goes anyway. Nothing is charged until you use it.")}</p>
+      ${l.map((x) => `<div class="cr-pr">${x.titulo || x.descripcion ? `<b>${esc(x.titulo || "")}</b>${x.descripcion ? ` <span class="ayuda">«${esc(x.descripcion)}»</span>` : ""}` : ""}${vRevisionCr({ revision: x.revision, revisable: true, imagen: x.id })}</div>`).join("")}</div>`;
   }
   async function esperar(id) {
     armando = id; pintar();
@@ -102,8 +109,9 @@ const Crear = (() => {
     if (armando === id) { armando = null; aviso = { ok: true, texto: t("Sigue armándose. La verás en «Aprobar» cuando esté lista.", "Still building. You'll see it in “Approve” when it's ready.") }; pintar(); }
   }
   function enlazar() {
-    const bu = $("[data-cr-usar]"); if (bu) bu.onclick = async () => { const id = aviso?.imagen; bu.disabled = true; try { const r = await mc({ accion: "revisar_descartada", id, decision: "usar" }); window.ponerCreditos?.(r.creditos); aviso = null; esperar(id); } catch (x) { bu.disabled = false; toast(x.message); } };
-    const bq = $("[data-cr-quitar]"); if (bq) bq.onclick = async () => { const id = aviso?.imagen; try { await mc({ accion: "revisar_descartada", id, decision: "descartar" }); } catch (x) { /* ya no se podía revisar */ } aviso = null; pintar(); };
+    const fuera = (id) => { if (OP?.por_revisar) OP.por_revisar = OP.por_revisar.filter((x) => x.id !== id); if (aviso?.imagen === id) aviso = null; };
+    $$("[data-cr-usar]").forEach((bu) => (bu.onclick = async () => { const id = Number(bu.dataset.crUsar); bu.disabled = true; try { const r = await mc({ accion: "revisar_descartada", id, decision: "usar" }); window.ponerCreditos?.(r.creditos); fuera(id); esperar(id); } catch (x) { bu.disabled = false; toast(x.message); } }));
+    $$("[data-cr-quitar]").forEach((bq) => (bq.onclick = async () => { const id = Number(bq.dataset.crQuitar); try { await mc({ accion: "revisar_descartada", id, decision: "descartar" }); } catch (x) { /* ya no se podía revisar */ } fuera(id); toast(t("Descartada.", "Discarded.")); pintar(); }));
     if (!$("#crCrear")) return;
     $("#crDesc").oninput = () => { desc = $("#crDesc").value; };
     $("#crElegir").onclick = () => $("#crArchivos").click();

@@ -265,3 +265,14 @@ test('Crear un post: si el control no aprueba la imagen, se ve por qué, qué ha
   await expect.poll(() => pedidos.find((x) => x.a === 'revisar_descartada')?.b).toMatchObject({ id: 150, decision: 'usar' });
 });
 
+test('Crear un post: lo que no pasó el control queda a la vista al volver, con su motivo, y se puede descartar', async ({ page }) => {
+  const pedidos = [];
+  const revision = { url: 'https://scontent.cdninstagram.com/v/no-paso2.jpg', motivo: 'Se ve pegada, con poca sombra.', notas: { integracion: 5 }, intrusos: false, entera: true, consejos: ['Describe mejor la escena.'] };
+  await abrir(page, { hash: '#/crear', pedidos, opciones: { ia: true, permiso_fotos: true, productos: [{ id: 1, nombre: 'lata' }], max_fotos: 10, por_revisar: [{ id: 160, titulo: 'Carrito piña flash', descripcion: 'Misma imagen con otro modelo', revision }] } });
+  await expect(page.getByText('Lo que no pasó el control de calidad')).toBeVisible();
+  await expect(page.locator('.cr-pr')).toContainText('Se ve pegada');
+  await page.locator('[data-cr-quitar="160"]').click();
+  await expect.poll(() => pedidos.find((x) => x.a === 'revisar_descartada')?.b).toMatchObject({ id: 160, decision: 'descartar' });
+  await expect(page.locator('.cr-pr')).toHaveCount(0);
+});
+
