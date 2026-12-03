@@ -7,7 +7,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const post = (id, extra = {}) => ({ id, cuenta: 'marcachica', hashtag: null, enlace: `https://www.instagram.com/p/AbC${id}/`, tipo: 'IMAGE', publicado: '2026-11-27T18:00:00Z', me_gusta: 1200, comentarios: 40, vistas: null, seguidores: 9000, puntaje: 140, dia: 'viernes', hora: 13, analisis: null, ...extra });
 const manual = { id: 501, lote: '2026-11-30', formato: 'Post', titulo: 'Lanzamiento maracuyá', origen: 'manual', clase: 'post', estado: 'por_revisar', programar_en: '2026-12-04T18:00:00Z', slides: ['https://ejemplo.test/a.jpg'], texto: 'Nuevo sabor.', senal: { id: 'PEDIDO' }, por_que: 'Lo pediste tú.', codigo: null };
 
-async function abrir(page, { hash = '#/inicio', pedidos = [], posts = [], opciones = { ia: false, productos: [], max_fotos: 10 }, rol = 'admin', recreadas = [] } = {}) {
+async function abrir(page, { hash = '#/inicio', pedidos = [], posts = [], opciones = { ia: false, productos: [], max_fotos: 10 }, rol = 'admin', recreadas = [], mercado = {} } = {}) {
   await page.addInitScript(() => { sessionStorage.setItem('cw-cuenta-token', 'a'.repeat(32)); });
   await page.route('**/functions/v1/cuenta-cliente', async (r) => { const b = r.request().postDataJSON() || {}; pedidos.push({ a: 'cuenta:' + b.accion, b });
     const j = b.accion === 'inicio' ? { cuenta: { nombre: 'Bataka', etapa: 'activa' }, usuario: { nombre: 'Prueba', rol }, plan: { nombre: 'Empresas' }, conexiones: [], panel: { token: 'b'.repeat(32) } }
@@ -19,7 +19,7 @@ async function abrir(page, { hash = '#/inicio', pedidos = [], posts = [], opcion
       : b.accion === 'ranking' ? { dias: 7, total: 2, cuentas: [post(11, { portada: 'https://scontent.cdninstagram.com/v/x.jpg' }), post(12, { tipo: 'VIDEO', portada: 'https://otro.ejemplo/x.jpg' })], hashtags: [] }
       : b.accion === 'recreadas' ? { recreadas, referencias: [] } : b.accion === 'crear_opciones' ? opciones
       : b.accion === 'crear_post' ? { ok: true, post: 501, formato: 'Post' } : {};
-    await r.fulfill({ json: j }); });
+    await r.fulfill({ json: mercado[b.accion] ?? j }); });
   await page.route('https://scontent.cdninstagram.com/**', (r) => r.fulfill({ body: PNG, contentType: 'image/png' }));
   await page.route('https://www.instagram.com/**', (r) => r.fulfill({ body: '<html><body>embed</body></html>', contentType: 'text/html' }));
   await page.route('**/functions/v1/agente-*', (r) => r.fulfill({ json: {} }));
@@ -111,6 +111,7 @@ test('Aprobar: un dato «[confirmar…]» se corrige ahí mismo y lo creado por 
   const ed = pedidos.find((x) => x.a === 'panel:revisar_posts').b.editar;
   expect(ed).toEqual({ id: 502, texto: 'Este jueves, 15% de descuento en tu carrito.' });
   // Lo creado por la cuenta no tiene código: «Pedir cambio» va por la pieza.
+  await page.keyboard.press('Escape');   // la pieza abierta se ve encima de la grilla: se cierra para tocar otra
   await page.locator('[data-pz="503"]').click();
   await page.locator('#detalle [data-ac="cambio"]').click();
   await page.locator('#edCambio').fill('Que la foto sea más clara.');
@@ -231,5 +232,36 @@ test('Recrear: se ve la imagen que descartó el control, con lo que vio, y la pe
   await tarjeta.getByRole('button', { name: 'Usarla igual' }).click();
   await page.locator('dialog#stDialogo button[value="si"]').click();
   await expect.poll(() => pedidos.find((x) => x.a === 'revisar_descartada')?.b).toMatchObject({ id: 140, decision: 'usar' });
+});
+
+test('Aprobar: la pieza se abre grande encima; se puede cambiar su día y hora o descartarla', async ({ page }) => {
+  const pedidos = [];
+  await abrir(page, { hash: '#/aprobar', pedidos, posts: [{ ...manual, id: 504, titulo: 'Para descartar' }] });
+  await page.locator('[data-pz="504"]').click();
+  const d = page.locator('dialog#pzModal');
+  await expect(d).toBeVisible();
+  await d.locator('[data-ac="fecha"]').click();
+  await d.locator('#pzFecha').fill('2026-12-20T10:30');
+  await d.locator('#fFecha button[type="submit"]').click();
+  await expect.poll(() => pedidos.find((x) => x.a === 'panel:revisar_posts' && x.b.reprogramar)?.b.reprogramar.id).toBe(504);
+  await page.locator('dialog#pzModal [data-ac="descartar"]').click();
+  await page.locator('dialog#stDialogo button[value="si"]').click();
+  await expect.poll(() => pedidos.find((x) => x.a === 'panel:revisar_posts' && x.b.descartar)?.b.descartar.id).toBe(504);
+});
+
+test('Crear un post: si el control no aprueba la imagen, se ve por qué, qué hacer para que salga mejor y se decide', async ({ page }) => {
+  const pedidos = [];
+  const revision = { url: 'https://scontent.cdninstagram.com/v/no-paso.jpg', motivo: 'La etiqueta se ve inventada.', notas: { etiqueta: 4, logo: 5 }, intrusos: false, entera: true,
+    consejos: ['Sube fotos de tu producto desde varios ángulos (frente, lados y atrás), nítidas, con buena luz y fondo liso: así la etiqueta, el logo y los colores salen fieles.'] };
+  await abrir(page, { hash: '#/crear', pedidos, opciones: { ia: true, permiso_fotos: true, productos: [{ id: 1, nombre: 'lata' }], max_fotos: 10 },
+    mercado: { crear_post: { ok: true, imagen: 150 }, crear_estado: { estado: 'descartada', post: null, imagen: 150, motivo: 'El control de calidad no aprobó la imagen.', revisable: true, revision } } });
+  await page.locator('#crDesc').fill('Una lata en la playa al atardecer, fresca.');
+  await page.locator('input[name="crModo"][value="ia"]').check();
+  await page.locator('#crCrear').click();
+  await expect(page.getByText('Por qué no pasó')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.cr-rev')).toContainText('varios ángulos');
+  await expect(page.locator('.cr-rev img')).toBeVisible();
+  await page.locator('[data-cr-usar]').click();
+  await expect.poll(() => pedidos.find((x) => x.a === 'revisar_descartada')?.b).toMatchObject({ id: 150, decision: 'usar' });
 });
 
