@@ -126,3 +126,18 @@ test('Aprobar: quien solo puede leer ve el dato por confirmar pero no los botone
   await expect(page.locator('#detalle .aviso')).toContainText('precio');
   await expect(page.locator('#detalle [data-ac]')).toHaveCount(0);
 });
+
+test('Mercado: lo recreado como carrusel dice cuántas láminas tiene y que las está terminando', async ({ page }) => {
+  await abrir(page);
+  await page.route('**/functions/v1/mercado-cliente', async (r) => { const b = r.request().postDataJSON() || {};
+    const j = b.accion === 'estado' ? { activo: true, imagenes: true, cuentas: [], hashtags: [], sugeridas: [], productos: [{ id: 1, nombre: 'Lata' }], tarifa: {}, ultima: null }
+      : b.accion === 'ranking' ? { dias: 7, total: 1, cuentas: [post(21)], hashtags: [] }
+      : b.accion === 'recreadas' ? { recreadas: [{ id: 92, estado: 'lista', post: null, titulo: 'Brindis a medias', texto: 'Si el brindis…', url: null, fuente: 'mercado', laminas: 5 }], referencias: [] }
+      : b.accion === 'recrear' ? { ok: true, id: 92, laminas: 5 } : {};
+    await r.fulfill({ json: j }); });
+  await page.goto('/panel/?lang=es&x=2#/mercado');
+  await expect(page.getByText('Carrusel · 5 láminas')).toBeVisible();
+  await expect(page.getByText('Terminando las láminas…')).toBeVisible();
+  await page.locator('.mk-p').first().locator('[data-recrear]').click();
+  await expect(page.getByText('carrusel de 5 láminas', { exact: false })).toBeVisible();
+});
