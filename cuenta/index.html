@@ -779,7 +779,7 @@ async function elegirEnDrive(b) {
     const { selector: sel } = await api("drive_selector");
     if (!window.google?.picker) { await new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://apis.google.com/js/api.js"; s.onload = () => gapi.load("picker", ok); s.onerror = () => mal(new Error("No se pudo abrir el selector de Google.")); document.head.appendChild(s); }); }
     const vistaDocs = new google.picker.DocsView(google.picker.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes("image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime,application/vnd.google-apps.folder");
-    const p = new google.picker.PickerBuilder().addView(vistaDocs).enableFeature(google.picker.Feature.MULTISELECT_ENABLED).setOAuthToken(sel.token).setLocale("es").setTitle("Elige tus fotos y videos")
+    const p = new google.picker.PickerBuilder().addView(vistaDocs).enableFeature(google.picker.Feature.MULTISELECT_ENABLED).setOAuthToken(sel.token).setLocale(CWIdioma.idioma === "en" ? "en" : "es").setTitle(CWIdioma.t("Elige tus fotos y videos"))
       .setCallback(async (d) => {
         if (d.action !== google.picker.Action.PICKED) return;
         if (det) det.innerHTML = `<div class="aviso info"><span class="cargando"></span>Trayendo lo que elegiste…</div>`;
