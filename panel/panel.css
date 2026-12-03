@@ -254,3 +254,4 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
 @media (max-width:640px){.mk-det{grid-template-columns:1fr}}
 .cr-rev{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px;margin-top:10px;color:var(--negro)}.cr-rev img{width:100%;border-radius:12px;display:block}.cr-rev ul,.mk-cons{margin:4px 0 8px;padding-left:18px}.cr-rev-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 @media (max-width:640px){.cr-rev{grid-template-columns:1fr}}
+.cr-pr{padding:12px 0;border-top:1px solid var(--linea)}.cr-pr:first-of-type{border-top:0}
