@@ -65,6 +65,8 @@ test('Mercado: investigar y recrear piden al servidor; lo recreado queda por apr
   await page.locator('#mkInvestigar').click();
   await expect.poll(() => pedidos.some((p) => p.a === 'investigar')).toBeTruthy();
   await page.locator('[data-recrear]').first().click();
+  // Desde el 2-dic, antes de gastar se confirma el costo en un aviso.
+  await page.locator('dialog#stDialogo button[value="si"]').click();
   await expect.poll(() => pedidos.some((p) => p.a === 'recrear' && p.b.post === 11)).toBeTruthy();
   await page.locator('[data-aprobar="77"]').click();
   await expect.poll(() => pedidos.some((p) => p.a === 'panel:revisar_posts' && p.b.aprobar?.[0] === 77)).toBeTruthy();
