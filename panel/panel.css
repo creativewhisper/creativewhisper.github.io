@@ -271,3 +271,10 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
 .cr-esc-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
 .cr-esc-c label{display:grid;gap:4px;font-size:13px;font-weight:600}.cr-esc-c input{width:100%;font-weight:400}
 .cr-fmt{margin:8px 0 4px}
+/* (4-dic-2026) Pedir cambio automático: antes y después */
+.cb-ad{border:1.5px solid var(--linea);border-radius:14px;padding:12px;margin-top:12px;background:var(--papel,#F7F3EC)}
+.cb-ad-t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.cb-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.cb-cols>div{min-width:0}
+.cb-cols img{width:100%;border-radius:10px;display:block;margin:4px 0}.cb-cols p{margin:4px 0 0;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cb-curso,.cb-fallo{margin-top:12px}.cb-lam{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+@media (max-width:520px){.cb-cols{grid-template-columns:1fr}}
