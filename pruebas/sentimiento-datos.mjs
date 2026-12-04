@@ -61,7 +61,7 @@ export const aprendizajeDemo = (lecciones = []) => ({ desde: new Date(Date.now()
   gustos: { le_gusta: ['Historias cortas con un dato claro'], evita: ['Posts largos con cierre genérico'], nota: 'Las historias cortas se aprueban casi siempre.', basado_en: 24, actualizado: new Date().toISOString(), resultados: null } });
 export const redesDemo = (extra = {}) => ({ redes_ok: true, pieza: { creditos: 3, restantes: 120 }, redes: [
   { canal: 'instagram', nombre: '@cafeprueba', conectada: true, estado: 'activa', lee: true, revisado: new Date(Date.now() - 60e3).toISOString(), historial: new Date(Date.now() - 26 * H).toISOString(),
-    resultado: { canal: 'instagram', publicaciones: 50, con_comentarios: 6, comentarios: 14, nuevos: 9, ya: 5, propias: 3, clasificados: 9, pendientes: 0, error: null, dias: 60, cuando: new Date(Date.now() - 26 * H).toISOString() }, motivo: null, detalle: null },
+    resultado: { canal: 'instagram', publicaciones: 50, con_comentarios: 6, comentarios: 14, nuevos: 9, ya: 5, propias: 3, clasificados: 9, pendientes: 0, sin_leer: 0, declarados: 19, error: null, dias: 60, cuando: new Date(Date.now() - 26 * H).toISOString() }, motivo: null, detalle: null },
   { canal: 'facebook', nombre: 'Café Prueba', conectada: true, estado: 'activa', lee: false, revisado: null, historial: null, resultado: null, motivo: 'permiso', detalle: null },
 ], ...extra });
 export const pilotoDemo = (extra = {}) => ({ activo: false, desde: null, por: null, decisiones: 7, con_motivo: 5, comparadas: 6, coincide: 5, pct: 83, piloto_hoy: 0,

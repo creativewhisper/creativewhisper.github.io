@@ -103,6 +103,7 @@ test('Comentarios de tus redes: «Traer comentarios anteriores» dice qué encon
   const ig = page.locator('.red[data-red="instagram"]'), fb = page.locator('.red[data-red="facebook"]');
   await expect(ig).toContainText('Leyendo');
   await expect(ig).toContainText('revisamos 50 publicaciones de los últimos 60 días y encontramos 14 comentarios');
+  await expect(ig).toContainText('La red dice que hay 19, pero solo deja leer 17');
   await expect(fb).toContainText('falta un permiso que Facebook está revisando');
   await expect(fb.locator('button')).toHaveCount(0);
   await ig.locator('[data-traer="instagram"]').click();
