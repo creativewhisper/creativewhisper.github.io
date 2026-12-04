@@ -4,11 +4,16 @@
        con el tono y los datos de la marca.
      · Imagen nueva con su producto real: sus fotos solo orientan el estilo (solo si la cuenta tiene esa función).
    Los archivos se suben a «Archivos» de la cuenta con las mismas llamadas de siempre (archivo_subir / archivo_url); el post
-   lo arma mercado-cliente y queda en «Aprobar»: nada se publica sin aprobación. Usa los ayudantes de app.js. */
+   lo arma mercado-cliente y queda en «Aprobar»: nada se publica sin aprobación. Usa los ayudantes de app.js.
+   (4-dic-2026, revisión de Matías) La imagen nueva sale por la ruta «escena» si la cuenta dio permiso para usar la foto de
+   su producto: una galería para elegir la foto de referencia (hasta 2 ángulos, con nombres para personas, y subir otra ahí
+   mismo), y el paso opcional «Ver cómo la vamos a pedir» para leer y ajustar la escena antes de gastar. También puede ir
+   como historia. Sin permiso sigue la ruta de antes y una línea dice qué se gana al permitirlo. */
 "use strict";
 const Crear = (() => {
   const API_C = () => SUPABASE_URL + "/functions/v1/mercado-cliente";
-  let OP = null, sel = [], desc = "", modo = "propio", producto = null, subiendo = false, armando = null, aviso = null;
+  let OP = null, sel = [], desc = "", modo = "propio", prods = [], formato = "post", escena = null, escenaCarga = false, subiendoProd = false, subiendo = false, armando = null, aviso = null;
+  const CAMPOS = () => [["lugar", t("Lugar", "Place")], ["luz", t("Luz", "Light")], ["encuadre", t("Encuadre", "Framing")], ["quien", t("Quién aparece", "Who appears")], ["producto", t("Cómo está el producto", "How the product appears")], ["frase", t("Frase encima (opcional)", "Phrase on top (optional)")], ["evitar", t("Que no aparezca", "Must not appear")]];
   async function mc(cuerpo, otra = true) {
     if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
     const r = await fetch(API_C(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: panelTok, idioma: CWIdioma.idioma, ...cuerpo }) }); const j = await r.json().catch(() => ({}));
@@ -16,7 +21,35 @@ const Crear = (() => {
     if (!r.ok) throw Object.assign(new Error(j.error || t("No se pudo completar.", "It could not be completed.")), { status: r.status, json: j });
     return j;
   }
-  async function cargar() { try { OP = await mc({ accion: "crear_opciones" }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: x.message }; } if (!producto) producto = OP.productos?.[0]?.id ?? null; }
+  async function cargar() { try { OP = await mc({ accion: "crear_opciones" }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: x.message }; }
+    const hay = new Set((OP.productos || []).map((p) => Number(p.id))); prods = prods.filter((id) => hay.has(id)); if (!prods.length && OP.productos?.[0]) prods = [Number(OP.productos[0].id)]; }
+  const conEscena = () => OP?.ruta === "escena";
+  // Una foto de producto nueva, ahí mismo: un PNG sin fondo entra tal cual; a una foto con fondo se le quita y se muestra antes de guardarla.
+  async function subirProducto(f) {
+    if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) return toast(t("Sube una foto JPG, PNG o WebP de tu producto.", "Upload a JPG, PNG or WebP photo of your product."));
+    subiendoProd = true; guarda(); pintar(); let nuevo = null;
+    try {
+      const a = await CWImagenes.archivo(f);
+      if (a.tipo === "recorte") nuevo = (await api("archivo_subir", { nombre: f.name, datos: a.datos, tipo: "recorte" })).id;
+      else {
+        const sub = await api("archivo_subir", { nombre: f.name, datos: a.datos, tipo: "foto" }), r = await api("quitar_fondo", { id: sub.id });
+        const v = await window.preguntar({ titulo: t("Así queda tu producto sin fondo", "Your product without the background"), cuerpo: `<p style="text-align:center"><img src="${esc(r.vista)}" alt="" style="max-height:240px;max-width:100%"></p><p class="ayuda">${t("Si se ve bien recortado, úsala. Si no, sube otra foto con fondo liso y buena luz.", "If the cut-out looks right, use it. If not, upload another photo with a plain background and good light.")}</p>`,
+          botones: [{ texto: t("Descartar", "Discard"), valor: "no" }, { texto: t("Usar esta foto", "Use this photo"), valor: "si", pri: true }] });
+        if (v === "si") nuevo = (await api("quitar_fondo", { id: sub.id, guardar: true })).id; else api("archivo_borrar", { id: sub.id }).catch(() => {});
+      }
+      if (nuevo) { await cargar(); prods = [Number(nuevo), ...prods.filter((x) => x !== Number(nuevo))].slice(0, OP.max_refs || 2); toast(t("Lista: ya puedes usarla.", "Ready: you can use it now.")); }
+    } catch (x) { toast(x.json?.motivo === "apagado" ? t("Sube tu producto como PNG con fondo transparente.", "Upload your product as a PNG with a transparent background.") : x.message || t("No se pudo subir.", "Upload failed.")); }
+    subiendoProd = false; pintar();
+  }
+  // «Ver cómo la vamos a pedir»: la escena completa, para leerla y ajustarla antes de gastar. Es opcional y no usa créditos.
+  async function verEscena() {
+    guarda();
+    if (desc.replace(/\s/g, "").length < 8) { aviso = { ok: false, texto: t("Primero cuéntanos qué quieres publicar.", "First tell us what you want to post.") }; return pintar(); }
+    aviso = null; escenaCarga = true; pintar();
+    try { const r = await mc({ accion: "crear_escena", descripcion: desc, medios: sel.filter((x) => !x.video).map((x) => x.id), productos: prods, formato, ...(escena ? { escena } : {}) }); escena = r.escena || null; }
+    catch (x) { aviso = { ok: false, texto: x.message }; }
+    escenaCarga = false; pintar();
+  }
   const hayVideo = () => sel.some((x) => x.video);
 
   // La portada de un video: un cuadro del segundo 0,5 (o del inicio), en JPEG.
@@ -55,7 +88,7 @@ const Crear = (() => {
     } catch (x) { toast(x.json?.limite ? x.message : x.message || t("No se pudo subir.", "Upload failed.")); }
     subiendo = false; pintar();
   }
-  const guarda = () => { if ($("#crDesc")) desc = $("#crDesc").value; const m = $('input[name="crModo"]:checked'); if (m) modo = m.value; if ($("#crProd")) producto = Number($("#crProd").value) || null; };
+  const guarda = () => { if ($("#crDesc")) desc = $("#crDesc").value; const m = $('input[name="crModo"]:checked'); if (m) modo = m.value; if (escena) $$("[data-esc]").forEach((i) => { escena[i.dataset.esc] = i.value; }); };
 
   function vista() {
     if (!puede()) return marco("crear", `<div class="cab"><div><h1>${t("Crear un post", "Create a post")}</h1></div></div><div class="vacio">${t("Tu acceso es solo de lectura. Pídele a quien administra la cuenta que cree el post.", "Your access is read-only. Ask whoever manages the account to create the post.")}</div>`);
@@ -76,10 +109,33 @@ const Crear = (() => {
           <label class="${modo === "propio" ? "on" : ""}"><input type="radio" name="crModo" value="propio" ${modo === "propio" ? "checked" : ""}><span><b>${t("Con mi material tal cual", "With my own material as is")}</b><small>${t("Tu foto, tus fotos en carrusel o tu video como reel, con el texto en el tono de tu marca.", "Your photo, your photos as a carousel or your video as a reel, with the caption in your brand's tone.")}</small></span></label>
           <label class="${modo === "ia" ? "on" : ""} ${ia ? "" : "no"}"><input type="radio" name="crModo" value="ia" ${modo === "ia" ? "checked" : ""} ${ia ? "" : "disabled"}><span><b>${t("Imagen nueva con mi producto", "New image with my product")}</b><small>${ia ? t(`Hacemos una imagen nueva con tu producto real; tus fotos solo guían el estilo. Usa ${credIA} créditos${al.restantes != null ? ` (te quedan ${al.restantes})` : ""}.`, `We make a new image with your real product; your photos only guide the style. Uses ${credIA} credits${al.restantes != null ? ` (${al.restantes} left)` : ""}.`) : t("Tu plan todavía no incluye imágenes nuevas con tu producto.", "Your plan does not include new images with your product yet.")}</small></span></label>
         </fieldset>
-        ${modo === "ia" && ia ? (OP.productos || []).length ? `<label for="crProd">${t("Producto", "Product")}</label><select id="crProd">${OP.productos.map((p) => `<option value="${Number(p.id)}" ${Number(p.id) === producto ? "selected" : ""}>${esc(p.nombre || t("Producto", "Product"))}</option>`).join("")}</select>` : `<p class="aviso info">${t("Primero sube tu producto con fondo transparente en «Tu marca».", "First upload your product with a transparent background in “Your brand”.")} <a href="#/marca">${t("Ir a Tu marca", "Go to Your brand")}</a></p>` : ""}
+        ${modo === "ia" && ia ? vGaleria() + vPermiso() + vEscena() : ""}
+        <div class="cr-tit"><b>${t("¿Dónde va?", "Where does it go?")}</b></div>
+        <div class="chips cr-fmt" role="group" aria-label="${t("Dónde va", "Where it goes")}">${[["post", t("Publicación", "Post")], ["historia", t("Historia", "Story")]].map(([k, n]) => `<button type="button" data-fmt="${k}" aria-pressed="${formato === k}" class="${formato === k ? "on" : ""}" ${k === "historia" && modo === "propio" && (sel.length > 1 || hayVideo()) ? "disabled" : ""}>${n}</button>`).join("")}</div>
+        ${formato === "historia" ? `<p class="ayuda">${modo === "ia" ? t("Sale vertical, lista para Historias.", "It comes out vertical, ready for Stories.") : t("Una sola foto, mejor si es vertical.", "A single photo, ideally vertical.")}</p>` : ""}
         <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">⬆ ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}</button>`}</div>
         <p class="ayuda">${t("Queda en «Aprobar»: nada se publica sin que lo apruebes.", "It goes to “Approve”: nothing is published until you approve it.")}</p>
       </div>${vPorRevisar()}`);
+  }
+  // (4-dic) La galería «Foto de producto de referencia»: miniaturas que se tocan, hasta 2 (dos ángulos, mismo precio) y subir otra ahí mismo.
+  function vGaleria() {
+    const ps = OP.productos || [], max = OP.max_refs || 2;
+    return `<div class="cr-tit"><b>${t("Foto de producto de referencia", "Product reference photo")}</b><span class="ayuda">${ps.length ? (conEscena() ? t(`Toca la que va en la imagen. Puedes elegir ${max} ángulos del mismo producto: cuesta lo mismo.`, `Tap the one for the image. You can pick ${max} angles of the same product: same cost.`) : t("Toca la que va en la imagen.", "Tap the one for the image.")) : t("Sube una foto de tu producto para empezar.", "Upload a photo of your product to start.")}</span></div>
+      <div class="cr-gal" role="group" aria-label="${t("Foto de producto de referencia", "Product reference photo")}">${ps.map((p) => { const i = prods.indexOf(Number(p.id)); return `<button type="button" class="cr-p ${i >= 0 ? "on" : ""}" data-prod="${Number(p.id)}" aria-pressed="${i >= 0}" title="${esc(p.nombre || "")}">${p.url ? `<img src="${esc(p.url)}" alt="" loading="lazy">` : `<span class="cr-p-sin" aria-hidden="true"></span>`}<span class="cr-p-n">${esc(p.nombre || t("Producto", "Product"))}</span>${i >= 0 && prods.length > 1 ? `<i aria-hidden="true">${i + 1}</i>` : ""}</button>`; }).join("")}
+        <button type="button" class="cr-p mas" id="crProdMas" ${subiendoProd || armando ? "disabled" : ""}>${subiendoProd ? `<span class="cargando"></span>` : `<span class="cr-p-mas" aria-hidden="true">＋</span>`}<span class="cr-p-n">${subiendoProd ? t("Subiendo…", "Uploading…") : t("Subir otra foto", "Upload another")}</span></button></div>
+      <input type="file" id="crProdArch" accept="image/png,image/webp,image/jpeg" hidden>`;
+  }
+  // Sin permiso sigue la ruta de antes; una línea dice qué se gana al permitirlo.
+  function vPermiso() {
+    if (conEscena() || OP.permiso_fotos !== false) return "";
+    return `<p class="aviso info cr-perm" id="crPermLinea"><span>${t("Si permites usar la foto de tu producto, sale como una foto real (no pegada) y puedes ajustar la escena antes de gastar.", "If you allow using your product photo, it comes out like a real photo (not pasted on) and you can adjust the scene before spending.")}</span> <button type="button" class="btn chico" id="crPermitir">${t("Permitir", "Allow")}</button></p>`;
+  }
+  function vEscena() {
+    if (!conEscena() || !prods.length) return "";
+    if (!escena) return `<div class="cr-esc"><button type="button" class="btn chico" id="crVerEsc" ${escenaCarga || armando ? "disabled" : ""}>${escenaCarga ? `<span class="cargando"></span>${t("Armando la escena…", "Building the scene…")}` : t("Ver cómo la vamos a pedir", "See how we will request it")}</button><span class="ayuda">${t("Opcional. No gasta créditos.", "Optional. Uses no credits.")}</span></div>`;
+    return `<div class="cr-esc abierta" id="crEscena"><b>${t("Así la vamos a pedir", "This is how we will request it")}</b><p class="ayuda">${t("Cambia lo que quieras. Lo que dejes igual, se pide así.", "Change anything you like. Whatever you leave is requested as is.")}</p>
+      <div class="cr-esc-c">${CAMPOS().map(([k, n]) => `<label>${n}<input class="campo" type="text" data-esc="${k}" maxlength="${k === "frase" ? 60 : 200}" value="${esc(escena[k] || "")}"></label>`).join("")}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn chico" id="crVerEsc" ${escenaCarga ? "disabled" : ""}>${escenaCarga ? `<span class="cargando"></span>${t("Armando…", "Building…")}` : t("Completarla con mis cambios", "Complete it with my changes")}</button><button type="button" class="btn chico" id="crEscQuitar">${t("Dejar que la armen por mí", "Let them build it for me")}</button></div></div>`;
   }
   function pintar() { if ((location.hash || "").indexOf("#/crear") !== 0) return; const a = $("#app"); if (!a) return; if (window.ponerHtml) window.ponerHtml(a, vista(), true); else a.innerHTML = vista(); enlazar(); }
   // Lo que no pasó el control (3-dic): la imagen, por qué, qué hacer para que salga mejor, y la persona decide si va igual.
@@ -117,26 +173,34 @@ const Crear = (() => {
     $("#crElegir").onclick = () => $("#crArchivos").click();
     $("#crArchivos").onchange = (e) => { const fs = e.target.files; agregar(fs).finally(() => { e.target.value = ""; }); };
     $$('input[name="crModo"]').forEach((r) => (r.onchange = () => { guarda(); aviso = null; pintar(); }));
+    $$("[data-prod]").forEach((bp) => (bp.onclick = () => { guarda(); const id = Number(bp.dataset.prod), i = prods.indexOf(id), max = conEscena() ? OP.max_refs || 2 : 1;
+      if (i >= 0) { if (prods.length > 1) prods.splice(i, 1); } else if (max === 1) prods = [id]; else if (prods.length >= max) prods = [prods[prods.length - 1], id]; else prods.push(id);
+      pintar(); }));
+    const pm = $("#crProdMas"); if (pm) pm.onclick = () => $("#crProdArch").click();
+    const pa = $("#crProdArch"); if (pa) pa.onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) subirProducto(f); };
+    $$("[data-fmt]").forEach((bf) => (bf.onclick = () => { guarda(); formato = bf.dataset.fmt; pintar(); }));
+    const ve = $("#crVerEsc"); if (ve) ve.onclick = verEscena;
+    const eq = $("#crEscQuitar"); if (eq) eq.onclick = () => { guarda(); escena = null; pintar(); };
+    const pe = $("#crPermitir"); if (pe) pe.onclick = async () => { guarda();
+      const v = await window.preguntar({ titulo: t("Permite usar la foto de tu producto", "Allow using your product photo"), cuerpo: `<p>${t("Para que la imagen salga como una foto real con tu producto, la IA necesita ver la foto recortada de tu producto. Se la enviamos a nuestro proveedor de imágenes (Higgsfield), que puede usarla para mejorar sus modelos. Puedes apagarlo cuando quieras en Tu marca.", "For the image to come out like a real photo with your product, the AI needs to see the cut-out photo of your product. We send it to our image provider (Higgsfield), which may use it to improve its models. You can turn it off anytime in Your brand.")}</p>`,
+        botones: [{ texto: t("Ahora no", "Not now"), valor: "cancelar" }, { texto: t("Permitir", "Allow"), valor: "si", pri: true }] });
+      if (v !== "si") return;
+      try { await api("fotos_permiso", { permitir: true }); await cargar(); toast(t("Listo: tus imágenes nuevas salen como fotos reales.", "Done: your new images come out like real photos.")); } catch (x) { aviso = { ok: false, texto: x.message }; }
+      pintar(); };
     $$("[data-quitar]").forEach((b) => (b.onclick = () => { guarda(); const x = sel.splice(Number(b.dataset.quitar), 1)[0]; if (x) { api("archivo_borrar", { id: x.id }).catch(() => {}); if (x.portada) api("archivo_borrar", { id: x.portada }).catch(() => {}); } pintar(); }));
     $("#crCrear").onclick = async () => {
       guarda(); aviso = null;
       if (desc.replace(/\s/g, "").length < 8) { aviso = { ok: false, texto: t("Cuéntanos un poco más de lo que quieres publicar.", "Tell us a bit more about what you want to post.") }; return pintar(); }
       if (modo === "propio" && !sel.length) { aviso = { ok: false, texto: t("Sube al menos una foto o un video, o elige «Imagen nueva con mi producto».", "Upload at least one photo or a video, or choose “New image with my product”.") }; return pintar(); }
-      // La imagen nueva necesita ver la foto del producto: si la cuenta no dio el permiso, se pide aquí (antes de gastar).
-      if (modo === "ia" && OP?.permiso_fotos === false) {
-        const v = await window.preguntar({ titulo: t("Permite usar la foto de tu producto", "Allow using your product photo"), cuerpo: `<p>${t("Para una imagen nueva con tu producto, la IA necesita ver la foto recortada de tu producto. Se la enviamos a nuestro proveedor de imágenes (Higgsfield), que puede usarla para mejorar sus modelos. Puedes apagarlo cuando quieras en Tu marca.", "For a new image with your product, the AI needs to see the cut-out photo of your product. We send it to our image provider (Higgsfield), which may use it to improve its models. You can turn it off anytime in Your brand.")}</p>`,
-          botones: [{ texto: t("Ahora no", "Not now"), valor: "cancelar" }, { texto: t("Permitir y seguir", "Allow and continue"), valor: "si", pri: true }] });
-        if (v !== "si") return;
-        try { await api("fotos_permiso", { permitir: true }); OP.permiso_fotos = true; } catch (x) { aviso = { ok: false, texto: x.message }; return pintar(); }
-      }
+      if (modo === "ia" && !prods.length) { aviso = { ok: false, texto: t("Elige o sube la foto de tu producto.", "Choose or upload your product photo.") }; return pintar(); }
       const medios = sel.flatMap((x) => (x.video ? [x.id, x.portada] : [x.id]));
       const fin = ocupado($("#crCrear"), modo === "ia" ? t("Empezando…", "Starting…") : t("Escribiendo el texto…", "Writing the caption…"));
       try {
-        const r = await mc({ accion: "crear_post", descripcion: desc, modo, medios, producto });
-        if (r.imagen) { sel = []; desc = ""; window.refrescarCreditos?.(); esperar(r.imagen); return; }
-        sel = []; desc = ""; D.posts = null; pzSel = r.post || null; toast(t("Listo: tu post quedó en «Aprobar».", "Done: your post is in “Approve”.")); ir("#/aprobar");
+        const r = await mc({ accion: "crear_post", descripcion: desc, modo, medios, producto: prods[0] ?? null, productos: prods, formato, ...(modo === "ia" && escena && conEscena() ? { escena } : {}) });
+        if (r.imagen) { sel = []; desc = ""; escena = null; window.refrescarCreditos?.(); esperar(r.imagen); return; }
+        sel = []; desc = ""; escena = null; D.posts = null; pzSel = r.post || null; toast(t("Listo: tu post quedó en «Aprobar».", "Done: your post is in “Approve”.")); ir("#/aprobar");
       } catch (x) { fin(); aviso = { ok: false, texto: x.message }; pintar(); }
     };
   }
-  return { cargar, vista, enlazar };
+  return { cargar, vista, enlazar, mc };
 })();
