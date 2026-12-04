@@ -466,6 +466,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .cs-aj,.cs-v2,.cs-prog{font-size:12.5px;border-radius:10px;padding:7px 10px;margin-top:7px}
 .cs-aj{background:#FFF0D6;color:#6B4708}.cs-aj span,.cs-v2 span,.cs-prog span{display:block;opacity:.85;margin-top:2px}
 .cs-v2{background:#E3F0FA;color:#1F4E77}
+.cs-ad{border:1.5px solid var(--linea);border-radius:12px;padding:9px 10px;margin-top:7px;font-size:12.5px}.cs-ad-c{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}.cs-ad-c>div{min-width:0}.cs-ad-c i{font-style:normal;font-weight:700;opacity:.7;display:block}.cs-ad-c img{width:100%;border-radius:8px;display:block;margin:3px 0}.cs-ad-c p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-aj .cargando{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:4px;animation:csgira .8s linear infinite}@keyframes csgira{to{transform:rotate(360deg)}}
+.cs-costo{background:#FFF0D6;color:#6B4708;border-radius:10px;padding:8px 10px;font-size:13px}.cs-costo span{display:block;opacity:.9;margin:2px 0 6px}.cs-preg{font-size:13.5px}
 .cs-prog{background:var(--menta);color:var(--g800)}
 .lnk{font-weight:800;color:var(--g700);text-decoration:underline;font-size:12.5px}
 .cs-acc{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center}.cs-acc .btn{padding:7px 12px;font-size:12px}
@@ -1875,7 +1878,7 @@ function pintarCS() {
   } else if (!$("#csLista").dataset.animando) {
     // No borrar un ajuste que se está escribiendo.
     const escribiendo = $$(".cs-form-aj:not(.oculto) textarea").some((t) => t.value.trim() || t === document.activeElement);
-    if (!escribiendo) $("#csLista").innerHTML = bloqueHistorias() + CS.posts.filter((p) => !esDiaria(p)).map(filaPost).join("");
+    if (!escribiendo || CS.forzar) $("#csLista").innerHTML = bloqueHistorias() + CS.posts.filter((p) => !esDiaria(p)).map(filaPost).join("");
   }
   const sem = $("#csSemana"); if (sem && !(sem.contains(document.activeElement) && document.activeElement.tagName !== "BUTTON")) sem.innerHTML = vis ? bloqueSemana() : "";
   pintarTel();
@@ -1911,7 +1914,9 @@ function filaPost(p) {
   const [et, cl] = ESTADO_P[p.estado] || [p.estado, ""], puede = ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba, sel = CS.sel.has(p.id);
   const sen = senalTxt(p.senal);
   const prog = p.estado === "aprobado" ? `<div class="cs-prog">📅 Se publica solo el <b>${esc(fechaPost(p.programar_en))}</b> en ${esc(p.red)}. ${CS.redes ? "" : "<span>La programación automática se activa cuando nos den acceso a sus cuentas en la implementación.</span>"} <button class="lnk" data-cs="reabrir" data-id="${p.id}">Deshacer</button></div>` : "";
-  const aj = p.estado === "ajuste" ? `<div class="cs-aj">✏️ Pidieron: «${esc(p.comentario || "")}»<span>Enviado a la oficina de Creative Whisper · en corrección${p.slides.length > 1 ? ` (lámina ${(p.ajuste_slide ?? 0) + 1})` : ""}.</span></div>` : "";
+  const cb = CAMB[p.id] || {};
+  const aj = cb.vista?.en_curso ? `<div class="cs-aj" role="status"><span class="cargando"></span> Estamos rehaciendo la imagen${p.slides.length > 1 ? ` (lámina ${cb.vista.en_curso.lamina})` : ""}.<span>Tarda un par de minutos y pasa por el control de calidad. Puedes seguir en otra cosa.</span></div>`
+    : p.estado === "ajuste" ? `<div class="cs-aj">✏️ Pediste: «${esc(p.comentario || "")}»<span>Lo tiene nuestro equipo · en corrección${p.slides.length > 1 ? ` (lámina ${(p.ajuste_slide ?? 0) + 1})` : ""}.</span></div>` : "";
   const v2 = p.version > 1 && p.estado === "por_revisar" ? `<div class="cs-v2">🔁 Versión ${p.version}: ${esc(p.respuesta_cw || "ajustado según su comentario")}${p.comentario ? ` <span>Pidieron: «${esc(p.comentario)}»</span>` : ""}</div>` : "";
   return `<div class="cs-fila ${cl}${CS.abierto === p.id ? " ver" : ""}" data-post="${p.id}">
     ${puede ? `<label class="cs-chk"><input type="checkbox" data-sel="${p.id}" ${sel ? "checked" : ""}></label>` : `<span class="cs-chk ok">✓</span>`}
@@ -1921,15 +1926,18 @@ function filaPost(p) {
       <div class="cs-m">${esc(p.formato)}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""} · ${esc(fechaPost(p.programar_en))}</div>
       ${sen ? `<div class="cs-sen">${esc(sen)}</div>` : ""}<div class="cs-pq">${esc(p.por_que || "")}</div>
       ${p.nota_cw && p.estado !== "aprobado" ? `<div class="cs-nota">💡 Antes de publicar: ${esc(p.nota_cw)}</div>` : ""}
-      ${v2}${aj}${prog}${extraPost(p)}
+      ${v2}${aj}${cambioHtml(p)}${prog}${extraPost(p)}
       <div class="cs-acc"><button class="btn btn-claro" data-cs="ver" data-id="${p.id}">👁 Ver</button>
         ${puede && !sel ? `<button class="btn btn-claro" data-cs="ajustar" data-id="${p.id}">✏️ Ajustar</button>` : ""}
         ${puede && sel ? `<span class="cs-hint">Se aprobará con «Aprobar seleccionados»</span>` : ""}
         ${puede && !sel && p.clase !== "historia" && p.clase !== "reel" && CS.cierre?.activo && CS.cierre.con_reservas ? `<button class="btn btn-claro" data-cs="reserva" data-id="${p.id}" title="Queda aprobada y sin fecha: sale solo si llega el plazo y nadie aprobó la semana">🛟 Guardar como reserva</button>` : ""}
         ${p.estado === "en_reserva" ? `<button class="btn btn-claro" data-cs="quitar-reserva" data-id="${p.id}">Quitar de las reservas</button>` : ""}
         <button class="btn btn-claro" data-cs="copiar" data-id="${p.id}">Copiar texto</button></div>
-      <div class="cs-form-aj oculto" id="aj${p.id}"><textarea rows="3" maxlength="800" placeholder="¿Qué le cambiamos? Ej.: usar otra foto, cambiar el título, quitar el precio…"></textarea>
-        <div>${p.slides.length > 1 ? `<select>${p.slides.map((_, i) => `<option value="${i}">Lámina ${i + 1}</option>`).join("")}</select>` : ""}<button class="btn btn-verde" data-cs="enviar-aj" data-id="${p.id}">Enviar a Creative Whisper</button><button class="lnk" data-cs="cancelar-aj" data-id="${p.id}">Cancelar</button></div></div>
+      <div class="cs-form-aj${cb.abierto ? "" : " oculto"}" id="aj${p.id}">${cb.pregunta ? `<b class="cs-preg">${esc(cb.pregunta)}</b>` : ""}<textarea rows="3" maxlength="800" placeholder="¿Qué cambiamos? Ej.: la foto más clara, otro título, sin precio…">${esc(cb.borrador || "")}</textarea>
+        ${cb.confirmar ? `<div class="cs-costo" role="alert">Rehacer ${cb.confirmar.laminas > 1 ? `la lámina ${cb.confirmar.lamina}` : "la imagen"} usa <b>${Number(cb.confirmar.creditos)} créditos</b>${cb.confirmar.restantes != null ? ` (te quedan ${Number(cb.confirmar.restantes)})` : ""}. <span>Pasa por el control de calidad: si no pasa, tu pieza queda como está y no se cobra.</span>
+          <div><button class="btn btn-verde" data-cs="rehacer" data-id="${p.id}">Rehacer la imagen</button><button class="lnk" data-cs="cancelar-aj" data-id="${p.id}">Cancelar</button></div></div>`
+        : `<div>${p.slides.length > 1 ? `<select aria-label="Dónde va el cambio"><option value="">Toda la pieza o el texto</option>${p.slides.map((_, i) => `<option value="${i}" ${cb.slide === i ? "selected" : ""}>Lámina ${i + 1}</option>`).join("")}</select>` : ""}<button class="btn btn-verde" data-cs="enviar-aj" data-id="${p.id}">Pedir el cambio</button><button class="lnk" data-cs="cancelar-aj" data-id="${p.id}">Cancelar</button></div>
+        <span class="cs-hint">${cb.pregunta ? "Agrega ese detalle y envíalo otra vez." : "El texto se cambia al momento. Si es la imagen, te decimos el costo antes de rehacerla."}</span>`}</div>
     </div></div>`;
 }
 // ----- Teléfono con el Instagram de vista previa -----
@@ -2071,8 +2079,77 @@ document.addEventListener("submit", (e) => {
   const k = $("#csCodK").value.trim(), t = $("#csCodT").value.trim();
   if (!/^(S-|R-)?(lun|mar|mie|jue|vie|sab|dom)-\d{1,2}$/i.test(k)) return toastTxt("Escriba el código como aparece en la pieza: lun-1, S-mar-2…");
   if (t.length < 3) return toastTxt("Cuéntenos qué hay que cambiar.");
-  $("#csCodK").value = ""; $("#csCodT").value = ""; revisar({ ajustar: { codigo: k, comentario: t } }, `✏️ Cambio pedido para ${k}`);
+  $("#csCodK").value = ""; $("#csCodT").value = "";
+  // (4-dic) Si la pieza está a la vista, el cambio se resuelve solo (texto al momento; imagen, con el costo avisado antes).
+  const pc = CS.posts.find((x) => String(x.codigo || "").toLowerCase() === k.toLowerCase() && ["por_revisar", "ajuste", "aprobado"].includes(x.estado));
+  if (pc) return pedirCambioCS(pc.id, t, null, e.target.querySelector("button"));
+  revisar({ ajustar: { codigo: k, comentario: t } }, `✏️ Cambio pedido para ${k}`);
 });
+// ----- «Pedir cambio» automático (4-dic-2026) -----
+// El texto se reescribe al momento; la imagen se rehace (con el costo avisado antes) sobre la escena anterior y pasa por el
+// control de calidad; una lámina, solo esa. Si no se puede solo: una pregunta, o pasa al equipo como antes. Se ve el antes
+// y el después y se puede volver a la versión anterior. Lo resuelve mercado-cliente con el mismo enlace del panel.
+const CAMB = {};
+const cambDe = (id) => (CAMB[id] = CAMB[id] || {});
+// La lista no se repinta mientras alguien escribe un pedido; cuando el pedido ya se resolvió (o hay que mostrar la pregunta o
+// el costo, que vuelven a pintar el formulario con lo escrito), sí.
+const repintarCS = () => { CS.forzar = true; try { pintarCS(); } finally { CS.forzar = false; } };
+const cerrarFormCS = (id) => { const f = $("#aj" + id); if (f) { f.classList.add("oculto"); const t = f.querySelector("textarea"); if (t) t.value = ""; } };
+async function mcLlamar(cuerpo) {
+  const r = await fetch(API.replace("panel-cliente", "mercado-cliente"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: TOKEN, ...cuerpo }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || "HTTP " + r.status), { status: r.status, json: j });
+  return j;
+}
+const conConfirmar = (t) => esc(t || "").replace(/\[confirmar[^\]]*\]/gi, (m) => `<mark>${m}</mark>`);
+function cambioHtml(p) {
+  const v = (CAMB[p.id] || {}).vista; if (!v || v.en_curso) return "";
+  let out = "";
+  if (v.ultimo?.fallo) out += `<div class="cs-aj">La imagen nueva no pasó el control de calidad.<span>Tu pieza quedó como estaba y no se cobró.${v.ultimo.motivo ? " " + esc(v.ultimo.motivo) : ""}</span></div>`;
+  if (v.antes) {
+    const tx = (v.antes.texto || "") !== (v.despues?.texto ?? p.texto ?? ""), a = v.antes.slides || [], d = v.despues?.slides || p.slides || [];
+    const dif = a.map((u, i) => i).filter((i) => String(a[i] || "").split("?")[0] !== String(d[i] || "").split("?")[0]);
+    out += `<div class="cs-ad"><b>${v.ultimo?.tipo === "volver" ? "Volviste a la versión anterior" : "Cambio hecho"}</b>
+      <div class="cs-ad-c"><div><i>Antes</i>${dif.map((i) => `<img src="${esc(a[i] || "")}" alt="Imagen de antes" loading="lazy">`).join("")}${tx ? `<p>${conConfirmar(v.antes.texto)}</p>` : ""}</div><div><i>Ahora</i>${dif.map((i) => `<img src="${esc(d[i] || "")}" alt="Imagen de ahora" loading="lazy">`).join("")}${tx ? `<p>${conConfirmar(v.despues?.texto ?? p.texto)}</p>` : ""}</div></div>
+      ${v.puede_volver && ["por_revisar", "ajuste", "aprobado"].includes(p.estado) ? `<button class="btn btn-claro" data-cs="volver" data-id="${p.id}">${v.ultimo?.tipo === "volver" ? "Deshacer: quedarme con el cambio" : "Volver a la versión anterior"}</button>` : ""}</div>`;
+  }
+  return out;
+}
+function alEquipoCS(id, com, slide, motivo) { const c = cambDe(id); c.abierto = false; c.pregunta = null; c.confirmar = null; c.borrador = ""; cerrarFormCS(id);
+  return revisar({ ajustar: { id, comentario: com, ...(slide != null ? { slide } : {}) } }, motivo ? `Lo pasamos a nuestro equipo: ${motivo}` : "Lo pasamos a nuestro equipo: lo corregimos y vuelve aquí"); }
+async function pedirCambioCS(id, com, slide, b) {
+  const c = cambDe(id); c.borrador = com; c.slide = slide; c.abierto = true; b.disabled = true;
+  let r; try { r = await mcLlamar({ accion: "cambio", post: id, comentario: com, ...(slide != null ? { lamina: slide + 1 } : {}), quien: quienAprueba(false) || "" }); }
+  catch (e) { b.disabled = false; if (e.status === 409 || e.status === 400) return toastTxt(e.message); return alEquipoCS(id, com, slide); }
+  b.disabled = false;
+  if (r.pregunta) { c.pregunta = r.pregunta; c.confirmar = null; return repintarCS(); }
+  c.pregunta = null;
+  if (r.hecho) { c.abierto = false; c.borrador = ""; cerrarFormCS(id); c.vista = { antes: { ...r.antes, pedido: com }, despues: r.despues, puede_volver: true, ultimo: { tipo: "texto" } }; c.vista_de = r.version; toastTxt((r.confirmar || []).length ? "Texto cambiado. Queda un dato por confirmar." : "Listo: cambiamos el texto. Revísalo y apruébalo."); return cargarPosts(); }
+  if (r.confirmar) { c.confirmar = { lamina: r.lamina, laminas: r.laminas, creditos: r.creditos, restantes: r.restantes, plan: r.plan }; return repintarCS(); }
+  return alEquipoCS(id, com, slide, r.motivo);
+}
+async function rehacerCS(id, b) {
+  const c = cambDe(id); if (!c.confirmar) return; b.disabled = true;
+  try { const k = await mcLlamar({ accion: "cambio", post: id, comentario: c.borrador, confirmar: true, plan: c.confirmar.plan, quien: quienAprueba(false) || "" });
+    if (k.equipo) return alEquipoCS(id, c.borrador, c.slide, k.motivo);
+    c.vista = { en_curso: { imagen: k.imagen, lamina: k.lamina } }; c.abierto = false; c.confirmar = null; c.borrador = ""; cerrarFormCS(id); await cargarPosts(); sondearCambioCS(id); }
+  catch (e) { b.disabled = false; toastTxt(e.json?.limite ? "No te alcanzan los créditos para rehacer la imagen. Mejora tu plan en Mi cuenta." : e.message); }
+}
+async function sondearCambioCS(id) {
+  const c = cambDe(id); if (c.sondeo) return; c.sondeo = true;
+  for (let i = 0; i < 60; i++) {
+    await new Promise((ok) => setTimeout(ok, 5000));
+    let v; try { v = await mcLlamar({ accion: "cambio_estado", post: id }); } catch (e) { continue; }
+    c.vista = v;
+    if (!v.en_curso) { c.sondeo = false; toastTxt(v.ultimo?.fallo ? "La imagen nueva no pasó el control. Tu pieza quedó como estaba." : "Listo: la imagen nueva ya está en tu pieza."); return cargarPosts(); }
+  }
+  c.sondeo = false;
+}
+// Al abrir una pieza se pregunta si tiene una versión anterior o un cambio en curso (una vez por versión).
+async function verCambioCS(p) {
+  const c = cambDe(p.id); if (c.vista_de === p.version || !["por_revisar", "ajuste", "aprobado"].includes(p.estado)) return; c.vista_de = p.version;
+  try { const v = await mcLlamar({ accion: "cambio_estado", post: p.id }); if (v && (v.antes || v.en_curso || v.ultimo)) { c.vista = v; pintarCS(); if (v.en_curso) sondearCambioCS(p.id); } } catch (e) { /* sin el dato, la pieza se ve como siempre */ }
+}
 $("#btnAprobar").addEventListener("click", () => { const ids = [...CS.sel]; CS.sel.clear(); revisar({ aprobar: ids }, `✅ ${ids.length} aprobado${ids.length === 1 ? "" : "s"}: se programan en sus fechas`); });
 $("#tContenido").addEventListener("change", (e) => { const c = e.target.closest("[data-sel]"); if (!c) return; const id = Number(c.dataset.sel); c.checked ? CS.sel.add(id) : CS.sel.delete(id); pintarCS(); });
 $("#tContenido").addEventListener("click", (e) => {
@@ -2086,14 +2163,16 @@ $("#tContenido").addEventListener("click", (e) => {
   const b = e.target.closest("[data-cs]"); if (!b) return;
   const a = b.dataset.cs, id = Number(b.dataset.id), p = CS.posts.find((x) => x.id === id);
   if (a === "generar") generarDemo();
-  if (a === "ver") verPost(id);
+  if (a === "ver") { verPost(id); if (p) verCambioCS(p); }
+  if (a === "rehacer") rehacerCS(id, b);
+  if (a === "volver") { b.disabled = true; mcLlamar({ accion: "cambio_volver", post: id, quien: quienAprueba(false) || "" }).then((v) => { cambDe(id).vista = v; cambDe(id).vista_de = v.version; toastTxt("Listo. Revísala y apruébala cuando quieras."); return cargarPosts(); }).catch((e) => { b.disabled = false; toastTxt(e.message); }); }
   if (a === "reabrir") revisar({ reabrir: id });
   if (a === "editar" && p) { const t = prompt("Corrija el texto de la publicación (reemplace cada [confirmar: …] por el dato correcto):", p.texto || ""); if (t && t.trim()) revisar({ editar: { id, texto: t.trim() } }, "Texto corregido: ya puede aprobarlo"); }
   if (a === "copiar" && p) copiar(`${p.texto || ""}${p.hashtags?.length ? "\n\n" + p.hashtags.join(" ") : ""}`, b);
-  if (a === "ajustar") { $("#aj" + id).classList.remove("oculto"); const s = $("#aj" + id + " select"); if (s && CS.abierto === id) s.value = String(CS.slide); $("#aj" + id + " textarea").focus(); }
-  if (a === "cancelar-aj") $("#aj" + id).classList.add("oculto");
+  if (a === "ajustar") { cambDe(id).abierto = true; $("#aj" + id).classList.remove("oculto"); const s = $("#aj" + id + " select"); if (s && CS.abierto === id) s.value = String(CS.slide); $("#aj" + id + " textarea").focus(); }
+  if (a === "cancelar-aj") { const c = cambDe(id), eraCosto = !!c.confirmar; c.abierto = eraCosto; c.pregunta = null; c.confirmar = null; if (eraCosto) repintarCS(); else { c.borrador = ""; $("#aj" + id).classList.add("oculto"); } }
   if (a === "enviar-aj") { const f = $("#aj" + id), com = f.querySelector("textarea").value.trim(); if (!com) { f.querySelector("textarea").focus(); return; }
-    b.disabled = true; revisar({ ajustar: { id, comentario: com, slide: Number(f.querySelector("select")?.value ?? 0) } }, "✏️ Enviado a Creative Whisper: lo corregimos y vuelve aquí para su revisión"); }
+    const sv = f.querySelector("select")?.value; pedirCambioCS(id, com, sv === "" || sv == null ? null : Number(sv), b); }
 });
 // Repintar sin parpadeo (2-dic-2026). La pestaña Contenido se vuelve a pedir cada 20 s y la lista y el teléfono se armaban de
 // nuevo enteros: las imágenes se recargaban y la grilla del teléfono repetía su animación, como si la página se refrescara.
