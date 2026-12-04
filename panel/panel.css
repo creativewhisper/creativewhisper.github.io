@@ -255,3 +255,19 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
 .cr-rev{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px;margin-top:10px;color:var(--negro)}.cr-rev img{width:100%;border-radius:12px;display:block}.cr-rev ul,.mk-cons{margin:4px 0 8px;padding-left:18px}.cr-rev-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 @media (max-width:640px){.cr-rev{grid-template-columns:1fr}}
 .cr-pr{padding:12px 0;border-top:1px solid var(--linea)}.cr-pr:first-of-type{border-top:0}
+
+/* (4-dic-2026) Crear un post: galería de producto, permiso, escena y formato */
+.cr-gal{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.cr-p{position:relative;width:104px;padding:6px 6px 8px;border:1.5px solid var(--linea);border-radius:14px;background:#fff;cursor:pointer;display:grid;gap:6px;justify-items:center;font:inherit;color:inherit;text-align:center}
+.cr-p img,.cr-p .cr-p-sin{width:88px;height:96px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#f1f1f1 0 25%,#fff 0 50%) 0 0/14px 14px;display:block}
+.cr-p .cr-p-n{font-size:12px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.cr-p.on{border-color:var(--negro,#0A0908);box-shadow:0 0 0 2px var(--negro,#0A0908)}
+.cr-p i{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:999px;background:var(--negro,#0A0908);color:#fff;font:700 12px/22px var(--mono,monospace);font-style:normal}
+.cr-p.mas{border-style:dashed;background:transparent;align-content:center;min-height:132px}.cr-p .cr-p-mas{font-size:28px;line-height:1}
+.cr-p:disabled{opacity:.6;cursor:default}.cr-p:focus-visible{outline:3px solid var(--naranja,#FF5A1F);outline-offset:2px}
+.cr-perm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.cr-perm span{flex:1 1 240px}
+.cr-esc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.cr-esc.abierta{display:block;border:1.5px solid var(--linea);border-radius:14px;padding:14px;background:var(--papel,#F7F3EC)}
+.cr-esc-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.cr-esc-c label{display:grid;gap:4px;font-size:13px;font-weight:600}.cr-esc-c input{width:100%;font-weight:400}
+.cr-fmt{margin:8px 0 4px}
