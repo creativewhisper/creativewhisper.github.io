@@ -125,6 +125,9 @@
       "Abriendo tus archivos…": "Opening your files…", "Tus fotos y videos": "Your photos and videos",
       "Con esto se arma tu contenido. Súbelos aquí o conéctalos desde tu Drive (esos no ocupan tu espacio).": "Your content is built from these. Upload them here or connect them from your Drive (those do not use up your space).",
       "Subir fotos o videos": "Upload photos or videos", "Elegir de mi Drive": "Choose from my Drive", "Conectar mi Drive": "Connect my Drive", "Subiendo…": "Uploading…", "Quitar": "Remove", "Todavía no hay archivos.": "No files yet.",
+      "Seleccionar todo": "Select all", "Ninguno elegido": "None selected", "1 elegido": "1 selected", "Borrar": "Delete", "En uso": "In use", "Está en una pieza que todavía no se publica": "It is in a piece that has not been published yet", "Elegir este archivo": "Select this file",
+      "¿Borrar 1 archivo?": "Delete 1 file?", "Se borran de tu cuenta. No se puede deshacer.": "They are deleted from your account. This cannot be undone.", "1 está en una pieza que todavía no se publica.": "1 is in a piece that has not been published yet.", "Si lo borras, esa pieza se queda sin su imagen.": "If you delete it, that piece loses its image.",
+      "Borrar solo el que no se usa": "Delete only the unused one", "Se borró 1 archivo.": "1 file deleted.",
       "La subida se interrumpió. Inténtalo otra vez.": "The upload was interrupted. Please try again.",
       // Plan y consumo
       "Respuestas escritas": "Written replies", "Imágenes con IA (Recrear y Crear un post)": "AI images (Recreate and Create a post)", "Investigaciones de mercado": "Market research runs", "Ideas del día": "Ideas of the day", "Respuestas por voz": "Voice replies", "Piezas de contenido": "Content pieces", "Tandas de ideas": "Idea batches", "Chat de tu web": "Website chat", "Encuestas": "Surveys",
@@ -200,6 +203,8 @@
       "Cuenta no encontrada": "Account not found", "No disponible": "Not available", "No autorizado": "Not authorized",
     },
     patrones: [
+      [/^(\d+) elegidos$/, "$1 selected"], [/^Borrar (\d+)$/, "Delete $1"], [/^¿Borrar (\d+) archivos\?$/, "Delete $1 files?"], [/^(\d+) están en piezas que todavía no se publican\.$/, "$1 are in pieces that have not been published yet."],
+      [/^Borrar solo los (\d+) que no se usan$/, "Delete only the $1 unused ones"], [/^Borrar los (\d+)$/, "Delete all $1"], [/^Se borraron (\d+) archivos\.$/, "$1 files deleted."],
       [/^(.+) · para investigar tu mercado$/, "$1 · for market research"],
       [/^\(US\$ ([\d.,]+) \+ IVA US\$ ([\d.,]+)\) por transferencia o Deuna a:$/, "(US$ $1 + VAT US$ $2) by bank transfer or Deuna to:"],
       [/^\(US\$ ([\d.,]+) \+ IVA US\$ ([\d.,]+)\) por transferencia bancaria a:$/, "(US$ $1 + VAT US$ $2) by bank transfer to:"],
