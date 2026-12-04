@@ -186,7 +186,7 @@ function resultadoTxt(x) {
   if (!x) return "";
   const cu = x.cuando ? ` (${fechaDia(Date.parse(x.cuando))})` : "";
   if (!x.publicaciones) return `La última vez${cu} no encontramos publicaciones de los últimos ${x.dias || 60} días.`;
-  return `La última vez${cu}: revisamos ${plural(x.publicaciones, "publicación", "publicaciones")} de los últimos ${x.dias || 60} días y encontramos ${plural(x.comentarios, "comentario", "comentarios")}${x.comentarios ? `: ${x.nuevos ? plural(x.nuevos, "nuevo", "nuevos") : "ninguno nuevo"}${x.ya ? ` y ${x.ya} que ya ${x.ya === 1 ? "estaba" : "estaban"}` : ""}` : ""}.${x.propias ? ` Además, ${plural(x.propias, "respuesta de tu cuenta", "respuestas de tu cuenta")} (contexto).` : ""}${x.pendientes ? ` ${plural(x.pendientes, "comentario se está leyendo", "comentarios se están leyendo")} todavía.` : ""}`;
+  return `La última vez${cu}: revisamos ${plural(x.publicaciones, "publicación", "publicaciones")} de los últimos ${x.dias || 60} días y encontramos ${plural(x.comentarios, "comentario", "comentarios")}${x.comentarios ? `: ${x.nuevos ? plural(x.nuevos, "nuevo", "nuevos") : "ninguno nuevo"}${x.ya ? ` y ${x.ya} que ya ${x.ya === 1 ? "estaba" : "estaban"}` : ""}` : ""}.${x.propias ? ` Además, ${plural(x.propias, "comentario de tu propia cuenta", "comentarios de tu propia cuenta")} (no ${x.propias === 1 ? "cuenta" : "cuentan"} como clientes).` : ""}${x.sin_leer ? ` La red no nos dejó leer los comentarios de ${plural(x.sin_leer, "publicación", "publicaciones")}.` : ""}${x.pendientes ? ` ${plural(x.pendientes, "comentario se está leyendo", "comentarios se están leyendo")} todavía.` : ""}`;
 }
 function pintarRedes() {
   const caja = $("#redesBox"); if (!caja) return;
