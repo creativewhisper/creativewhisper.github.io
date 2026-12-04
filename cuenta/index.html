@@ -183,6 +183,8 @@ dialog{border:0;border-radius:20px;padding:0;max-width:min(520px,calc(100vw - 32
 dialog::backdrop{background:rgba(10,9,8,.55)}
 dialog .in{padding:22px}
 dialog h2{font:900 32px/1 var(--fd);text-transform:uppercase;margin-bottom:8px}
+/* Un solo asistente por pantalla: con la guía del panel abierta (y el panel a la vista), el de la cuenta se esconde. */
+body.guia-panel:has(section[data-v="panel"]:not([hidden])) .ae-b,body.guia-panel:has(section[data-v="panel"]:not([hidden])) .ae-p{display:none!important}
 iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px solid var(--linea);border-radius:var(--r);background:#fff}
 /* Contraseña (2-dic-2026) */
 .clave-caja{position:relative}.clave-caja input{padding-right:84px}
@@ -1298,6 +1300,8 @@ function agente() {
     datos: () => ({ idioma: CWIdioma.idioma, ...(TOKEN ? { t: TOKEN } : CUENTA ? { cuenta: CUENTA } : {}) }), cabeceras: () => (sesion && !TOKEN ? { authorization: "Bearer " + sesion.access_token } : {}) });
 }
 // El panel avisa cuando su enlace de sesión venció: se le da uno nuevo y se vuelve a abrir, sin que la persona haga nada.
+// Un solo asistente por pantalla: mientras la guía del panel (dentro del marco) está abierta, el de la cuenta se esconde.
+window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data?.cw === "panel-guia") document.body.classList.toggle("guia-panel", !!e.data.abierta); });
 window.addEventListener("message", async (e) => {
   if (e.origin !== location.origin || e.data?.cw !== "panel-vencido" || TOKEN) return;
   try { const n = await api("panel_token"); D.panel = n; const f = $('section[data-v="panel"] iframe'); if (f) f.src = `../escucha/#t=${n.token}`; } catch (x) { /* si la sesión también venció, al cambiar de pestaña se pide entrar */ }
