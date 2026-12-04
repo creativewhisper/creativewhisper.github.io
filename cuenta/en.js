@@ -238,6 +238,8 @@
       [/^de (.+) créditos este mes$/, "of $1 credits this month"],
       [/^: sigue escuchando y tu panel muestra todo\. Vuelve a responder el (.+) o al mejorar tu plan\.$/, ": it is still listening and your dashboard shows everything. It replies again on $1 or when you upgrade."],
       [/^Te quedan (.+)\. Se reinician el (.+)\.$/, "$1 left. They reset on $2."],
+      [/^A este ritmo te alcanzan hasta el (.+)\.$/, "At this pace they last until $1."],
+      [/^A este ritmo te alcanzan para todo el mes\.$/, "At this pace they last the whole month."],
       [/^créditos: no te va a alcanzar\. Conviene mejorar tu plan\.$/, "credits: it will not be enough. Upgrading is a good idea."],
       [/^créditos\.$/, "credits."],
       [/^Pagado hasta el (.+?)( · (.+) •••• (\d+))?\.$/, function (_m, f, _x, marca, u4) { return "Paid until " + f + (u4 ? " · " + (marca === "Tarjeta" ? "Card" : marca) + " •••• " + u4 : "") + "."; }],

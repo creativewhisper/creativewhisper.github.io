@@ -283,3 +283,6 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
 .lote .sp{flex:1}.lote-todo{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer;min-height:36px}.lote-todo input{width:20px;height:20px}
 .act-l figure .sel-ch{position:absolute;right:0;top:0;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}.act-l figure .sel-ch input{width:20px;height:20px;cursor:pointer}
 .act-l figure .uso{position:absolute;left:4px;top:4px;background:var(--negro,#0A0908);color:#fff;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:700}
+/* 4-dic · Fase 2: ritmo de créditos y «Lo que funcionó» */
+.credito-r{font-size:12px;line-height:1.3;color:var(--gris)}.credito-r.corto{color:#8A5A00;font-weight:700}
+.res-post{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.res-post img{width:46px;height:58px;object-fit:cover;border-radius:6px;flex:none}.res-post>div{flex:1 1 180px;min-width:0}.res-post b{display:block}.res-post .ayuda{display:block}

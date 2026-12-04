@@ -85,20 +85,36 @@ const CRED = () => D.inicio?.consumo || null;
 const nCred = (n) => Math.round(Number(n) || 0).toLocaleString(EN() ? "en-US" : "es-EC");
 const credNivel = (c) => (!c || c.total == null ? "sin" : c.nivel === "agotado" ? "agotado" : c.nivel === "cerca" ? "cerca" : "ok");
 const PLAN_URL = "../cuenta/#plan";
+// Mejora 9 (4-dic · Fase 2): «A este ritmo te alcanza hasta el…». Ritmo = la proyección del mes (cli_creditos_mes) por día.
+function alcanzaHasta(c) {
+  if (!c || c.total == null || !c.reinicia || !(Number(c.proyeccion) > 0)) return null;
+  const fin = new Date(c.reinicia + "T12:00:00Z"), ini = new Date(Date.UTC(fin.getUTCFullYear(), fin.getUTCMonth() - 1, 1, 12));
+  const porDia = Number(c.proyeccion) / Math.max(28, Math.round((fin - ini) / 864e5)), quedan = Number(c.restantes ?? Number(c.total) - Number(c.usados));
+  if (!(quedan > 0)) return null;
+  const f = new Date(Date.now() + (quedan / porDia) * 864e5);
+  return f >= fin ? { todo: true } : { fecha: f };
+}
+function ritmoTx(c) {
+  const a = alcanzaHasta(c); if (!a) return "";
+  if (a.todo) return t("A este ritmo te alcanzan para todo el mes.", "At this pace they last the whole month.");
+  const f = a.fecha.toLocaleDateString(EN() ? "en-US" : "es-EC", { day: "numeric", month: "long", timeZone: "America/Guayaquil" });
+  return t(`A este ritmo te alcanzan hasta el ${f}.`, `At this pace they last until ${f}.`);
+}
 function credLado() {
   const c = CRED(); if (!c) return "";
   const n = credNivel(c), fecha = c.reinicia ? new Date(c.reinicia + "T12:00:00Z").toLocaleDateString(EN() ? "en-US" : "es-EC", { day: "numeric", month: "long", timeZone: "UTC" }) : "";
   const cuerpo = n === "sin" ? `<div class="credito-n"><b>${nCred(c.usados)}</b><small>${t("usados este mes · plan sin tope", "used this month · no cap")}</small></div>`
     : `<div class="credito-n"><b>${nCred(c.restantes)}</b><small>${t(`de ${nCred(c.total)} te quedan`, `of ${nCred(c.total)} left`)}</small></div><div class="credito-barra" role="progressbar" aria-valuenow="${Math.round(Number(c.pct) || 0)}" aria-valuemin="0" aria-valuemax="100" aria-label="${t("Créditos usados", "Credits used")}"><i style="width:${Math.min(100, Number(c.pct) || 0)}%"></i></div>
-      <small class="credito-t">${n === "agotado" ? t("Se acabaron los de este mes. ", "This month's are used up. ") : n === "cerca" ? t("Ya usaste más del 80 %. ", "You've used over 80%. ") : ""}${fecha ? t(`Se reinician el ${fecha}.`, `They reset on ${fecha}.`) : ""}</small>`;
-  return `<div class="credito ${n}"><span class="mono">${t("Créditos del mes", "Credits this month")}</span>${cuerpo}<a class="btn chico ${n === "agotado" || n === "cerca" ? "pri" : ""}" href="${PLAN_URL}">⬆ ${t("Mejorar plan", "Upgrade plan")}</a></div>`;
+      <small class="credito-t">${n === "agotado" ? t("Se acabaron los de este mes. ", "This month's are used up. ") : n === "cerca" ? t("Ya usaste más del 80 %. ", "You've used over 80%. ") : ""}${fecha ? t(`Se reinician el ${fecha}.`, `They reset on ${fecha}.`) : ""}</small>${n !== "agotado" && ritmoTx(c) ? `<small class="credito-r ${alcanzaHasta(c)?.fecha ? "corto" : ""}" data-ritmo>${esc(ritmoTx(c))}</small>` : ""}`;
+  const corto = n !== "sin" && !!alcanzaHasta(c)?.fecha;
+  return `<div class="credito ${n}"><span class="mono">${t("Créditos del mes", "Credits this month")}</span>${cuerpo}<a class="btn chico ${n === "agotado" || n === "cerca" || corto ? "pri" : ""}" href="${PLAN_URL}">⬆ ${t("Mejorar plan", "Upgrade plan")}</a></div>`;
 }
 function pintarCredChip() {
   const a = $("#credChip"), c = CRED(); if (!a) return;
   if (!c) { a.hidden = true; return; }
   const n = credNivel(c); a.hidden = false; a.className = `cred-chip ${n}`; a.href = PLAN_URL;
   a.innerHTML = n === "sin" ? `⚡ <b>${nCred(c.usados)}</b><span class="tx"> ${t("usados", "used")}</span>` : `⚡ <b>${nCred(c.restantes)}</b><span class="tx"> ${t("créditos", "credits")}</span>`;
-  a.title = n === "sin" ? t("Créditos usados este mes. Toca para ver tu plan.", "Credits used this month. Tap to see your plan.") : t(`Te quedan ${nCred(c.restantes)} de ${nCred(c.total)} créditos este mes. Toca para mejorar tu plan.`, `${nCred(c.restantes)} of ${nCred(c.total)} credits left this month. Tap to upgrade.`);
+  a.title = n === "sin" ? t("Créditos usados este mes. Toca para ver tu plan.", "Credits used this month. Tap to see your plan.") : t(`Te quedan ${nCred(c.restantes)} de ${nCred(c.total)} créditos este mes. ${ritmoTx(c)} Toca para mejorar tu plan.`, `${nCred(c.restantes)} of ${nCred(c.total)} credits left this month. ${ritmoTx(c)} Tap to upgrade.`);
 }
 // Lo llaman Mercado y «Crear un post» al recibir los números del servidor, y después de gastar.
 window.ponerCreditos = (c) => { if (!c || !D.inicio) return; D.inicio.consumo = { ...(D.inicio.consumo || {}), ...c }; const l = $("#credLado"); if (l) l.innerHTML = credLado(); pintarCredChip(); };
@@ -248,6 +264,29 @@ function gustosHtml() {
     ${(g.evita || []).length ? `<b style="display:block;margin-top:10px">${t("Sueles cambiar o no aprobar", "You usually change or skip")}</b><ul class="ayuda" style="margin:4px 0 0;padding-left:18px">${li(g.evita)}</ul>` : ""}
     <p class="ayuda" style="margin:10px 0 0">${t("Las ideas del día, «Recrear» y lo que escribimos para ti ya lo tienen en cuenta.", "Today's ideas, «Recreate» and what we write for you already take it into account.")}</p></div>`;
 }
+// Mejora 4 (4-dic · Fase 2): lo que funcionó en lo publicado (alcance, guardados, compartidos y comentarios contra tu
+// mediana) y «Haz más de esto», que abre «Crear un post» con el pedido escrito. Llega con los gustos (mercado-cliente).
+const nRes = (v) => (v == null ? "—" : Math.round(Number(v)).toLocaleString(EN() ? "en-US" : "es-EC"));
+const vecesTx = (v) => `${String(Math.round(Number(v) * 10) / 10).replace(".", EN() ? "." : ",")}×`;
+function resultadosHtml() {
+  const r = D.gustos && D.gustos !== "cargando" ? D.gustos.resultados : null;
+  if (!r || !Number(r.medidos)) return "";
+  const buenos = (r.posts || []).filter((p) => p.veredicto === "funciono").slice(0, 2), mas = (r.haz_mas || []).slice(0, 2), menos = (r.evita || []).slice(0, 1);
+  const que = (g) => g.tipo === "formato" ? t(`Formato ${g.valor}`, `${g.valor} format`) : t(`Tema «${g.valor}»`, `Topic «${g.valor}»`);
+  const sinBase = Number(r.medidos) < 3;
+  return `<div class="tarjeta" id="resFunciono" style="margin-top:6px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h3 style="font-size:22px">📈 ${t("Lo que funcionó", "What worked")}</h3><span class="ayuda">${t(`De ${r.medidos} publicaciones medidas`, `From ${r.medidos} measured posts`)}</span></div>
+    ${sinBase ? `<p class="ayuda" style="margin:8px 0 0">${t("Con 3 publicaciones medidas ya te decimos qué funcionó mejor. Se miden solas a las 24 y 48 horas.", "With 3 measured posts we can tell you what worked best. They are measured automatically at 24 and 48 hours.")}</p>` : ""}
+    ${buenos.map((p) => `<div class="res-post">${p.portada ? `<img src="${esc(p.portada)}" alt="" loading="lazy">` : ""}<div><b>${esc(p.titulo || "")}</b><span class="ayuda">${t("Alcance", "Reach")} ${nRes(p.alcance)} (${vecesTx(p.rel_alcance)} ${t("tu promedio", "your usual")}) · ${nRes(p.guardados)} ${t("guardados", "saves")} · ${nRes(p.compartidos)} ${t("compartidos", "shares")} · ${nRes(p.comentarios)} ${t("comentarios", "comments")}</span></div>${puede() && typeof Crear !== "undefined" ? `<button class="btn chico pri" type="button" data-parecido="${Number(p.id)}">${t("Haz más de esto", "Do more of this")}</button>` : ""}</div>`).join("")}
+    ${mas.length ? `<p class="ayuda" style="margin:10px 0 0"><b>${t("Haz más de esto", "Do more of this")}:</b> ${mas.map((g) => `${esc(que(g))} (${vecesTx(g.rel)})`).join(" · ")}</p>` : ""}
+    ${menos.length ? `<p class="ayuda" style="margin:4px 0 0">${t("Funcionó menos", "Worked less")}: ${menos.map((g) => `${esc(que(g))} (${vecesTx(g.rel)})`).join(" · ")}</p>` : ""}
+    <p class="ayuda" style="margin:10px 0 0">${t("Tu semana, las ideas y lo que escribimos para ti ya lo tienen en cuenta.", "Your week, the ideas and what we write for you already take it into account.")}</p></div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-parecido]"); if (!b) return;
+  const p = (D.gustos?.resultados?.posts || []).find((x) => Number(x.id) === Number(b.dataset.parecido)); if (!p || typeof Crear === "undefined") return;
+  Crear.prellenar(t(`Un post parecido a «${p.titulo || ""}», que funcionó bien${p.tema ? ` (tema: ${p.tema})` : ""}${p.formato ? `, en formato ${p.formato}` : ""}. Mismo estilo, con un ángulo nuevo.`, `A post like «${p.titulo || ""}», which worked well${p.tema ? ` (topic: ${p.tema})` : ""}${p.formato ? `, as a ${p.formato}` : ""}. Same style, with a new angle.`));
+  location.hash = "#/crear";
+});
 function vInicio() {
   const S = semanaActual(), I = D.inicio, A = D.arr, pend = (D.posts || []).filter(PEND), np = pend.filter((p) => !esH(p)).length, nh = pend.filter(esH).length, ap = S.posts.filter(OKP).length;
   const c = D.cierre, plazo = c?.activo && c.plazo && !c.cerrado ? new Date(c.plazo) : null, cx = I.conexiones || [], ig = cx.find((x) => x.canal === "instagram");
@@ -266,7 +305,7 @@ function vInicio() {
     <div class="cifras"><div class="cifra entra"><b>${pend.length}</b><span>${t("piezas por aprobar", "pieces to approve")}</span>${plazo ? `<small>${t("plazo", "deadline")}: ${esc(cuando(plazo))}</small>` : ""}</div><div class="cifra entra" style="animation-delay:.05s"><b>${ap}</b><span>${t("publicaciones aprobadas", "posts approved")}</span><small>${t("salen solas a su hora", "they go out on time")}</small></div>
       <div class="cifra entra" style="animation-delay:.1s"><b>${I.resumen?.mensajes_7d ?? 0}</b><span>${t("mensajes recibidos", "messages received")}</span><small style="color:var(--gris)">${t("últimos 7 días", "last 7 days")}</small></div><div class="cifra entra" style="animation-delay:.15s"><b>${I.resumen?.casos_abiertos ?? 0}</b><span>${t("casos abiertos", "open cases")}</span>${I.resumen?.graves_7d ? `<small style="color:#8A5A00">${t(`${I.resumen.graves_7d} graves esta semana`, `${I.resumen.graves_7d} serious this week`)}</small>` : ""}</div></div>
     <div class="credito-inicio">${credLado()}</div>
-    <div class="rej2"><div>${tarjetas.join("")}${gustosHtml()}
+    <div class="rej2"><div>${tarjetas.join("")}${resultadosHtml()}${gustosHtml()}
       <div class="tarjeta" style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="font-size:26px">${t("Calendario de la semana", "This week's calendar")}</h3><span class="ayuda">▬ ${t("publicación", "post")} · ▬ ${t("historia", "story")}</span></div>
         ${dias.length ? `<div class="cal" style="margin-top:12px">${dias.map((d) => `<div><b>${esc(diaCorto(d))}</b>${S.posts.filter((p) => diaQ(p.programar_en) === d).map((p) => `<i class="p ${OKP(p) ? "ok" : ""}" title="${esc(p.codigo || p.titulo)}"></i>`).join("")}${(() => { const h = S.hist.filter((p) => diaQ(p.programar_en) === d); return h.length ? `${"<i class='h'></i>".repeat(Math.min(4, h.length))}<span class="ayuda" style="font-size:11px">${h.length} ${t("hist.", "st.")}</span>` : ""; })()}</div>`).join("")}</div>` : `<div class="vacio" style="margin-top:12px"><b>${t("Aquí verás tu semana", "Your week will show here")}</b><br>${t("Cada publicación y cada historia, en su día. La primera tanda se arma el día que elijas en «Tu semana».", "Every post and story, on its day. The first batch is prepared on the day you choose in “Your week”.")}</div>`}</div></div>
       <div><div class="tarjeta"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:26px">${t("Tu arranque", "Your setup")}</h3><span class="mono">${hechos}/${L.length}</span></div>
