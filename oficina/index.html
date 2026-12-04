@@ -149,6 +149,13 @@ details{margin-top:8px} summary{color:var(--suave);font-size:13px;cursor:pointer
 .salud-tabla{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px} .salud-tabla td{padding:5px 6px 5px 0;border-top:1px solid var(--linea);vertical-align:top} .salud-tabla td:last-child{text-align:right;color:var(--suave)}
 .medidor{height:8px;border-radius:9px;background:var(--tarjeta-2);overflow:hidden;margin-top:6px} .medidor i{display:block;height:100%;background:var(--porthos)} .medidor i.cerca{background:var(--bataka)} .medidor i.pasado{background:var(--torote)}
 .salud-sec{margin-top:14px} .salud-sec h4{margin:0 0 2px;font-size:14px;font-weight:800}
+/* Revisión 4-dic · Fase 2: pestaña Salud (Digital Whisper) */
+.dw-tabla{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px} .dw-tabla th{text-align:left;font-weight:700;color:var(--suave);padding:4px 6px 4px 0;font-size:12px}
+.dw-tabla td{padding:6px 6px 6px 0;border-top:1px solid var(--linea);vertical-align:middle} .dw-tabla .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dw-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.dw-barra{display:flex;align-items:center;gap:6px;min-width:90px} .dw-barra i{display:block;height:8px;border-radius:6px;background:var(--cw-2);min-width:2px} .dw-barra i.hf{background:var(--bataka)} .dw-barra i.cl{background:var(--porthos)}
+.dw-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px} .dw-cifras>div{background:var(--tarjeta-2);border-radius:12px;padding:10px} .dw-cifras>div>b{display:block;font-size:20px} .dw-cifras>div>span{font-size:12px;color:var(--suave)} .dw-cifras .medidor{background:var(--tarjeta)}
+.dw-ok{color:var(--porthos);font-weight:700} .dw-mal{color:var(--torote);font-weight:700} .dw-gris{color:var(--suave)}
 .salud-in{flex:1;min-width:0;border-radius:10px;border:1px solid var(--linea);background:var(--tarjeta-2);padding:10px;font-size:15px;color:var(--texto)}
 .salud-in.corto{flex:0 0 96px}
 </style>
@@ -183,6 +190,7 @@ details{margin-top:8px} summary{color:var(--suave);font-size:13px;cursor:pointer
     <button data-tab="chat">Chat</button>
     <button data-tab="cli">Clientes</button>
     <button data-tab="bib">Biblioteca</button>
+    <button data-tab="salud">Salud</button>
   </nav>
 </div>
 
@@ -1140,18 +1148,72 @@ function contador() {
 }
 async function cargarAvisosWa() { const { data } = await sb.from("avisos").select("telefono").eq("resuelto", false); waAvisos = new Set((data ?? []).map((x) => x.telefono)).size; }
 async function cargarContadores() { try { await Promise.all([cargarPara(), cargarAvisosWa()]); contador(); } catch (e) { /* sin red */ } }
+// ---------- Revisión 4-dic · Fase 2: Salud de Digital Whisper y costo por cliente (solo la oficina) ----------
+// Sale de operacion-cliente (salud_dw y margen), que lee la base con el rol de servicio. Nada aquí cambia datos.
+const usd2 = (v) => (v === null || v === undefined ? "—" : "US$ " + Number(v).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const pctTx = (v) => (v === null || v === undefined ? "—" : String(Math.round(Number(v) * 10) / 10).replace(".", ",") + " %");
+const mesQuito = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil", year: "numeric", month: "2-digit" }).format(new Date());
+let margenMes = null;
+function medidor(p) { if (p === null || p === undefined) return ""; const n = Number(p); return `<div class="medidor"><i class="${n >= 100 ? "pasado" : n >= 80 ? "cerca" : ""}" style="width:${Math.min(100, Math.max(2, n))}%"></i></div>`; }
+async function pintarSaludDw() {
+  let s;
+  try { s = await llamarOp({ accion: "salud_dw", dias: 14 }); }
+  catch (x) { $("#cuerpo").innerHTML = `<div class="vacio">No se pudo cargar la salud: ${esc(x.message)}</div>`; return; }
+  if (tab !== "salud") return;
+  const av = s.avisos || [], alertas = av.filter((a) => a.nivel === "alerta").length, gasto = s.gasto || [], hf = s.higgsfield || {}, cl = s.claude || {};
+  const maxDia = Math.max(0.01, ...gasto.map((d) => Number(d.higgsfield_usd) + Number(d.claude_usd)));
+  const pr = s.prueba, so = s.sondeo;
+  const fila = (ok, titulo, texto, enlace) => `<tr><td>${ok === null ? '<span class="dw-gris">sin dato</span>' : ok ? '<span class="dw-ok">bien</span>' : '<span class="dw-mal">falla</span>'}</td><td><b>${esc(titulo)}</b><br><span class="dw-gris">${esc(texto)}</span>${enlace ? ` · <a href="${esc(enlace)}" target="_blank" rel="noopener">ver informe</a>` : ""}</td></tr>`;
+  $("#cuerpo").innerHTML = `
+  <div class="card" id="dwHoy" style="--color:var(--cw-2)"><div class="cab2"><b>Salud de Digital Whisper</b>${chipSalud(alertas ? "alerta" : av.length ? "aviso" : "ok", alertas || av.length)}</div>
+    <div class="sub">Revisado: ${esc(fechaHora(s.generado))} · Cada mañana a las 07:51 se revisa solo y, si hay algo, te deja una tarjeta en «Para ti».</div>
+    ${av.length ? av.map((a) => `<div class="alerta-fila ${esc(a.nivel)}"><b>${esc(a.titulo)}</b><span>${esc(a.detalle || "")}</span></div>`).join("") : `<div class="alerta-fila"><b class="dw-ok">Todo en orden</b><span>Ningún tope pasa del 80 % y nada falló.</span></div>`}
+    <table class="dw-tabla" id="dwPrueba">${fila(pr ? pr.ok : null, "Prueba diaria del sitio", pr ? `${pr.detalle?.resumen || ""} (${fechaHora(pr.detalle?.corrio || pr.creado)})` : "Todavía no hay corridas registradas.", pr?.enlace)}${fila(so ? so.ok : null, "Funciones y páginas", so ? `${so.detalle?.resumen || ""} (${fechaHora(so.creado)})` : "Se sondean cada mañana.", null)}</table></div>
+  <div class="card" id="dwGasto" style="--color:var(--bataka)"><b>Gasto en IA</b>
+    <div class="dw-cifras"><div><b>${usd2(hf.mes_usd)}</b><span>Higgsfield este mes</span></div><div><b>${usd2(hf.acumulado_usd)}</b><span>Higgsfield acumulado de ${usd2(hf.tope_usd)} de tope (${pctTx(hf.pct)})</span>${medidor(hf.pct)}</div>
+      <div><b>${usd2(cl.mes_usd)}</b><span>Claude este mes · al cierre ${usd2(cl.proyeccion_usd)}</span>${cl.tope_usd ? medidor(cl.pct) : ""}</div><div><b>${cl.tope_usd ? usd2(cl.tope_usd) : "sin tope"}</b><span>Tope de Claude del mes${cl.tope_usd ? ` (${pctTx(cl.pct)})` : ": ponlo para recibir el aviso al 80 %"}</span></div></div>
+    <div class="dw-scroll"><table class="dw-tabla"><tr><th>Día</th><th class="n">Higgsfield</th><th class="n">Claude</th><th></th></tr>
+      ${gasto.slice().reverse().map((d) => `<tr><td>${esc(fechaCorta(d.dia))}</td><td class="n">${usd2(d.higgsfield_usd)}${d.imagenes ? ` <span class="dw-gris">(${d.imagenes})</span>` : ""}</td><td class="n">${usd2(d.claude_usd)}</td><td><div class="dw-barra"><i class="hf" style="width:${(Number(d.higgsfield_usd) / maxDia) * 70}px"></i><i class="cl" style="width:${(Number(d.claude_usd) / maxDia) * 70}px"></i></div></td></tr>`).join("")}</table></div>
+    <div class="sub">Naranja: Higgsfield (entre paréntesis, imágenes). Verde: Claude. Últimos ${esc(s.dias)} días, hora de Quito.</div></div>
+  <div class="card" id="dwErrores" style="--color:var(--torote)"><b>Errores por función</b>
+    ${(s.errores || []).length ? `<div class="dw-scroll"><table class="dw-tabla"><tr><th>Función</th><th>Qué</th><th class="n">24 h</th><th class="n">7 días</th></tr>${s.errores.map((e) => `<tr><td><b>${esc(e.funcion)}</b></td><td>${esc(e.fuente)}</td><td class="n ${e.h24 ? "dw-mal" : ""}">${e.h24}</td><td class="n">${e.d7}</td></tr>`).join("")}</table></div>` : `<div class="sub" style="margin-top:6px">Sin errores en los últimos 7 días.</div>`}
+    <div class="sub">Sale de las tablas de trabajo (imágenes, tandas, publicaciones, investigaciones), de los trabajos programados y de los registros de las funciones${s.registros_hasta ? ` (al ${esc(fechaCorta(s.registros_hasta))})` : " (todavía sin cargar)"}.</div></div>
+  <div class="card" id="dwRechazo" style="--color:var(--porthos)"><b>Imágenes que rechaza el control</b>
+    ${(s.rechazo || []).length ? `<div class="dw-scroll"><table class="dw-tabla"><tr><th>Ruta</th><th class="n">Hechas</th><th class="n">Rechazadas</th><th class="n">%</th></tr>${s.rechazo.map((r) => `<tr><td><b>${esc(r.ruta)}</b>${r.pruebas ? ` <span class="dw-gris">(${r.pruebas} de prueba)</span>` : ""}</td><td class="n">${r.total}</td><td class="n">${r.rechazadas}</td><td class="n ${Number(r.pct) >= 40 ? "dw-mal" : ""}">${pctTx(r.pct)}</td></tr>`).join("")}</table></div>` : `<div class="sub" style="margin-top:6px">Sin imágenes en estos días.</div>`}
+    <div class="sub">Una imagen rechazada no se cobra al cliente, pero sí cuesta en Higgsfield.</div></div>
+  <div class="card" id="dwMargen" style="--color:var(--cw-2)"><div class="cab2"><b>Costo y margen por cliente</b><input type="month" id="dwMes" value="${esc(margenMes || mesQuito())}" max="${esc(mesQuito())}" aria-label="Mes" style="max-width:160px"></div><div id="dwMargenRes" class="sub">Cargando…</div></div>`;
+  pintarMargen();
+}
+async function pintarMargen() {
+  const el = $("#dwMargenRes"); if (!el) return;
+  margenMes = $("#dwMes")?.value || mesQuito();
+  try {
+    const m = await llamarOp({ accion: "margen", mes: margenMes });
+    if (tab !== "salud" || !$("#dwMargenRes")) return;
+    const cuentas = m.cuentas || [], planes = m.planes || [];
+    const margenTx = (v, p) => (v === null || v === undefined ? '<span class="dw-gris">sin precio</span>' : `<span class="${Number(v) < 0 ? "dw-mal" : "dw-ok"}">${usd2(v)}</span>${p !== null && p !== undefined ? ` <span class="dw-gris">(${pctTx(p)})</span>` : ""}`);
+    el.innerHTML = `<div class="dw-scroll"><table class="dw-tabla" id="dwPlanes"><tr><th>Plan</th><th class="n">Cuentas que pagan</th><th class="n">Ingreso</th><th class="n">Costo IA</th><th class="n">Margen</th><th>¿Rentable?</th></tr>
+      ${planes.map((p) => `<tr><td><b>${esc(p.plan_nombre)}</b></td><td class="n">${p.cuentas_pago} de ${p.cuentas}</td><td class="n">${usd2(p.ingreso_usd)}</td><td class="n">${usd2(p.costo_usd)}</td><td class="n">${margenTx(p.margen_usd, p.margen_pct)}</td><td>${p.rentable === null ? '<span class="dw-gris">falta el precio</span>' : p.rentable ? '<span class="dw-ok">sí</span>' : '<span class="dw-mal">no</span>'}</td></tr>`).join("")}</table></div>
+      <div class="dw-scroll"><table class="dw-tabla" id="dwCuentas"><tr><th>Cuenta</th><th>Plan</th><th class="n">Paga</th><th class="n">Claude</th><th class="n">Imágenes</th><th class="n">Margen</th></tr>
+      ${cuentas.map((c) => `<tr><td><b>${esc(c.nombre)}</b>${c.es_prueba ? ' <span class="dw-gris">(prueba)</span>' : ""}</td><td>${esc(c.plan_nombre)}</td><td class="n">${usd2(c.precio_usd)}</td><td class="n">${usd2(c.claude_usd)}</td><td class="n">${usd2(c.imagenes_usd)}</td><td class="n">${margenTx(c.margen_usd, c.margen_pct)}</td></tr>`).join("")}</table></div>
+      <div style="margin-top:6px">${m.cerrado ? "Mes cerrado." : "Mes en curso: el costo sigue sumando."} ${esc(m.nota || "")} Si un plan es a medida, pon su precio en Clientes → la cuenta → Salud y uso → «Precio del plan al mes».</div>`;
+  } catch (x) { el.textContent = "No se pudo cargar el margen: " + x.message; }
+}
+document.addEventListener("change", (e) => { if (e.target?.id === "dwMes") pintarMargen(); });
+
 async function irA(t) {
   tab = t;
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("activo", b.dataset.tab === t));
   $("#pieChat").classList.toggle("oculto", !(t === "chat" || (t === "wa" && waChat)));
   $("#atajos").classList.toggle("oculto", t !== "chat");
   $("#filaAgentes").classList.toggle("oculto", t !== "chat");
-  $("#titulo").textContent = t === "chat" ? "Chat" : t === "wa" ? "WhatsApp" : t === "cli" ? "Clientes" : t === "bib" ? "Biblioteca" : "Para ti";
+  $("#titulo").textContent = t === "chat" ? "Chat" : t === "wa" ? "WhatsApp" : t === "cli" ? "Clientes" : t === "bib" ? "Biblioteca" : t === "salud" ? "Salud" : "Para ti";
   try {
     if (t === "chat") await pintarChat();
     else if (t === "wa") { if (!waChat) $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarWa(); }
     else if (t === "cli") { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarClientes(); }
     else if (t === "bib") pintarBiblioteca();
+    else if (t === "salud") { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarSaludDw(); }
     else { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await cargarPara(); contador(); pintarPara(); }
   } catch (e) { $("#cuerpo").innerHTML = `<div class="vacio">No pude cargar: ${esc(e.message)}</div>`; }
 }
