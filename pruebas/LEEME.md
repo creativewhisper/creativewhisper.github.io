@@ -8,6 +8,7 @@ No envían formularios, no aceptan nada real y no usan claves.
 | Archivo | Qué comprueba |
 |---|---|
 | `web.spec.mjs` | Cada página abre, está en su idioma, no deja errores en la consola, no se desborda, sus imágenes cargan y tienen `alt`, sus enlaces internos y anclas existen, accesibilidad básica (axe), contraste en las páginas del producto, redirecciones, sitemap y robots. También que no se vea el nombre anterior del servicio. |
+| `diaria.spec.mjs` | Revisión del 4-dic · Fase 2 (mejora 1): la prueba diaria del sitio real. Las páginas y las funciones responden sin sesión (4xx rápido, nunca 5xx); «Mi cuenta» pide correo y contraseña; y el recorrido créditos → crear un post → aprobarlo, con respuestas simuladas (nada se crea, se aprueba ni se cobra). La corre la Action cada mañana contra creativewhisper.net; a las 07:51 la oficina lee el resultado y, si falló, deja una tarjeta (Oficina → Salud). |
 | `cookies.spec.mjs` | El aviso de cookies aparece, el píxel de Meta no se pide antes del permiso, «Rechazar» se respeta y «Aceptar» lo carga. Las páginas del cliente no cargan el píxel. |
 | `idioma.spec.mjs` | El botón ES/EN lleva a la página equivalente y no rebota. En cuenta, panel, alta y API no quedan textos en español en la versión en inglés. |
 | `dw.spec.mjs` | Digital Whisper: las 5 mascotas se dibujan y se mueven, el formulario avisa lo que falta sin enviar nada, y la página no tiene precios ni nombres de proveedores. |
