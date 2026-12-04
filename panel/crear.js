@@ -202,5 +202,7 @@ const Crear = (() => {
       } catch (x) { fin(); aviso = { ok: false, texto: x.message }; pintar(); }
     };
   }
-  return { cargar, vista, enlazar, mc };
+  // Mejora 4 (4-dic · Fase 2): «Haz más de esto» en el Inicio deja escrito el pedido.
+  const prellenar = (texto) => { desc = String(texto || "").slice(0, 1200); escena = null; };
+  return { cargar, vista, enlazar, mc, prellenar };
 })();

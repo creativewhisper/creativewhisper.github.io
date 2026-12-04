@@ -74,6 +74,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--naranja);box-shadow:0
 .entrar{max-width:440px;margin:6vh auto 0}
 .entrar h1{margin-bottom:10px}
 #codigo{font:500 28px/1 var(--fm);letter-spacing:.25em;text-align:center}
+/* 4-dic · Fase 2: ritmo de créditos */
+.ritmo.corto{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ritmo.corto b{color:#8A5A00}
 /* barras de consumo */
 .barra{height:14px;border-radius:9px;background:#EFE7DB;overflow:hidden;margin:10px 0 6px}
 .barra i{display:block;height:100%;width:0;background:var(--verde);border-radius:9px;transition:width .5s}
@@ -269,7 +271,7 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <script src="../assets/imagenes-cw.js"></script>
 <script src="../assets/agente-escucha.js?v=111"></script>
 <script src="../assets/idioma.js"></script>
-<script src="en.js?v=114"></script>
+<script src="en.js?v=115"></script>
 <script>
 "use strict";
 const SUPABASE_URL = "https://jlyrymgbykhpktabvlkl.supabase.co";
@@ -486,7 +488,18 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-ir
 function barra(c) {
   if (!c || c.total == null) return `<p class="ayuda">Tu plan es a medida: no tiene un tope de créditos. Este mes llevas <b>${num(c?.usados)}</b>.</p>`;
   return `<div class="cifra">${num(c.usados)} <small>de ${num(c.total)} créditos este mes</small></div><div class="barra ${esc(c.nivel)}"><i style="width:${Math.min(100, c.pct || 0)}%"></i></div>
-    <p class="ayuda">${c.nivel === "agotado" ? `<b>Tu asistente dejó de responder</b>: sigue escuchando y tu panel muestra todo. Vuelve a responder el ${esc(fecha(c.reinicia))} o al mejorar tu plan.` : `Te quedan ${num(c.restantes)}. Se reinician el ${esc(fecha(c.reinicia))}.`}</p>`;
+    <p class="ayuda">${c.nivel === "agotado" ? `<b>Tu asistente dejó de responder</b>: sigue escuchando y tu panel muestra todo. Vuelve a responder el ${esc(fecha(c.reinicia))} o al mejorar tu plan.` : `Te quedan ${num(c.restantes)}. Se reinician el ${esc(fecha(c.reinicia))}.`}</p>${ritmo(c)}`;
+}
+// Mejora 9 (4-dic · Fase 2): «A este ritmo te alcanzan hasta el…», con la proyección del mes (cli_creditos_mes) y «Mejorar plan».
+function ritmo(c) {
+  if (!c || c.total == null || c.nivel === "agotado" || !c.reinicia || !(Number(c.proyeccion) > 0)) return "";
+  const fin = new Date(c.reinicia + "T12:00:00Z"), ini = new Date(Date.UTC(fin.getUTCFullYear(), fin.getUTCMonth() - 1, 1, 12));
+  const porDia = Number(c.proyeccion) / Math.max(28, Math.round((fin - ini) / 864e5)), quedan = Number(c.restantes ?? Number(c.total) - Number(c.usados));
+  if (!(quedan > 0)) return "";
+  const f = new Date(Date.now() + (quedan / porDia) * 864e5);
+  if (f >= fin) return `<p class="ayuda ritmo" data-ritmo>A este ritmo te alcanzan para todo el mes.</p>`;
+  const puedeMejorar = D.plan && D.usuario?.rol !== "lector";
+  return `<p class="ayuda ritmo corto" data-ritmo><b>A este ritmo te alcanzan hasta el ${esc(f.toLocaleDateString(CWIdioma.loc(), { day: "numeric", month: "long", timeZone: "America/Guayaquil" }))}.</b>${puedeMejorar ? ` <button class="btn chico pri" type="button" data-planes>Mejorar plan</button>` : ""}</p>`;
 }
 const TXT_AVISO = { creditos_80: "Ya usaste el 80 % de tus créditos de este mes.", creditos_100: "Usaste todos los créditos del mes: tu asistente escucha pero no responde.", almacenamiento_90: "Tus archivos ocupan más del 90 % de tu espacio.",
   prueba_por_terminar: null, prueba_terminada: null,
