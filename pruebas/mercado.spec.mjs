@@ -81,6 +81,7 @@ test('Mercado: la lista de cuentas es configurable y el asistente responde en la
   await expect.poll(() => pedidos.some((p) => p.a === 'lista' && p.b.sugerida === true)).toBeTruthy();
   await page.locator('[data-quitar="2"]').click();
   await expect.poll(() => pedidos.some((p) => p.a === 'lista' && p.b.quitar === 2)).toBeTruthy();
+  await page.waitForLoadState('networkidle');   // la lista se recarga después de quitar: preguntar cuando terminó de pintar
   await page.locator('#mkPregunta').fill('¿Qué recreo?'); await page.locator('#mkPreguntar button').click();
   await expect(page.locator('#mkCharla .el')).toContainText('producto frío');
   await expect(page.locator('#mkCharla .el')).not.toContainText('[[');
