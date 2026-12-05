@@ -647,11 +647,22 @@ body.en-cuenta[data-modo="contenido"] .top,body.en-cuenta[data-modo="contenido"]
 body.en-cuenta[data-modo="contenido"] .cs-cab p{display:none}
 body.en-cuenta[data-modo="contenido"] .envoltura{padding-top:16px}
 body.en-cuenta[data-modo="panel"] #tabs [data-tab="contenido"]{display:none}
+/* (Fase 9 · 5-dic) Foco visible al moverse con el teclado; botones de 32 px o más y, en el celular, toques de 44 px o más. */
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+.modo button{min-height:32px;padding:4px 12px}.tit .sub .act{min-height:32px}.lnk{min-height:32px;display:inline-flex;align-items:center}
+@media (max-width:760px){
+  .btn{min-height:44px}.fb{min-height:44px}.seg button{min-height:44px;padding-left:15px;padding-right:15px}.tabs button{min-height:46px}
+  .tit .sub .act{min-height:44px;padding-left:14px;padding-right:14px}.buscar{min-height:44px}.lnk{min-height:44px}
+  summary{min-height:44px;display:flex;align-items:center}.cs-todos{min-height:44px}.cs-chk{min-width:44px;min-height:44px}
+  .dona button,.cs-form input,.cs-form select,#instr{min-height:44px}.pantalla a{display:inline-block;padding:12px 0}
+  .lateral .x,.hoja-x{min-width:44px;min-height:44px}.modo button{min-height:44px}
+  .cs-dias .btn{min-height:44px;padding-left:14px;padding-right:14px}
+}
 </style>
 <link rel="stylesheet" href="sentimiento.css?v=1">
 <link rel="stylesheet" href="aprende.css?v=1">
-<link rel="stylesheet" href="../assets/piezas.css?v=1">
-<link rel="stylesheet" href="../assets/campana.css?v=1">
+<link rel="stylesheet" href="../assets/piezas.css?v=4">
+<link rel="stylesheet" href="../assets/campana.css?v=2">
 </head>
 <body>
 <div id="vCargando" class="pantalla"><div><div class="ico">◔</div><h1>Abriendo el panel…</h1></div></div>
@@ -817,7 +828,7 @@ body.en-cuenta[data-modo="panel"] #tabs [data-tab="contenido"]{display:none}
   </main>
 </div>
 
-<button class="guia-btn" id="guiaBtn"><img id="guiaCara" alt=""><span>¿Te ayudo con el panel?</span></button>
+<button class="guia-btn" id="guiaBtn" aria-label="¿Te ayudo con el panel?"><img id="guiaCara" alt=""><span>¿Te ayudo con el panel?</span></button>
 <div class="guia oculto" id="guia"><div class="guia-cab"><img id="guiaCara2" alt=""><div><b id="guiaNom">Asistente</b><small>Tu guía del panel</small></div><button id="guiaX" aria-label="Cerrar">✕</button></div>
   <div class="guia-barra"><span id="guiaVozEst">Escríbeme o háblame</span><button id="guiaVisitante" type="button"><svg class="i" aria-hidden="true"><use href="#i-persona"/></svg> Probar como visitante</button></div>
   <div class="guia-msgs" id="guiaMsgs"></div><div class="guia-sug" id="guiaSug"></div>
@@ -839,7 +850,7 @@ body.en-cuenta[data-modo="panel"] #tabs [data-tab="contenido"]{display:none}
 <script src="aprende.js?v=2"></script>
 <script src="escalar.js?v=2"></script>
 <script src="../assets/marcas.js?v=1"></script>
-<script src="../assets/piezas.js?v=2"></script>
+<script src="../assets/piezas.js?v=5"></script>
 <script src="../assets/llevar.js?v=1"></script>
 <script src="../assets/campana.js?v=1"></script>
 <script src="../assets/equipo.js?v=2"></script>
@@ -1999,7 +2010,7 @@ function metaCS() {
   if (!lote) return "";
   const a = new Date(lote + "T12:00:00Z"), b = new Date(a.getTime() + 6 * 864e5), hoy = new Date(Date.now() - Q);
   const sab = new Date(hoy); sab.setUTCDate(hoy.getUTCDate() + ((6 - hoy.getUTCDay() + 7) % 7 || 7));
-  return `Semana del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString("es-EC", { month: "long", timeZone: "UTC" })} · ${CS.posts.filter((p) => !esHist(p)).length} posts y ${CS.posts.filter(esHist).length} historias · próxima tanda: sábado ${sab.getUTCDate()}`;
+  return `Semana del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString("es-EC", { month: "long", timeZone: "UTC" })} · ${cuantos(CS.posts.filter((p) => !esHist(p)).length, "post", "posts")} y ${cuantos(CS.posts.filter(esHist).length, "historia", "historias")} · próxima tanda: sábado ${sab.getUTCDate()}`;
 }
 function pintarCS() {
   const vis = CS.visible && CS.posts.length;
@@ -2066,6 +2077,7 @@ async function editarTextoCS(p) {
 }
 // (Fase 5 · 4-dic) Quien administra propone y el dueño aprueba: el servidor decide; aquí el botón dice la palabra justa.
 const AP = (es) => (typeof Equipo !== "undefined" ? Equipo.verbo(CS.yo, es, es) : es);
+const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;   // (Fase 9) «1 historia», no «1 historias»
 const hermanasCS = (p) => CS.posts.filter((x) => x.id !== p.id && x.opcion?.grupo && x.opcion.grupo === p.opcion?.grupo && ["por_revisar", "ajuste"].includes(x.estado));
 function abrirVisorCS(id) {
   const p = CS.posts.find((x) => x.id === Number(id)); if (!p) return;
@@ -2134,8 +2146,8 @@ document.addEventListener("click", async (e) => {
     return revisar({ aprobar: [p.id] }, "Listo: quedó esta y está aprobada"); }
 });
 $("#csVisor")?.addEventListener("close", () => { CS.visor = null; CS.visorForm = null; });
-// Fase 9 · La semana de un vistazo: el plazo para aprobar (y qué pasa si nadie aprueba), aprobar un día entero de un toque, y pedir
-// un cambio escribiendo el código de la pieza (lun-1 = primera publicación del lunes; S-mar-2 = segunda historia del martes).
+// Fase 9 · La semana de un vistazo: el plazo para aprobar (y qué pasa si nadie aprueba) y aprobar un día entero de un toque.
+// (5-dic) Ya no se pide un cambio escribiendo un código (lun-1, S-mar-2): cada pieza tiene su «Ajustar», y los códigos no se ven.
 const diaQ = (iso) => new Date(new Date(iso).getTime() - Q).toISOString().slice(0, 10);
 function bloqueSemana() {
   const c = CS.cierre, pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba && p.programar_en);
@@ -2145,9 +2157,7 @@ function bloqueSemana() {
   else if (c?.activo && c.plazo) plazo = `<div class="cs-plazo">${ico("reloj")} Tienes hasta el <b>${esc(cuando(c.plazo))}</b> para aprobar. ${c.con_reservas ? (c.reservas ? `Si no se aprueba ninguna publicación, sale una <b>reserva</b> por día a las ${esc(c.hora_reserva)} (${c.reservas} guardada${c.reservas === 1 ? "" : "s"}).` : `Guarda algunas publicaciones como <b>reserva</b>: salen (una por día) solo si nadie aprueba a tiempo.`) : "Lo que no se apruebe no se publica."}</div>`;
   const dias = new Map(); for (const p of pend) { const d = diaQ(p.programar_en); dias.set(d, (dias.get(d) || 0) + 1); }
   const tira = [...dias.entries()].sort().map(([d, n]) => `<button class="btn btn-claro" data-cs="aprobar-dia" data-dia="${d}" title="${AP("Aprobar")} las ${n} piezas de ese día">✓ ${esc(new Date(d + "T12:00:00Z").toLocaleDateString("es-EC", { weekday: "short", day: "numeric", timeZone: "UTC" }))} · ${n}</button>`).join("");
-  const conCodigo = CS.posts.some((p) => p.codigo);
-  return `${plazo}${tira ? `<div class="cs-dias"><span>${AP("Aprobar un día entero")}:</span>${tira}</div>` : ""}
-    ${conCodigo && pend.length ? `<form class="cs-cod" id="csCod"><span>Pedir un cambio por código:</span><input id="csCodK" placeholder="lun-1" maxlength="10" size="7" autocomplete="off" autocapitalize="none" spellcheck="false"><input id="csCodT" placeholder="¿Qué le cambiamos?" maxlength="800"><button class="btn btn-claro" type="submit">Enviar</button></form>` : ""}`;
+  return `${plazo}${tira ? `<div class="cs-dias"><span>${AP("Aprobar un día entero")}:</span>${tira}</div>` : ""}`;
 }
 // Fase 7 · las historias diarias de la semana van juntas: se ven todas en una tira, se aprueban de un toque («todas las de la
 // semana») y, quien quiera, las abre una por una para ajustar o aprobar solo algunas. Cada una se aprueba en SU versión.
@@ -2157,8 +2167,8 @@ function bloqueHistorias() {
   const pend = hs.filter((p) => ["por_revisar", "ajuste"].includes(p.estado)), lote = (pend[0] || hs[0]).lote, ok = hs.filter((p) => ["aprobado", "programado", "publicado", "publicando"].includes(p.estado)).length;
   const dia = (p) => new Date(p.programar_en).toLocaleDateString("es-EC", { weekday: "short", timeZone: "America/Guayaquil" });
   return `<div class="cs-hist" id="csHist"><div class="cs-hist-cab"><div><b>${ico("celular")} Historias de la semana: ${hs.length}</b><span>${pend.length ? `${pend.length} por revisar` : "todas revisadas"}${ok ? ` · ${ok} aprobadas` : ""} · se publican solas en Instagram, cada una en su día</span></div>
-    ${pend.length ? `<button class="btn btn-verde" data-cs="aprobar-historias" data-lote="${esc(lote)}">${AP("Aprobar las")} ${pend.length} historias</button>` : ""}</div>
-    <div class="cs-hist-tira">${hs.map((p, i) => `${i && dia(p) !== dia(hs[i - 1]) ? `<i class="cs-sep"></i>` : ""}<button type="button" class="${(ESTADO_P[p.estado] || ["", ""])[1]}" data-cs="ver" data-id="${p.id}" title="${esc(p.titulo)}"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy">${esc(p.codigo || dia(p))}</button>`).join("")}</div>
+    ${pend.length ? `<button class="btn btn-verde" data-cs="aprobar-historias" data-lote="${esc(lote)}">${pend.length === 1 ? AP("Aprobar la historia") : `${AP("Aprobar las")} ${pend.length} historias`}</button>` : ""}</div>
+    <div class="cs-hist-tira">${hs.map((p, i) => `${i && dia(p) !== dia(hs[i - 1]) ? `<i class="cs-sep"></i>` : ""}<button type="button" class="${(ESTADO_P[p.estado] || ["", ""])[1]}" data-cs="ver" data-id="${p.id}" title="${esc(p.titulo)}"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy" decoding="async">${esc(dia(p))}</button>`).join("")}</div>
     <details${CS.histAbierto ? " open" : ""} id="csHistDet"><summary>Revisarlas una por una (ajustar o aprobar solo algunas)</summary>${hs.map(filaPost).join("")}</details></div>`;
 }
 function filaPost(p) {
@@ -2173,7 +2183,7 @@ function filaPost(p) {
     ${puede ? `<label class="cs-chk"><input type="checkbox" data-sel="${p.id}" ${sel ? "checked" : ""}></label>` : `<span class="cs-chk ok">✓</span>`}
     <img class="cs-min ${esHist(p) ? "h" : ""}" src="${esc(p.slides[0] || "")}" alt="${CS.modo === "lista" ? "" : "Abrir grande"}" loading="lazy" data-cs="${CS.modo === "lista" ? "ver" : "abrir"}" data-id="${p.id}">
     <div class="cs-info">
-      <div class="cs-t">${Piezas.etiqueta(p)}${typeof Marcas !== "undefined" ? Marcas.etiqueta(p.marca) : ""}${p.codigo ? `<code class="cs-k" title="El código de esta pieza: úsalo para pedir cambios">${esc(p.codigo)}</code>` : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}</div>
+      <div class="cs-t">${Piezas.etiqueta(p)}${typeof Marcas !== "undefined" ? Marcas.etiqueta(p.marca) : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}</div>
       <div class="cs-m">${esc(p.formato)}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""} · ${esc(fechaPost(p.programar_en))}</div>
       ${sen ? `<div class="cs-sen">${esc(sen)}</div>` : ""}<div class="cs-pq">${esc(p.por_que || "")}</div>
       ${p.nota_cw && p.estado !== "aprobado" ? `<div class="cs-nota">${ico("idea")} Antes de publicar: ${esc(p.nota_cw)}</div>` : ""}
@@ -2251,7 +2261,7 @@ async function generarDemo() {
   csGenerado = true; try { sessionStorage.setItem("cw-cs-gen", "1"); } catch (e) {}
   ["#btnGenerar", "#btnGenerarDemo"].forEach((s) => { const b = $(s); if (b) { b.disabled = false; b.innerHTML = `${ico("chispa")} Generar contenido`; } });
   generandoCS = false;
-  toastTxt(`${CS.posts.filter((p) => !esHist(p)).length} posts y ${CS.posts.filter(esHist).length} historias listos para revisar`);
+  toastTxt(`${cuantos(CS.posts.filter((p) => !esHist(p)).length, "post", "posts")} y ${cuantos(CS.posts.filter(esHist).length, "historia", "historias")} para revisar`);
 }
 function toastTxt(t) { const d = document.createElement("div"); d.className = "toast ok"; d.innerHTML = `<b>${esc(String(t).replace(/^[\u2600-\u27BF\u{1F000}-\u{1FAFF}\uFE0F\s]+/u, ""))}</b>`; $("#toasts").appendChild(d); setTimeout(() => d.remove(), 5000); }
 async function revisar(cuerpo, ok) {
@@ -2325,22 +2335,11 @@ $("#chkTodos").addEventListener("change", (e) => { const pend = CS.posts.filter(
 document.addEventListener("click", (e) => { const b = e.target.closest('[data-reintentar="contenido"]'); if (b) { b.disabled = true; cargarPosts(); } });
 document.addEventListener("click", (e) => { const b = e.target.closest('[data-cs="aprobar-historias"]'); if (b) revisar({ aprobar_historias: b.dataset.lote }, "Historias de la semana aprobadas: cada una sale en su día"); });
 document.addEventListener("toggle", (e) => { if (e.target.id === "csHistDet") CS.histAbierto = e.target.open; }, true);
-// Fase 9 · aprobar un día, reservas y cambio por código.
+// Fase 9 · aprobar un día y reservas.
 document.addEventListener("click", (e) => {
   const d = e.target.closest('[data-cs="aprobar-dia"]'); if (d) return revisar({ aprobar_dia: d.dataset.dia }, "Día aprobado: cada pieza sale a su hora");
   const r = e.target.closest('[data-cs="reserva"]'); if (r) return revisar({ reserva: { id: Number(r.dataset.id), guardar: true } }, "Guardada como reserva: sale solo si nadie aprueba a tiempo");
   const q = e.target.closest('[data-cs="quitar-reserva"]'); if (q) return revisar({ reserva: { id: Number(q.dataset.id), guardar: false } }, "Vuelve a la lista por revisar");
-});
-document.addEventListener("submit", (e) => {
-  if (e.target.id !== "csCod") return; e.preventDefault();
-  const k = $("#csCodK").value.trim(), t = $("#csCodT").value.trim();
-  if (!/^(S-|R-)?(lun|mar|mie|jue|vie|sab|dom)-\d{1,2}$/i.test(k)) return toastTxt("Escriba el código como aparece en la pieza: lun-1, S-mar-2…");
-  if (t.length < 3) return toastTxt("Cuéntenos qué hay que cambiar.");
-  $("#csCodK").value = ""; $("#csCodT").value = "";
-  // (4-dic) Si la pieza está a la vista, el cambio se resuelve solo (texto al momento; imagen, con el costo avisado antes).
-  const pc = CS.posts.find((x) => String(x.codigo || "").toLowerCase() === k.toLowerCase() && ["por_revisar", "ajuste", "aprobado"].includes(x.estado));
-  if (pc) return pedirCambioCS(pc.id, t, null, e.target.querySelector("button"));
-  revisar({ ajustar: { codigo: k, comentario: t } }, `Cambio pedido para ${k}`);
 });
 // ----- «Pedir cambio» automático (4-dic-2026) -----
 // El texto se reescribe al momento; la imagen se rehace (con el costo avisado antes) sobre la escena anterior y pasa por el

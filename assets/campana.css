@@ -13,6 +13,8 @@
 .cp-h b{font:800 19px/1 "Big Shoulders Display","Anton","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin-right:auto}
 .cp-lnk{border:0;background:none;color:#8A4A00;font:600 13px/1.2 inherit;text-decoration:underline;cursor:pointer;padding:8px 4px;min-height:36px}
 .cp-x{border:0;background:none;width:36px;height:36px;border-radius:10px;cursor:pointer;color:var(--cp-gris);font-size:16px}
+/* (Fase 9) En el celular, lo que se toca mide al menos 44 px. */
+@media (max-width:860px){.cp-x{width:44px;height:44px}.cp-lnk{min-height:44px}.cp-btn{min-height:44px}}
 .cp-l{list-style:none;margin:0;padding:6px}
 .cp-a{display:flex;gap:12px;width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:11px 10px;cursor:pointer;color:inherit;font:inherit;min-height:56px}
 .cp-a:hover{background:var(--cp-papel)}

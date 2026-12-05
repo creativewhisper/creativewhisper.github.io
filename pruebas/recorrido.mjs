@@ -5,7 +5,7 @@
 // Uso: node recorrido.mjs [BASE] [carpeta-de-capturas] [filtro]      (BASE por defecto: http://127.0.0.1:4173)
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
-import { montar } from './recorrido-datos.mjs';
+import { montar, medir } from './recorrido-datos.mjs';
 import { AXE } from './util.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4173', DIR = process.argv[3] || 'resultados/recorrido', FILTRO = process.argv[4] || '';
@@ -28,7 +28,8 @@ const PANTALLAS = [
   { n: 'studio-flujo', u: studio('flujo'), esperar: '#flTexto' },
   { n: 'studio-estado', u: studio('estado'), esperar: '#app[data-v="estado"] h1' },
   { n: 'studio-campana', u: studio('inicio'), esperar: '#campanaHost .cp-b', hacer: async (p) => { await p.locator('#campanaHost .cp-b').click(); await p.waitForSelector('#campanaHost .cp-p'); } },
-  { n: 'studio-asistente', u: studio('inicio'), esperar: '.ae-b, .ag-btn', hacer: async (p) => { await p.locator('.ae-b, .ag-btn').first().click(); await p.waitForTimeout(500); } },
+  { n: 'studio-asistente', u: studio('inicio'), esperar: '#aeAbrir', hacer: async (p) => { await p.locator('#navAyuda:visible, .ae-b:visible').first().click(); await p.waitForTimeout(500); } },
+  { n: 'studio-mas', u: studio('canales'), esperar: '#app[data-v="canales"] h1', soloCel: true, hacer: async (p) => { await p.locator('#navMas').click(); await p.waitForSelector('#navHoja[open]'); } },
   { n: 'studio-arranque-1', u: studio('arranque/1'), esperar: '#aWeb', opciones: { nuevo: true } },
   { n: 'studio-arranque-2', u: studio('arranque/2'), esperar: '.opc', opciones: { nuevo: true } },
   { n: 'studio-sin-entrar', u: studio('inicio'), esperar: '#app h1', sinSesion: true },
@@ -56,38 +57,9 @@ const PANTALLAS = [
   { n: 'alta-sin-enlace', u: '/alta/?lang=es', esperar: 'body', sinSesion: true },
 ];
 
-// Lo que se mide dentro de la página (y de su marco, si lo tiene): corre igual en la página y en el panel de adentro.
-const medir = (celular) => {
-  const visible = (e) => { if (!e.isConnected) return false; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05 && !e.closest('[hidden], [aria-hidden="true"], [inert]'); };
-  const enModal = document.querySelector('dialog[open]');   // con una ventana abierta, solo cuenta lo de la ventana
-  const raiz = enModal || document.body;
-  const nombre = (e) => (e.getAttribute('aria-label') || e.getAttribute('title') || e.innerText || e.value || e.getAttribute('alt') || e.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim();
-  const de = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}`;
-  const h1 = [...document.querySelectorAll('h1')].filter(visible).map((e) => e.innerText.replace(/\s+/g, ' ').trim().slice(0, 60));
-  // Tamaño de toque: lo que se toca debe medir al menos 44 px en el celular (32 en la computadora). Un enlace dentro de una frase no cuenta.
-  const min = celular ? 44 : 32, chicos = [];
-  for (const e of raiz.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=switch], summary, label.sel-ch, label.chk')) {
-    if (!visible(e) || e.disabled) continue;
-    if (e.matches('a') && getComputedStyle(e).display === 'inline' && e.parentElement && e.parentElement.innerText.trim().length > e.innerText.trim().length + 12) continue;
-    let r = e.getBoundingClientRect();
-    if (e.matches('input[type=checkbox], input[type=radio]')) { const l = e.closest('label'); if (l) r = l.getBoundingClientRect(); }   // la casilla se toca por su etiqueta
-    if (r.height < min - 0.5 || r.width < min - 0.5) chicos.push(`${de(e)} «${nombre(e).slice(0, 28)}» ${Math.round(r.width)}×${Math.round(r.height)}`);
-  }
-  const sinNombre = [...raiz.querySelectorAll('button, a[href], [role=button], select, input:not([type=hidden]):not([type=file])')].filter((e) => visible(e) && !nombre(e) && !(e.id && document.querySelector(`label[for="${e.id}"]`)) && !e.closest('label')).map(de);
-  const sinAlt = [...document.querySelectorAll('img')].filter((e) => visible(e) && !e.hasAttribute('alt')).map((e) => (e.getAttribute('src') || '').slice(-40));
-  const sinDiferir = [...document.querySelectorAll('img')].filter((e) => visible(e) && e.getAttribute('loading') !== 'lazy' && !/^data:/.test(e.getAttribute('src') || '')).length;
-  // Emojis fuera del contenido: en la navegación, los títulos, los botones y los íconos.
-  const RE = /(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)/gu, emojis = new Set();
-  for (const e of raiz.querySelectorAll('nav, h1, h2, h3, button, a.btn, .btn, .ic, .pill, .pastilla, summary, label, .mono, .et, th')) { if (!visible(e)) continue; for (const m of (e.innerText || '').match(RE) || []) if (!/[©®™✓✕✔↗←→↑↓▶◼▦♥−＋]/.test(m)) emojis.add(m); }
-  const texto = raiz.innerText || '';
-  const tecnico = (texto.match(/(Cannot read|undefined|is not a function|is not defined|Unexpected token|Failed to fetch|NetworkError|TypeError|\[object Object\]|\bNaN\b|\bnull\b)[^\n]{0,60}/g) || []).slice(0, 5);
-  const usted = (texto.match(/\b(usted(es)?|su cuenta|sus clientes|aquí verá|puede ver|le ayudo|escríbanos|ingrese|revise su|haga clic)\b[^\n]{0,40}/gi) || []).slice(0, 5);
-  return { h1, chicos, sinNombre, sinAlt, sinDiferir, emojis: [...emojis], tecnico, usted, desborde: Math.max(0, document.documentElement.scrollWidth - window.innerWidth), alto: document.documentElement.scrollHeight, titulo: document.title };
-};
-
 const b = await chromium.launch(), out = [];
 for (const [d, conf] of Object.entries(DISP)) for (const P of PANTALLAS) {
-  if (FILTRO && !new RegExp(FILTRO).test(`${P.n}-${d}`)) continue;
+  if ((FILTRO && !new RegExp(FILTRO).test(`${P.n}-${d}`)) || (P.soloCel && d !== 'cel')) continue;
   const ctx = await b.newContext({ ...conf, locale: 'es-EC', timezoneId: 'America/Guayaquil' }), page = await ctx.newPage(), errores = [], dialogos = [];
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FAILED|net::|Failed to load resource/.test(m.text())) errores.push('consola: ' + m.text().slice(0, 160)); });
   page.on('pageerror', (e) => errores.push('página: ' + String(e).slice(0, 160)));
@@ -108,7 +80,7 @@ for (const [d, conf] of Object.entries(DISP)) for (const P of PANTALLAS) {
     // Accesibilidad con axe (contraste, nombres, etiquetas, un título principal): solo lo grave o serio.
     await page.evaluate(AXE);
     const ax = await page.evaluate(async () => { const r = await window.axe.run(document, { resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'best-practice'] } }); return r.violations.filter((v) => ['critical', 'serious'].includes(v.impact) || ['page-has-heading-one', 'heading-order'].includes(v.id)).map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ').slice(0, 70)).join(' | ')}`); }).catch((e) => ['axe no corrió: ' + String(e).slice(0, 80)]);
-    await page.screenshot({ path: `${DIR}/${P.n}-${d}.png`, fullPage: !/campana|asistente|pieza|familia|caso-abierto|borrar-datos/.test(P.n) });
+    await page.screenshot({ path: `${DIR}/${P.n}-${d}.png`, fullPage: !/campana|asistente|pieza|familia|caso-abierto|borrar-datos|studio-mas/.test(P.n) });
     fila = { ...fila, h1: [...m.h1, ...(dentro ? dentro.h1.map((x) => '[panel] ' + x) : [])], chicos: [...m.chicos, ...(dentro ? dentro.chicos.map((x) => '[panel] ' + x) : [])], sinNombre: [...m.sinNombre, ...(dentro?.sinNombre || [])], sinAlt: [...m.sinAlt, ...(dentro?.sinAlt || [])],
       sinDiferir: m.sinDiferir + (dentro?.sinDiferir || 0), emojis: [...new Set([...m.emojis, ...(dentro?.emojis || [])])], tecnico: [...m.tecnico, ...(dentro?.tecnico || [])], usted: [...m.usted, ...(dentro?.usted || [])], desborde: Math.max(m.desborde, dentro?.desborde || 0), alto: m.alto, titulo: m.titulo, axe: ax, dialogos, errores, viajes: pedidos.length };
   } catch (e) { fila.fallo = String(e).slice(0, 220); fila.errores = errores; await page.screenshot({ path: `${DIR}/${P.n}-${d}-FALLO.png` }).catch(() => {}); }
