@@ -84,7 +84,7 @@ const Piezas = (() => {
       <button type="button" class="pz-t-img" data-pzabrir="${Number(p.id)}" aria-label="${esc(t("Abrir grande", "Open large") + ": " + (p.titulo || ""))}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span class="pz-t-sin">${t("Sin imagen todavía", "No image yet")}</span>`}
         ${n > 1 ? `<span class="pz-t-n">${n} ${t("láminas", "slides")}</span>` : ""}${p.video_url || tp === "reel" ? `<span class="pz-t-play">${ico("play")}</span>` : ""}
         <span class="pz-t-est ${ESTADO_CL[p.estado] || ""}">${esc(est)}</span>${p.opcion?.de > 1 ? `<span class="pz-t-op">${t(`Opción ${p.opcion.n} de ${p.opcion.de}`, `Option ${p.opcion.n} of ${p.opcion.de}`)}</span>` : ""}</button>
-      <div class="pz-t-c">${etiqueta(p)}<b class="pz-t-tit">${esc(p.titulo || "")}</b><span class="pz-t-m">${esc(TIPO1()[tp])} · ${esc(cuando)}</span>
+      <div class="pz-t-c">${etiqueta(p)}${window.Marcas ? window.Marcas.etiqueta(p.marca) : ""}<b class="pz-t-tit">${esc(p.titulo || "")}</b><span class="pz-t-m">${esc(TIPO1()[tp])} · ${esc(cuando)}</span>
         ${p.por_que ? `<p class="pz-t-pq">${esc(p.por_que)}</p>` : ""}${o.pie || ""}</div></article>`;
   }
   function tableroHtml(posts, o = {}) {

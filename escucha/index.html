@@ -217,6 +217,10 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .tag.sugerencia{background:#FFF0D6;color:#8C5A0B}
 .tag.interes{background:#E3F0FA;color:#245A86}
 .tag.marca{background:#1C1A17;color:#fff;letter-spacing:.02em}
+/* (Fase 6) La tira «Marca: Todas · …» de las cuentas con varias marcas, con los colores claros del panel. */
+#marcaHost{--mk-fondo:transparent;--mk-texto:var(--g800,#1C1A17);--mk-borde:rgba(0,0,0,.22);--mk-linea:var(--linea);--mk-acento:var(--g800,#1C1A17);--mk-sobre:#fff;max-width:1320px;margin:0 auto}
+#marcaHost.oculto{display:none}
+.fila-m.total{cursor:default;background:rgba(0,0,0,.03);border-top:0}.fila-m.total b{font-weight:800}
 .tag.ejemplo{background:transparent;border:1px dashed var(--lima3);color:var(--suave);font-weight:700}
 .tag.alta{background:var(--rojo);color:#fff}
 .tag.media{background:var(--ambar);color:#3B2600}
@@ -640,6 +644,7 @@ body.en-cuenta .guia-btn{display:none}
   <div class="estado-alta oculto" id="estadoAlta"></div>
 
   <div class="filtros">
+    <div id="marcaHost" class="oculto"></div>
     <div class="filtros-in" id="barra">
       <div class="seg" id="periodo"><button data-d="1">Hoy</button><button data-d="7" class="on">7 días</button><button data-d="28">28 días</button></div>
       <button class="fb oculto" data-dim="marca" id="fbMarca">Marca</button>
@@ -798,7 +803,8 @@ body.en-cuenta .guia-btn{display:none}
 <script src="iconos.js?v=1"></script>
 <script src="sentimiento.js?v=1"></script>
 <script src="aprende.js?v=1"></script>
-<script src="../assets/piezas.js?v=1"></script>
+<script src="../assets/marcas.js?v=1"></script>
+<script src="../assets/piezas.js?v=2"></script>
 <script src="../assets/campana.js?v=1"></script>
 <script src="../assets/equipo.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
@@ -886,6 +892,7 @@ function marcaDe(z, ts) {
   return r;
 }
 function prepM(m) { m._ts = Date.parse(m.t); if (m.b) anotarMarca(m.z, m._ts, m.b); m._dia = diaDe(m._ts); m._h = horaDe(m._ts); m._dow = dowDe(m._ts); m._x = norm(m.x); m.k = m.k || null; return m; }
+const marcaCaso = (c) => c.marca || marcaDe(c.z, c._ts);   // (Fase 6) el caso ya trae su marca; los de antes, la de su conversación
 function prepC(c) { c._ts = Date.parse(c.creado); c._dia = diaDe(c._ts); c._h = horaDe(c._ts); c._dow = dowDe(c._ts); c._tema = temaCaso(c.tema); c._x = norm([c.codigo, c.resumen, c.zona, c.nota, c.detalle, c.tema].join(" ")); return c; }
 function prepT(o) { o._ts = Date.parse(o.t); return o; }
 
@@ -914,7 +921,7 @@ function pasaM(m, a, b, ex, zs) {
 function pasaC(c, a, b, ex, soloPeriodo) {
   const enP = c._ts >= a && c._ts < b;
   if (soloPeriodo ? !enP : (!enP && c.estado === "resuelto" && !(c.resuelto_en && Date.parse(c.resuelto_en) >= a))) return false;
-  if (ex !== "marca" && F.marca.size && !F.marca.has(marcaDe(c.z, c._ts))) return false;
+  if (ex !== "marca" && F.marca.size && !F.marca.has(marcaCaso(c))) return false;
   if (ex !== "canal" && F.canal.size && !F.canal.has(c.canal)) return false;
   if (ex !== "area" && F.area.size && !F.area.has(c.area)) return false;
   if (ex !== "prio" && F.prio.size && !F.prio.has(c.prioridad)) return false;
@@ -1028,12 +1035,12 @@ function aplicarConfig(cu) {
 function marcas(r) {
   const caja = $("#marcasBox");
   const hay = [...S.msgs.values()].some((m) => m.b);
-  $("#fbMarca").classList.toggle("oculto", !hay);
+  $("#fbMarca").classList.toggle("oculto", !hay || (typeof Marcas !== "undefined" && Marcas.varias()));
   if (!hay) { caja.innerHTML = ""; return; }
   const agrupar = (lista) => lista.reduce((o, x) => { const k = x.b || marcaDe(x.z, x._ts); (o[k] ??= []).push(x); return o; }, {});
   const act = agrupar(msgsF("marca", r)), prev = agrupar(msgsF("marca", r, true));
   const cs = casosF("marca", r, true).filter((c) => (c.tipo || "queja") === "queja");
-  const qx = cs.reduce((o, c) => { const k = marcaDe(c.z, c._ts); o[k] = (o[k] || 0) + 1; return o; }, {});
+  const qx = cs.reduce((o, c) => { const k = marcaCaso(c); o[k] = (o[k] || 0) + 1; return o; }, {});
   const prom = (l) => { const p = l.filter((x) => x.p != null).map((x) => x.p); return p.length ? p.reduce((a, b) => a + b, 0) / p.length : null; };
   const filas = Object.entries(act).filter(([k]) => k !== SIN_MARCA || act[k].length > 3).sort((a, b) => (a[0] === SIN_MARCA) - (b[0] === SIN_MARCA) || b[1].length - a[1].length).map(([k, l]) => {
     const i = prom(l), ip = prom(prev[k] || []), dv = i != null && ip != null ? Math.round(i - ip) : null;
@@ -1046,7 +1053,14 @@ function marcas(r) {
       <div class="bb"><i style="width:${pos / n * 100}%;background:var(--pos)"></i><i style="width:${(n - pos - neg) / n * 100}%;background:var(--neu)"></i><i style="width:${neg / n * 100}%;background:var(--neg)"></i></div>
       <span class="num">${fmt(new Set(l.map((x) => x.z)).size)}<small> conv.</small></span><span class="num">${fmt(l.filter((x) => x.ic).length)}<small> compra</small></span><span class="num">${fmt(qx[k] || 0)}<small> quejas</small></span></div>`;
   });
-  caja.innerHTML = `<div class="caja" style="margin-bottom:14px"><h2><span class="ic">${ico("bandera")}</span>Por marca <span class="d">índice de sentimiento · toca una marca para filtrar</span></h2>${filas.join("") || `<div class="vacio">Sin datos con estos filtros</div>`}</div>`;
+  // (Fase 6) Arriba, el total de la empresa: las marcas se leen contra él.
+  const todo = Object.values(act).flat(), todoP = Object.values(prev).flat(), it = prom(todo), itp = prom(todoP), dt = it != null && itp != null ? Math.round(it - itp) : null;
+  const posT = todo.filter((x) => x.s === "positivo").length, negT = todo.filter((x) => x.s === "negativo").length, nT = todo.length || 1;
+  const total = filas.length > 1 ? `<div class="fila-m total" id="marcasTotal"><b>Toda la empresa</b>
+      <span class="ind num">${it != null ? Math.round(it) : "—"}<small>/100</small>${dt ? `<em class="${dt > 0 ? "sube" : "baja"}">${dt > 0 ? "▲" : "▼"} ${Math.abs(dt)}</em>` : ""}</span>
+      <div class="bb"><i style="width:${posT / nT * 100}%;background:var(--pos)"></i><i style="width:${(nT - posT - negT) / nT * 100}%;background:var(--neu)"></i><i style="width:${negT / nT * 100}%;background:var(--neg)"></i></div>
+      <span class="num">${fmt(new Set(todo.map((x) => x.z)).size)}<small> conv.</small></span><span class="num">${fmt(todo.filter((x) => x.ic).length)}<small> compra</small></span><span class="num">${fmt(cs.length)}<small> quejas</small></span></div>` : "";
+  caja.innerHTML = `<div class="caja" style="margin-bottom:14px"><h2><span class="ic">${ico("bandera")}</span>Por marca <span class="d">índice de sentimiento · toca una marca para filtrar</span></h2>${total}${filas.join("") || `<div class="vacio">Sin datos con estos filtros</div>`}</div>`;
 }
 // Interesados, origen y pruebas de manejo (verticales con ventas). Sin nombres ni teléfonos.
 const INTERES_TXT = { cotizacion: "cotización", informacion: "información", reunion: "reunión", parte_de_pago: "auto en parte de pago" };
@@ -1077,7 +1091,7 @@ async function cargarTodo() {
     S.ops = new Map(d.opiniones.map((o) => [o.i, prepT(o)]));
     S.sorteo = new Map((d.sorteo || []).map((o) => [o.i, prepT(o)]));
     S.ints = new Map((d.interesados || []).map((o) => [o.i, prepT(o)]));
-    if (d.cuenta) { S.cuenta = d.cuenta; aplicarConfig(d.cuenta); if (primera) { aplicarMarca(d.cuenta); estadoAlta(); cargarSentimiento(); } }
+    if (d.cuenta) { S.cuenta = d.cuenta; aplicarConfig(d.cuenta); if (primera) { aplicarMarca(d.cuenta); estadoAlta(); cargarSentimiento(); iniciarMarcas(d.cuenta); } }
     S.ultimaSync = Date.parse(d.generado) || Date.now();
     if (!primera) avisarNuevos(antes, new Set());
     S.cargado = true;
@@ -1140,7 +1154,24 @@ function pintar(nuevosM = new Set()) {
   if (tab === "contenido") $("#genBase").textContent = baseTxt();
 }
 
+// (Fase 6 · 4-dic) El filtro de marca: la tira de arriba y la tabla «Por marca» son el mismo filtro (F.marca). Se recuerda por
+// persona y vale también en Contenido (CS.posts son las piezas de la marca elegida; CS.todos, todas).
+let marcasListo = false;
+const csDeMarca = () => (typeof Marcas !== "undefined" ? Marcas.filtrar(CS.todos || []) : CS.todos || []);
+function iniciarMarcas(cu) {
+  if (marcasListo || typeof Marcas === "undefined") return; marcasListo = true;
+  Marcas.montar($("#marcaHost"));
+  const v = Marcas.iniciar({ marcas: cu.marcas || [], quien: cu.yo || "" });
+  if (v) { F.marca.clear(); F.marca.add(v); }
+  Marcas.alCambiar((m) => { F.marca.clear(); if (m) F.marca.add(m); CS.posts = csDeMarca(); pintar(); if (tab === "contenido") { CS.forzar = true; pintarCS(); CS.forzar = false; } });
+}
+function sincMarca() {   // si se filtró desde la tabla, la tira lo refleja y lo recuerda
+  if (!marcasListo || !Marcas.varias()) return;
+  const v = F.marca.size === 1 ? [...F.marca][0] : "";
+  if (v !== Marcas.valor() && (v === "" || Marcas.lista().includes(v))) { Marcas.elegir(v, true); CS.posts = csDeMarca(); }
+}
 function pintarFiltros() {
+  sincMarca();
   $$(".fb[data-dim]").forEach((b) => {
     const n = F[b.dataset.dim].size;
     b.classList.toggle("act", !!n);
@@ -1357,7 +1388,7 @@ function tarjeta(c) {
   return `<div class="tarjeta ${c.prioridad}${nuevosCasos.has(c.id) ? " nuevo" : ""}" data-caso="${c.id}">
     <div class="ar">${ar.i} ${esc(ar.n)} · <span class="tag ${c.prioridad}">${esc(PRIO[c.prioridad])}</span>${c.tipo === "traspaso" ? `<span class="tag ejemplo" style="margin-left:6px">${ico("carrito")} paso al asesor</span>` : ""}<span class="cod">${esc(c.codigo)}</span></div>
     <div class="r">${esc(c.resumen || "(sin resumen)")}</div>
-    <div class="m">${MZ.size && marcaDe(c.z, c._ts) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaDe(c.z, c._ts))}</span>` : ""}${c.zona ? `<span>${ico("pin")} ${esc(c.zona)}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${chipVerif(c)}${c.app?.piloto ? `<span>${ico("robot")} decidió ${esc(S.cuenta?.asistente || "el asistente")}</span>` : ""}${c.avisados ? `<span>${ico("celular")} avisado</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
+    <div class="m">${(MZ.size || c.marca) && marcaCaso(c) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaCaso(c))}</span>` : ""}${c.zona ? `<span>${ico("pin")} ${esc(c.zona)}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${chipVerif(c)}${c.app?.piloto ? `<span>${ico("robot")} decidió ${esc(S.cuenta?.asistente || "el asistente")}</span>` : ""}${c.avisados ? `<span>${ico("celular")} avisado</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
     ${acc ? `<div class="acc">${acc}</div>` : ""}</div>`;
 }
 function tablero(r) {
@@ -1903,7 +1934,7 @@ function senalTxt(s) {
 async function cargarPosts(silencio) {
   try {
     const d = await llamar({ accion: "posts", v: 3 });
-    CS.posts = d.posts || []; CS.yo = d.yo || CS.yo || null; CS.cierre = d.cierre || null; CS.horas = d.horas || null; if (!silencio) cargarReporteSemanal(); CS.redes = !!d.redes_conectadas; CS.producciones = d.producciones || []; CS.cargado = true;
+    CS.todos = d.posts || []; CS.posts = csDeMarca(); CS.yo = d.yo || CS.yo || null; CS.cierre = d.cierre || null; CS.horas = d.horas || null; if (!silencio) cargarReporteSemanal(); CS.redes = !!d.redes_conectadas; CS.producciones = d.producciones || []; CS.cargado = true;
     if (CS.reels === undefined) { CS.reels = null; llamar({ accion: "reels" }).then((r) => { CS.reels = r; pintarReelsCS(); }).catch(() => {}); }
     // Fase 7 · lo que armó la tanda automática (o la tanda de muestra de una prueba) se ve sin tocar «Generar contenido».
     if (CS.posts.some((p) => p.origen === "tanda" || p.origen === "prueba")) CS.visible = true;
@@ -1920,7 +1951,8 @@ function metaCS() {
 }
 function pintarCS() {
   const vis = CS.visible && CS.posts.length;
-  $("#csMeta").textContent = vis ? metaCS() : "La tanda de esta semana todavía no se ha generado.";
+  const mkSel = typeof Marcas !== "undefined" && Marcas.varias() ? Marcas.valor() : "";
+  $("#csMeta").textContent = vis ? metaCS() : mkSel && (CS.todos || []).length ? `No hay piezas de ${mkSel} por ahora. Elige «Todas» arriba para ver las de toda la empresa.` : "La tanda de esta semana todavía no se ha generado.";
   const pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado));
   const n = (e) => CS.posts.filter((p) => p.estado === e).length;
   $("#csBarra").classList.toggle("oculto", !vis);
@@ -1956,9 +1988,16 @@ function pintarHerrCS(vis) {
   // (D4) Con piezas a la vista, los cuatro pasos de bienvenida se esconden: las piezas quedan arriba.
   const pasos = $("#tContenido .cs-pasos"); if (pasos) pasos.hidden = !!vis;
   if (!vis) { h.innerHTML = ""; return; }
-  const html = Piezas.vistaHtml(CS.modo, [["lista", "Lista y teléfono"]]) + (CS.modo === "tablero" ? Piezas.ordenHtml(CS.orden) : "") + Piezas.filtroHtml(CS.posts, CS.filtro);
+  const html = Piezas.vistaHtml(CS.modo, [["lista", "Lista y teléfono"]]) + (CS.modo === "tablero" ? Piezas.ordenHtml(CS.orden) : "") + Piezas.filtroHtml(CS.posts, CS.filtro) + (typeof Marcas !== "undefined" ? Marcas.sinMarcaHtml(CS.todos || []) : "");
   if (h.innerHTML !== html) h.innerHTML = html;
 }
+// (Fase 6) Cambiar la marca de una pieza, en la pieza abierta.
+document.addEventListener("change", async (e) => {
+  const sl = e.target.closest?.("select[data-mk-pieza]"); if (!sl) return;
+  const id = Number(sl.dataset.mkPieza), p = (CS.todos || []).find((x) => x.id === id);
+  try { const r = await llamar({ accion: "post_marca", id, marca: sl.value }); if (p) p.marca = r.marca; CS.posts = csDeMarca(); toastTxt(r.marca ? `Listo: ahora es de ${r.marca}.` : "Listo: ahora es de toda la empresa."); CS.forzar = true; pintarCS(); CS.forzar = false; }
+  catch (x) { toastTxt(x.message || "No se pudo cambiar la marca."); sl.value = p?.marca || ""; }
+});
 function pintarReelsCS() { const z = $("#csReels"); if (z) z.innerHTML = Piezas.reelsHtml(CS.reels, { hacer: true }); }
 // «Hacer uno así» deja el pedido escrito y abre «Crear un post» en Studio (el reel se arma con tu video).
 function hacerReelCS(id, idea) {
@@ -1988,7 +2027,7 @@ function pintarVisorCS() {
   const p = CS.posts.find((x) => x.id === CS.visor); if (!p) { cerrarVisorCS(); return; }
   const c = CAMB[p.id] || {}, ta = d.querySelector("#csvTexto"); if (ta) c.borrador = ta.value;
   if (c.vista?.en_curso && CS.visorForm === "cambio") CS.visorForm = null;
-  const clave = JSON.stringify([p.estado, p.version, p.texto, (p.slides || []).map((u) => String(u).split("?")[0]), p.programar_en, c.pregunta, c.confirmar, c.vista, CS.visorForm, p.propuesta || null, p.comentarios || 0, CS.yo?.rol, CS.yo?.puede_aprobar]);
+  const clave = JSON.stringify([p.marca || "", p.estado, p.version, p.texto, (p.slides || []).map((u) => String(u).split("?")[0]), p.programar_en, c.pregunta, c.confirmar, c.vista, CS.visorForm, p.propuesta || null, p.comentarios || 0, CS.yo?.rol, CS.yo?.puede_aprobar]);
   if (clave === CS.visorClave) return; CS.visorClave = clave;
   const [et, cl] = ESTADO_P[p.estado] || [p.estado, ""], pend = ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba, conf = (p.confirmar || []).length;
   const media = p.video_url ? `<video src="${esc(p.video_url)}" poster="${esc(p.slides[0] || "")}" controls playsinline preload="metadata"></video>` : (p.slides || []).slice(0, 10).map((u, i) => `<img src="${esc(u || "")}" alt="${p.slides.length > 1 ? `Lámina ${i + 1}` : ""}" loading="lazy">`).join("");
@@ -2000,7 +2039,7 @@ function pintarVisorCS() {
       <div class="pz-v-acc"><button class="pz-btn pri" data-csv="enviar">Pedir el cambio</button><button class="pz-btn" data-csv="cancelar">Cancelar</button></div><span class="pz-ayuda">El texto se cambia al momento. Si es la imagen, te decimos el costo antes de rehacerla.</span>`}</div>`
     : CS.visorForm === "fecha" ? `<form class="pz-v-form" id="csvFecha"><label><b>Nuevo día y hora</b><input type="datetime-local" id="csvFechaV" value="${loc(Date.parse(p.programar_en))}" min="${loc(Date.now() + 20 * 60000)}" required></label>${sug ? `<button type="button" class="pz-sug" data-csv="sugerida" data-hora="${esc(sug.hora)}">${Piezas.ico("reloj")} Mejor hora: ${esc(sug.hora)} · ${esc(sug.por)}</button>` : ""}<div class="pz-v-acc"><button class="pz-btn pri" type="submit">Guardar</button><button class="pz-btn" type="button" data-csv="cancelar">Cancelar</button></div></form>` : "";
   const enCurso = c.vista?.en_curso ? `<div class="cs-aj" role="status"><span class="cargando"></span> Estamos rehaciendo la imagen.<span>Tarda un par de minutos y pasa por el control de calidad.</span></div>` : "";
-  d.innerHTML = `<div class="pz-v-cab">${Piezas.etiqueta(p, false)}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}<button class="pz-v-x" type="button" data-csv="cerrar" aria-label="Cerrar">✕</button></div>
+  d.innerHTML = `<div class="pz-v-cab">${Piezas.etiqueta(p, false)}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${typeof Marcas !== "undefined" ? Marcas.selectorPieza(p, CS.yo?.puede_editar !== false) : ""}${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}<button class="pz-v-x" type="button" data-csv="cerrar" aria-label="Cerrar">✕</button></div>
     <div class="pz-v-c"><div class="pz-v-media">${media}</div><div>
       <p class="pz-v-tx">${conConfirmar(p.texto)}</p><p class="pz-ayuda">${p.programar_en ? `${esc(fechaPost(p.programar_en))} · ${esc(p.red || "Instagram")}` : "Sin fecha (reserva)"}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""}</p>
       ${conf ? `<p class="cs-nota">Falta confirmar: ${p.confirmar.map((x) => `<b>${esc(x)}</b>`).join(", ")}. Corrige el texto y después ya se puede aprobar.</p>` : ""}
@@ -2082,7 +2121,7 @@ function filaPost(p) {
     ${puede ? `<label class="cs-chk"><input type="checkbox" data-sel="${p.id}" ${sel ? "checked" : ""}></label>` : `<span class="cs-chk ok">✓</span>`}
     <img class="cs-min ${esHist(p) ? "h" : ""}" src="${esc(p.slides[0] || "")}" alt="${CS.modo === "lista" ? "" : "Abrir grande"}" loading="lazy" data-cs="${CS.modo === "lista" ? "ver" : "abrir"}" data-id="${p.id}">
     <div class="cs-info">
-      <div class="cs-t">${Piezas.etiqueta(p)}${p.codigo ? `<code class="cs-k" title="El código de esta pieza: úsalo para pedir cambios">${esc(p.codigo)}</code>` : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}</div>
+      <div class="cs-t">${Piezas.etiqueta(p)}${typeof Marcas !== "undefined" ? Marcas.etiqueta(p.marca) : ""}${p.codigo ? `<code class="cs-k" title="El código de esta pieza: úsalo para pedir cambios">${esc(p.codigo)}</code>` : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}</div>
       <div class="cs-m">${esc(p.formato)}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""} · ${esc(fechaPost(p.programar_en))}</div>
       ${sen ? `<div class="cs-sen">${esc(sen)}</div>` : ""}<div class="cs-pq">${esc(p.por_que || "")}</div>
       ${p.nota_cw && p.estado !== "aprobado" ? `<div class="cs-nota">${ico("idea")} Antes de publicar: ${esc(p.nota_cw)}</div>` : ""}
@@ -2400,6 +2439,7 @@ function abrirDesdeAviso(tipo, id) {   // devuelve true cuando ya abrió; Mi cue
   try {
     if (tipo === "post") {
       if (tab !== "contenido") irA("contenido");
+      if (CS.cargado && !CS.posts.some((x) => x.id === Number(id)) && (CS.todos || []).some((x) => x.id === Number(id)) && typeof Marcas !== "undefined") Marcas.elegir("");   // la pieza es de otra marca: se quita el filtro
       if (!CS.cargado || !CS.posts.some((x) => x.id === Number(id))) return false;
       abrirVisorCS(id); return true;
     }

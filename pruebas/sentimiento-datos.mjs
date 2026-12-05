@@ -80,6 +80,8 @@ export function servidor(opciones = {}) {
     if (/alta-cliente/.test(url)) return route.fulfill({ json: { estado: null } });
     if (!/panel-cliente/.test(url)) return route.fulfill({ json: {} });
     const a = b.accion;
+    // (Fase 6) Una prueba puede atender acciones a su manera: estado.manejar(accion, cuerpo) devuelve el JSON, { status, json } o nada.
+    if (estado.manejar) { const j = await estado.manejar(a, b); if (j !== undefined) return route.fulfill(j && j.status ? j : { json: j }); }
     if (a === 'datos') return route.fulfill({ json: b.cambios_desde ? { generado: new Date().toISOString(), mensajes: estado.nuevos ?? [], casos: [], opiniones: [], sorteo: [], interesados: [] } : estado.datos });
     if (a === 'enlace') return route.fulfill({ json: { enlace: { tipo: 'sesion', vence: null, dias: 1, renovar: false } } });
     if (a === 'hilo') return route.fulfill({ json: hiloDemo() });
@@ -96,7 +98,7 @@ export function servidor(opciones = {}) {
     if (a === 'leccion_archivar') { estado.lecciones = estado.lecciones.filter((l) => l.id !== Number(b.id)); return route.fulfill({ json: { ok: true } }); }
     if (a === 'contenido_desde') return route.fulfill(estado.sinCreditos ? { status: 402, json: { error: 'No te alcanzan los créditos de este mes para otra pieza. Puedes mejorar tu plan en tu cuenta.', motivo: 'creditos' } }
       : { json: { ok: true, post: 501, titulo: 'Sí hacemos envíos', formato: 'Post', por_que: '3 personas preguntaron sobre «disponibilidad» (3 mensajes: instagram, whatsapp, facebook) entre el 1 dic y el 4 dic. Por eso este post la responde.', creditos: 3, confirmar: b.tipo === 'elogio' && !b.permiso ? ['permiso para usar el comentario'] : [], para: new Date(Date.now() + 24 * H).toISOString() } });
-    if (a === 'posts') return route.fulfill({ json: { posts: [], redes_conectadas: true } });
+    if (a === 'posts') return route.fulfill({ json: { posts: estado.posts ?? [], redes_conectadas: true, yo: estado.yo ?? undefined } });
     if (a === 'guia') return route.fulfill({ json: { texto: 'Te explico: el índice es el promedio de las notas de cada mensaje.' } });
     return route.fulfill({ json: {} });
   };
