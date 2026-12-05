@@ -597,6 +597,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 body.en-cuenta .guia-btn{display:none}
 </style>
 <link rel="stylesheet" href="sentimiento.css?v=1">
+<link rel="stylesheet" href="aprende.css?v=1">
 </head>
 <body>
 <div id="vCargando" class="pantalla"><div><div class="ico">◔</div><h2>Abriendo el panel…</h2></div></div>
@@ -644,6 +645,7 @@ body.en-cuenta .guia-btn{display:none}
       <button data-tab="resumen" class="on">Resumen</button>
       <button data-tab="casos">Quejas y casos <span class="b" id="bCasos">0</span></button>
       <button data-tab="conv">Conversaciones <span class="b cero" id="bConv">0</span></button>
+      <button data-tab="aprende"><svg class="i" aria-hidden="true"><use href="#i-aprende"/></svg> Aprende</button>
       <button data-tab="contenido"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg> Contenido</button>
     </nav>
 
@@ -651,6 +653,7 @@ body.en-cuenta .guia-btn{display:none}
       <div id="piloto"></div>
       <div class="rejilla k6" id="kpis"></div>
       <div id="famBox"></div>
+      <div id="ideasBox"></div>
       <div id="marcasBox"></div>
       <div id="intBox"></div>
       <div class="rejilla c3" style="margin-top:14px">
@@ -683,6 +686,8 @@ body.en-cuenta .guia-btn{display:none}
     <section id="tConv" class="oculto">
       <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span>Mensajes de los visitantes <span class="d" id="convD"></span></h2><div id="convLista"></div><button class="btn btn-claro mas oculto" id="btnMas">Ver más</button></div>
     </section>
+
+    <section id="tAprende" class="oculto"></section>
 
     <section id="tContenido" class="oculto">
       <div class="cs-cab">
@@ -771,6 +776,7 @@ body.en-cuenta .guia-btn{display:none}
 
 <script src="iconos.js?v=1"></script>
 <script src="sentimiento.js?v=1"></script>
+<script src="aprende.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
 <script>
 "use strict";
@@ -1104,7 +1110,7 @@ function pintar(nuevosM = new Set()) {
   const abiertos = [...S.casos.values()].filter((c) => c.estado !== "resuelto" && pasaC(c, r.a, r.b, null));
   $("#bCasos").textContent = abiertos.length; $("#bCasos").classList.toggle("cero", !abiertos.length);
   $("#bConv").textContent = fmt(msgsF(null, r).length);
-  if (tab === "resumen") { marcas(r); kpis(r); pintarFamilias(r); pintarRedes(); serie(r); dona(r); canales(r); temas(r); areas(r); calor(r); preguntas(r); destacados(r); ahora(r, nuevosM); }
+  if (tab === "resumen") { marcas(r); kpis(r); pintarFamilias(r); pintarIdeas(); pintarRedes(); serie(r); dona(r); canales(r); temas(r); areas(r); calor(r); preguntas(r); destacados(r); ahora(r, nuevosM); }
   if (tab === "casos") tablero(r);
   if (tab === "conv") conversaciones(r, nuevosM);
   if (tab === "contenido") $("#genBase").textContent = baseTxt();
@@ -1438,7 +1444,7 @@ function elegirMotivo(id) {
   caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 // Piloto automático: el mismo que en la app de la gerencia.
-async function cargarPiloto() { try { S.piloto = await app({ accion: "piloto" }); pintarPiloto(); } catch (e) { /* sin piloto */ } }
+async function cargarPiloto() { try { S.piloto = await app({ accion: "piloto" }); pintarPiloto(); if (tab === "aprende") pintarAprende(); } catch (e) { /* sin piloto */ } }
 function pintarPiloto() {
   const el = $("#piloto"), p = S.piloto; if (!el || !p) return;
   const asis = S.cuenta?.asistente || "el asistente", listo = p.comparadas >= 10 && p.pct >= 80;
@@ -1446,7 +1452,8 @@ function pintarPiloto() {
   el.innerHTML = `<div class="pt"><h2>${ico("robot")} ${p.activo ? `${esc(asis)} está a cargo` : "Piloto automático"}</h2>
     <p>${p.activo ? `${esc(asis)} aprueba los casos nuevos y llama al responsable. Si cree que no hay que enviar a nadie, te lo propone y tú lo confirmas. Si no está seguro, o el mensaje parece querer darle órdenes, te pregunta. Recibes un aviso de cada decisión.${p.piloto_hoy ? ` Hoy decidió ${p.piloto_hoy}.` : ""}`
       : p.comparadas ? `Coincide contigo en <b>${p.coincide} de ${p.comparadas}</b> decisiones (${p.pct} %). ${listo ? "Ya está listo para hacerse cargo." : "Aprende de cada decisión y de su motivo."}` : `Cada vez que apruebas o no envías a nadie, ${esc(asis)} aprende. Aquí verás cuánto coincide contigo.`}</p>
-    ${!p.activo && p.comparadas ? `<div class="barra"><i style="width:${p.pct}%"></i></div>` : ""}</div>
+    ${!p.activo && p.comparadas ? `<div class="barra"><i style="width:${p.pct}%"></i></div>` : ""}
+    <button class="lnk" data-ir-aprende>Qué falta para activarlo y qué hace solo</button></div>
     <button class="btn" id="btnPiloto">${p.activo ? `${ico("persona")} Retomar el control` : `${ico("robot")} Poner a ${esc(asis)} a cargo`}</button>`;
   $("#btnPiloto").onclick = async (ev) => {
     const b = ev.currentTarget, activo = !p.activo;
@@ -1516,8 +1523,9 @@ $("#chkDemo").addEventListener("change", (e) => { S.demo = e.target.checked; car
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) irA(b.dataset.tab); });
 function irA(t) {
   tab = t; $$("#tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === t));
-  $("#tResumen").classList.toggle("oculto", t !== "resumen"); $("#tCasos").classList.toggle("oculto", t !== "casos"); $("#tConv").classList.toggle("oculto", t !== "conv"); $("#tContenido").classList.toggle("oculto", t !== "contenido");
+  $("#tResumen").classList.toggle("oculto", t !== "resumen"); $("#tCasos").classList.toggle("oculto", t !== "casos"); $("#tConv").classList.toggle("oculto", t !== "conv"); $("#tContenido").classList.toggle("oculto", t !== "contenido"); $("#tAprende").classList.toggle("oculto", t !== "aprende");
   if (t === "contenido") abrirContenido();
+  if (t === "aprende") abrirAprende();
   pintar();
 }
 let tq = null;
