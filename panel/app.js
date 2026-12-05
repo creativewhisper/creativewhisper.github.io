@@ -70,7 +70,36 @@ function pintarMedidor() { let m = $("#medidor"); if (!/[?&]medir=1/.test(locati
   m.textContent = `${MED.clics} toques · ${MED.campos} campos · ${MED.inicio ? Math.round((Date.now() - MED.inicio) / 1000) : 0} s` + Object.entries(MED.hitos).map(([k, v]) => ` · ${k}: ${v.seg}s/${v.clics}t`).join(""); }
 
 // ============================== Datos ==============================
-async function cargarPosts() { const r = await panel({ accion: "posts" }); D.posts = r.posts || []; D.cierre = r.cierre || null; D.horas = r.horas || null; D.yo = r.yo || D.yo || null; return D.posts; }
+async function cargarPosts() { const r = await panel({ accion: "posts" }); D.todos = r.posts || []; D.posts = deMarca(D.todos); D.cierre = r.cierre || null; D.horas = r.horas || null; D.yo = r.yo || D.yo || null; return D.posts; }
+// (Fase 6 · 4-dic) Cuentas con varias marcas: el filtro de marca, arriba, vale en todo Studio (Inicio, Aprobar, Crear y Mercado)
+// y se recuerda por persona. D.todos son todas las piezas; D.posts, las de la marca elegida. Con una sola marca no cambia nada.
+const hayMarcas = () => typeof Marcas !== "undefined" && Marcas.varias();
+const deMarca = (ps) => (typeof Marcas !== "undefined" ? Marcas.filtrar(ps) : ps);
+let marcasListo = false;
+function iniciarMarcas() {
+  if (marcasListo || typeof Marcas === "undefined") return; marcasListo = true;
+  Marcas.montar($("#marcaHost"));
+  Marcas.alCambiar(() => { if (D.todos) D.posts = deMarca(D.todos); if (pzSel && !(D.posts || []).some((p) => p.id === pzSel)) pzSel = null; pintar(); });
+  panel({ accion: "marcas" }).then((r) => { D.usoMarca = r.uso || []; Marcas.iniciar({ marcas: r.marcas || [], quien: r.yo || "" }); if (Marcas.varias()) { if (D.todos) D.posts = deMarca(D.todos); pintar(); } }).catch(() => {});
+}
+// Lo que se crea con una marca elegida nace de esa marca (y sus otras opciones también).
+async function marcarNueva(postId, marca) {
+  if (!postId || !marca || !hayMarcas()) return;
+  try {
+    await panel({ accion: "post_marca", id: Number(postId), marca }); await cargarPosts();
+    const g = (D.todos || []).find((x) => x.id === Number(postId))?.opcion?.grupo;
+    const ids = g ? D.todos.filter((x) => x.opcion?.grupo === g && !x.marca).map((x) => x.id) : [];
+    if (ids.length) { await panel({ accion: "post_marca", ids, marca }); await cargarPosts(); }
+    if ((location.hash || "").startsWith("#/aprobar")) pintar();
+  } catch (x) { /* la marca se puede poner después, en la pieza */ }
+}
+window.marcarNueva = marcarNueva;
+document.addEventListener("change", async (e) => {
+  const s = e.target.closest?.("select[data-mk-pieza]"); if (!s) return;
+  const id = Number(s.dataset.mkPieza), p = (D.todos || []).find((x) => x.id === id);
+  try { const r = await panel({ accion: "post_marca", id, marca: s.value }); if (p) p.marca = r.marca; D.posts = deMarca(D.todos || []); toast(r.marca ? t(`Listo: ahora es de ${r.marca}.`, `Done: it now belongs to ${r.marca}.`) : t("Listo: ahora es de toda la empresa.", "Done: it now belongs to the whole company.")); if (pzSel && !D.posts.some((x) => x.id === pzSel)) pzSel = null; pintar(); }
+  catch (x) { toast(x.message); s.value = p?.marca || ""; }
+});
 // (Fase 5, 4-dic) Quien administra propone; el dueño aprueba. El servidor decide; aquí solo se dice con la palabra justa.
 const vAp = (es, en) => Equipo.verbo(D.yo, es, en);
 const esH = (p) => p.clase === "historia";
@@ -124,7 +153,13 @@ function credLado() {
     : `<div class="credito-n"><b>${nCred(c.restantes)}</b><small>${t(`de ${nCred(c.total)} te quedan`, `of ${nCred(c.total)} left`)}</small></div><div class="credito-barra" role="progressbar" aria-valuenow="${Math.round(Number(c.pct) || 0)}" aria-valuemin="0" aria-valuemax="100" aria-label="${t("Créditos usados", "Credits used")}"><i style="width:${Math.min(100, Number(c.pct) || 0)}%"></i></div>
       <small class="credito-t">${n === "agotado" ? t("Se acabaron los de este mes. ", "This month's are used up. ") : n === "cerca" ? t("Ya usaste más del 80 %. ", "You've used over 80%. ") : ""}${fecha ? t(`Se reinician el ${fecha}.`, `They reset on ${fecha}.`) : ""}</small>${n !== "agotado" && ritmoTx(c) ? `<small class="credito-r ${alcanzaHasta(c)?.fecha ? "corto" : ""}" data-ritmo>${esc(ritmoTx(c))}</small>` : ""}`;
   const corto = n !== "sin" && !!alcanzaHasta(c)?.fecha;
-  return `<div class="credito ${n}"><span class="mono">${t("Créditos del mes", "Credits this month")}</span>${cuerpo}<a class="btn chico ${n === "agotado" || n === "cerca" || corto ? "pri" : ""}" href="${PLAN_URL}">⬆ ${t("Mejorar plan", "Upgrade plan")}</a></div>`;
+  return `<div class="credito ${n}"><span class="mono">${t("Créditos del mes", "Credits this month")}</span>${cuerpo}${usoMarcaTx()}<a class="btn chico ${n === "agotado" || n === "cerca" || corto ? "pri" : ""}" href="${PLAN_URL}">⬆ ${t("Mejorar plan", "Upgrade plan")}</a></div>`;
+}
+// (Fase 6) Los créditos son de toda la empresa. Con una marca elegida se dice cuántas piezas lleva esa marca este mes.
+function usoMarcaTx() {
+  if (!hayMarcas() || !Marcas.valor()) return "";
+  const u = (D.usoMarca || []).find((x) => x.marca === Marcas.valor()), n = u?.piezas || 0;
+  return `<small class="credito-t" id="credMarca">${esc(t(`${Marcas.valor()}: ${n} ${n === 1 ? "pieza" : "piezas"} este mes. Los créditos son de toda la empresa.`, `${Marcas.valor()}: ${n} ${n === 1 ? "piece" : "pieces"} this month. Credits belong to the whole company.`))}</small>`;
 }
 function pintarCredChip() {
   const a = $("#credChip"), c = CRED(); if (!a) return;
@@ -340,7 +375,7 @@ const usuarioIg = () => String(D.inicio?.cuenta?.nombre || "tu_marca").toLowerCa
 function detalleDe(sel) {
   const c = D.cierre;
   // (3-dic) Se abre grande, en una ventana encima de la grilla: verla, corregirla, cambiarle la fecha, aprobarla o descartarla.
-  return `<dialog class="pz-modal" id="pzModal" aria-label="${esc(sel.titulo || "")}"><button class="pz-cerrar" type="button" data-pzcerrar aria-label="${t("Cerrar", "Close")}">✕</button><div class="tarjeta" id="detalle"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-right:44px">${Piezas.etiqueta(sel, false)}<b>${esc(sel.titulo)}</b>${sel.opcion?.de > 1 ? `<span class="pill">${t(`Opción ${sel.opcion.n} de ${sel.opcion.de}`, `Option ${sel.opcion.n} of ${sel.opcion.de}`)}</span>` : ""}<span class="pill ${OKP(sel) ? "ok" : sel.estado === "ajuste" ? "pend" : ""}">${esc(({ por_revisar: t("Por revisar", "To review"), aprobado: t("Aprobada", "Approved"), programado: t("Programada", "Scheduled"), ajuste: t("En ajuste", "Being adjusted"), en_reserva: t("Reserva", "Backup"), publicado: t("Publicada", "Published") })[sel.estado] || sel.estado)}</span></div>
+  return `<dialog class="pz-modal" id="pzModal" aria-label="${esc(sel.titulo || "")}"><button class="pz-cerrar" type="button" data-pzcerrar aria-label="${t("Cerrar", "Close")}">✕</button><div class="tarjeta" id="detalle"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-right:44px">${Piezas.etiqueta(sel, false)}<b>${esc(sel.titulo)}</b>${hayMarcas() ? Marcas.selectorPieza(sel, puede()) : ""}${sel.opcion?.de > 1 ? `<span class="pill">${t(`Opción ${sel.opcion.n} de ${sel.opcion.de}`, `Option ${sel.opcion.n} of ${sel.opcion.de}`)}</span>` : ""}<span class="pill ${OKP(sel) ? "ok" : sel.estado === "ajuste" ? "pend" : ""}">${esc(({ por_revisar: t("Por revisar", "To review"), aprobado: t("Aprobada", "Approved"), programado: t("Programada", "Scheduled"), ajuste: t("En ajuste", "Being adjusted"), en_reserva: t("Reserva", "Backup"), publicado: t("Publicada", "Published") })[sel.estado] || sel.estado)}</span></div>
       <div class="detalle"><div>${sel.video_url ? `<video src="${esc(sel.video_url)}" poster="${esc(sel.slides[0] || "")}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;margin-bottom:6px"></video>` : sel.slides.slice(0, 5).map((u) => `<img src="${esc(u || "")}" alt="" style="margin-bottom:6px">`).join("")}</div><div><p style="margin-top:0;white-space:pre-wrap" id="pzTexto">${marcarConfirmar(sel.texto)}</p><p class="ayuda">${sel.programar_en ? `${esc(diaCorto(diaQ(sel.programar_en)))} · ${esc(horaQ(sel.programar_en))}` : t("Sin fecha (reserva)", "No date (backup)")}${sel.slides.length > 1 ? ` · ${sel.slides.length} ${t("láminas", "slides")}` : ""}</p>${sel.comentario && sel.estado === "ajuste" ? `<p class="aviso info">✏️ ${t("Pediste", "You asked")}: «${esc(sel.comentario)}»</p>` : ""}${(sel.confirmar || []).length ? `<p class="aviso info">⚠️ ${t("Falta confirmar", "To confirm")}: ${sel.confirmar.map((x) => `<b>${esc(x)}</b>`).join(", ")}. ${puede() ? t("Toca «Corregir el texto» y pon el dato correcto (o quítalo): después ya se puede aprobar.", "Tap “Fix the text” and put the right detail (or remove it): then it can be approved.") : t("No se puede aprobar hasta corregirlo.", "It cannot be approved until fixed.")}</p>` : ""}
         ${puede() ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${(sel.confirmar || []).length && EDITABLE(sel) ? `<button class="btn pri chico" type="button" data-ac="editar">${Piezas.ico("tuyo")} ${t("Corregir el texto", "Fix the text")}</button>` : ""}${PEND(sel) ? `<button class="btn ${(sel.confirmar || []).length ? "" : "pri"} chico" type="button" data-ac="aprobar" ${(sel.confirmar || []).length ? `disabled title="${t("Primero corrige el dato por confirmar", "Fix the detail to confirm first")}"` : ""}>${vAp("Aprobar", "Approve")}</button>` : ""}${["aprobado", "programado"].includes(sel.estado) ? `<button class="btn chico" type="button" data-ac="deshacer">${t("Deshacer", "Undo")}</button>` : ""}${PEND(sel) && !esH(sel) && sel.clase !== "reel" && c?.activo && c.con_reservas ? `<button class="btn chico" type="button" data-ac="reserva">${Piezas.ico("escudo")} ${t("Guardar como reserva", "Save as backup")}</button>` : ""}${sel.estado === "en_reserva" ? `<button class="btn chico" type="button" data-ac="quitar">${t("Quitar de las reservas", "Remove from backups")}</button>` : ""}${!(sel.confirmar || []).length && EDITABLE(sel) && !esH(sel) ? `<button class="btn chico" type="button" data-ac="editar">${Piezas.ico("tuyo")} ${t("Editar el texto", "Edit the text")}</button>` : ""}${PEND(sel) ? `<button class="btn chico" type="button" data-ac="cambio">${Piezas.ico("gente")} ${t("Pedir cambio", "Request change")}</button>` : ""}${["por_revisar", "ajuste", "aprobado"].includes(sel.estado) && sel.programar_en ? `<button class="btn chico" type="button" data-ac="fecha">${Piezas.ico("calendario")} ${t("Cambiar día y hora", "Change date and time")}</button>` : ""}${["por_revisar", "ajuste", "aprobado", "en_reserva", "error"].includes(sel.estado) ? `<button class="btn chico peligro" type="button" data-ac="descartar">${Piezas.ico("basura")} ${t("Descartar", "Discard")}</button>` : ""}${sel.opcion?.de > 1 && PEND(sel) && hermanas(sel).length ? `<button class="btn chico" type="button" data-ac="elegir">${t("Quedarme con esta", "Keep this one")}</button>` : ""}</div><div id="pzEditor"></div>` : ""}${typeof Cambio !== "undefined" ? Cambio.bloque(sel) : ""}
         ${Equipo.html(sel, D.yo)}${Piezas.porQueHtml(sel)}${Piezas.redHtml(sel, { usuario: usuarioIg() })}</div></div></div></dialog>`;
@@ -358,10 +393,11 @@ function vAprobar() {
   const pr = todas.filter(PEND).length, sel = todas.find((p) => p.id === pzSel) || null;
   const plazoTx = c?.activo ? (c.cerrado ? t("El plazo de esta semana ya pasó", "This week's deadline has passed") : c.plazo ? t("Hasta el ", "Until ") + new Date(c.plazo).toLocaleDateString(EN() ? "en-US" : "es-EC", { weekday: "long", timeZone: "America/Guayaquil" }) + " " + horaQ(c.plazo) : "") : "";
   const cab = `<div class="cab"><div>${S.lote ? `<span class="mono">${esc(rango(S.lote))}</span>` : ""}<h1>${t("Aprobar", "Approve")}</h1></div><div class="der">${crearBtn}${plazoTx ? `<span class="pill pend">${Piezas.ico("reloj")} ${esc(plazoTx)}</span>` : ""}${c?.con_reservas ? `<span class="pill">${Piezas.ico("escudo")} ${S.reservas.length} ${t("reservas", "backups")}</span>` : ""}</div></div>`;
+  if (!todas.length && hayMarcas() && Marcas.valor()) return marco("aprobar", `${cab}<div class="vacio" id="mkVacio"><b>${esc(t(`No hay piezas de ${Marcas.valor()} por ahora`, `No pieces for ${Marcas.valor()} right now`))}</b><br>${t("Elige «Todas» arriba para ver las de toda la empresa, o crea una para esta marca.", "Pick “All” above to see the whole company's, or create one for this brand.")}</div>${Marcas.sinMarcaHtml(D.todos || [])}<div id="pzReels"></div>`);
   if (!todas.length) return marco("aprobar", `${cab}<div class="vacio"><b>${t("Todavía no hay nada que aprobar", "Nothing to approve yet")}</b><br>${t("Aquí verás tus piezas grandes, ordenadas por día, con de dónde salió cada una. Apruebas tocando una pieza, un día entero o todo.", "Here you will see your pieces large, sorted by day, with where each one came from. You approve by tapping a piece, a whole day or everything.")}</div><div id="pzReels"></div>`);
   const vis = Piezas.filtrar(todas, AV.filtro);
   const cerr = c?.cerrado ? `<div class="aviso info">${c.cerrado.reservas_programadas ? t(`Como no había publicaciones aprobadas, programamos ${c.cerrado.reservas_programadas} reserva(s), una por día a las ${c.hora_reserva}.`, `As no posts were approved, we scheduled ${c.cerrado.reservas_programadas} backup(s), one per day at ${c.hora_reserva}.`) : c.cerrado.sin_aprobar ? t(`Quedaron ${c.cerrado.sin_aprobar} piezas sin aprobar: esas no se publican.`, `${c.cerrado.sin_aprobar} pieces were left unapproved: those are not published.`) : ""} ${t("Todavía puedes aprobar lo que falta.", "You can still approve what is left.")}</div>` : "";
-  const barra = `<div class="pz-barra">${Piezas.vistaHtml(AV.vista, [["instagram", t("Como en Instagram", "Like Instagram")]])}${AV.vista === "tablero" ? Piezas.ordenHtml(AV.orden) : ""}${Piezas.filtroHtml(todas, AV.filtro)}</div>`;
+  const barra = `<div class="pz-barra">${Piezas.vistaHtml(AV.vista, [["instagram", t("Como en Instagram", "Like Instagram")]])}${AV.vista === "tablero" ? Piezas.ordenHtml(AV.orden) : ""}${Piezas.filtroHtml(todas, AV.filtro)}</div>${hayMarcas() ? Marcas.sinMarcaHtml((D.todos || []).filter((p) => PEND(p) || p.estado === "aprobado")) : ""}`;
   // En el tablero, cada día puede aprobarse entero y las historias de un toque.
   const cabExtra = (g) => !puede() ? "" : AV.orden === "dia" && g.k !== "sin" && g.items.some(PEND) ? `<button class="btn chico pz-g-acc" type="button" data-apdia="${esc(g.k)}">${vAp("Aprobar este día", "Approve this day")} (${g.items.filter(PEND).length})</button>`
     : AV.orden === "tipo" && g.k === "historia" && S.lote && g.items.some(PEND) ? `<button class="btn chico pz-g-acc" type="button" id="apHist">${vAp("Aprobar las", "Approve all")} ${g.items.filter(PEND).length}</button>` : "";
@@ -594,7 +630,7 @@ async function pintar() {
   try {
     if (!listo) return;   // todavía no se sabe si hay sesión: el arranque de abajo vuelve a pintar
     if (!TOKEN && !sesion) { app.innerHTML = vEntrar(); return; }
-    if (!D.inicio) { D.inicio = await api("inicio"); D.cx = D.inicio.conexiones; $("#cuentaNombre").textContent = D.inicio.cuenta.nombre; pintarCredChip(); montarCampana(); }
+    if (!D.inicio) { D.inicio = await api("inicio"); D.cx = D.inicio.conexiones; $("#cuentaNombre").textContent = D.inicio.cuenta.nombre; pintarCredChip(); montarCampana(); iniciarMarcas(); }
     if (D.inicio.cuenta?.etapa === "alta") {
       app.innerHTML = vAlta(); app.dataset.v = "alta"; PANTALLA = "alta";
       if ($("#irAlta")) $("#irAlta").onclick = async (e) => { const fin = ocupado(e.currentTarget, t("Abriendo…", "Opening…")); try { const x = await api("alta_enlace"); location.href = "../alta/" + new URL(x.alta).hash; } catch (err) { fin(); $("#altaMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(err.message)}</div>`; } };

@@ -13,6 +13,9 @@
 const Crear = (() => {
   const API_C = () => SUPABASE_URL + "/functions/v1/mercado-cliente";
   let OP = null, sel = [], desc = "", modo = "propio", prods = [], formato = "post", nOp = 1, escena = null, escenaCarga = false, subiendoProd = false, subiendo = false, armando = null, aviso = null;
+  // (Fase 6) La marca del post nuevo: por defecto, la del filtro de arriba. null = todavía no la tocó en esta pantalla.
+  let marcaCr = null, marcaPend = "";
+  const marcaEl = () => (marcaCr !== null ? marcaCr : (window.Marcas ? Marcas.valor() : ""));
   const CAMPOS = () => [["lugar", t("Lugar", "Place")], ["luz", t("Luz", "Light")], ["encuadre", t("Encuadre", "Framing")], ["quien", t("Quién aparece", "Who appears")], ["producto", t("Cómo está el producto", "How the product appears")], ["frase", t("Frase encima (opcional)", "Phrase on top (optional)")], ["evitar", t("Que no aparezca", "Must not appear")]];
   async function mc(cuerpo, otra = true) {
     if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
@@ -113,6 +116,8 @@ const Crear = (() => {
           <label class="${modo === "ia" ? "on" : ""} ${ia ? "" : "no"}"><input type="radio" name="crModo" value="ia" ${modo === "ia" ? "checked" : ""} ${ia ? "" : "disabled"}><span><b>${t("Imagen nueva con mi producto", "New image with my product")}</b><small>${ia ? t(`Hacemos una imagen nueva con tu producto real; tus fotos solo guían el estilo. Usa ${credUna} créditos por opción${al.restantes != null ? ` (te quedan ${al.restantes})` : ""}.`, `We make a new image with your real product; your photos only guide the style. Uses ${credUna} credits per option${al.restantes != null ? ` (${al.restantes} left)` : ""}.`) : t("Tu plan todavía no incluye imágenes nuevas con tu producto.", "Your plan does not include new images with your product yet.")}</small></span></label>
         </fieldset>
         ${modo === "ia" && ia ? vGaleria() + vPermiso() + vEscena() + vOpciones(credUna, maxOp) : ""}
+        ${window.Marcas && Marcas.varias() ? `<div class="cr-tit"><b>${t("¿De qué marca es?", "Which brand is it for?")}</b></div>
+        <div class="chips cr-mk" role="group" aria-label="${t("De qué marca es", "Which brand it is for")}">${[["", t("Toda la empresa", "Whole company")], ...Marcas.lista().map((m) => [m, m])].map(([k, n]) => `<button type="button" data-crmarca="${esc(k)}" aria-pressed="${marcaEl() === k}" class="${marcaEl() === k ? "on" : ""}">${esc(n)}</button>`).join("")}</div>` : ""}
         <div class="cr-tit"><b>${t("¿Dónde va?", "Where does it go?")}</b></div>
         <div class="chips cr-fmt" role="group" aria-label="${t("Dónde va", "Where it goes")}">${[["post", t("Publicación", "Post")], ["historia", t("Historia", "Story")]].map(([k, n]) => `<button type="button" data-fmt="${k}" aria-pressed="${formato === k}" class="${formato === k ? "on" : ""}" ${k === "historia" && modo === "propio" && (sel.length > 1 || hayVideo()) ? "disabled" : ""}>${n}</button>`).join("")}</div>
         ${formato === "historia" ? `<p class="ayuda">${modo === "ia" ? t("Sale vertical, lista para Historias.", "It comes out vertical, ready for Stories.") : t("Una sola foto, mejor si es vertical.", "A single photo, ideally vertical.")}</p>` : ""}
@@ -170,7 +175,7 @@ const Crear = (() => {
     for (let i = 0; i < 60 && armando === id; i++) {
       await new Promise((ok) => setTimeout(ok, 5000));
       let r; try { r = await mc({ accion: "crear_estado", imagen: id }); } catch (x) { continue; }
-      if (r.estado === "en_cola") { armando = null; sel = []; desc = ""; D.posts = null; toast(t("Tu post está listo en «Aprobar».", "Your post is ready in “Approve”.")); if ((location.hash || "").indexOf("#/crear") === 0) { pzSel = r.post; ir("#/aprobar"); } return; }
+      if (r.estado === "en_cola") { window.marcarNueva?.(r.post, marcaPend); armando = null; sel = []; desc = ""; D.posts = null; toast(t("Tu post está listo en «Aprobar».", "Your post is ready in “Approve”.")); if ((location.hash || "").indexOf("#/crear") === 0) { pzSel = r.post; ir("#/aprobar"); } return; }
       if (r.estado === "descartada" || r.estado === "error") { armando = null; aviso = { ok: false, texto: r.motivo || t("No se pudo hacer la imagen.", "The image could not be made."), revision: r.revision || null, revisable: !!r.revisable, imagen: r.imagen || id }; pintar(); return; }
     }
     if (armando === id) { armando = null; aviso = { ok: true, texto: t("Sigue armándose. La verás en «Aprobar» cuando esté lista.", "Still building. You'll see it in “Approve” when it's ready.") }; pintar(); }
@@ -190,6 +195,7 @@ const Crear = (() => {
     const pm = $("#crProdMas"); if (pm) pm.onclick = () => $("#crProdArch").click();
     const pa = $("#crProdArch"); if (pa) pa.onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) subirProducto(f); };
     $$("[data-fmt]").forEach((bf) => (bf.onclick = () => { guarda(); formato = bf.dataset.fmt; pintar(); }));
+    $$("[data-crmarca]").forEach((bm) => (bm.onclick = () => { guarda(); marcaCr = bm.dataset.crmarca; pintar(); }));
     $$("[data-nop]").forEach((bo) => (bo.onclick = () => { guarda(); nOp = Number(bo.dataset.nop) || 1; pintar(); }));
     const ve = $("#crVerEsc"); if (ve) ve.onclick = verEscena;
     const eq = $("#crEscQuitar"); if (eq) eq.onclick = () => { guarda(); escena = null; pintar(); };
@@ -208,8 +214,10 @@ const Crear = (() => {
       const medios = sel.flatMap((x) => (x.video ? [x.id, x.portada] : [x.id]));
       const fin = ocupado($("#crCrear"), modo === "ia" ? t("Empezando…", "Starting…") : t("Escribiendo el texto…", "Writing the caption…"));
       try {
+        marcaPend = marcaEl();
         const r = await mc({ accion: "crear_post", descripcion: desc, modo, medios, producto: prods[0] ?? null, productos: prods, formato, ...(modo === "ia" && escena && conEscena() ? { escena } : {}), ...(modo === "ia" && nOp > 1 ? { opciones: nOp } : {}) });
         if (r.imagen) { sel = []; desc = ""; escena = null; window.refrescarCreditos?.(); if (r.aviso) toast(r.aviso); else if ((r.imagenes || []).length > 1) toast(t(`Armando ${r.imagenes.length} opciones. Te llegan a «Aprobar».`, `Building ${r.imagenes.length} options. They arrive in “Approve”.`)); nOp = 1; esperar(r.imagen); return; }
+        window.marcarNueva?.(r.post, marcaPend);
         sel = []; desc = ""; escena = null; D.posts = null; pzSel = r.post || null; toast(t("Listo: tu post quedó en «Aprobar».", "Done: your post is in “Approve”.")); ir("#/aprobar");
       } catch (x) { fin(); aviso = { ok: false, texto: x.message }; pintar(); }
     };
