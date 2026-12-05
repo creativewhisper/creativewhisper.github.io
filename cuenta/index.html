@@ -43,11 +43,16 @@ header{background:var(--negro);color:#fff}
 .cab .logo{height:30px;aspect-ratio:3.4;background:#fff;-webkit-mask:var(--logo) left center/contain no-repeat;mask:var(--logo) left center/contain no-repeat}
 .cab select{background:#1d1a16;color:#fff;border:1px solid #3a342d;border-radius:10px;padding:7px 10px;max-width:180px}
 .cab .salir{background:none;border:1px solid #3a342d;color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
-nav.tabs{background:var(--negro);position:sticky;top:0;z-index:20;border-top:1px solid #1d1a16}
-nav.tabs div{max-width:var(--ancho);margin:0 auto;padding:0 max(10px,calc(var(--lado) - 6px));display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-nav.tabs button{flex:0 0 auto;background:none;border:0;color:#bdb3a6;padding:13px 12px;font-weight:600;font-size:15px;cursor:pointer;border-bottom:3px solid transparent}
+nav.tabs{background:var(--negro);position:sticky;top:0;z-index:20;border-top:1px solid #1d1a16;display:flex}
+nav.tabs div{flex:1 1 auto;min-width:0;max-width:var(--ancho);margin:0 auto;padding:0 max(10px,calc(var(--lado) - 6px));display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:0 0 auto;background:none;border:0;color:#bdb3a6;padding:13px 11px;font-weight:600;font-size:15px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 nav.tabs button.on{color:#fff;border-bottom-color:var(--acento)}
-@media (min-width:900px){nav.tabs div{flex-wrap:wrap;overflow:visible}}
+/* (Fase 9) Las pestañas van siempre en una fila (antes, con el asistente abierto, la última caía sola a una segunda fila). */
+@media (min-width:900px) and (max-width:1560px){nav.tabs button{padding:13px 9px;font-size:14.5px}}
+/* En el celular, la ayuda vive en la barra de pestañas (fija arriba): así el botón flotante no tapa el texto ni los botones. */
+nav.tabs .ayuda-tab{display:none}
+@media (max-width:719px){nav.tabs .ayuda-tab{display:grid;place-items:center;flex:none;width:52px;padding:0;color:#fff;border:0;border-left:1px solid #2a2520;border-bottom:0;background:var(--negro)}nav.tabs .ayuda-tab[hidden]{display:none}body.ayuda-en-barra .ae-b{display:none!important}}
+.solo-lector{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 nav.tabs .n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--rojo);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:4px}
 main{max-width:var(--ancho);margin:0 auto;padding:22px var(--lado) 110px}
 /* Ancho en computadora: hasta 1600 px con márgenes cómodos; los párrafos largos no pasan de unos 78 caracteres por línea. */
@@ -146,7 +151,11 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 .cab .mejorar{flex:none;border:0;border-radius:999px;background:var(--naranja);color:var(--negro);font-weight:800;font-size:14px;padding:9px 16px;cursor:pointer;white-space:nowrap}
 .cab .mejorar:hover{background:#FFB61F}
 .entrar-idioma{display:flex;justify-content:flex-end;max-width:440px;margin:0 auto}
-@media (max-width:640px){.cab{flex-wrap:wrap;row-gap:10px}.cab .quien{flex:1 1 55%}.cab .logo{display:none}}
+/* (Fase 9) Celular: la cabecera en dos filas (antes tres). Arriba, de quién es, la campana y el idioma; abajo, Mi cuenta | Studio, el plan y Salir. */
+@media (max-width:640px){.cab{flex-wrap:wrap;gap:10px 8px;padding-top:12px;padding-bottom:12px}.cab .quien{flex:1 1 0;min-width:96px}.cab .logo{display:none}
+  .cab #campanaHost{order:1}.cab .idioma{order:2;min-height:44px}.cab select{order:4;flex:1 1 100%;max-width:none;min-height:44px}
+  .cab .mejorar{order:6;margin-left:auto;min-height:44px;padding:9px 12px}.cab .salir{order:7;min-height:44px;padding:7px 12px}}
+@media (max-width:380px){.cab .mejorar{padding:9px 10px;font-size:13px}.cab .salir{padding:7px 10px}}
 /* Fase 8 · Conexiones de IA y la pantalla de permisos */
 .ia-dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}@media (max-width:760px){.ia-dos{grid-template-columns:1fr}}
 .ia-url{display:flex;gap:8px;align-items:stretch;margin:10px 0}.ia-url code{flex:1;min-width:0;background:var(--negro);color:#FBF7F2;border-radius:10px;padding:10px 12px;font-size:13.5px;overflow-wrap:anywhere}
@@ -169,7 +178,15 @@ html.cw-permiso .ae-b,html.cw-permiso .ae-p{display:none!important}html.cw-permi
 .pz .paso button:disabled{opacity:.35;cursor:default}.pz .paso output{font-size:30px;font-weight:800;min-width:38px;text-align:center}
 .pz .cand{opacity:.75;background:#FBF7F2}.pz .cand a{font-weight:700}
 .pz-gasto{margin-top:14px;border-radius:14px;padding:12px 14px;background:#E3F4F1;color:#1E5E57;font-size:15px}.pz-gasto.corto{background:#FFF1E3;color:#6B4700;border:1.5px solid var(--naranja)}
-.pz-gasto b{font-size:17px}.pz-gasto .ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pz-gasto b{font-size:17px}
+/* (Fase 9) En Contenido lo primero son las piezas: la tarjeta de cantidades va plegada, con su resumen y «Cambiar». */
+details.pz-mas>summary{list-style:none;cursor:pointer;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}details.pz-mas>summary::-webkit-details-marker{display:none}
+details.pz-mas>summary h2{margin:0}details.pz-mas>summary .pz-res{flex:1 1 240px;color:var(--suave);font-size:14.5px}details.pz-mas>summary .pz-res b{color:var(--texto);font-weight:700}
+details.pz-mas>summary .pz-res.corto{color:#6B4700;font-weight:600}
+details.pz-mas[open]>summary .pz-abrir{display:none}details.pz-mas:not([open])>summary .pz-cerrar{display:none}
+details.pz-mas[open]>summary{margin-bottom:6px}
+@media (max-width:719px){.btn{min-height:44px}.btn.chico{padding:9px 14px}.pz .paso button{width:44px;height:44px}.ver-clave{min-height:44px;padding:6px 10px}.lote-todo{min-height:44px}.lnk,.qa-wa .lnk{min-height:44px;display:inline-flex;align-items:center}
+  #conCodigo,#conClave{display:inline-block;padding:12px 0}.pasos li{min-height:48px}.arch .chk{width:44px;height:44px}}.pz-gasto .ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
 .mu article{border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
 .mu img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#eee}.mu .tx{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -213,7 +230,8 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 .saltar{display:inline-flex;border:1.5px solid rgba(255,255,255,.22);border-radius:999px;padding:3px;gap:2px;margin-left:auto}
 .saltar a,.saltar span{font:600 13.5px/1 inherit;padding:8px 14px;border-radius:999px;text-decoration:none;color:#fff;white-space:nowrap}
 .saltar a{background:#F5A300;color:#0A0908}.saltar a:hover{filter:brightness(1.06)}.saltar .on{color:rgba(255,255,255,.85)}
-@media (max-width:640px){.saltar{order:5;margin-left:0}}
+@media (max-width:640px){.saltar{order:5;margin-left:0;padding:0}.saltar a,.saltar span{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-size:13px}}
+@media (max-width:380px){.saltar a,.saltar span{padding:0 9px}}
 </style>
 </head>
 <body>
@@ -234,9 +252,10 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <nav class="tabs" id="tabs" hidden><div>
   <button data-v="inicio" class="on">Inicio</button><button data-v="panel">Conversaciones</button><button data-v="contenido">Contenido</button><button data-v="conexiones">Conexiones<span class="n" id="nCon" hidden></span></button>
   <button data-v="archivos">Archivos</button><button data-v="plan">Plan y consumo</button><button data-v="ajustes">Ajustes</button><button data-v="escalar">Quién atiende</button><button data-v="ia">Conexiones de IA</button>
-</div></nav>
+</div><button class="ayuda-tab" id="ayudaTab" type="button" aria-label="¿Te ayudo?" title="¿Te ayudo?" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M9.6 9.3a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1 .8-1 1.5"/></svg></button></nav>
 
 <main>
+  <h1 class="solo-lector" id="hPestana" hidden></h1>
   <div id="vCargando" class="tarjeta"><span class="cargando"></span>Abriendo tu cuenta…</div>
 
   <!-- Ingresar (2-dic-2026): con correo y contraseña. La primera vez, o si la olvidó, con un código por correo y crea su contraseña. -->
@@ -369,7 +388,7 @@ let correoEnCurso = "";
 let agentePublico = null, yaEntro = false, porClave = false;
 function verEntrar() { tituloEntrada();
   if (!agentePublico && !yaEntro) { const T = CWIdioma.t; agentePublico = AgenteEscucha({ api: API, accion: "agente_publico", idioma: CWIdioma.idioma, titulo: "Digital Whisper", boton: T("¿Dudas? Pregúntame"), saludo: T("Hola. Si no te llega el código o todavía no tienes cuenta, te ayudo."), sugerencias: ["No me llega el código", "¿Cómo pido la prueba gratuita?"].map(T), datos: () => ({ idioma: CWIdioma.idioma }) }); }
-  for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#salir").hidden = true; $("#saltar").hidden = true; $("#mejorar").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
+  for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#hPestana").hidden = true; $("#ayudaTab").hidden = true; document.body.classList.remove("ayuda-en-barra"); $("#salir").hidden = true; $("#saltar").hidden = true; $("#mejorar").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
 $("#fCorreo").addEventListener("submit", async (e) => {
   e.preventDefault(); const er = $("#eCorreo"); er.hidden = true;
   correoEnCurso = $("#correo").value.trim().toLowerCase();
@@ -512,14 +531,16 @@ function llamados(d) {
 }
 document.addEventListener("click", (e) => { if (e.target.closest("[data-planes]")) { e.preventDefault(); irAPlanes(); } });
 
-function ir(v) {
+function ir(v, desdeAdentro) {
   if (!$(`section[data-v="${v}"]`)) v = "inicio";
   vista = v; ss.set("cw-cuenta-vista", v);
-  for (const b of $$("#tabs button")) b.classList.toggle("on", b.dataset.v === v);
+  for (const b of $$("#tabs button")) { b.classList.toggle("on", b.dataset.v === v); if (b.dataset.v) b.toggleAttribute("aria-current", b.dataset.v === v); }
+  { const h = $("#hPestana"), propio = ["inicio", "plan", "permiso"].includes(v), bt = $(`#tabs button[data-v="${v}"]`); h.hidden = propio; h.textContent = propio || !bt ? "" : (bt.firstChild?.textContent || bt.textContent).trim(); }
+  $(`#tabs button[data-v="${v}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
   // Contenido: arriba, lo que la cuenta elige (cuántas piezas y cuánto gastan) y su muestra; debajo, el panel de siempre para ver y aprobar.
   for (const s of $$("section[data-v]")) s.hidden = !(s.dataset.v === v || (v === "contenido" && s.dataset.v === "panel"));
   const falla = (x) => { if (vista !== v) return; const sec = $(`section[data-v="${v}"]`); if (sec) sec.innerHTML = noCargo(x); };
-  try { const r = ({ inicio: vInicio, panel: () => vPanel("panel"), contenido: () => { const c = vContenido(); vPanel("contenido"); return c; }, conexiones: vConexiones, archivos: vArchivos, plan: vPlan, ajustes: vAjustes, escalar: vEscalar, ia: vIA, permiso: () => {} })[v](); if (r && r.catch) r.catch(falla); } catch (x) { falla(x); }
+  try { const r = ({ inicio: vInicio, panel: () => vPanel("panel", desdeAdentro), contenido: () => { const c = vContenido(); vPanel("contenido", desdeAdentro); return c; }, conexiones: vConexiones, archivos: vArchivos, plan: vPlan, ajustes: vAjustes, escalar: vEscalar, ia: vIA, permiso: () => {} })[v](); if (r && r.catch) r.catch(falla); } catch (x) { falla(x); }
   window.scrollTo({ top: 0 });
 }
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) ir(b.dataset.v); });
@@ -590,13 +611,15 @@ const TC = {
     quedan: (n) => `Te quedan ${n} créditos este mes.`, sinTope: "Tu plan no tiene tope de créditos.", corto: (f) => `No te alcanza para tu próxima tanda: faltan ${f} créditos. Si no cambias nada, saldrá con lo que alcance (primero se quitan reels, después historias).`, extra: "Pedir créditos extra", proxima: (f) => `Tu próxima tanda se arma el ${f}.`, guardar: "Guardar", guardado: "Guardado.", max: (n) => `hasta ${n}`,
     muestra: "Tu muestra de contenido", muestraTx: "Tres publicaciones hechas con lo que te escribieron tus clientes. Puedes descargarlas; no se publican.", cinta: "Esto es lo que recibirías cada semana", descargar: "Descargar", copiar: "Copiar texto", copiado: "Copiado",
     prueba: "Durante tu prueba recibes una muestra de 3 publicaciones hechas con lo que te escriben tus clientes. Con un plan, tu contenido llega cada semana: publicaciones, historias diarias y, en los planes mayores, reels con voz.", pronto: "Tu muestra llega hacia el día 5 de tu prueba.", sinTanda: "Tu plan no incluye el contenido semanal.",
-    extraMsg: (e) => `Hola. Soy de ${e}. Quiero créditos extra para mi contenido de este mes en Digital Whisper.`, abajo: "Abajo ves tu contenido para revisarlo y aprobarlo." },
+    extraMsg: (e) => `Hola. Soy de ${e}. Quiero créditos extra para mi contenido de este mes en Digital Whisper.`, abajo: "Abajo ves tu contenido para revisarlo y aprobarlo.",
+    cambiar: "Cambiar cantidades", plegar: "Cerrar", resumen: (p, h, r, c) => `${p} ${p === 1 ? "publicación" : "publicaciones"} por semana · ${h} ${h === 1 ? "historia" : "historias"} al día · ${r} ${r === 1 ? "reel" : "reels"} · ${c} créditos por semana`, cortoRes: (f) => `No te alcanza para tu próxima tanda: faltan ${f} créditos.` },
   en: { titulo: "Your content, every week", ayuda: "You choose how much. Each piece uses credits from your plan and nothing is published without your approval.", posts: "Posts per week", postsTx: "Posts and carousels with your photos.", hist: "Stories per day", histTx: "Vertical, Monday to Sunday. You approve them all in one tap.", reels: "Reels with voice-over per week", reelsTx: "Vertical video with your photos, voice and captions.",
     noPlan: "Not included in your plan.", mejorar: "Upgrade", voz: "Voice for your reels", vozCasa: "The house voice", gasto: (c, m) => `This setup uses ${c} credits per week (about ${m} per month).`, detalle: (p, h, r, t) => `${p} × ${t.pieza} + ${h} stories × ${t.historia} + ${r} reels × ${t.reel_voz}`,
     quedan: (n) => `You have ${n} credits left this month.`, sinTope: "Your plan has no credit cap.", corto: (f) => `Not enough for your next batch: you are ${f} credits short. If you change nothing, it will go out with what fits (reels are dropped first, then stories).`, extra: "Ask for extra credits", proxima: (f) => `Your next batch is prepared on ${f}.`, guardar: "Save", guardado: "Saved.", max: (n) => `up to ${n}`,
     muestra: "Your content sample", muestraTx: "Three posts made from what your customers wrote to you. You can download them; they are not published.", cinta: "This is what you would get every week", descargar: "Download", copiar: "Copy text", copiado: "Copied",
     prueba: "During your trial you get a sample of 3 posts made from what your customers write to you. With a plan, your content arrives every week: posts, daily stories and, on the higher plans, reels with voice-over.", pronto: "Your sample arrives around day 5 of your trial.", sinTanda: "Your plan does not include weekly content.",
-    extraMsg: (e) => `Hi. I'm from ${e}. I'd like extra credits for my content this month on Digital Whisper.`, abajo: "Below is your content to review and approve." },
+    extraMsg: (e) => `Hi. I'm from ${e}. I'd like extra credits for my content this month on Digital Whisper.`, abajo: "Below is your content to review and approve.",
+    cambiar: "Change quantities", plegar: "Close", resumen: (p, h, r, c) => `${p} ${p === 1 ? "post" : "posts"} per week · ${h} ${h === 1 ? "story" : "stories"} per day · ${r} ${r === 1 ? "reel" : "reels"} · ${c} credits per week`, cortoRes: (f) => `Not enough for your next batch: you are ${f} credits short.` },
 };
 let CT = null;
 async function vContenido() {
@@ -617,14 +640,16 @@ function pintarContenido(aviso = "") {
     const semana = v.posts * t.pieza + v.hist * 7 * t.historia + v.reels * t.reel_voz, rest = pv.restantes, corto = rest != null && semana > rest;
     const paso = (k, n, max, min) => `<div class="paso"><button type="button" data-pz="${k}" data-d="-1" ${n <= min ? "disabled" : ""} aria-label="−">−</button><output id="pz-${k}">${n}</output><button type="button" data-pz="${k}" data-d="1" ${n >= max ? "disabled" : ""} aria-label="+">+</button><small>${esc(L.max(max))}</small></div>`;
     const caja = (k, tit, tx, n, max, min) => max > 0 ? `<div><b>${esc(tit)}</b><small>${esc(tx)}</small>${paso(k, n, max, min)}</div>` : `<div class="cand"><b>🔒 ${esc(tit)}</b><small>${esc(tx)}</small><p style="margin:8px 0 0;font-size:14px">${esc(L.noPlan)} <a href="#plan" data-planes>${esc(L.mejorar)}</a></p></div>`;
-    h += `<div class="tarjeta" id="piezas"><h2>${esc(L.titulo)}</h2><p class="ayuda">${esc(L.ayuda)}</p><div class="pz">${caja("posts", L.posts, L.postsTx, v.posts, mx.posts_semana || 0, 1)}${caja("hist", L.hist, L.histTx, v.hist, mx.historias_dia || 0, 0)}${caja("reels", L.reels, L.reelsTx, v.reels, mx.reels_semana || 0, 0)}</div>
+    const abierta = CT.abierta ?? false;
+    h += `<div class="tarjeta" id="piezas"><details class="pz-mas" id="pzMas" ${abierta ? "open" : ""}><summary><h2>${esc(L.titulo)}</h2><span class="pz-res${corto ? " corto" : ""}" id="pzRes">${esc(corto ? L.cortoRes(num(semana - rest)) : L.resumen(v.posts, v.hist, v.reels, num(semana)))}</span><span class="btn chico pz-abrir">${esc(L.cambiar)}</span><span class="btn chico pz-cerrar">${esc(L.plegar)}</span></summary><p class="ayuda">${esc(L.ayuda)}</p><div class="pz">${caja("posts", L.posts, L.postsTx, v.posts, mx.posts_semana || 0, 1)}${caja("hist", L.hist, L.histTx, v.hist, mx.historias_dia || 0, 0)}${caja("reels", L.reels, L.reelsTx, v.reels, mx.reels_semana || 0, 0)}</div>
       ${(mx.reels_semana || 0) > 0 && (r.voces || []).length ? `<label for="pzVoz" style="margin-top:14px">${esc(L.voz)}</label><select id="pzVoz" style="max-width:320px"><option value="">${esc(L.vozCasa)}</option>${r.voces.map((x) => `<option value="${esc(x.id)}" ${x.id === v.voz ? "selected" : ""}>${esc(x.nombre)}</option>`).join("")}</select>` : ""}
       <div class="pz-gasto${corto ? " corto" : ""}" id="pzGasto"><b>${esc(L.gasto(num(semana), num(Math.round(semana * 30.4 / 7))))}</b><div>${esc(L.detalle(v.posts, v.hist * 7, v.reels, t))} · ${esc(rest == null ? L.sinTope : L.quedan(num(rest)))}</div>
         ${corto ? `<div style="margin-top:6px">${esc(L.corto(num(semana - rest)))}</div><div class="ac"><button class="btn pri chico" data-planes>${esc(L.mejorar)}</button><a class="btn chico" target="_blank" rel="noopener" href="https://wa.me/593969235680?text=${encodeURIComponent(L.extraMsg(D.cuenta.nombre))}">${esc(L.extra)}</a></div>` : ""}</div>
       <p class="ayuda" style="margin:10px 0 0">${pv.proxima_tanda ? esc(L.proxima(new Date(pv.proxima_tanda).toLocaleString(CWIdioma.loc(), { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" }))) + " " : ""}${esc(L.abajo)}</p>
-      <div class="acciones" style="justify-content:flex-start;margin-top:12px"><button class="btn oscuro" id="pzGuardar">${esc(L.guardar)}</button><span class="ayuda" id="pzAviso" style="margin:0">${esc(aviso)}</span></div></div>`;
+      <div class="acciones" style="justify-content:flex-start;margin-top:12px"><button class="btn oscuro" id="pzGuardar">${esc(L.guardar)}</button><span class="ayuda" id="pzAviso" style="margin:0">${esc(aviso)}</span></div></details></div>`;
   }
   s.innerHTML = h + `<div style="height:16px"></div>`;
+  const dm = $("#pzMas"); if (dm) dm.ontoggle = () => { CT.abierta = dm.open; };
   const g = $("#pzGuardar");
   if (g) g.onclick = async () => {
     g.disabled = true;
@@ -689,15 +714,21 @@ function montarCampana() {
 }
 
 // ---------- Conversaciones y Contenido: el panel de siempre, dentro de la cuenta ----------
-function vPanel(cual) {
+// (Fase 9) El panel va sin su propia cabecera: Mi cuenta ya dice de quién es y en qué pestaña estás. Se le avisa el modo
+// («panel» en Conversaciones, «contenido» en Contenido) y, si adentro se salta de uno a otro, Mi cuenta marca su pestaña.
+function vPanel(cual, desdeAdentro) {
   const s = $('section[data-v="panel"]');
   if (!D.panel?.token) { s.innerHTML = `<div class="tarjeta"><h2>Todavía no disponible</h2><p class="ayuda">Termina de configurar tu cuenta para abrir esta parte.</p></div>`; return; }
-  const pestana = cual === "contenido" ? "contenido" : "resumen";
   let f = s.querySelector("iframe");
-  const cambiar = () => { try { f.contentWindow.irA?.(pestana); } catch (e) { /* el panel todavía está cargando */ } };
-  if (!f) { s.innerHTML = `<iframe class="panel" title="Tu panel" src="../escucha/#t=${esc(D.panel.token)}${cual === "contenido" ? "&contenido" : ""}"></iframe>`; f = s.querySelector("iframe"); f.addEventListener("load", () => setTimeout(cambiar, 600)); }
-  else cambiar();
+  // Se le dice el modo al panel y, solo si hace falta, se le pide cambiar de pestaña: de Contenido a Conversaciones vuelve al
+  // resumen; si ya estaba en una pestaña de conversaciones (por ejemplo, en un caso), se queda donde estaba.
+  const acomodar = (modo) => { try { const w = f.contentWindow; if (!w.irA) return; w.modoCuenta?.(modo); const actual = w.pestanaActual ? w.pestanaActual() : null;
+    if (actual == null || (modo === "contenido" ? actual !== "contenido" : actual === "contenido")) w.irA(modo === "contenido" ? "contenido" : "resumen"); } catch (e) { /* el panel todavía está cargando */ } };
+  if (!f) { s.innerHTML = `<iframe class="panel" title="${cual === "contenido" ? "Tu contenido" : "Tus conversaciones"}" src="../escucha/#t=${esc(D.panel.token)}${cual === "contenido" ? "&contenido" : ""}"></iframe>`; f = s.querySelector("iframe");
+    f.addEventListener("load", () => setTimeout(() => { if (vista === "contenido" || vista === "panel") acomodar(vista); }, 600)); }
+  else if (!desdeAdentro) acomodar(cual === "contenido" ? "contenido" : "panel");
 }
+window.addEventListener("message", (e) => { if (e.origin !== location.origin || e.data?.cw !== "panel-ir" || !D) return; const v = e.data.v === "contenido" ? "contenido" : "panel"; if ((vista === "panel" || vista === "contenido") && vista !== v) ir(v, true); });
 
 // ---------- Quién atiende (Fase 6 · 4-dic): a quién se escala cada problema, por marca ----------
 // Una fila por tipo de problema. Se guarda al elegir. El caso nace con su responsable, su campana le avisa y, cuando cuenta
@@ -1506,11 +1537,13 @@ function agente() {
   if (agenteListo) return; agenteListo = true;
   yaEntro = true; if (agentePublico) { if (agentePublico.quitar) agentePublico.quitar(); agentePublico = null; }
   const T = CWIdioma.t;
-  AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true, saludo: T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos o mejorar tu plan."),
+  const ag = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true, saludo: T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos o mejorar tu plan."),
     sugerencias: ["¿Cómo conecto mi WhatsApp?", "¿Mi IA me ayuda a conectar?", "¿Cómo conecto mi IA?", "¿Qué es un crédito?"].map(T),
     filtro: (texto) => (/\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de la API. Revócala en Conexiones de IA y crea otra; las claves nunca se comparten en un chat.")
       : /\b(?:EAA|IGAA|IGQV)[A-Za-z0-9_-]{10,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de Meta. Genera otra en Meta y pégala solo en los campos protegidos (con el enlace seguro que te da tu IA, o en tu alta).") : null),
     datos: () => ({ idioma: CWIdioma.idioma, ...(TOKEN ? { t: TOKEN } : CUENTA ? { cuenta: CUENTA } : {}) }), cabeceras: () => (sesion && !TOKEN ? { authorization: "Bearer " + sesion.access_token } : {}) });
+  // (Fase 9) En el celular la ayuda se abre desde la barra de pestañas: el botón flotante tapaba textos y botones.
+  if (ag && ag.abrir) { $("#ayudaTab").hidden = false; $("#ayudaTab").onclick = () => ag.abrir(); document.body.classList.add("ayuda-en-barra"); }
 }
 // El panel avisa cuando su enlace de sesión venció: se le da uno nuevo y se vuelve a abrir, sin que la persona haga nada.
 // Un solo asistente por pantalla: mientras la guía del panel (dentro del marco) está abierta, el de la cuenta se esconde.
