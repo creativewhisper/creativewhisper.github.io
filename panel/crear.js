@@ -21,7 +21,8 @@ const Crear = (() => {
     if (!r.ok) throw Object.assign(new Error(j.error || t("No se pudo completar.", "It could not be completed.")), { status: r.status, json: j });
     return j;
   }
-  async function cargar() { try { OP = await mc({ accion: "crear_opciones" }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: x.message }; }
+  async function cargar() { try { const pd = sessionStorage.getItem("cw-crear-pedido"); if (pd) { sessionStorage.removeItem("cw-crear-pedido"); prellenar(pd); } } catch (x) { /* sin almacenamiento: (Fase 4) el pedido que deja «Reels con alcance» de Mi cuenta */ }
+    try { OP = await mc({ accion: "crear_opciones" }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: x.message }; }
     const hay = new Set((OP.productos || []).map((p) => Number(p.id))); prods = prods.filter((id) => hay.has(id)); if (!prods.length && OP.productos?.[0]) prods = [Number(OP.productos[0].id)]; }
   const conEscena = () => OP?.ruta === "escena";
   // Una foto de producto nueva, ahí mismo: un PNG sin fondo entra tal cual; a una foto con fondo se le quita y se muestra antes de guardarla.

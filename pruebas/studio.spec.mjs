@@ -68,7 +68,7 @@ test('Crear un post: con su foto tal cual llega al servidor y queda en «Aprobar
   expect(p.b.modo).toBe('propio'); expect(p.b.medios).toEqual([77]); expect(p.b.descripcion).toContain('maracuyá');
   expect(pedidos.find((x) => x.a === 'cuenta:archivo_subir').b.tipo).toBe('foto');
   // Lo creado por la cuenta se ve en «Aprobar» y se puede aprobar.
-  await expect(page.locator('text=Creados por ti')).toBeVisible();
+  await expect(page.locator('.pz-t .pz-or-tuyo').first()).toContainText('Tu pedido');   // (Fase 4) el tablero dice de dónde salió
   await expect(page.locator('#detalle')).toContainText('Lanzamiento maracuyá');
   await expect(page.locator('#detalle [data-ac="aprobar"]')).toBeVisible();
 });

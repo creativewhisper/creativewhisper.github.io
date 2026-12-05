@@ -12,6 +12,8 @@ test('Contenido: la vuelta automática no recarga las imágenes ni vuelve a arma
   await page.route('**/functions/v1/panel-cliente', (r) => { const b = r.request().postDataJSON() || {};
     return r.fulfill({ json: b.accion === 'datos' ? { mensajes: [], casos: [], opiniones: [], sorteo: [], interesados: [], generado: new Date().toISOString(), cuenta: { nombre: 'Prueba', asistente: 'Taka', config: {} } } : b.accion === 'posts' ? { posts: [post()], redes_conectadas: true } : {} }); });
   await page.route('**/storage/v1/object/sign/**', (r) => r.fulfill({ body: PNG, contentType: 'image/png' }));
+  // (Fase 4) La vista «Lista y teléfono»: el teléfono solo se ve ahí (en el tablero queda escondido).
+  await page.addInitScript(() => { try { localStorage.setItem('cw-contenido-vista', JSON.stringify({ modo: 'lista' })); } catch (e) { /* sin almacenamiento */ } });
   await page.goto(`/escucha/#t=${'b'.repeat(32)}&contenido`);
   await page.evaluate(() => irA('contenido'));
   await page.evaluate(() => cargarPosts(true));
