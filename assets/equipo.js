@@ -41,7 +41,7 @@ const Equipo = (() => {
       ev.preventDefault(); const ta = f.querySelector("textarea"), b = f.querySelector("button"), er = el.querySelector("[data-eq-e]"), tx = ta.value.trim(); if (!tx) { ta.focus(); return; }
       b.disabled = true; er.hidden = true;
       try { const r = await llamar({ accion: "comentar", post: p.id, texto: tx }); ta.value = ""; lista(r, el); if (typeof alCambiar === "function") alCambiar(r); }
-      catch (e) { er.textContent = e.message || t("No se pudo guardar el comentario.", "The comment could not be saved."); er.hidden = false; }
+      catch (e) { er.textContent = CWError.texto(e, t("No se pudo guardar el comentario.", "The comment could not be saved.")); er.hidden = false; }
       finally { b.disabled = false; }
     });
   }

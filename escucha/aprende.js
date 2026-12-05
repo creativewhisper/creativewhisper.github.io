@@ -91,7 +91,7 @@ async function prepararPieza() {
         <div class="h-acc"><button class="btn btn-verde" data-ir-contenido>${ico("ojo")} Verla en Contenido</button><button class="btn btn-claro" data-cerrar-hoja>Seguir aquí</button></div></div>`);
     cargarSentimiento();
     if (typeof cargarPosts === "function" && typeof contenidoListo !== "undefined" && contenidoListo) cargarPosts(true);
-  } catch (e) { const er = $("#pzErr"); if (er) { er.textContent = e.message && !/^HTTP/.test(e.message) ? e.message : "No se pudo preparar la pieza. Inténtalo otra vez."; er.classList.remove("oculto"); } if ($("#pzOk")) { $("#pzOk").disabled = false; $("#pzOk").innerHTML = `${ico("chispa")} Preparar la pieza`; } }
+  } catch (e) { const er = $("#pzErr"); if (er) { er.textContent = CWError.texto(e, "No se pudo preparar la pieza. Inténtalo otra vez."); er.classList.remove("oculto"); } if ($("#pzOk")) { $("#pzOk").disabled = false; $("#pzOk").innerHTML = `${ico("chispa")} Preparar la pieza`; } }
 }
 
 // ---------- Hoja «Enseñarle esto al bot» ----------
@@ -118,7 +118,7 @@ async function sugerirLeccion() {
   b.disabled = true; b.innerHTML = `${ico("actualizar", "gira")} Pensando…`;
   try { const r = await llamar({ accion: "leccion_sugerir", cuando, ids: l?.ids || [] });
     if (r.respuesta) { $("#lecResp").value = r.respuesta; $("#lecNota").innerHTML = /\[confirmar/i.test(r.respuesta) ? `${ico("aviso")} Hay un dato que no está en tu base: reemplaza cada <b>[confirmar: …]</b> por el dato correcto antes de enseñárselo.` : "Es una sugerencia hecha con tu base. Léela y corrígela antes de enseñársela."; } }
-  catch (e) { $("#lecErr").textContent = e.message && !/^HTTP/.test(e.message) ? e.message : "No se pudo sugerir ahora. Escríbela tú."; $("#lecErr").classList.remove("oculto"); }
+  catch (e) { $("#lecErr").textContent = CWError.texto(e, "No se pudo sugerir ahora. Escríbela tú."); $("#lecErr").classList.remove("oculto"); }
   b.disabled = false; b.innerHTML = `${ico("chispa")} Sugerir otra vez`;
 }
 async function guardarLeccion() {
@@ -138,7 +138,7 @@ async function guardarLeccion() {
         <p class="c-nota">${r.asistente_propio ? "Quedó guardada en la base de tu marca. El asistente de WhatsApp de esta marca se actualiza con el equipo de Creative Whisper." : `Quedó en su base de conocimiento: la usa desde la próxima conversación.`} La ves y la quitas en «Aprende».</p>
         <div class="h-acc"><button class="btn btn-verde" data-ir-aprende>${ico("aprende")} Ver lo que ha aprendido</button><button class="btn btn-claro" data-cerrar-hoja>Listo</button></div></div>`);
     if (APR.datos) cargarAprende(true);
-  } catch (e) { b.disabled = false; falla(e.message && !/^HTTP/.test(e.message) ? e.message : "No se pudo guardar. Inténtalo otra vez."); }
+  } catch (e) { b.disabled = false; falla(CWError.texto(e, "No se pudo guardar. Inténtalo otra vez.")); }
 }
 
 // ---------- Pestaña «Aprende» ----------
@@ -237,12 +237,12 @@ function pintarAprende() {
     if (activo && !b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = `¿Seguro? ${asis} decidirá los casos nuevos. Toca otra vez`; return; }
     b.disabled = true;
     try { S.piloto = await app({ accion: "piloto", activo }); pintarPiloto(); pintarAprende(); toastTxt(activo ? `${asis} quedó a cargo` : "Retomaste el control"); }
-    catch (e) { toastTxt("No se pudo cambiar: " + e.message); b.disabled = false; } };
+    catch (e) { toastTxt(CWError.texto(e, "No se pudo cambiar. Inténtalo otra vez.")); b.disabled = false; } };
 }
 async function quitarLeccion(id, b) {
   if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "¿Quitarla? Toca otra vez"; return; }
   b.disabled = true;
-  try { await llamar({ accion: "leccion_archivar", id }); toastTxt("Lección quitada"); await cargarAprende(true); } catch (e) { toastTxt("No se pudo quitar: " + e.message); b.disabled = false; }
+  try { await llamar({ accion: "leccion_archivar", id }); toastTxt("Lección quitada"); await cargarAprende(true); } catch (e) { toastTxt(CWError.texto(e, "No se pudo quitar. Inténtalo otra vez.")); b.disabled = false; }
 }
 
 document.addEventListener("click", (e) => {

@@ -98,7 +98,7 @@ document.addEventListener("change", async (e) => {
   const s = e.target.closest?.("select[data-mk-pieza]"); if (!s) return;
   const id = Number(s.dataset.mkPieza), p = (D.todos || []).find((x) => x.id === id);
   try { const r = await panel({ accion: "post_marca", id, marca: s.value }); if (p) p.marca = r.marca; D.posts = deMarca(D.todos || []); toast(r.marca ? t(`Listo: ahora es de ${r.marca}.`, `Done: it now belongs to ${r.marca}.`) : t("Listo: ahora es de toda la empresa.", "Done: it now belongs to the whole company.")); if (pzSel && !D.posts.some((x) => x.id === pzSel)) pzSel = null; pintar(); }
-  catch (x) { toast(x.message); s.value = p?.marca || ""; }
+  catch (x) { toast(CWError.texto(x)); s.value = p?.marca || ""; }
 });
 // (Fase 5, 4-dic) Quien administra propone; el dueño aprueba. El servidor decide; aquí solo se dice con la palabra justa.
 const vAp = (es, en) => Equipo.verbo(D.yo, es, en);
@@ -215,7 +215,8 @@ const planNombre = () => (enPrueba() ? t("Prueba gratuita", "Free trial") : D.in
 const sinSemana = () => { const mx = D.semana?.max || {}; return !!D.semana && !(mx.posts_semana > 0) && !(mx.historias_dia > 0) && !(mx.reels_semana > 0); };
 const avisoSinSemana = () => `<div class="aviso" role="note"><b>${enPrueba() ? t("Tu prueba incluye una muestra de 3 publicaciones.", "Your trial includes a sample of 3 posts.") : t("Tu plan no incluye contenido semanal.", "Your plan does not include weekly content.")}</b> ${t("Con un plan eliges cuántas publicaciones e historias quieres cada semana.", "With a plan you choose how many posts and stories you want each week.")} <a href="../cuenta/#plan">${t("Ver planes", "See plans")}</a></div>`;
 const cargandoV = (v) => marco(v, `<div class="vacio"><span class="cargando"></span>${t("Cargando…", "Loading…")}</div>`);
-const fallo = (v, x) => marco(v, `<div class="aviso mal" role="alert">${esc(x.message)}</div><button class="btn" type="button" onclick="location.reload()">${t("Reintentar", "Try again")}</button>`);
+// (Fase 9) Una pantalla que no cargó nunca muestra el error técnico: dice qué pasó en simple y ofrece «Reintentar».
+const fallo = (v, x) => marco(v, `<div class="vacio no-cargo" role="alert"><b>${t("No pudimos cargar esta pantalla", "We could not load this screen")}</b><br>${esc(CWError.texto(x, t("Algo no cargó bien. Tus datos están a salvo.", "Something did not load properly. Your data is safe.")))}<br><button class="btn pri" type="button" id="reintentar" style="margin-top:14px">${t("Reintentar", "Try again")}</button></div>`);
 
 // ============================== Arranque ==============================
 const PASOS = () => [t("Tu web", "Your website"), t("Tu objetivo", "Your goal"), t("Tu marca", "Your brand"), t("Tus primeras piezas", "Your first pieces"), t("Tu canal", "Your channel"), t("Tu semana", "Your week")];
@@ -450,7 +451,7 @@ async function revisar(cuerpo, ok) {
     toast((r.rechazados || []).length ? `${r.aprobados ?? 0} ${prop ? t("propuestas", "proposed") : t("aprobadas", "approved")}. ${r.rechazados.length} ${t("no se pudo", "could not be")}: ${r.rechazados[0].motivo}`
       : prop ? (r.propuestos ? t(`Listo: se lo propusiste a quien aprueba (${r.propuestos}). Te avisamos cuando lo apruebe.`, `Done: you proposed it to the approver (${r.propuestos}). We will tell you when it is approved.`) : t("No había nada que proponer.", "There was nothing to propose.")) : ok);
     pintar(); if (window.campanaDW) window.campanaDW.refrescar(); }
-  catch (x) { toast(x.message); }
+  catch (x) { toast(CWError.texto(x)); }
 }
 
 // ============================== Tu semana ==============================
@@ -510,7 +511,7 @@ async function borrarLote(ids, usoServidor) {
   try { const r = await api("archivo_borrar", { ids, ...(v === "libres" ? { solo_libres: true } : u ? { forzar: true } : {}) });
     MSEL.clear(); [D.marca, D.archivos] = [await api("marca"), (await api("archivos")).archivos]; if (!D.marca.recortes.some((x) => x.id === MK.recorte)) MK.recorte = D.marca.recortes[0]?.id || null;
     toast(r.borrados === 1 ? t("Se borró 1 archivo.", "1 file deleted.") : t(`Se borraron ${r.borrados ?? n} archivos.`, `${r.borrados ?? n} files deleted.`)); pintar(); }
-  catch (x) { if (x.status === 409 && x.json?.en_uso) return borrarLote(ids, x.json.en_uso); toast(x.message); }
+  catch (x) { if (x.status === 409 && x.json?.en_uso) return borrarLote(ids, x.json.en_uso); toast(CWError.texto(x)); }
 }
 function vMarca() {
   const M = D.marca, k = MK, ed = M.puede_cambiar ? "" : "disabled", fs = M.fuentes || {}, fotos = (D.archivos || []).filter((f) => f.tipo === "foto" && f.url).slice(0, 24), drive = (D.cx || []).find((c) => c.canal === "drive");
@@ -542,7 +543,7 @@ function vistaPrevia() {
   vistaT = setTimeout(async () => { const mi = ++vistaN, k = MK;
     try { const r = await api("marca_vista", { marca: { colores_marca: { principal: k.a, acento: k.b }, estilo: k.plantilla === "ritmo" ? estiloDe(k) : null }, diseno: "producto", fondo: k.fondo, recorte_id: k.recorte, titular: t("Así se ve tu marca.", "This is your brand.") });
       if (mi !== vistaN || !$("#vista")) return; $("#vista").innerHTML = `<img src="${esc(r.imagen)}" alt="${t("Vista previa de una publicación con tu marca", "Preview of a post in your brand")}">`; }
-    catch (x) { if (mi === vistaN && $("#vista")) $("#vista").innerHTML = `<p class="ayuda" style="padding:16px;text-align:center">${esc(x.message)}</p>`; } }, 500);
+    catch (x) { if (mi === vistaN && $("#vista")) $("#vista").innerHTML = `<p class="ayuda" style="padding:16px;text-align:center">${esc(CWError.texto(x))}</p>`; } }, 500);
 }
 // --- Subir muchos archivos de una vez: se clasifican solos (y después se corrigen uno por uno).
 const esImagen = (n) => /\.(png|jpe?g|webp|svg)$/i.test(n);
@@ -569,7 +570,7 @@ async function deSoltar(dt) {   // carpetas arrastradas: se recorren enteras
   for (const e of items) await andar(e, ""); return out;
 }
 async function subirVarios(lista) {
-  let archivos = []; for (const f of lista) { if (/\.zip$/i.test(f.name)) { try { archivos.push(...await leerZip(f)); } catch (x) { toast(x.message); } } else if (esImagen(f.name) || f.type.startsWith("image/")) archivos.push(f); }
+  let archivos = []; for (const f of lista) { if (/\.zip$/i.test(f.name)) { try { archivos.push(...await leerZip(f)); } catch (x) { toast(CWError.texto(x)); } } else if (esImagen(f.name) || f.type.startsWith("image/")) archivos.push(f); }
   archivos = archivos.slice(0, 60); if (!archivos.length) return toast(t("No encontramos imágenes ahí (PNG, JPG, WebP o SVG).", "We found no images there (PNG, JPG, WebP or SVG)."));
   cola = archivos.map((f) => ({ nombre: f.name.split("/").pop(), estado: "subiendo", tipo: null })); const pinta = () => { const z = $("#zCola"); if (z) z.innerHTML = colaHtml(); }; pinta();
   for (const [i, f] of archivos.entries()) {
@@ -578,7 +579,7 @@ async function subirVarios(lista) {
       if (tipo === "logo" || tipo === "logo_claro") { const l = await CWImagenes.logo(f); await api("marca_estilo", { [tipo]: l.datos }); }
       else { if (/svg/.test(f.type)) throw new Error(t("Un SVG solo sirve como logo", "An SVG only works as a logo")); const a = await CWImagenes.archivo(f); tipo = a.tipo === "recorte" ? "recorte" : tipo === "fondo" ? "fondo" : "foto"; await api("archivo_subir", { nombre: c.nombre, datos: a.datos, tipo }); }
       c.estado = "ok"; c.tipo = tipo;
-    } catch (x) { c.estado = "mal"; c.error = x.message.slice(0, 80); if (x.json?.limite) { for (const r of cola.slice(i + 1)) { r.estado = "mal"; r.error = t("sin espacio", "no space"); } pinta(); break; } }
+    } catch (x) { c.estado = "mal"; c.error = CWError.texto(x).slice(0, 80); if (x.json?.limite) { for (const r of cola.slice(i + 1)) { r.estado = "mal"; r.error = t("sin espacio", "no space"); } pinta(); break; } }
     pinta();
   }
   const ok = cola.filter((c) => c.estado === "ok").length; MED.campos++;
@@ -633,7 +634,7 @@ async function pintar() {
     if (!D.inicio) { D.inicio = await api("inicio"); D.cx = D.inicio.conexiones; $("#cuentaNombre").textContent = D.inicio.cuenta.nombre; pintarCredChip(); montarCampana(); iniciarMarcas(); }
     if (D.inicio.cuenta?.etapa === "alta") {
       app.innerHTML = vAlta(); app.dataset.v = "alta"; PANTALLA = "alta";
-      if ($("#irAlta")) $("#irAlta").onclick = async (e) => { const fin = ocupado(e.currentTarget, t("Abriendo…", "Opening…")); try { const x = await api("alta_enlace"); location.href = "../alta/" + new URL(x.alta).hash; } catch (err) { fin(); $("#altaMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(err.message)}</div>`; } };
+      if ($("#irAlta")) $("#irAlta").onclick = async (e) => { const fin = ocupado(e.currentTarget, t("Abriendo…", "Opening…")); try { const x = await api("alta_enlace"); location.href = "../alta/" + new URL(x.alta).hash; } catch (err) { fin(); $("#altaMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(CWError.texto(err))}</div>`; } };
       return;
     }
     if (!D.arr) D.arr = await api("arranque");
@@ -670,7 +671,11 @@ async function pintar() {
     app.dataset.v = ma ? "arranque" : v; PANTALLA = ma ? "arranque" : v; pintarMedidor();
   } catch (x) {
     if (x.status === 401) { app.innerHTML = vEntrar(); return; }
-    app.innerHTML = fallo(v, x);
+    // Lo que no cargó se pide otra vez al reintentar: se olvida la pantalla a medias y, si falló el inicio, también el inicio.
+    app.dataset.v = ""; if (!D.inicio?.cuenta || !D.inicio?.usuario) D.inicio = null; if (D.arr && !Array.isArray(D.arr.pasos)) D.arr = null;
+    for (const k of ["marca", "semana", "estado", "posts"]) if (v === k || (k === "posts" && (v === "inicio" || v === "aprobar"))) D[k] = null;
+    try { app.innerHTML = fallo(v, x); } catch (y) { app.innerHTML = `<div class="vacio no-cargo" role="alert" style="margin:40px auto;max-width:520px"><b>${t("No pudimos cargar Studio", "We could not load Studio")}</b><br>${esc(CWError.texto(x))}<br><button class="btn pri" type="button" id="reintentar" style="margin-top:14px">${t("Reintentar", "Try again")}</button></div>`; }
+    const rb = $("#reintentar"); if (rb) rb.onclick = () => { rb.disabled = true; pintar(); };
   }
 }
 let PANTALLA = "inicio", listo = false;
@@ -684,16 +689,16 @@ function enlazarArranque(n) {
       const pasos = [t("Abriendo tu web", "Opening your website"), t("Buscando tu logo y tus colores", "Finding your logo and colours"), t("Leyendo productos y precios", "Reading products and prices"), t("Entendiendo tu tono", "Understanding your tone")];
       $("#aRes").innerHTML = `<div class="leyendo">${pasos.map((p, i) => `<div id="ly${i}" class="${i ? "" : "act"}">${p}</div>`).join("")}</div>`; $("#aLeer").disabled = true;
       let i = 0; const tic = setInterval(() => { if (i < pasos.length - 1) { $("#ly" + i).className = "ok"; i++; $("#ly" + i).className = "act"; } }, 4500);
-      try { D.arr = await api("arranque_web", { url }); clearInterval(tic); arrTmp.logo = null; arrTmp.fotos = null; hito("web"); pintar(); } catch (x) { clearInterval(tic); $("#aLeer").disabled = false; $("#aRes").innerHTML = `<div class="aviso mal" role="alert">${esc(x.message)}</div>`; } };
+      try { D.arr = await api("arranque_web", { url }); clearInterval(tic); arrTmp.logo = null; arrTmp.fotos = null; hito("web"); pintar(); } catch (x) { clearInterval(tic); $("#aLeer").disabled = false; $("#aRes").innerHTML = `<div class="aviso mal" role="alert">${esc(CWError.texto(x))}</div>`; } };
     $("#aSin").onclick = () => { arrTmp.sinWeb = true; $("#fSin").hidden = false; $("#sQue").focus(); };
-    $("#fSin").onsubmit = async (e) => { e.preventDefault(); const fin = ocupado(e.submitter, ""); try { D.arr = await api("arranque_guardar", { sin_web: true, negocio: { que_vende: $("#sQue").value, donde: $("#sDonde").value, tono: $("#sTono").value }, paso: 2 }); hito("web"); ir("#/arranque/2"); } catch (x) { fin(); toast(x.message); } };
+    $("#fSin").onsubmit = async (e) => { e.preventDefault(); const fin = ocupado(e.submitter, ""); try { D.arr = await api("arranque_guardar", { sin_web: true, negocio: { que_vende: $("#sQue").value, donde: $("#sDonde").value, tono: $("#sTono").value }, paso: 2 }); hito("web"); ir("#/arranque/2"); } catch (x) { fin(); toast(CWError.texto(x)); } };
     sig.onclick = () => ir("#/arranque/2");
   }
-  if (n === 2) { $$("[data-obj]").forEach((b) => (b.onclick = async () => { A.objetivo = b.dataset.obj; pintar(); try { await api("arranque_guardar", { objetivo: b.dataset.obj }); } catch (x) { toast(x.message); } })); sig.onclick = () => ir(A.adn || A.marca.logo || A.marca.colores ? "#/arranque/3" : "#/arranque/3"); }
+  if (n === 2) { $$("[data-obj]").forEach((b) => (b.onclick = async () => { A.objetivo = b.dataset.obj; pintar(); try { await api("arranque_guardar", { objetivo: b.dataset.obj }); } catch (x) { toast(CWError.texto(x)); } })); sig.onclick = () => ir(A.adn || A.marca.logo || A.marca.colores ? "#/arranque/3" : "#/arranque/3"); }
   if (n === 3) {
     $$("[data-logo]").forEach((b) => (b.onclick = () => { arrTmp.logo = b.dataset.logo; $$("[data-logo]").forEach((x) => x.classList.toggle("on", x === b)); }));
     $("#mSubir").onclick = () => $("#mArch").click();
-    $("#mArch").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const l = await CWImagenes.logo(f); arrTmp.logo = l.datos; $$("[data-logo]").forEach((x) => x.classList.remove("on")); $("#mSubir").innerHTML = `<img src="${esc(l.datos)}" alt="logo">`; $("#mSubir").classList.add("on"); MED.campos++; } catch (x) { $("#mLogoNota").textContent = x.message; } };
+    $("#mArch").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const l = await CWImagenes.logo(f); arrTmp.logo = l.datos; $$("[data-logo]").forEach((x) => x.classList.remove("on")); $("#mSubir").innerHTML = `<img src="${esc(l.datos)}" alt="logo">`; $("#mSubir").classList.add("on"); MED.campos++; } catch (x) { $("#mLogoNota").textContent = CWError.texto(x); } };
     for (const [c, h] of [["#mC1", "#mH1"], ["#mC2", "#mH2"]]) $(c).addEventListener("input", () => { $(h).textContent = $(c).value.toUpperCase(); });
     $$("[data-color]").forEach((b) => (b.onclick = () => { $("#mC1").value = b.dataset.color; $("#mH1").textContent = b.dataset.color.toUpperCase(); }));
     $$("[data-foto]").forEach((c) => c.addEventListener("change", () => { arrTmp.fotos = $$("[data-foto]:checked").map((x) => x.dataset.foto); }));
@@ -701,7 +706,7 @@ function enlazarArranque(n) {
       try { const r = await api("arranque_marca", { nombre: $("#mNombre").value, colores: { principal: $("#mC1").value, acento: $("#mC2").value }, ...(arrTmp.logo ? { logo: arrTmp.logo } : {}), fotos: arrTmp.fotos || [], ...($("#mBase") ? { base: $("#mBase").value } : {}) });
         D.arr = r; D.marca = null; D.inicio.cuenta.nombre = r.marca.nombre; $("#cuentaNombre").textContent = r.marca.nombre; (r.avisos || []).forEach((a) => toast(a));
         api("arranque_muestras").then((x) => { D.arr = x; if (/^#\/arranque\/4/.test(location.hash) && (x.muestras || []).length) pintar(); }).catch(() => {});
-        ir("#/arranque/4"); } catch (x) { fin(); msg(x.message); } };
+        ir("#/arranque/4"); } catch (x) { fin(); msg(CWError.texto(x)); } };
   }
   if (n === 4) sig.onclick = () => ir("#/arranque/5");
   if (n === 5) sig.onclick = () => ir("#/arranque/6");
@@ -709,10 +714,10 @@ function enlazarArranque(n) {
     $$("[data-sem]").forEach((b) => (b.onclick = () => { arrTmp.sem = b.dataset.sem; arrTmp.reservas = !!$("#aRes6")?.checked; pintar(); }));
     sig.onclick = async () => { const fin = ocupado(sig, ""), mx = D.semana.max || {}, res = !!$("#aRes6")?.checked;
       // Sin contenido semanal en el plan no hay ritmo que guardar: se cierra el arranque y se entra al panel.
-      if (sinSemana()) { try { D.arr = await api("arranque_guardar", { terminado: true, semana: true, paso: 6 }); hito("panel"); ir("#/inicio"); } catch (x) { fin(); msg(x.message); } return; }
+      if (sinSemana()) { try { D.arr = await api("arranque_guardar", { terminado: true, semana: true, paso: 6 }); hito("panel"); ir("#/inicio"); } catch (x) { fin(); msg(CWError.texto(x)); } return; }
       try { const cant = arrTmp.sem === "intensa" ? { posts_semana: mx.posts_semana ?? 0, historias_dia: mx.historias_dia ?? 0, historias_finde: mx.historias_finde ?? mx.historias_dia ?? 0 } : arrTmp.sem === "recomendada" ? { posts_semana: Math.min(7, mx.posts_semana ?? 7), historias_dia: Math.min(1, mx.historias_dia ?? 1), historias_finde: Math.min(1, mx.historias_dia ?? 1) } : null;
         D.semana = await api("semana_guardar", { ...(cant ? { cantidades: cant } : {}), cierre: { activo: true, reservas: res } }); SM = semDe(D.semana);
-        D.arr = await api("arranque_guardar", { terminado: true, semana: true, paso: 6 }); hito("panel"); ir(arrTmp.sem === "mia" ? "#/flujo" : "#/inicio"); } catch (x) { fin(); msg(x.message); } };
+        D.arr = await api("arranque_guardar", { terminado: true, semana: true, paso: 6 }); hito("panel"); ir(arrTmp.sem === "mia" ? "#/flujo" : "#/inicio"); } catch (x) { fin(); msg(CWError.texto(x)); } };
   }
 }
 // «Hacer uno así» deja escrito el pedido en «Crear un post» (el reel se arma con tu video).
@@ -747,7 +752,7 @@ function enlazar(v) {
       if (a === "cambio" && p) editorCambio(p);
       if (a === "fecha" && p) editorFecha(p);
       if (a === "elegir" && p) { const otras = hermanas(p); window.preguntar({ titulo: t("¿Te quedas con esta opción?", "Keep this option?"), cuerpo: `<p>${t(`Descartamos las otras ${otras.length} opciones de este pedido: no se publican.`, `We discard the other ${otras.length} options of this request: they will not be published.`)}${(p.confirmar || []).length ? ` ${t("Esta todavía tiene un dato por confirmar: corrígelo y apruébala.", "This one still has a detail to confirm: fix it and approve it.")}` : ` ${t("Y esta queda aprobada.", "And this one is approved.")}`}</p>`, botones: [{ valor: "cancelar", texto: t("Cancelar", "Cancel") }, { valor: "si", texto: t("Quedarme con esta", "Keep this one"), pri: true }] })
-        .then(async (v) => { if (v !== "si") return; try { for (const o of otras) await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", descartar: { id: o.id, motivo: "Se eligió otra opción" } }); } catch (x) { return toast(x.message); }
+        .then(async (v) => { if (v !== "si") return; try { for (const o of otras) await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", descartar: { id: o.id, motivo: "Se eligió otra opción" } }); } catch (x) { return toast(CWError.texto(x)); }
           if ((p.confirmar || []).length) { await cargarPosts(); toast(t("Listo: quedó esta. Corrige el dato y apruébala.", "Done: this one stays. Fix the detail and approve it.")); pintar(); } else revisar({ aprobar: [id] }, t("Listo: quedó esta y está aprobada.", "Done: this one stays and is approved.")); }); }
       if (a === "descartar" && p) window.preguntar({ titulo: t("¿Descartar esta pieza?", "Discard this piece?"), cuerpo: `<p>${t("Sale de «Aprobar» y no se publica.", "It leaves Approve and is not published.")}</p>`, botones: [{ valor: "cancelar", texto: t("Cancelar", "Cancel") }, { valor: "si", texto: t("Descartar", "Discard"), pri: true }] })
         .then((v) => { if (v === "si") { pzSel = null; revisar({ descartar: { id } }, t("Descartada: no se publica.", "Discarded: it will not be published.")); } }); }));
@@ -774,11 +779,11 @@ function enlazar(v) {
     $$("[data-red]").forEach((c) => c.addEventListener("change", () => { s[c.dataset.red] = c.checked; }));
     $$("[data-sw]").forEach((c) => c.addEventListener("change", () => { s[c.dataset.sw] = c.checked; }));
     for (const [id, k] of [["#sTono", "tono"], ["#sNunca", "nunca"]]) { const e = $(id); if (e) e.addEventListener("input", () => { s[k] = e.value; }); }
-    on("#semGuardar", async () => { const fin = ocupado($("#semGuardar"), ""); try { D.semana = await api("semana_guardar", semCuerpo(s)); SM = semDe(D.semana); D.arr = null; api("arranque_guardar", { semana: true }).catch(() => {}); toast(t("Guardado. La próxima semana se arma así.", "Saved. Next week is prepared this way.")); pintar(); } catch (x) { fin(); $("#semMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(x.message)}</div>`; window.scrollTo(0, 0); } });
-    on("#igRef", async () => { const fin = ocupado($("#igRef"), t("Leyendo tus publicaciones…", "Reading your posts…")); try { const r = await api("instagram_referencia"); D.semana.referencia = r.referencia; toast(t(`Leímos ${r.publicaciones_leidas} publicaciones. Tu estilo quedó guardado.`, `We read ${r.publicaciones_leidas} posts. Your style is saved.`)); pintar(); } catch (x) { fin(); toast(x.message); } });
+    on("#semGuardar", async () => { const fin = ocupado($("#semGuardar"), ""); try { D.semana = await api("semana_guardar", semCuerpo(s)); SM = semDe(D.semana); D.arr = null; api("arranque_guardar", { semana: true }).catch(() => {}); toast(t("Guardado. La próxima semana se arma así.", "Saved. Next week is prepared this way.")); pintar(); } catch (x) { fin(); $("#semMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(CWError.texto(x))}</div>`; window.scrollTo(0, 0); } });
+    on("#igRef", async () => { const fin = ocupado($("#igRef"), t("Leyendo tus publicaciones…", "Reading your posts…")); try { const r = await api("instagram_referencia"); D.semana.referencia = r.referencia; toast(t(`Leímos ${r.publicaciones_leidas} publicaciones. Tu estilo quedó guardado.`, `We read ${r.publicaciones_leidas} posts. Your style is saved.`)); pintar(); } catch (x) { fin(); toast(CWError.texto(x)); } });
   }
   if (v === "marca") {
-    const fp = $("#fpCheck"); if (fp) fp.onchange = async () => { fp.disabled = true; try { D.fotos = await api("fotos_permiso", { permitir: fp.checked }); toast(fp.checked ? t("Listo: tu producto ya puede salir en fotos completas.", "Done: your product can now appear in full photos.") : t("Apagado: tu foto no sale de Digital Whisper.", "Off: your photo stays in Digital Whisper.")); pintar(); } catch (x) { fp.checked = !fp.checked; toast(x.message); } finally { fp.disabled = !puede(); } };
+    const fp = $("#fpCheck"); if (fp) fp.onchange = async () => { fp.disabled = true; try { D.fotos = await api("fotos_permiso", { permitir: fp.checked }); toast(fp.checked ? t("Listo: tu producto ya puede salir en fotos completas.", "Done: your product can now appear in full photos.") : t("Apagado: tu foto no sale de Digital Whisper.", "Off: your photo stays in Digital Whisper.")); pintar(); } catch (x) { fp.checked = !fp.checked; toast(CWError.texto(x)); } finally { fp.disabled = !puede(); } };
     const k = MK, cambio = () => vistaPrevia();
     $$("[data-mcol]").forEach((i) => i.addEventListener("input", () => { k[i.dataset.mcol] = i.value; $("#hex-" + i.dataset.mcol).textContent = i.value.toUpperCase(); cambio(); }));
     $$("[data-fuente]").forEach((s) => s.addEventListener("change", () => { k[s.dataset.fuente] = s.value; cambio(); }));
@@ -792,25 +797,25 @@ function enlazar(v) {
     cajas.forEach((c) => c.addEventListener("change", () => { const id = Number(c.dataset.msel); c.checked ? MSEL.add(id) : MSEL.delete(id); $$(`[data-msel="${id}"]`).forEach((x) => (x.checked = c.checked)); cuentaLote(); }));
     const mt = $("#mkTodo"); if (mt) mt.onchange = () => { MSEL = new Set(mt.checked ? todos : []); cajas.forEach((c) => (c.checked = mt.checked)); cuentaLote(); };
     on("#mkBorrar", () => borrarLote([...MSEL]));
-    $$("[data-tipo]").forEach((s) => s.addEventListener("change", async () => { try { await api("archivo_tipo", { id: Number(s.dataset.tipo), tipo: s.value }); [D.marca, D.archivos] = [await api("marca"), (await api("archivos")).archivos]; pintar(); } catch (x) { toast(x.message); pintar(); } }));
+    $$("[data-tipo]").forEach((s) => s.addEventListener("change", async () => { try { await api("archivo_tipo", { id: Number(s.dataset.tipo), tipo: s.value }); [D.marca, D.archivos] = [await api("marca"), (await api("archivos")).archivos]; pintar(); } catch (x) { toast(CWError.texto(x)); pintar(); } }));
     let cual = "logo"; $$("button[data-logo]").forEach((b) => (b.onclick = () => { cual = b.dataset.logo; $("#mkLogo").click(); }));
-    const ml = $("#mkLogo"); if (ml) ml.onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const l = await CWImagenes.logo(f); D.marca = await api("marca_estilo", { [cual]: l.datos }); toast(t("Logo guardado.", "Logo saved.")); pintar(); } catch (x) { toast(x.message); } };
-    on("#mkGuardar", async () => { const fin = ocupado($("#mkGuardar"), ""); try { D.marca = await api("marca_estilo", { colores: { principal: k.a, acento: k.b }, estilo: estiloDe(k) }); D.arr = null; toast(t("Guardado. Las próximas piezas salen así.", "Saved. Your next pieces will look like this.")); pintar(); } catch (x) { fin(); $("#mkMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(x.message)}</div>`; } });
+    const ml = $("#mkLogo"); if (ml) ml.onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const l = await CWImagenes.logo(f); D.marca = await api("marca_estilo", { [cual]: l.datos }); toast(t("Logo guardado.", "Logo saved.")); pintar(); } catch (x) { toast(CWError.texto(x)); } };
+    on("#mkGuardar", async () => { const fin = ocupado($("#mkGuardar"), ""); try { D.marca = await api("marca_estilo", { colores: { principal: k.a, acento: k.b }, estilo: estiloDe(k) }); D.arr = null; toast(t("Guardado. Las próximas piezas salen así.", "Saved. Your next pieces will look like this.")); pintar(); } catch (x) { fin(); $("#mkMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(CWError.texto(x))}</div>`; } });
     const z = $("#zona"); if (z) { z.onclick = () => $("#elegir").click(); z.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#elegir").click(); } }; z.ondragover = (e) => { e.preventDefault(); z.style.borderColor = "var(--negro)"; }; z.ondragleave = () => { z.style.borderColor = ""; }; z.ondrop = async (e) => { e.preventDefault(); z.style.borderColor = ""; subirVarios(await deSoltar(e.dataTransfer)); }; }
     on("#zCarpeta", () => $("#elegirCarpeta").click());
     $$("[data-fondo-q]").forEach((b) => (b.onclick = async () => { const id = Number(b.dataset.fondoQ), fin = ocupado(b, ""), res = $("#qfRes");
       try { const r = await api("quitar_fondo", { id }); fin();
         res.innerHTML = `<div class="tarjeta entra" style="margin-top:12px;box-shadow:none"><b>${t("Así queda sin fondo", "This is how it looks without the background")}</b><div class="act-l"><figure><img src="${esc(r.vista)}" alt="${t("Resultado sin fondo", "Result without background")}" style="height:180px"></figure></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri chico" type="button" id="qfOk">${t("Guardar como producto", "Save as product")}</button><button class="btn chico" type="button" id="qfNo">${t("Descartar", "Discard")}</button></div></div>`; res.scrollIntoView({ behavior: "smooth", block: "nearest" });
         $("#qfNo").onclick = () => { res.innerHTML = ""; };
-        $("#qfOk").onclick = async () => { const f2 = ocupado($("#qfOk"), ""); try { const g = await api("quitar_fondo", { id, guardar: true }); D.marca = await api("marca"); k.recorte = g.id || k.recorte; toast(t("Guardado como producto recortado.", "Saved as a product cut-out.")); pintar(); } catch (x) { f2(); toast(x.message); } };
-      } catch (x) { fin(); res.innerHTML = `<div class="aviso ${x.json?.motivo === "apagado" ? "info" : "mal"}" role="alert">${esc(x.message)}</div>`; } }));
+        $("#qfOk").onclick = async () => { const f2 = ocupado($("#qfOk"), ""); try { const g = await api("quitar_fondo", { id, guardar: true }); D.marca = await api("marca"); k.recorte = g.id || k.recorte; toast(t("Guardado como producto recortado.", "Saved as a product cut-out.")); pintar(); } catch (x) { f2(); toast(CWError.texto(x)); } };
+      } catch (x) { fin(); res.innerHTML = `<div class="aviso ${x.json?.motivo === "apagado" ? "info" : "mal"}" role="alert">${esc(CWError.texto(x))}</div>`; } }));
   }
   if (v === "flujo") {
     const f = $("#fFlujo"); if (f) f.onsubmit = async (e) => { e.preventDefault(); const tx = $("#flTexto").value, fin = ocupado($("#flLeer"), t("Leyendo…", "Reading…")); MED.campos++;
-      try { const r = await api("flujo_leer", { texto: tx }); FL = { ...r, texto: tx }; pintar(); } catch (x) { fin(); $("#flMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(x.message)}</div>`; } };
+      try { const r = await api("flujo_leer", { texto: tx }); FL = { ...r, texto: tx }; pintar(); } catch (x) { fin(); $("#flMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(CWError.texto(x))}</div>`; } };
     on("#flAplicar", async () => { const p = FL.propuesta, fin = ocupado($("#flAplicar"), "");
       try { D.semana = await api("semana_guardar", { ...(Object.keys(p.cantidades || {}).length ? { cantidades: p.cantidades } : {}), ...(p.horas && (p.horas.posts.length || p.horas.historias.length) ? { horas: p.horas } : {}), ...(p.mezcla ? { mezcla: p.mezcla } : {}), ...(p.carrusel ? { carrusel: p.carrusel } : {}), ...(p.tono ? { tono: p.tono } : {}), ...(p.nunca_decir ? { nunca_decir: p.nunca_decir } : {}), ...(p.cierre ? { cierre: p.cierre } : {}) });
-        SM = semDe(D.semana); FL = null; api("arranque_guardar", { semana: true }).catch(() => {}); toast(t("Aplicado. Revísalo en «Tu semana».", "Applied. Review it in “Your week”.")); ir("#/semana"); } catch (x) { fin(); toast(x.message); } });
+        SM = semDe(D.semana); FL = null; api("arranque_guardar", { semana: true }).catch(() => {}); toast(t("Aplicado. Revísalo en «Tu semana».", "Applied. Review it in “Your week”.")); ir("#/semana"); } catch (x) { fin(); toast(CWError.texto(x)); } });
   }
 }
 $("#elegir").addEventListener("change", (e) => { const l = [...e.target.files]; e.target.value = ""; if (l.length) subirVarios(l); });

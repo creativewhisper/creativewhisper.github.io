@@ -25,7 +25,7 @@ const Crear = (() => {
     return j;
   }
   async function cargar() { try { const pd = sessionStorage.getItem("cw-crear-pedido"); if (pd) { sessionStorage.removeItem("cw-crear-pedido"); prellenar(pd); } } catch (x) { /* sin almacenamiento: (Fase 4) el pedido que deja «Reels con alcance» de Mi cuenta */ }
-    try { OP = await mc({ accion: "crear_opciones" }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: x.message }; }
+    try { OP = await mc({ accion: "crear_opciones" }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: CWError.texto(x) }; }
     const hay = new Set((OP.productos || []).map((p) => Number(p.id))); prods = prods.filter((id) => hay.has(id)); if (!prods.length && OP.productos?.[0]) prods = [Number(OP.productos[0].id)]; }
   const conEscena = () => OP?.ruta === "escena";
   // Una foto de producto nueva, ahí mismo: un PNG sin fondo entra tal cual; a una foto con fondo se le quita y se muestra antes de guardarla.
@@ -42,7 +42,7 @@ const Crear = (() => {
         if (v === "si") nuevo = (await api("quitar_fondo", { id: sub.id, guardar: true })).id; else api("archivo_borrar", { id: sub.id }).catch(() => {});
       }
       if (nuevo) { await cargar(); prods = [Number(nuevo), ...prods.filter((x) => x !== Number(nuevo))].slice(0, OP.max_refs || 2); toast(t("Lista: ya puedes usarla.", "Ready: you can use it now.")); }
-    } catch (x) { toast(x.json?.motivo === "apagado" ? t("Sube tu producto como PNG con fondo transparente.", "Upload your product as a PNG with a transparent background.") : x.message || t("No se pudo subir.", "Upload failed.")); }
+    } catch (x) { toast(x.json?.motivo === "apagado" ? t("Sube tu producto como PNG con fondo transparente.", "Upload your product as a PNG with a transparent background.") : CWError.texto(x, t("No se pudo subir.", "Upload failed."))); }
     subiendoProd = false; pintar();
   }
   // «Ver cómo la vamos a pedir»: la escena completa, para leerla y ajustarla antes de gastar. Es opcional y no usa créditos.
@@ -51,7 +51,7 @@ const Crear = (() => {
     if (desc.replace(/\s/g, "").length < 8) { aviso = { ok: false, texto: t("Primero cuéntanos qué quieres publicar.", "First tell us what you want to post.") }; return pintar(); }
     aviso = null; escenaCarga = true; pintar();
     try { const r = await mc({ accion: "crear_escena", descripcion: desc, medios: sel.filter((x) => !x.video).map((x) => x.id), productos: prods, formato, ...(escena ? { escena } : {}) }); escena = r.escena || null; }
-    catch (x) { aviso = { ok: false, texto: x.message }; }
+    catch (x) { aviso = { ok: false, texto: CWError.texto(x) }; }
     escenaCarga = false; pintar();
   }
   const hayVideo = () => sel.some((x) => x.video);
@@ -89,7 +89,7 @@ const Crear = (() => {
         const f = vids[0], cap = await portadaDe(f), [vid, por] = await Promise.all([subirVideo(f), subirFoto(cap)]);
         sel.push({ id: vid, video: true, portada: por.id, vista: por.vista, nombre: f.name });
       } else for (const f of fotos) { const r = await subirFoto(f); sel.push({ id: r.id, vista: r.vista, nombre: f.name }); guarda(); pintar(); }
-    } catch (x) { toast(x.json?.limite ? x.message : x.message || t("No se pudo subir.", "Upload failed.")); }
+    } catch (x) { toast(x.json?.limite ? CWError.texto(x) : CWError.texto(x, t("No se pudo subir.", "Upload failed."))); }
     subiendo = false; pintar();
   }
   const guarda = () => { if ($("#crDesc")) desc = $("#crDesc").value; const m = $('input[name="crModo"]:checked'); if (m) modo = m.value; if (escena) $$("[data-esc]").forEach((i) => { escena[i.dataset.esc] = i.value; }); };
@@ -182,7 +182,7 @@ const Crear = (() => {
   }
   function enlazar() {
     const fuera = (id) => { if (OP?.por_revisar) OP.por_revisar = OP.por_revisar.filter((x) => x.id !== id); if (aviso?.imagen === id) aviso = null; };
-    $$("[data-cr-usar]").forEach((bu) => (bu.onclick = async () => { const id = Number(bu.dataset.crUsar); bu.disabled = true; try { const r = await mc({ accion: "revisar_descartada", id, decision: "usar" }); window.ponerCreditos?.(r.creditos); fuera(id); esperar(id); } catch (x) { bu.disabled = false; toast(x.message); } }));
+    $$("[data-cr-usar]").forEach((bu) => (bu.onclick = async () => { const id = Number(bu.dataset.crUsar); bu.disabled = true; try { const r = await mc({ accion: "revisar_descartada", id, decision: "usar" }); window.ponerCreditos?.(r.creditos); fuera(id); esperar(id); } catch (x) { bu.disabled = false; toast(CWError.texto(x)); } }));
     $$("[data-cr-quitar]").forEach((bq) => (bq.onclick = async () => { const id = Number(bq.dataset.crQuitar); try { await mc({ accion: "revisar_descartada", id, decision: "descartar" }); } catch (x) { /* ya no se podía revisar */ } fuera(id); toast(t("Descartada.", "Discarded.")); pintar(); }));
     if (!$("#crCrear")) return;
     $("#crDesc").oninput = () => { desc = $("#crDesc").value; };
@@ -203,7 +203,7 @@ const Crear = (() => {
       const v = await window.preguntar({ titulo: t("Permite usar la foto de tu producto", "Allow using your product photo"), cuerpo: `<p>${t("Para que la imagen salga como una foto real con tu producto, la IA necesita ver la foto recortada de tu producto. Se la enviamos a nuestro proveedor de imágenes (Higgsfield), que puede usarla para mejorar sus modelos. Puedes apagarlo cuando quieras en Tu marca.", "For the image to come out like a real photo with your product, the AI needs to see the cut-out photo of your product. We send it to our image provider (Higgsfield), which may use it to improve its models. You can turn it off anytime in Your brand.")}</p>`,
         botones: [{ texto: t("Ahora no", "Not now"), valor: "cancelar" }, { texto: t("Permitir", "Allow"), valor: "si", pri: true }] });
       if (v !== "si") return;
-      try { await api("fotos_permiso", { permitir: true }); await cargar(); toast(t("Listo: tus imágenes nuevas salen como fotos reales.", "Done: your new images come out like real photos.")); } catch (x) { aviso = { ok: false, texto: x.message }; }
+      try { await api("fotos_permiso", { permitir: true }); await cargar(); toast(t("Listo: tus imágenes nuevas salen como fotos reales.", "Done: your new images come out like real photos.")); } catch (x) { aviso = { ok: false, texto: CWError.texto(x) }; }
       pintar(); };
     $$("[data-quitar]").forEach((b) => (b.onclick = () => { guarda(); const x = sel.splice(Number(b.dataset.quitar), 1)[0]; if (x) { api("archivo_borrar", { id: x.id }).catch(() => {}); if (x.portada) api("archivo_borrar", { id: x.portada }).catch(() => {}); } pintar(); }));
     $("#crCrear").onclick = async () => {
@@ -219,7 +219,7 @@ const Crear = (() => {
         if (r.imagen) { sel = []; desc = ""; escena = null; window.refrescarCreditos?.(); if (r.aviso) toast(r.aviso); else if ((r.imagenes || []).length > 1) toast(t(`Armando ${r.imagenes.length} opciones. Te llegan a «Aprobar».`, `Building ${r.imagenes.length} options. They arrive in “Approve”.`)); nOp = 1; esperar(r.imagen); return; }
         window.marcarNueva?.(r.post, marcaPend);
         sel = []; desc = ""; escena = null; D.posts = null; pzSel = r.post || null; toast(t("Listo: tu post quedó en «Aprobar».", "Done: your post is in “Approve”.")); ir("#/aprobar");
-      } catch (x) { fin(); aviso = { ok: false, texto: x.message }; pintar(); }
+      } catch (x) { fin(); aviso = { ok: false, texto: CWError.texto(x) }; pintar(); }
     };
   }
   // Mejora 4 (4-dic · Fase 2): «Haz más de esto» en el Inicio deja escrito el pedido.
