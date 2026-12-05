@@ -10,6 +10,8 @@
 <link rel="icon" href="../assets/favicon-cw.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- (Fase 9) El servidor de la cuenta: la conexión se abre mientras baja la página, para que el primer pedido no la espere. -->
+<link rel="preconnect" href="https://jlyrymgbykhpktabvlkl.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
 <style>
 /* Paleta de Creative Whisper: el alta es de CW. La vista previa de la marca del cliente usa sus propios colores. */
@@ -365,11 +367,11 @@ a.btn{text-decoration:none;display:inline-block}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <script src="../assets/errores.js?v=1"></script>
 <script src="../escucha/iconos.js?v=2"></script>
-<script src="../assets/imagenes-cw.js"></script>
-<script src="../assets/idioma.js"></script>
+<script src="../assets/imagenes-cw.js?v=1"></script>
+<script src="../assets/idioma.js?v=1"></script>
 <script src="en.js?v=113"></script>
-<script src="../assets/agente-escucha.js"></script>
-<script src="guia.js"></script>
+<script src="../assets/agente-escucha.js?v=113"></script>
+<script src="guia.js?v=2"></script>
 <script>
 "use strict";
 const API = "https://jlyrymgbykhpktabvlkl.supabase.co/functions/v1/alta-cliente";
