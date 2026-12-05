@@ -90,7 +90,10 @@ ol.guia{padding-left:20px;margin:6px 0} ol.guia li{margin:6px 0}
 .estado .ic{width:22px;flex:none;text-align:center;font-weight:800}
 .estado .ok{color:var(--ok)} .estado .no{color:#B36B00} .estado .apag{color:var(--suave)}
 .pasos-conexion{list-style:none;padding:0;margin:10px 0 0}
-.pasos-conexion li{padding:6px 0;font-size:14px;border-bottom:1px solid var(--linea)}
+.pasos-conexion li{padding:6px 0;font-size:14px;border-bottom:1px solid var(--linea);display:flex;gap:8px;align-items:flex-start}.pasos-conexion .i{margin-top:.15em}.pasos-conexion .paso-bien .i{color:var(--ok)}.pasos-conexion .paso-mal .i{color:#9A5B00}
+/* (Fase 9 · 5-dic) Íconos propios en SVG (escucha/iconos.js) donde antes había emojis. */
+.i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.lista-meta li>.i{width:20px;height:20px;margin-top:2px;color:var(--suave)}.canal h3 .i{width:.95em;height:.95em;vertical-align:-.1em}.g-modo .ic .i{width:26px;height:26px}
 .legal{max-height:260px;overflow:auto;border:1px solid var(--linea);border-radius:12px;padding:12px 14px;background:var(--campo);font-size:14px}
 .legal h4{margin:10px 0 4px;font-size:15px} .legal p{margin:6px 0} .legal table{border-collapse:collapse;width:100%;font-size:13px} .legal td,.legal th{border:1px solid var(--linea);padding:4px 6px;text-align:left;vertical-align:top}
 .borrador{background:var(--rojo);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;margin:8px 0}
@@ -172,14 +175,14 @@ a.btn{text-decoration:none;display:inline-block}
 
   <!-- 0. Bienvenida -->
   <section class="tarjeta oculto" data-paso="inicio">
-    <h2>Hola, <span class="nombreEmpresa" data-nt></span> 👋</h2>
+    <h2>Hola, <span class="nombreEmpresa" data-nt></span></h2>
     <p class="ayuda">En unos 10 minutos dejamos listo tu asistente: atiende a tus clientes por WhatsApp, Instagram y tu web, te muestra en un panel en vivo lo que dicen y te avisa al celular las quejas graves.</p>
     <div class="video" id="videoInicio" data-nt></div>
     <h3>Vas a necesitar</h3>
     <ul class="lista-meta">
-      <li>🌐 La dirección de tu web (de ahí sacamos solos la información del asistente, tu logo, tus colores, tus fotos y hasta tu horario; tú lo revisas).</li>
-      <li>📍 La dirección y el horario de tu local<span id="pideRuc">, y tu RUC</span>.</li>
-      <li>📱 El WhatsApp de quien recibirá las alertas.</li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-globo"/></svg> <span>La dirección de tu web (de ahí sacamos solos la información del asistente, tu logo, tus colores, tus fotos y hasta tu horario; tú lo revisas).</span></li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg> <span>La dirección y el horario de tu local<span id="pideRuc">, y tu RUC</span>.</span></li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-celular"/></svg> <span>El WhatsApp de quien recibirá las alertas.</span></li>
     </ul>
     <p class="ayuda" style="margin-top:12px">No necesitas saber de Meta ni de programación: para conectar WhatsApp e Instagram te llevamos paso a paso, o lo hacemos contigo en una videollamada. Nada se publica en tus redes sin tu aprobación. Puedes dejarlo a medias: lo que guardas queda guardado y vuelves con el mismo enlace. Si tienes dudas, el chat está siempre abierto y puedes hablar con el agente.</p>
     <div class="acciones"><span></span><button class="btn pri" data-ir="web" id="empezar">Empezar</button></div>
@@ -280,7 +283,7 @@ a.btn{text-decoration:none;display:inline-block}
     <div id="guia" data-nt></div>
     <details id="otrasFormas" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;color:var(--suave)">¿Tu página muestra un botón «Conectar»? También sirve</summary>
     <div class="canal" id="canalWa">
-      <h3>💬 WhatsApp <span class="est" id="waEst">Sin conectar</span></h3>
+      <h3><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg> WhatsApp <span class="est" id="waEst">Sin conectar</span></h3>
       <p class="ayuda" style="margin:0">Tu asistente responde en el número de tu negocio. El número sigue siendo tuyo.</p>
       <div id="waForm">
         <label for="waNumero">Número de WhatsApp de tu negocio</label><input id="waNumero" type="tel" name="cw-wa-negocio" autocomplete="off" placeholder="0991234567">
@@ -290,14 +293,14 @@ a.btn{text-decoration:none;display:inline-block}
       <div id="waDetalle"></div>
     </div>
     <div class="canal" id="canalIg">
-      <h3>📸 Instagram <span class="est" id="igEst">Sin conectar</span></h3>
+      <h3><svg class="i" aria-hidden="true"><use href="#i-instagram"/></svg> Instagram <span class="est" id="igEst">Sin conectar</span></h3>
       <p class="ayuda" style="margin:0">Responde los comentarios de tus publicaciones. Tu cuenta tiene que ser profesional (de empresa o creador).</p>
       <div class="acciones" style="margin-top:10px;justify-content:flex-start" id="igForm"><button class="btn oscuro" id="igConectar" type="button">Conectar Instagram</button></div>
       <div id="igDetalle"></div>
     </div>
     </details>
     <div class="canal" id="canalDa" style="margin-top:16px">
-      <h3>🛵 DropAgent <span class="est">Opcional</span></h3>
+      <h3><svg class="i" aria-hidden="true"><use href="#i-carrito"/></svg> DropAgent <span class="est">Opcional</span></h3>
       <p class="ayuda" style="margin:0">Además de responder, tu asistente puede vender por WhatsApp: muestra opciones con botones, recibe la ubicación del cliente, cotiza el envío al instante y recibe el comprobante de pago. Se activa después, desde tu cuenta, en Conexiones.</p>
       <div class="acciones" style="margin-top:10px;justify-content:flex-start"><a class="btn" id="daDemo" href="../assets/servicios/cw-07-dropagent-es.mp4" target="_blank" rel="noopener">Ver el demo</a></div>
     </div>
@@ -361,9 +364,10 @@ a.btn{text-decoration:none;display:inline-block}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <script src="../assets/errores.js?v=1"></script>
+<script src="../escucha/iconos.js?v=2"></script>
 <script src="../assets/imagenes-cw.js"></script>
 <script src="../assets/idioma.js"></script>
-<script src="en.js?v=112"></script>
+<script src="en.js?v=113"></script>
 <script src="../assets/agente-escucha.js"></script>
 <script src="guia.js"></script>
 <script>
@@ -469,7 +473,7 @@ document.addEventListener("click", async (e) => {
 // ---------- Web ----------
 function pintarRevision(w) {
   $("#revision").classList.remove("oculto"); $("#guardarWeb").classList.remove("oculto");
-  $("#leido").innerHTML = w.paginas?.length ? `Leímos ${w.paginas.length} página${w.paginas.length === 1 ? "" : "s"} de ${esc(w.dominio)}.${(w.avisos || []).map((a) => "<br>⚠️ " + esc(a)).join("")}` : "Escribe abajo lo que el asistente debe saber: sedes, horarios, productos o servicios, formas de pago y preguntas frecuentes.";
+  $("#leido").innerHTML = w.paginas?.length ? `Leímos ${w.paginas.length} página${w.paginas.length === 1 ? "" : "s"} de ${esc(w.dominio)}.${(w.avisos || []).map((a) => "<br>" + ico("aviso") + " " + esc(a)).join("")}` : "Escribe abajo lo que el asistente debe saber: sedes, horarios, productos o servicios, formas de pago y preguntas frecuentes.";
   $("#base").value = w.base || "";
   $("#bloqueMarca").classList.toggle("oculto", !w.paginas?.length);
   $("#logos").innerHTML = (w.logos || []).map((l, i) => `<label title="${esc(l.alt || "")}"><input type="radio" name="logo" value="${esc(l.url)}" ${i === 0 ? "checked" : ""}><img src="${esc(l.url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></label>`).join("") || `<p class="ayuda">No encontramos el logo: súbelo abajo.</p>`;
@@ -631,7 +635,7 @@ $("#conectar").onclick = async () => {
       $("#numeros").innerHTML = r.elegir.map((n, i) => `<label class="check"><input type="radio" name="numero" value="${esc(n.id)}" ${i ? "" : "checked"}> ${esc(n.numero)} ${n.nombre ? "· " + esc(n.nombre) : ""}</label>`).join("");
       error("canales", r.error); return;
     }
-    $("#resConexion").innerHTML = (r.pasos || []).map((p) => `<li>${p.ok === true ? "✅" : p.ok === false ? "⚠️" : "➖"} ${esc(p.detalle)}</li>`).join("");
+    $("#resConexion").innerHTML = (r.pasos || []).map((p) => `<li class="paso-${p.ok === true ? "bien" : p.ok === false ? "mal" : "nota"}">${ico(p.ok === true ? "check" : p.ok === false ? "aviso" : "neutro")} <span>${esc(p.detalle)}</span></li>`).join("");
     if (r.estado) S.estado = r.estado;
     // Los datos secretos no se quedan en la página.
     for (const id of ["#appSecret", "#tokenSu", "#pin", "#igToken"]) $(id).value = "";
@@ -670,7 +674,7 @@ function pintarFinal(r) {
   $("#finalTxt").textContent = min ? `Completaste el alta en ${min} minuto${min === 1 ? "" : "s"}.` : "Alta completada.";
   $("#linkPanel").href = r.panel; $("#linkApp").href = r.app; qr("#qrPanel", r.panel); qr("#qrApp", r.app);
   const nombres = { whatsapp: "WhatsApp", instagram: "Instagram", messenger: "Messenger" };
-  $("#pruebasCanales").innerHTML = Object.entries(r.resultado || {}).map(([k, v]) => `<li>${v.ok === true ? "✅" : v.ok === false ? "⚠️" : "➖"} <b>${nombres[k] || k}</b>: ${esc(v.detalle)}</li>`).join("");
+  $("#pruebasCanales").innerHTML = Object.entries(r.resultado || {}).map(([k, v]) => `<li class="paso-${v.ok === true ? "bien" : v.ok === false ? "mal" : "nota"}">${ico(v.ok === true ? "check" : v.ok === false ? "aviso" : "neutro")} <span><b>${nombres[k] || k}</b>: ${esc(v.detalle)}</span></li>`).join("");
 }
 $("#terminar").onclick = async () => {
   const b = $("#terminar"); b.disabled = true; error("listo", ""); b.innerHTML = `<span class="cargando"></span>Terminando…`;

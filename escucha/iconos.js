@@ -67,6 +67,14 @@ const ICONOS = {
   musica: '<path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
   marcador: '<path d="M6.5 4h11v16.5L12 16.8l-5.5 3.7z"/>',
   caja: '<path d="M3.5 8L12 3.5 20.5 8v8.5L12 21l-8.5-4.5z"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5V21"/>',
+  // (Fase 9 · 5-dic) Los de Mi cuenta y el alta, donde quedaban emojis: los canales, las claves y los archivos.
+  instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
+  facebook: '<path d="M14.5 21v-7.5h2.6l.5-3.5h-3.1V8c0-1 .5-1.6 1.7-1.6h1.6V3.3c-.6-.1-1.5-.2-2.5-.2-2.5 0-4.3 1.5-4.3 4.4V10H8.3v3.5H11V21"/>',
+  globo: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.6 5.3 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.3-3.6-8.5s1.2-6 3.6-8.5z"/>',
+  enchufe: '<path d="M9 3.5V8M15 3.5V8M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5v4"/>',
+  llave: '<circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L19.5 4M16 7.5l2.5 2.5M19.5 4L21 5.5"/>',
+  enlace: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  imagen: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15.5L8 11l4 4 2.5-2.5 6 6"/><circle cx="15.5" cy="9.5" r="1.2"/>',
 };
 (() => {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");

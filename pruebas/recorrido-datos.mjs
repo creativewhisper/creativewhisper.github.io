@@ -31,7 +31,7 @@ export const inicio = ({ rol = 'dueno', via = 'sesion', extra = {} } = {}) => ({
   plan: { plan: 'pro', nombre: 'Pro', limites: { creditos_mes: 600, canales: 3, almacenamiento_mb: 2048, usuarios: 3 } }, plan_etiqueta: 'Plan Pro',
   conexiones: conexiones(), panel: { token: TOK }, consumo: consumo(), almacenamiento: { bytes: 310 * 1048576, limite_bytes: 2048 * 1048576, pct: 15, nivel: 'ok', externos: 0 },
   resumen: { mensajes_7d: 64, casos_abiertos: 2, graves_7d: 1 }, avisos: [], cuentas: [],
-  pasos: [{ texto: 'Conecta tu WhatsApp', hecho: true, pestana: 'conexiones' }, { texto: 'Conecta tu Instagram', hecho: true, pestana: 'conexiones' }, { texto: 'Sube fotos de tu negocio', hecho: true, pestana: 'archivos' }, { texto: 'Pon el chat en tu web', hecho: false, pestana: 'conexiones' }],
+  pasos: [{ clave: 'alta', texto: 'Cuéntanos de tu negocio', hecho: true, pestana: 'alta' }, { clave: 'canal', texto: 'Conecta tu WhatsApp o tu Instagram', hecho: true, pestana: 'conexiones' }, { clave: 'foto', texto: 'Ponle nombre y foto a tu asistente', hecho: false, pestana: 'ajustes' }, { clave: 'archivos', texto: 'Sube o conecta tus fotos y videos', hecho: true, pestana: 'archivos' }],   // los mismos textos del servidor
   ...extra,
 });
 const arranque = () => ({ terminado: true, paso: 6, canal_conectado: true, objetivo: 'todo', adn: null, marca: { nombre: 'Café Prueba', colores: { principal: '#0A0908', acento: '#F5A300' }, logo: null }, muestras: [], ia: { mcp: 'https://ejemplo.test/mcp' },
@@ -88,7 +88,7 @@ const POR_QUE = { 801: { id: 801, mensajes: [{ i: 1, c: 'instagram', t: hace(180
 const REELS = { mercado: true, reels: [{ id: 33, enlace: 'https://www.instagram.com/reel/AbC2/', cuenta: 'cafegrande', vistas: 1489135, seguidores: 114801, alcance: 12.9, portada: null, tema: 'el café de la mañana', gancho: 'Así empieza tu día' }], ideas: [{ id: 7, titulo: 'El bajón de las 3', gancho: 'Lo que tomas a las 3 de la tarde', enlace: null }] };
 const escalar = () => ({ puedo: { editar: true, whatsapp: true }, yo: { usuario_id: 7 }, marcas: [''], aprender: 'proponer', seguimiento_horas: 4, ultimos_30: { escalados: 5, respondidos: 3, aprendidos: 2 },
   equipo: [{ id: 7, nombre: 'Ana Pérez' }, { id: 8, nombre: 'Luis Mora' }], reglas: [{ marca: '', tipo: 'queja', usuario_id: 8, nombre: 'Luis Mora', whatsapp: null }],
-  tipos: [{ id: 'queja_grave', nombre: 'Queja grave', ayuda: 'Algo serio: salud, seguridad o un cobro mal hecho.' }, { id: 'queja', nombre: 'Otras quejas', ayuda: 'Demoras, pedidos equivocados, mala atención.' }, { id: 'pregunta', nombre: 'Pregunta que el chat no resuelve', ayuda: 'Lo que tu asistente no sabe responder.' }],
+  tipos: [{ id: 'queja_grave', nombre: 'Queja grave', ayuda: 'Algo urgente: un riesgo, un cobro mal hecho, alguien muy molesto.' }, { id: 'queja', nombre: 'Otras quejas', ayuda: 'Un reclamo que se puede atender en el día.' }, { id: 'pregunta', nombre: 'Pregunta que el chat no resuelve', ayuda: 'El asistente no tiene el dato o la persona pide hablar con alguien.' }],
   whatsapp: { conectado: true, plantillas: 'sin_enviar', encendido: false, activo: false, puede_encender: false } });
 
 const pubMercado = (id, extra = {}) => ({ id, cuenta: 'cafegrande', hashtag: null, enlace: `https://www.instagram.com/p/AbC${id}/`, tipo: 'IMAGE', publicado: hace(4000), me_gusta: 5363, comentarios: 110, vistas: null, seguidores: 114801, puntaje: 48.6, dia: 'viernes', hora: 13, portada: `https://scontent.cdninstagram.com/v/p${id}.jpg`,
@@ -100,7 +100,9 @@ const mercado = {
   recreadas: () => ({ referencias: [], hay_mas: false, recreadas: [
     { id: 92, creado: hace(500), estado: 'en_cola', post: 802, titulo: 'Tres formas de pedir tu café', texto: 'Tres formas de pedir.', url: IMG + 'carrusel-1.jpg', fuente: 'mercado', laminas: 3 },
     { id: 93, creado: hace(300), estado: 'descartada', post: null, motivo: 'El control de calidad la descartó.', titulo: 'Taza en la terraza', texto: null, url: IMG + 'descartada.jpg', fuente: 'mercado', laminas: 1, revision: { motivo: 'La taza se ve pegada: casi no tiene sombra.', notas: { forma: 7, logo: 5, integracion: 4 }, intrusos: false, entera: true, consejos: ['Sube fotos de tu producto desde varios ángulos, con buena luz y fondo liso.'] } }] }),
-  ideas: () => ({ ideas: [], motivo: null }),
+  // Cuatro ideas del día: la fila se desliza y así el recorrido ve si algo ensancha la página.
+  ideas: () => ({ activo: true, dia: dia(0), motivo: null, ideas: [1, 2, 3, 4].map((o) => ({ id: 60 + o, orden: o, estado: 'nueva', imagen_id: null, titulo: ['Tres formas de pedir', 'El café de la tarde', 'Detrás de la barra', 'Sin azúcar también'][o - 1], formato: o === 1 ? 'carrusel' : 'foto', gancho: 'pregunta directa', tema: 'café', por_que: 'Tu publicación del latte tuvo 120 me gusta.', propuesta: 'Muestra el pedido paso a paso, con tu envío a domicilio.',
+    fuente: { enlace: 'https://www.instagram.com/p/Propia' + o + '/', publicado: hace(60 * 24 * 12), tipo: 'foto', me_gusta: 120, comentarios: 8 } })) }),
   gustos: () => ({ gustos: { le_gusta: ['Historias cortas con un dato claro', 'Promos con el precio a la vista'], evita: ['Posts largos con cierre genérico'], basado_en: 24, actualizado: hace(600),
     resultados: { medidos: 5, posts: [{ id: 700, titulo: 'El latte de la casa', veredicto: 'funciono', alcance: 4200, rel_alcance: 1.6, guardados: 61, compartidos: 22, comentarios: 14, portada: IMG + 'latte.jpg', tema: 'producto', formato: 'Carrusel' }], haz_mas: [{ tipo: 'formato', valor: 'Carrusel', rel: 1.5 }], evita: [{ tipo: 'tema', valor: 'frases del día', rel: 0.6 }] } } }),
   crear_opciones: () => ({ ia: true, permiso_fotos: true, ruta: 'escena', max_refs: 2, max_opciones: 3, max_fotos: 10, tarifa: { pieza: 3, imagen_ia: 4 }, creditos: consumo(), productos: [{ id: 1, nombre: 'Lata piña · frente', url: IMG + 'lata-pina.png' }, { id: 2, nombre: 'Producto 2', url: IMG + 'producto-2.png' }],
@@ -109,7 +111,7 @@ const mercado = {
 
 // Lo que una prueba quiere cambiar: { cuenta: { accion: json | (cuerpo) => json }, panel: {…}, mercado: {…} }. Un valor
 // { __status, json } responde con ese código.
-const resolver = (mapa, accion, cuerpo, base) => { const x = mapa && (typeof mapa[accion] === 'function' ? mapa[accion](cuerpo) : mapa[accion]); return x !== undefined ? x : base; };
+const resolver = (mapa, accion, cuerpo, base) => { const x = mapa && (typeof mapa[accion] === 'function' ? mapa[accion](cuerpo, base) : mapa[accion]); return x !== undefined ? x : base; };
 const responder = (r, j) => (j && j.__status ? r.fulfill({ status: j.__status, json: j.json ?? {} }) : r.fulfill({ json: j ?? {} }));
 
 // Monta la cuenta simulada en una página. `pedidos` junta lo que la página pidió, en orden.
@@ -175,9 +177,9 @@ export const medir = (celular) => {
   const sinDiferir = [...document.querySelectorAll('img')].filter((e) => visible(e) && e.getAttribute('loading') !== 'lazy' && !/^data:/.test(e.getAttribute('src') || '')).length;
   // Emojis fuera del contenido: en la navegación, los títulos, los botones y los íconos.
   const RE = /(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)/gu, emojis = new Set();
-  for (const e of raiz.querySelectorAll('nav, h1, h2, h3, button, a.btn, .btn, .ic, .pill, .pastilla, summary, label, .mono, .et, th')) { if (!visible(e)) continue; for (const m of (e.innerText || '').match(RE) || []) if (!/[©®™✓✕✔↗←→↑↓▶◼▦♥−＋]/.test(m)) emojis.add(m); }
+  for (const e of raiz.querySelectorAll('nav, h1, h2, h3, button, a.btn, .btn, .ic, .pill, .pastilla, summary, label, .mono, .et, th, li, .aviso, .ayuda, a[target=_blank]')) { if (!visible(e)) continue; for (const m of (e.innerText || '').match(RE) || []) if (!/[©®™✓✕←→↑↓▦−＋]/.test(m)) emojis.add(m); }   // (↗ ▶ ◼ ♥ ya cuentan: en varios teléfonos salen como emoji)
   const texto = raiz.innerText || '';
   const tecnico = (texto.match(/(Cannot read|undefined|is not a function|is not defined|Unexpected token|Failed to fetch|NetworkError|TypeError|\[object Object\]|\bNaN\b|\bnull\b)[^\n]{0,60}/g) || []).slice(0, 5);
-  const usted = (texto.match(/\b(usted(es)?|su cuenta|sus clientes|aquí verá|puede ver|le ayudo|escríbanos|ingrese|revise su|haga clic)\b[^\n]{0,40}/gi) || []).slice(0, 5);
+  const usted = (texto.match(/\b(usted(es)?|su cuenta|sus clientes|aquí verá(?![a-záéíóúñ])|puede ver|le ayudo|escríbanos|ingrese|revise su|haga clic)(?![a-záéíóúñ])[^\n]{0,40}/gi) || []).slice(0, 5);
   return { h1, chicos, sinNombre, sinAlt, sinDiferir, emojis: [...emojis], tecnico, usted, desborde: Math.max(0, document.documentElement.scrollWidth - window.innerWidth), alto: document.documentElement.scrollHeight, titulo: document.title };
 };
