@@ -310,7 +310,7 @@ const Mercado = (() => {
       const fin = ocupado($("#mkRefEnviar"), t("Enviando…", "Sending…"));
       m({ accion: "referencia", enlace, captura: refImagen ? refImagen.b64 : "", texto: refBorrador.texto, producto: Number(refBorrador.producto) || undefined, quien: quien() })
         .then(async () => { refAbierta = false; refError = ""; refBorrador = { enlace: "", texto: "", producto: "" }; soltarImagen(); toast(t("Recibida. La analizamos y armamos tu versión: la verás abajo.", "Got it. We are analyzing it and building your version: you'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); })
-        .catch((x) => { refError = msj(x.message, x.json); })
+        .catch(async (x) => { if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) { setTimeout(() => $("#mkRefF")?.requestSubmit(), 0); return; } } refError = msj(x.message, x.json); })
         .finally(() => { fin(); pintar(); if (refError) $("#mkRefErr")?.scrollIntoView({ block: "nearest" }); else vigilar(); }); };
     // --- Ideas del día ---
     const bI = $("#mkIdear"); if (bI) bI.onclick = () => idear();

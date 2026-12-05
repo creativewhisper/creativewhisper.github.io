@@ -293,7 +293,7 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <script src="../assets/agente-escucha.js?v=112"></script>
 <script src="../assets/idioma.js"></script>
 <script src="../assets/campana.js?v=1"></script>
-<script src="en.js?v=116"></script>
+<script src="en.js?v=117"></script>
 <script>
 "use strict";
 const SUPABASE_URL = "https://jlyrymgbykhpktabvlkl.supabase.co";
@@ -1260,6 +1260,35 @@ async function vAjustes() {
   s.onclick = async (e) => { const b = e.target.closest("[data-quitar]"); if (!b) return; b.disabled = true; try { await api("usuario_retirar", { id: Number(b.dataset.quitar) }); vAjustes(); } catch (x) { b.disabled = false; } };
   s.querySelector(".rejilla").insertAdjacentHTML("beforeend", `<div class="tarjeta c12" id="privTarjeta"><h2>Tu política de privacidad</h2><div id="privCuerpo"><span class="cargando"></span></div></div>`);
   vPrivacidad();
+  if (D.usuario.rol === "dueno" && D.usuario.via === "sesion") { s.querySelector(".rejilla").insertAdjacentHTML("beforeend", `<div class="tarjeta c12" id="datosTarjeta"><h2>Tus datos</h2><div id="datosCuerpo"></div></div>`); vDatos(); }
+}
+// Mejora 13 · Descargar y borrar los datos de la cuenta (ley de protección de datos de Ecuador). Solo quien es dueño, con su correo.
+function vDatos() {
+  const c = $("#datosCuerpo"); if (!c) return;
+  c.innerHTML = `<p class="ayuda">Son tuyos. Puedes bajarlos en un archivo o pedir que los borremos. Según la ley de protección de datos de Ecuador, te respondemos en 15 días como máximo.</p>
+    <div class="acciones"><button class="btn pri" type="button" id="datosBajar">Descargar mis datos</button><button class="btn" type="button" id="datosBorrar">Pedir que borren mis datos</button></div>
+    <div class="aviso" id="datosAviso" hidden></div>`;
+  $("#datosBajar").onclick = async () => {
+    const fin = ocupado($("#datosBajar"), "Preparando tu archivo…");
+    try { const x = await api("datos_descargar"); fin(); aviso("#datosAviso", `Listo: ${x.filas} registros${x.incompleto ? " (es una parte: pídenos el resto)" : ""}. El enlace vale 1 hora.`, true);
+      const a = document.createElement("a"); a.href = x.url; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+    catch (x) { fin(); aviso("#datosAviso", x.message, false); }
+  };
+  $("#datosBorrar").onclick = async () => {
+    let r; try { r = await api("datos_borrar", { paso: "pedir" }); } catch (x) { aviso("#datosAviso", x.message, false); return; }
+    dialogo(`<h2>¿Pedir que borren tus datos?</h2><p>Se borrarán los mensajes, los casos, las publicaciones y las fotos de tu cuenta, y se cerrará. <b>No se puede deshacer.</b> No se borra nada de inmediato: Matías lo revisa contigo antes, y te escribe en 15 días como máximo.</p>
+      <p class="ayuda">Antes, descarga tus datos si los quieres conservar.</p>
+      <label for="datosEscrito">Para confirmar, escribe el nombre de tu cuenta: <b>${esc(r.escribe)}</b></label><input id="datosEscrito" autocomplete="off">
+      <div class="aviso mal" id="datosAvisoDlg" hidden></div>
+      <div class="acciones"><button class="btn" type="button" data-cerrar>Cancelar</button><button class="btn pri" type="button" id="datosConfirmar" disabled>Sí, pedir el borrado</button></div>`);
+    const caja = $("#datosEscrito"), ok = $("#datosConfirmar");
+    caja.oninput = () => { ok.disabled = !caja.value.trim(); };
+    ok.onclick = async () => {
+      const fin = ocupado(ok, "Enviando…");
+      try { await api("datos_borrar", { paso: "confirmar", ficha: r.ficha, escrito: caja.value }); fin(); $("#dlg").close(); aviso("#datosAviso", "Recibimos tu pedido. No se borró nada todavía: te escribiremos para hacerlo juntos.", true); }
+      catch (x) { fin(); aviso("#datosAvisoDlg", x.message, false); }
+    };
+  };
 }
 // Fase 11.6b · La política de privacidad de la cuenta: la empresa completa sus datos, lee el borrador y lo aprueba (es la responsable).
 // El texto de la política se pinta con textContent (data-nt: no se traduce; es el texto legal tal cual).
