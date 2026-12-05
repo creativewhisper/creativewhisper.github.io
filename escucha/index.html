@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#032B21">
+<link rel="manifest" href="../manifest-dw.webmanifest">
+<link rel="apple-touch-icon" href="../assets/pwa/icono-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Digital Whisper">
 <title>Digital Whisper · Panel de gerencia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -610,6 +614,7 @@ body.en-cuenta .guia-btn{display:none}
 <link rel="stylesheet" href="sentimiento.css?v=1">
 <link rel="stylesheet" href="aprende.css?v=1">
 <link rel="stylesheet" href="../assets/piezas.css?v=1">
+<link rel="stylesheet" href="../assets/campana.css?v=1">
 </head>
 <body>
 <div id="vCargando" class="pantalla"><div><div class="ico">◔</div><h2>Abriendo el panel…</h2></div></div>
@@ -626,6 +631,7 @@ body.en-cuenta .guia-btn{display:none}
     </div>
     <div class="bosco" id="boscoChip"><img id="boscoFoto" alt=""><div><b id="boscoNom">Asistente</b><span id="boscoEst">atiende las 24 horas</span></div></div>
     <div class="acciones">
+      <span id="campanaHost" class="oculto"></span>
       <button class="btn btn-blanco" id="btnGenerar"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg> Generar contenido</button>
       <button class="btn btn-lima" id="btnHablar"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg> Hablar con <span id="nomAsis">el asistente</span></button>
       <button class="btn btn-borde" id="btnCel"><svg class="i" aria-hidden="true"><use href="#i-celular"/></svg> App en mi celular</button>
@@ -793,6 +799,8 @@ body.en-cuenta .guia-btn{display:none}
 <script src="sentimiento.js?v=1"></script>
 <script src="aprende.js?v=1"></script>
 <script src="../assets/piezas.js?v=1"></script>
+<script src="../assets/campana.js?v=1"></script>
+<script src="../assets/equipo.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
 <script>
 "use strict";
@@ -942,7 +950,7 @@ async function llamar(cuerpo) {
   if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
   return j;
 }
-function ver(id) { for (const v of ["vCargando", "vError", "vSuspendida", "vPanel"]) $("#" + v).classList.toggle("oculto", v !== id); }
+function ver(id) { for (const v of ["vCargando", "vError", "vSuspendida", "vPanel"]) $("#" + v).classList.toggle("oculto", v !== id); if (id === "vPanel") montarCampana(); }
 // Fase 2: «WhatsApp ✓ · Instagram pendiente: falta X». Solo para cuentas dadas de alta con el asistente de alta y mientras falte algo.
 async function estadoAlta() {
   try {
@@ -1895,7 +1903,7 @@ function senalTxt(s) {
 async function cargarPosts(silencio) {
   try {
     const d = await llamar({ accion: "posts", v: 3 });
-    CS.posts = d.posts || []; CS.cierre = d.cierre || null; CS.horas = d.horas || null; if (!silencio) cargarReporteSemanal(); CS.redes = !!d.redes_conectadas; CS.producciones = d.producciones || []; CS.cargado = true;
+    CS.posts = d.posts || []; CS.yo = d.yo || CS.yo || null; CS.cierre = d.cierre || null; CS.horas = d.horas || null; if (!silencio) cargarReporteSemanal(); CS.redes = !!d.redes_conectadas; CS.producciones = d.producciones || []; CS.cargado = true;
     if (CS.reels === undefined) { CS.reels = null; llamar({ accion: "reels" }).then((r) => { CS.reels = r; pintarReelsCS(); }).catch(() => {}); }
     // Fase 7 · lo que armó la tanda automática (o la tanda de muestra de una prueba) se ve sin tocar «Generar contenido».
     if (CS.posts.some((p) => p.origen === "tanda" || p.origen === "prueba")) CS.visible = true;
@@ -1920,7 +1928,7 @@ function pintarCS() {
   $("#chkTodos").checked = pend.length > 0 && pend.every((p) => CS.sel.has(p.id));
   $("#chkTodos").disabled = !pend.length;
   $("#btnAprobar").disabled = !CS.sel.size;
-  $("#btnAprobar").textContent = CS.sel.size ? `Aprobar seleccionados (${CS.sel.size})` : "Aprobar seleccionados";
+  $("#btnAprobar").textContent = CS.sel.size ? `${AP("Aprobar seleccionados")} (${CS.sel.size})` : AP("Aprobar seleccionados");
   if (!vis) {
     $("#csLista").innerHTML = `<div class="cs-vacio"><div class="cara" style="background-image:url('${esc($("#boscoFoto").src || "")}')"></div><b>Aún no hay contenido de esta semana</b><span>Toca «Generar contenido»: leemos el reporte de sentimiento y armamos los posts.</span><button class="btn btn-lima" data-cs="generar">${ico("chispa")} Generar contenido</button></div>`;
   } else if (!$("#csLista").dataset.animando) {
@@ -1965,6 +1973,8 @@ async function editarTextoCS(p) {
   if (tx.length < 10) return toastTxt("Escribe el texto de la publicación.");
   revisar({ editar: { id: p.id, texto: tx } }, "Texto corregido: ya puedes aprobarlo");
 }
+// (Fase 5 · 4-dic) Quien administra propone y el dueño aprueba: el servidor decide; aquí el botón dice la palabra justa.
+const AP = (es) => (typeof Equipo !== "undefined" ? Equipo.verbo(CS.yo, es, es) : es);
 const hermanasCS = (p) => CS.posts.filter((x) => x.id !== p.id && x.opcion?.grupo && x.opcion.grupo === p.opcion?.grupo && ["por_revisar", "ajuste"].includes(x.estado));
 function abrirVisorCS(id) {
   const p = CS.posts.find((x) => x.id === Number(id)); if (!p) return;
@@ -1978,7 +1988,7 @@ function pintarVisorCS() {
   const p = CS.posts.find((x) => x.id === CS.visor); if (!p) { cerrarVisorCS(); return; }
   const c = CAMB[p.id] || {}, ta = d.querySelector("#csvTexto"); if (ta) c.borrador = ta.value;
   if (c.vista?.en_curso && CS.visorForm === "cambio") CS.visorForm = null;
-  const clave = JSON.stringify([p.estado, p.version, p.texto, (p.slides || []).map((u) => String(u).split("?")[0]), p.programar_en, c.pregunta, c.confirmar, c.vista, CS.visorForm]);
+  const clave = JSON.stringify([p.estado, p.version, p.texto, (p.slides || []).map((u) => String(u).split("?")[0]), p.programar_en, c.pregunta, c.confirmar, c.vista, CS.visorForm, p.propuesta || null, p.comentarios || 0, CS.yo?.rol, CS.yo?.puede_aprobar]);
   if (clave === CS.visorClave) return; CS.visorClave = clave;
   const [et, cl] = ESTADO_P[p.estado] || [p.estado, ""], pend = ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba, conf = (p.confirmar || []).length;
   const media = p.video_url ? `<video src="${esc(p.video_url)}" poster="${esc(p.slides[0] || "")}" controls playsinline preload="metadata"></video>` : (p.slides || []).slice(0, 10).map((u, i) => `<img src="${esc(u || "")}" alt="${p.slides.length > 1 ? `Lámina ${i + 1}` : ""}" loading="lazy">`).join("");
@@ -1994,12 +2004,12 @@ function pintarVisorCS() {
     <div class="pz-v-c"><div class="pz-v-media">${media}</div><div>
       <p class="pz-v-tx">${conConfirmar(p.texto)}</p><p class="pz-ayuda">${p.programar_en ? `${esc(fechaPost(p.programar_en))} · ${esc(p.red || "Instagram")}` : "Sin fecha (reserva)"}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""}</p>
       ${conf ? `<p class="cs-nota">Falta confirmar: ${p.confirmar.map((x) => `<b>${esc(x)}</b>`).join(", ")}. Corrige el texto y después ya se puede aprobar.</p>` : ""}
-      <div class="pz-v-acc">${pend ? `<button class="pz-btn ${conf ? "" : "pri"}" data-csv="aprobar" ${conf ? 'disabled title="Primero corrige el dato por confirmar"' : ""}>Aprobar</button>` : ""}${p.estado === "aprobado" ? `<button class="pz-btn" data-csv="reabrir">Deshacer</button>` : ""}
+      <div class="pz-v-acc">${pend ? `<button class="pz-btn ${conf ? "" : "pri"}" data-csv="aprobar" ${conf ? 'disabled title="Primero corrige el dato por confirmar"' : ""}>${AP("Aprobar")}</button>` : ""}${p.estado === "aprobado" ? `<button class="pz-btn" data-csv="reabrir">Deshacer</button>` : ""}
         ${["por_revisar", "ajuste", "aprobado"].includes(p.estado) && !p.prueba ? `<button class="pz-btn" data-csv="cambio">Pedir cambio</button>` : ""}${["por_revisar", "ajuste", "aprobado"].includes(p.estado) && p.programar_en && !p.prueba ? `<button class="pz-btn" data-csv="fecha">Cambiar día y hora</button>` : ""}
         ${["por_revisar", "ajuste", "aprobado"].includes(p.estado) && !p.prueba && !esHist(p) ? `<button class="pz-btn" data-csv="editar">${conf ? "Corregir el texto" : "Editar el texto"}</button>` : ""}${p.opcion?.de > 1 && pend && hermanasCS(p).length ? `<button class="pz-btn" data-csv="elegir">Quedarme con esta</button>` : ""}
         ${["por_revisar", "ajuste", "aprobado", "en_reserva", "error"].includes(p.estado) && !p.prueba ? `<button class="pz-btn" data-csv="descartar" style="color:#b3261e">Descartar</button>` : ""}</div>
-      ${form}${enCurso}${cambioHtml(p)}${Piezas.porQueHtml(p)}${Piezas.redHtml(p, { usuario: igUsuario() })}</div></div>`;
-  Piezas.enlazarRed(d); Piezas.cargarPorQue(d, p, llamar);
+      ${form}${enCurso}${cambioHtml(p)}${Equipo.html(p, CS.yo)}${Piezas.porQueHtml(p)}${Piezas.redHtml(p, { usuario: igUsuario() })}</div></div>`;
+  Piezas.enlazarRed(d); Piezas.cargarPorQue(d, p, llamar); Equipo.cargar(d, p, llamar, () => { cargarPosts(true).catch(() => {}); });
   const f = d.querySelector("#csvFecha"); if (f) f.onsubmit = (e) => { e.preventDefault(); const v = d.querySelector("#csvFechaV").value; if (v) { CS.visorForm = null; revisar({ reprogramar: { id: p.id, en: new Date(v).toISOString() } }, "Listo: sale en la nueva fecha"); } };
   if (CS.visorForm === "cambio") d.querySelector("#csvTexto")?.focus();
 }
@@ -2043,9 +2053,9 @@ function bloqueSemana() {
   if (c?.activo && c.cerrado) plazo = `<div class="cs-plazo fin">${ico("reloj")} El plazo de esta semana ya pasó. ${c.cerrado.reservas_programadas ? `Como no había publicaciones aprobadas, programamos <b>${c.cerrado.reservas_programadas} reserva${c.cerrado.reservas_programadas === 1 ? "" : "s"}</b> (una por día a las ${esc(c.hora_reserva)}).` : c.cerrado.sin_aprobar ? `Quedaron <b>${c.cerrado.sin_aprobar}</b> piezas sin aprobar: esas no se publican.` : "Todo quedó aprobado."} Todavía puedes aprobar lo que falta.</div>`;
   else if (c?.activo && c.plazo) plazo = `<div class="cs-plazo">${ico("reloj")} Tienes hasta el <b>${esc(cuando(c.plazo))}</b> para aprobar. ${c.con_reservas ? (c.reservas ? `Si no se aprueba ninguna publicación, sale una <b>reserva</b> por día a las ${esc(c.hora_reserva)} (${c.reservas} guardada${c.reservas === 1 ? "" : "s"}).` : `Guarda algunas publicaciones como <b>reserva</b>: salen (una por día) solo si nadie aprueba a tiempo.`) : "Lo que no se apruebe no se publica."}</div>`;
   const dias = new Map(); for (const p of pend) { const d = diaQ(p.programar_en); dias.set(d, (dias.get(d) || 0) + 1); }
-  const tira = [...dias.entries()].sort().map(([d, n]) => `<button class="btn btn-claro" data-cs="aprobar-dia" data-dia="${d}" title="Aprobar las ${n} piezas de ese día">✓ ${esc(new Date(d + "T12:00:00Z").toLocaleDateString("es-EC", { weekday: "short", day: "numeric", timeZone: "UTC" }))} · ${n}</button>`).join("");
+  const tira = [...dias.entries()].sort().map(([d, n]) => `<button class="btn btn-claro" data-cs="aprobar-dia" data-dia="${d}" title="${AP("Aprobar")} las ${n} piezas de ese día">✓ ${esc(new Date(d + "T12:00:00Z").toLocaleDateString("es-EC", { weekday: "short", day: "numeric", timeZone: "UTC" }))} · ${n}</button>`).join("");
   const conCodigo = CS.posts.some((p) => p.codigo);
-  return `${plazo}${tira ? `<div class="cs-dias"><span>Aprobar un día entero:</span>${tira}</div>` : ""}
+  return `${plazo}${tira ? `<div class="cs-dias"><span>${AP("Aprobar un día entero")}:</span>${tira}</div>` : ""}
     ${conCodigo && pend.length ? `<form class="cs-cod" id="csCod"><span>Pedir un cambio por código:</span><input id="csCodK" placeholder="lun-1" maxlength="10" size="7" autocomplete="off" autocapitalize="none" spellcheck="false"><input id="csCodT" placeholder="¿Qué le cambiamos?" maxlength="800"><button class="btn btn-claro" type="submit">Enviar</button></form>` : ""}`;
 }
 // Fase 7 · las historias diarias de la semana van juntas: se ven todas en una tira, se aprueban de un toque («todas las de la
@@ -2056,7 +2066,7 @@ function bloqueHistorias() {
   const pend = hs.filter((p) => ["por_revisar", "ajuste"].includes(p.estado)), lote = (pend[0] || hs[0]).lote, ok = hs.filter((p) => ["aprobado", "programado", "publicado", "publicando"].includes(p.estado)).length;
   const dia = (p) => new Date(p.programar_en).toLocaleDateString("es-EC", { weekday: "short", timeZone: "America/Guayaquil" });
   return `<div class="cs-hist" id="csHist"><div class="cs-hist-cab"><div><b>${ico("celular")} Historias de la semana: ${hs.length}</b><span>${pend.length ? `${pend.length} por revisar` : "todas revisadas"}${ok ? ` · ${ok} aprobadas` : ""} · se publican solas en Instagram, cada una en su día</span></div>
-    ${pend.length ? `<button class="btn btn-verde" data-cs="aprobar-historias" data-lote="${esc(lote)}">Aprobar las ${pend.length} historias</button>` : ""}</div>
+    ${pend.length ? `<button class="btn btn-verde" data-cs="aprobar-historias" data-lote="${esc(lote)}">${AP("Aprobar las")} ${pend.length} historias</button>` : ""}</div>
     <div class="cs-hist-tira">${hs.map((p, i) => `${i && dia(p) !== dia(hs[i - 1]) ? `<i class="cs-sep"></i>` : ""}<button type="button" class="${(ESTADO_P[p.estado] || ["", ""])[1]}" data-cs="ver" data-id="${p.id}" title="${esc(p.titulo)}"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy">${esc(p.codigo || dia(p))}</button>`).join("")}</div>
     <details${CS.histAbierto ? " open" : ""} id="csHistDet"><summary>Revisarlas una por una (ajustar o aprobar solo algunas)</summary>${hs.map(filaPost).join("")}</details></div>`;
 }
@@ -2079,7 +2089,7 @@ function filaPost(p) {
       ${v2}${aj}${cambioHtml(p)}${prog}${extraPost(p)}
       <div class="cs-acc"><button class="btn btn-claro" data-cs="abrir" data-id="${p.id}">${ico("ojo")} Abrir grande</button>${CS.modo === "lista" ? `<button class="btn btn-claro" data-cs="ver" data-id="${p.id}">Ver en el teléfono</button>` : ""}
         ${puede && !sel ? `<button class="btn btn-claro" data-cs="ajustar" data-id="${p.id}">${ico("editar")} Ajustar</button>` : ""}
-        ${puede && sel ? `<span class="cs-hint">Se aprobará con «Aprobar seleccionados»</span>` : ""}
+        ${puede && sel ? `<span class="cs-hint">${CS.yo && Equipo.aprueba(CS.yo) === false ? "Se propondrá con «Proponer seleccionados»" : "Se aprobará con «Aprobar seleccionados»"}</span>` : ""}
         ${puede && !sel && p.clase !== "historia" && p.clase !== "reel" && CS.cierre?.activo && CS.cierre.con_reservas ? `<button class="btn btn-claro" data-cs="reserva" data-id="${p.id}" title="Queda aprobada y sin fecha: sale solo si llega el plazo y nadie aprobó la semana">${ico("reserva")} Guardar como reserva</button>` : ""}
         ${p.estado === "en_reserva" ? `<button class="btn btn-claro" data-cs="quitar-reserva" data-id="${p.id}">Quitar de las reservas</button>` : ""}
         <button class="btn btn-claro" data-cs="copiar" data-id="${p.id}">Copiar texto</button></div>
@@ -2156,11 +2166,16 @@ function toastTxt(t) { const d = document.createElement("div"); d.className = "t
 async function revisar(cuerpo, ok) {
   try {
     const aprueba = !!(cuerpo.aprobar || cuerpo.aprobar_historias || cuerpo.aprobar_dia || cuerpo.reserva?.guardar);
-    const firma = { desde: "panel", quien: quienAprueba(false) || (aprueba ? await pedirQuien() : "") };
+    // Quien entró con su propio enlace ya tiene nombre en la cuenta: no se le pregunta. El enlace compartido de antes sigue pidiéndolo una vez.
+    const conNombre = CS.yo && CS.yo.rol && CS.yo.rol !== "enlace";
+    const firma = { desde: "panel", quien: conNombre ? CS.yo.nombre : (quienAprueba(false) || (aprueba ? await pedirQuien() : "")) };
     if (aprueba && !firma.quien) { toastTxt("Escribe tu nombre para aprobar."); return; }
     const r = await llamar({ accion: "revisar_posts", v: 3, ...firma, ...cuerpo });
-    if ((r.rechazados || []).length) toastTxt(`${r.aprobados} aprobado(s). ${r.rechazados.length} no se pudo: ${r.rechazados[0].motivo}`); else if (ok) toastTxt(ok);
-    await cargarPosts();
+    const prop = r.propuestos != null;
+    if ((r.rechazados || []).length) toastTxt(`${r.aprobados} ${prop ? "propuesta(s)" : "aprobado(s)"}. ${r.rechazados.length} no se pudo: ${r.rechazados[0].motivo}`);
+    else if (prop) toastTxt(r.propuestos ? `Listo: se lo propusiste a quien aprueba (${r.propuestos}). Te avisamos cuando lo apruebe.` : "No había nada que proponer.");
+    else if (ok) toastTxt(ok);
+    await cargarPosts(); if (window.campanaDW) window.campanaDW.refrescar();
   }
   catch (e) { toastTxt("No se pudo guardar: " + e.message); }
 }
@@ -2380,6 +2395,36 @@ function burbuja(rol, texto) {
 }
 const EN_CUENTA = window.parent !== window;
 if (EN_CUENTA) document.body.classList.add("en-cuenta");
+// (Fase 5 · 4-dic) La campana de avisos. Dentro de Mi cuenta la pone Mi cuenta (la misma para toda la cuenta); aquí, solo cuando el panel se abre solo.
+function abrirDesdeAviso(tipo, id) {   // devuelve true cuando ya abrió; Mi cuenta lo pregunta hasta que el panel termine de cargar
+  try {
+    if (tipo === "post") {
+      if (tab !== "contenido") irA("contenido");
+      if (!CS.cargado || !CS.posts.some((x) => x.id === Number(id))) return false;
+      abrirVisorCS(id); return true;
+    }
+    if (tipo === "caso") {
+      if (!S.casos || !S.casos.get(Number(id))) return false;
+      abrirCaso(id); return true;
+    }
+  } catch (x) { /* todavía cargando */ }
+  return false;
+}
+window.abrirDesdeAviso = abrirDesdeAviso;
+function montarCampana() {
+  if (window.parent !== window || window.campanaDW || typeof Campana === "undefined") return;
+  const h = $("#campanaHost"); if (!h) return;
+  h.classList.remove("oculto");
+  window.campanaDW = Campana.montar(h, {
+    llamar, idioma: () => "es", base: "../",
+    abrir: (a) => {
+      const d = a?.destino || {}, v = d.v;
+      if (v === "aprobar") { irA("contenido"); if (d.post) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("post", d.post) || ++n > 40) clearInterval(t); }, 400); } }
+      else if (v === "casos") { irA("casos"); if (d.caso) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("caso", d.caso) || ++n > 40) clearInterval(t); }, 400); } }
+      else if (v === "plan" || v === "canales" || v === "crear" || v === "mercado") location.href = v === "plan" ? "../cuenta/#plan" : v === "canales" ? "../cuenta/#conexiones" : "../panel/#/" + v;
+    },
+  });
+}
 const avisarCuenta = (abierta) => { if (EN_CUENTA) try { window.parent.postMessage({ cw: "panel-guia", abierta }, location.origin); } catch (x) {} };
 function abrirGuia() {
   $("#guia").classList.remove("oculto"); $("#guiaBtn").classList.add("oculto"); avisarCuenta(true);
