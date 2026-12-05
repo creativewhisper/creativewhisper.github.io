@@ -588,12 +588,19 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .estado-alta{max-width:1240px;margin:12px auto 0;padding:0 16px}
 .estado-alta div{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r-md);padding:10px 14px;font-size:14px;box-shadow:var(--sombra)}
 .estado-alta b{margin-right:6px} .estado-alta .ok{color:var(--g700)} .estado-alta .no{color:var(--ambar)} .estado-alta .apag{color:var(--suave)}
+/* Íconos propios (iconos.js): trazo con el color del texto. */
+.i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.caja h2 .ic .i{width:16px;height:16px;color:var(--g700)}.pantalla .ico .i{width:44px;height:44px}.cn .i{width:15px;height:15px;stroke-width:2.2}
+.cs-pasos span .i{width:22px;height:22px;color:var(--g700)}.ig-ac .i{width:20px;height:20px}.ig-tabs .i{width:17px;height:17px}.guia-mic .i,.guia-in button .i{width:18px;height:18px}
+.tabs .i{width:16px;height:16px}.kpi .et .i{width:15px;height:15px}.verif .i,.tag .i{width:12px;height:12px;vertical-align:-.15em}
+/* Dentro de Mi cuenta ya hay un asistente a la vista (el de la cuenta): el del panel se abre con «Hablar con…», sin botón flotante. */
+body.en-cuenta .guia-btn{display:none}
 </style>
 </head>
 <body>
 <div id="vCargando" class="pantalla"><div><div class="ico">◔</div><h2>Abriendo el panel…</h2></div></div>
-<div id="vError" class="pantalla oculto"><div><div class="ico">🔒</div><h2>Enlace no válido</h2><p>Este panel se abre con el enlace privado que le compartió Creative Whisper.</p><p style="margin-top:14px"><a href="../cuenta/" style="color:inherit;font-weight:700">Ingresar con mi correo</a></p></div></div>
-<div id="vSuspendida" class="pantalla oculto"><div><div class="logo" id="logoSus"></div><div class="ico">⏸</div><h2 id="susTit">Servicio en pausa</h2><p>El servicio Digital Whisper de esta cuenta está suspendido. El asistente no atiende y el panel no se actualiza mientras la membresía esté en pausa. Para reactivarla, escríbanos al WhatsApp 096 923 5680.</p></div></div>
+<div id="vError" class="pantalla oculto"><div><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></div><h2>Enlace no válido</h2><p>Este panel se abre con tu enlace privado o entrando a tu cuenta.</p><p style="margin-top:14px"><a href="../cuenta/" style="color:inherit;font-weight:700">Ingresar con mi correo</a></p></div></div>
+<div id="vSuspendida" class="pantalla oculto"><div><div class="logo" id="logoSus"></div><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-pausa"/></svg></div><h2 id="susTit">Servicio en pausa</h2><p>El servicio Digital Whisper de esta cuenta está suspendido. El asistente no atiende y el panel no se actualiza mientras la membresía esté en pausa. Para reactivarla, escríbenos al WhatsApp 096 923 5680.</p></div></div>
 
 <div id="vPanel" class="oculto">
   <header class="top"><div class="top-in">
@@ -605,9 +612,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
     </div>
     <div class="bosco" id="boscoChip"><img id="boscoFoto" alt=""><div><b id="boscoNom">Asistente</b><span id="boscoEst">atiende las 24 horas</span></div></div>
     <div class="acciones">
-      <button class="btn btn-blanco" id="btnGenerar">✨ Generar contenido</button>
-      <button class="btn btn-lima" id="btnHablar">💬 Hablar con <span id="nomAsis">el asistente</span></button>
-      <button class="btn btn-borde" id="btnCel">📲 App en mi celular</button>
+      <button class="btn btn-blanco" id="btnGenerar"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg> Generar contenido</button>
+      <button class="btn btn-lima" id="btnHablar"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg> Hablar con <span id="nomAsis">el asistente</span></button>
+      <button class="btn btn-borde" id="btnCel"><svg class="i" aria-hidden="true"><use href="#i-celular"/></svg> App en mi celular</button>
     </div>
   </div></header>
   <div class="estado-alta oculto" id="estadoAlta"></div>
@@ -630,12 +637,12 @@ button{cursor:pointer;background:none;border:0;padding:0}
   </div>
 
   <main class="envoltura">
-    <div class="aviso-demo oculto" id="avisoDemo">🧪 <span>Incluye un <b>histórico de ejemplo</b> (marcado «ejemplo») para mostrar cómo se ve el panel con semanas de uso. Todo lo que llega hoy es <b>en vivo</b>.</span></div>
+    <div class="aviso-demo oculto" id="avisoDemo"><svg class="i" aria-hidden="true"><use href="#i-frasco"/></svg> <span>Incluye un <b>histórico de ejemplo</b> (marcado «ejemplo») para mostrar cómo se ve el panel con semanas de uso. Todo lo que llega hoy es <b>en vivo</b>.</span></div>
     <nav class="tabs" id="tabs">
       <button data-tab="resumen" class="on">Resumen</button>
       <button data-tab="casos">Quejas y casos <span class="b" id="bCasos">0</span></button>
       <button data-tab="conv">Conversaciones <span class="b cero" id="bConv">0</span></button>
-      <button data-tab="contenido">✨ Contenido</button>
+      <button data-tab="contenido"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg> Contenido</button>
     </nav>
 
     <section id="tResumen">
@@ -644,22 +651,22 @@ button{cursor:pointer;background:none;border:0;padding:0}
       <div id="marcasBox"></div>
       <div id="intBox"></div>
       <div class="rejilla c3" style="margin-top:14px">
-        <div class="caja graf"><h2><span class="ic">📈</span>Conversaciones y sentimiento <span class="d" id="serieD"></span></h2><div id="serie"></div>
-          <div class="ley"><span><i style="background:var(--pos)"></i>Positivo</span><span><i style="background:var(--neu)"></i>Neutral</span><span><i style="background:var(--neg)"></i>Negativo</span><span><i style="background:var(--g900);height:3px;border-radius:2px"></i>Índice de sentimiento</span><span>· Toque una barra para filtrar ese día</span></div></div>
-        <div class="caja"><h2><span class="ic">💬</span>Sentimiento</h2><div class="dona" id="dona"></div>
-          <h2 style="margin-top:18px"><span class="ic">📲</span>Por canal</h2><div id="canales"></div></div>
+        <div class="caja graf"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-grafica"/></svg></span>Conversaciones y sentimiento <span class="d" id="serieD"></span></h2><div id="serie"></div>
+          <div class="ley"><span><i style="background:var(--pos)"></i>Positivo</span><span><i style="background:var(--neu)"></i>Neutral</span><span><i style="background:var(--neg)"></i>Negativo</span><span><i style="background:var(--g900);height:3px;border-radius:2px"></i>Índice de sentimiento</span><span>· Toca una barra para filtrar ese día</span></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span>Sentimiento</h2><div class="dona" id="dona"></div>
+          <h2 style="margin-top:18px"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-redes"/></svg></span>Por canal</h2><div id="canales"></div></div>
       </div>
       <div class="rejilla c33" style="margin-top:14px">
-        <div class="caja"><h2><span class="ic">🏷️</span>Temas más mencionados</h2><div id="temas"></div></div>
-        <div class="caja"><h2><span class="ic">🛠️</span>Quejas por área</h2><div id="areas"></div><div class="ley"><span><i style="background:var(--rojo)"></i>Abiertas</span><span><i style="background:var(--ambar)"></i>En proceso</span><span><i style="background:var(--lima3)"></i>Resueltas</span></div></div>
-        <div class="caja"><h2><span class="ic">🕒</span>¿Cuándo escriben? <span class="modo" id="modoCalor"><button data-m="todo" class="on">Todo</button><button data-m="queja">Quejas</button></span></h2><div class="calor" id="calor"></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-etiqueta"/></svg></span>Temas más mencionados</h2><div id="temas"></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Quejas por área</h2><div id="areas"></div><div class="ley"><span><i style="background:var(--rojo)"></i>Abiertas</span><span><i style="background:var(--ambar)"></i>En proceso</span><span><i style="background:var(--lima3)"></i>Resueltas</span></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-reloj"/></svg></span>¿Cuándo escriben? <span class="modo" id="modoCalor"><button data-m="todo" class="on">Todo</button><button data-m="queja">Quejas</button></span></h2><div class="calor" id="calor"></div></div>
       </div>
       <div class="rejilla c33" style="margin-top:14px">
-        <div class="caja"><h2><span class="ic">❓</span>Lo que más preguntan</h2><ul class="pregs" id="preguntas"></ul></div>
-        <div class="caja"><h2><span class="ic">⭐</span>Comentarios destacados</h2><div id="destacados"></div></div>
-        <div class="caja"><h2><span class="ic">🟢</span>Lo que dicen ahora <span class="d" id="ahoraD"></span></h2><div id="ahora"></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pregunta"/></svg></span>Lo que más preguntan</h2><ul class="pregs" id="preguntas"></ul></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-estrella"/></svg></span>Comentarios destacados</h2><div id="destacados"></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pulso"/></svg></span>Lo que dicen ahora <span class="d" id="ahoraD"></span></h2><div id="ahora"></div></div>
       </div>
-      <div class="caja" style="margin-top:14px"><h2><span class="ic">🧠</span>Lectura de la semana <span class="d"><button class="btn btn-claro" id="btnReporte" style="padding:7px 13px">Generar con IA</button></span></h2>
+      <div class="caja" style="margin-top:14px"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-libro"/></svg></span>Lectura de la semana <span class="d"><button class="btn btn-claro" id="btnReporte" style="padding:7px 13px">Generar con IA</button></span></h2>
         <div class="reporte" id="reporte"><span style="color:var(--suave)">Un resumen escrito de los últimos 7 días: lo principal, lo que más preguntan, lo que hay que atender y una recomendación.</span></div></div>
     </section>
 
@@ -670,7 +677,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     </section>
 
     <section id="tConv" class="oculto">
-      <div class="caja"><h2><span class="ic">💬</span>Mensajes de los visitantes <span class="d" id="convD"></span></h2><div id="convLista"></div><button class="btn btn-claro mas oculto" id="btnMas">Ver más</button></div>
+      <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span>Mensajes de los visitantes <span class="d" id="convD"></span></h2><div id="convLista"></div><button class="btn btn-claro mas oculto" id="btnMas">Ver más</button></div>
     </section>
 
     <section id="tContenido" class="oculto">
@@ -678,17 +685,17 @@ button{cursor:pointer;background:none;border:0;padding:0}
         <div style="position:relative;z-index:1;min-width:0">
           <span class="cs-kick">Contenido de la semana · lo prepara Creative Whisper</span>
           <h2>Posts hechos con lo que dice la gente</h2>
-          <p>Cada fin de semana leemos el reporte de sentimiento —lo que más preguntan, las quejas que se repiten y lo que felicitan— y preparamos los posts de la semana o del mes, con los eventos y fechas especiales. Ustedes los revisan aquí: aprueban los que están bien y piden un ajuste en los que no. El ajuste llega al instante a nuestra oficina y lo aprobado se programa solo en sus redes.</p>
+          <p>Cada fin de semana leemos el reporte de sentimiento —lo que más preguntan, las quejas que se repiten y lo que felicitan— y preparamos los posts de la semana o del mes, con los eventos y fechas especiales. Tú los revisas aquí: apruebas los que están bien y pides un cambio en los que no. Lo aprobado se programa solo en tus redes.</p>
           <div class="cs-meta" id="csMeta"></div>
           <div id="csReporte"></div>
         </div>
-        <div class="cs-der"><img id="csBosco" alt=""><button class="btn btn-lima" id="btnGenerarDemo">✨ Generar contenido</button><small>Lee el reporte de sentimiento y arma la tanda</small></div>
+        <div class="cs-der"><img id="csBosco" alt=""><button class="btn btn-lima" id="btnGenerarDemo"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg> Generar contenido</button><small>Lee el reporte de sentimiento y arma la tanda</small></div>
       </div>
       <div class="cs-pasos">
-        <div><b>1</b><span>📊</span><strong>Leemos el reporte</strong><small>Cada fin de semana: preguntas, quejas y felicitaciones.</small></div>
-        <div><b>2</b><span>🎨</span><strong>Diseñamos los posts</strong><small>De la semana o del mes, con eventos y fechas especiales.</small></div>
-        <div><b>3</b><span>✅</span><strong>Ustedes aprueban</strong><small>«Seleccionar todos» y aprobar, o pedir un ajuste con un comentario.</small></div>
-        <div><b>4</b><span>📅</span><strong>Se programa solo</strong><small>Sale en Instagram y Facebook en su fecha, una vez conectadas sus cuentas.</small></div>
+        <div><b>1</b><span><svg class="i" aria-hidden="true"><use href="#i-barras"/></svg></span><strong>Leemos el reporte</strong><small>Cada fin de semana: preguntas, quejas y felicitaciones.</small></div>
+        <div><b>2</b><span><svg class="i" aria-hidden="true"><use href="#i-paleta"/></svg></span><strong>Diseñamos los posts</strong><small>De la semana o del mes, con eventos y fechas especiales.</small></div>
+        <div><b>3</b><span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><strong>Tú apruebas</strong><small>«Seleccionar todos» y aprobar, o pedir un cambio con un comentario.</small></div>
+        <div><b>4</b><span><svg class="i" aria-hidden="true"><use href="#i-calendario"/></svg></span><strong>Se programa solo</strong><small>Sale en Instagram y Facebook en su fecha, cuando conectes tus cuentas.</small></div>
       </div>
       <div class="cs-cuerpo">
         <div class="tel-col"><div class="tel"><div class="tel-notch"></div><div class="tel-pant" id="tel"></div></div><div class="tel-pie">Vista previa en Instagram · aún no publicado</div></div>
@@ -703,20 +710,20 @@ button{cursor:pointer;background:none;border:0;padding:0}
         </div>
       </div>
       <div class="cs-dos">
-        <div class="caja" id="cajaRepo"><h2><span class="ic">📸</span>Repositorio de fotos <span class="d" id="bancoN"></span></h2>
-          <p class="cs-ayuda">Tomen fotos de su negocio —eventos, locales, decoración, gente disfrutando— y súbanlas aquí desde el celular o la computadora. Las usamos de base para los próximos posts.</p>
-          <div class="cs-sube"><button class="btn btn-verde" id="btnSubir">📤 Subir fotos</button><input type="file" id="archivoFotos" accept="image/*" multiple hidden><span id="subeEstado"></span></div>
+        <div class="caja" id="cajaRepo"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-camara"/></svg></span>Repositorio de fotos <span class="d" id="bancoN"></span></h2>
+          <p class="cs-ayuda">Toma fotos de tu negocio —eventos, locales, decoración, gente disfrutando— y súbelas aquí desde el celular o la computadora. Las usamos de base para los próximos posts.</p>
+          <div class="cs-sube"><button class="btn btn-verde" id="btnSubir"><svg class="i" aria-hidden="true"><use href="#i-subir"/></svg> Subir fotos</button><input type="file" id="archivoFotos" accept="image/*" multiple hidden><span id="subeEstado"></span></div>
           <div class="banco" id="banco"></div>
           <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;font-size:13px;color:var(--g700)">Logos de los locales <span id="logosN"></span></summary><div class="logos" id="logos"></div></details>
         </div>
-        <div class="caja" id="cajaProd"><h2><span class="ic">🎬</span>Agendar día de producción</h2>
-          <p class="cs-ayuda">¿Necesitan algo más elaborado y profesional? Sesión de fotos, video, reels o la cobertura de un evento: agenden un día de producción con Creative Whisper y lo coordinamos con ustedes.</p>
+        <div class="caja" id="cajaProd"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-video"/></svg></span>Agendar día de producción</h2>
+          <p class="cs-ayuda">¿Necesitas algo más elaborado y profesional? Sesión de fotos, video, reels o la cobertura de un evento: agenda un día de producción con Creative Whisper y lo coordinamos contigo.</p>
           <form id="formProd" class="cs-form">
             <label>Fecha<input type="date" id="prodFecha" required></label>
             <label>Horario<select id="prodFranja"><option>mañana</option><option>tarde</option><option>todo el día</option></select></label>
-            <label class="ancho">¿Qué necesitan?<textarea id="prodIdea" rows="3" maxlength="600" placeholder="Ej.: fotos de la decoración navideña y un reel del encendido del árbol"></textarea></label>
+            <label class="ancho">¿Qué necesitas?<textarea id="prodIdea" rows="3" maxlength="600" placeholder="Ej.: fotos de la decoración navideña y un reel del encendido del árbol"></textarea></label>
             <label class="ancho">Contacto<input id="prodContacto" maxlength="120" placeholder="Nombre y celular de quien coordina"></label>
-            <button class="btn btn-lima ancho" type="submit">🎬 Agendar día de producción</button>
+            <button class="btn btn-lima ancho" type="submit"><svg class="i" aria-hidden="true"><use href="#i-video"/></svg> Agendar día de producción</button>
           </form>
           <div id="prodLista"></div>
         </div>
@@ -729,11 +736,11 @@ button{cursor:pointer;background:none;border:0;padding:0}
             <div class="seg" id="enfoques"><button data-e="auto" class="on">Automático</button><button data-e="preguntas">Lo que preguntan</button><button data-e="quejas">Prevenir quejas</button><button data-e="eventos">Eventos y fechas</button><button data-e="tiendas">Tiendas</button><button data-e="servicios">Servicios</button></div>
             <div class="gen-pedido"><input id="pedido" maxlength="300" placeholder="Indicación opcional: «para Black Friday», «solo historias», «tono más juvenil»…"></div>
           </div>
-          <div class="der"><button class="btn btn-lima" id="btnGenerarIA">✨ Escribir piezas</button><div class="base" id="genBase"></div></div>
+          <div class="der"><button class="btn btn-lima" id="btnGenerarIA"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg> Escribir piezas</button><div class="base" id="genBase"></div></div>
         </div>
         <div class="cont-lado">
           <div><div class="lectura oculto" id="lectura"></div><div class="piezas" id="piezas"><div class="caja vacio" style="grid-column:1/-1">Las piezas aparecen una por una mientras se escriben.</div></div></div>
-          <div class="lado"><div class="caja"><h2><span class="ic">🗂️</span>Generado antes</h2><div class="historial" id="historial"><div class="vacio">—</div></div></div></div>
+          <div class="lado"><div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-carpeta"/></svg></span>Generado antes</h2><div class="historial" id="historial"><div class="vacio">—</div></div></div></div>
         </div>
       </div>
     </section>
@@ -742,11 +749,11 @@ button{cursor:pointer;background:none;border:0;padding:0}
   </main>
 </div>
 
-<button class="guia-btn" id="guiaBtn"><img id="guiaCara" alt=""><span>¿Le ayudo con el panel?</span></button>
-<div class="guia oculto" id="guia"><div class="guia-cab"><img id="guiaCara2" alt=""><div><b id="guiaNom">Asistente</b><small>Su guía del panel</small></div><button id="guiaX" aria-label="Cerrar">✕</button></div>
-  <div class="guia-barra"><span id="guiaVozEst">Escríbame o hábleme 🎙️</span><button id="guiaVisitante" type="button">👤 Probar como visitante</button></div>
+<button class="guia-btn" id="guiaBtn"><img id="guiaCara" alt=""><span>¿Te ayudo con el panel?</span></button>
+<div class="guia oculto" id="guia"><div class="guia-cab"><img id="guiaCara2" alt=""><div><b id="guiaNom">Asistente</b><small>Tu guía del panel</small></div><button id="guiaX" aria-label="Cerrar">✕</button></div>
+  <div class="guia-barra"><span id="guiaVozEst">Escríbeme o háblame</span><button id="guiaVisitante" type="button"><svg class="i" aria-hidden="true"><use href="#i-persona"/></svg> Probar como visitante</button></div>
   <div class="guia-msgs" id="guiaMsgs"></div><div class="guia-sug" id="guiaSug"></div>
-  <form class="guia-in" id="guiaForm"><button type="button" class="guia-mic" id="guiaMic" aria-label="Hablar con el asistente">🎙️</button><input id="guiaTxt" placeholder="Pregúntele al asistente…" autocomplete="off" maxlength="600"><button aria-label="Enviar">➤</button></form></div>
+  <form class="guia-in" id="guiaForm"><button type="button" class="guia-mic" id="guiaMic" aria-label="Hablar con el asistente"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button><input id="guiaTxt" placeholder="Pregúntale al asistente…" autocomplete="off" maxlength="600"><button aria-label="Enviar"><svg class="i" aria-hidden="true"><use href="#i-enviar"/></svg></button></form></div>
 <div class="velo" id="velo"><aside class="lateral" id="lateral" aria-label="Detalle del caso"></aside></div>
 <div id="toasts"></div>
 <div id="tip"></div>
@@ -758,6 +765,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
   <div class="pie"><a class="btn btn-verde" id="mLink" target="_blank" rel="noopener">Abrir</a><button class="btn btn-claro" id="mCerrar">Cerrar</button></div>
 </div></div>
 
+<script src="iconos.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
 <script>
 "use strict";
@@ -770,14 +778,14 @@ const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 const TOKEN = ((location.hash.match(/t=([a-f0-9]+)/i) || [])[1]) || (() => { try { return sessionStorage.getItem("cw-panel-token"); } catch (e) { return null; } })();
 try { if (TOKEN) sessionStorage.setItem("cw-panel-token", TOKEN); } catch (e) {}
 
-const CANAL = { whatsapp: { n: "WhatsApp", c: "#1FA855", i: "WA" }, web: { n: "Web", c: "#0A5340", i: "W" }, voz: { n: "Voz", c: "#E9A23B", i: "🎙" },
-  instagram: { n: "Instagram", c: "#C2477A", i: "IG" }, facebook: { n: "Facebook", c: "#3B6FB6", i: "f" }, tiktok: { n: "TikTok", c: "#27272A", i: "♪" }, encuesta: { n: "Encuesta", c: "#8A7F6A", i: "★" } };
+const CANAL = { whatsapp: { n: "WhatsApp", c: "#1FA855", i: "WA" }, web: { n: "Web", c: "#0A5340", i: "W" }, voz: { n: "Voz", c: "#E9A23B", i: ico("mic") },
+  instagram: { n: "Instagram", c: "#C2477A", i: "IG" }, facebook: { n: "Facebook", c: "#3B6FB6", i: "f" }, tiktok: { n: "TikTok", c: "#27272A", i: ico("musica") }, encuesta: { n: "Encuesta", c: "#8A7F6A", i: "★" } };
 const TIPO = { queja: "Queja", consulta: "Consulta", interes: "Interés", sugerencia: "Sugerencia", felicitacion: "Felicitación", otro: "Otro" };
 const SENT = { positivo: "Positivo", neutral: "Neutral", negativo: "Negativo" };
 const SENT_C = { positivo: "var(--pos)", neutral: "var(--neu)", negativo: "var(--neg)" };
 // Mismos nombres e íconos que en la app de Bosco.
 // Fase 1: las áreas llegan con la cuenta (cuenta.config.areas). Estas son solo el valor inicial, para la función anterior.
-let AREA = { operaciones: { n: "Operaciones", i: "⚙️" }, mantenimiento: { n: "Mantenimiento y limpieza", i: "🧹" }, seguridad: { n: "Seguridad", i: "🛡️" }, administracion: { n: "Administración", i: "🗂️" } };
+let AREA = { operaciones: { n: "Operaciones", i: ico("ajustes") }, mantenimiento: { n: "Mantenimiento y limpieza", i: ico("brillo") }, seguridad: { n: "Seguridad", i: ico("escudo") }, administracion: { n: "Administración", i: ico("carpeta") } };
 const PRIO = { alta: "Alta", media: "Media", baja: "Baja" };
 const ESTADO = { abierto: "Abierto", en_proceso: "En proceso", resuelto: "Resuelto" };
 const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -974,9 +982,9 @@ function aplicarConfig(cu) {
   const nom = cu?.asistente || "Asistente";
   const g = $("#guiaNom"); if (g) g.textContent = nom;
   const mic = $("#guiaMic"); if (mic) mic.setAttribute("aria-label", `Hablar con ${nom}`);
-  const tx = $("#guiaTxt"); if (tx) tx.placeholder = `Pregúntele a ${nom}…`;
+  const tx = $("#guiaTxt"); if (tx) tx.placeholder = `Pregúntale a ${nom}…`;
   const cf = cu?.config;
-  if (cf && Array.isArray(cf.areas) && cf.areas.length) AREA = Object.fromEntries(cf.areas.map((a) => [a.id, { n: mayus(a.nombre_app || a.nombre), i: a.icono || "•" }]));
+  if (cf && Array.isArray(cf.areas) && cf.areas.length) AREA = Object.fromEntries(cf.areas.map((a) => [a.id, { n: mayus(a.nombre_app || a.nombre), i: icoDe(a.icono) }]));
   personalizar(cu);
 }
 // Cuentas con varias marcas (cli_mensajes.marca): índice de sentimiento, conversaciones, quejas e intención de compra de
@@ -1002,7 +1010,7 @@ function marcas(r) {
       <div class="bb"><i style="width:${pos / n * 100}%;background:var(--pos)"></i><i style="width:${(n - pos - neg) / n * 100}%;background:var(--neu)"></i><i style="width:${neg / n * 100}%;background:var(--neg)"></i></div>
       <span class="num">${fmt(new Set(l.map((x) => x.z)).size)}<small> conv.</small></span><span class="num">${fmt(l.filter((x) => x.ic).length)}<small> compra</small></span><span class="num">${fmt(qx[k] || 0)}<small> quejas</small></span></div>`;
   });
-  caja.innerHTML = `<div class="caja" style="margin-bottom:14px"><h2><span class="ic">🏁</span>Por marca <span class="d">índice de sentimiento · toque una marca para filtrar</span></h2>${filas.join("") || `<div class="vacio">Sin datos con estos filtros</div>`}</div>`;
+  caja.innerHTML = `<div class="caja" style="margin-bottom:14px"><h2><span class="ic">${ico("bandera")}</span>Por marca <span class="d">índice de sentimiento · toca una marca para filtrar</span></h2>${filas.join("") || `<div class="vacio">Sin datos con estos filtros</div>`}</div>`;
 }
 // Interesados, origen y pruebas de manejo (verticales con ventas). Sin nombres ni teléfonos.
 const INTERES_TXT = { cotizacion: "cotización", informacion: "información", reunion: "reunión", parte_de_pago: "auto en parte de pago" };
@@ -1013,7 +1021,7 @@ function pintarInteresados(r) {
   const por = (f) => Object.entries(xs.reduce((o, x) => ((o[f(x)] = (o[f(x)] || 0) + 1), o), {})).sort((a, b) => b[1] - a[1]);
   const fichas = (l) => l.slice(0, 6).map(([k, n]) => `<span style="display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:2px 10px;margin:2px">${esc(k)} · <b>${n}</b></span>`).join("");
   const EST = { nuevo: "Nuevo", con_asesor: "Con el asesor", contactado: "Contactado", cerrado: "Cerrado", descartado: "Descartado" };
-  caja.innerHTML = `<div class="caja" style="margin-top:12px"><div class="et">🛒 Interesados: ${fmt(xs.length)} · con el asesor: ${fmt(xs.filter((x) => x.estado === "con_asesor").length)} · pruebas de manejo: ${fmt(xs.filter((x) => x.prueba).length)}</div>
+  caja.innerHTML = `<div class="caja" style="margin-top:12px"><div class="et">${ico("carrito")} Interesados: ${fmt(xs.length)} · con el asesor: ${fmt(xs.filter((x) => x.estado === "con_asesor").length)} · pruebas de manejo: ${fmt(xs.filter((x) => x.prueba).length)}</div>
     <div style="margin:8px 0"><small>De dónde llegan</small><br>${fichas(por((x) => x.origen || "Sin dato")) || "—"}</div>
     <div style="margin:8px 0"><small>Qué buscan</small><br>${fichas(por((x) => x.modelo || "Sin modelo")) || "—"}</div>
     ${xs.slice(0, 8).map((x) => `<div style="display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--linea);padding:6px 0"><span>${esc(x.modelo || "Sin modelo")}${x.version ? " " + esc(x.version) : ""} <small>· ${esc(INTERES_TXT[x.interes] || String(x.interes || "interés").replace(/_/g, " "))}${x.prueba ? " · prueba de manejo" : ""}</small></span><small>${esc(EST[x.estado] || x.estado)}${x.origen ? " · " + esc(x.origen) : ""}</small></div>`).join("")}</div>`;
@@ -1137,18 +1145,18 @@ function kpis(r) {
   const op = prom(ops), opP = prom(opsP);
   const so = [...S.sorteo.values()].filter((o) => o._ts >= r.a && o._ts < r.b && canalOk(o)).length, soP = [...S.sorteo.values()].filter((o) => o._ts >= r.pa && o._ts < r.pb && canalOk(o)).length;
   const t = [
-    { et: "💚 Índice de sentimiento", v: ind ?? "—", s: "/100", d: delta(ind, indP, " pts"), med: ind },
-    { et: "💬 Conversaciones", v: fmt(conv), d: delta(conv, convP, "%"), sub: `${fmt(m.length)} mensajes`, ir: "conv" },
-    { et: "📣 Quejas recibidas", v: fmt(cp.length), d: delta(cp.length, cpP.length, "%", true), ir: "casos" },
-    { et: "🔴 Casos sin resolver", v: fmt(abiertos.length), d: { t: altas ? `${altas} de prioridad alta` : "ninguno de prioridad alta", c: altas ? "baja" : "sube" }, sub: conAsesor ? `${fmt(abiertos.length - conAsesor)} ${abiertos.length - conAsesor === 1 ? "queja" : "quejas"} · ${fmt(conAsesor)} con el asesor` : "", alerta: altas > 0, ir: "abiertos" },
-    { et: "⏱️ Tiempo de resolución", v: mediana != null ? durTxt(mediana) : "—", d: { t: res.length ? `mediana de ${res.length} casos resueltos` : "sin casos resueltos en el periodo", c: "" } },
-    { et: "⭐ Opinión de la visita", v: op != null ? op.toFixed(1).replace(".", ",") : "—", s: "/5", d: delta(op != null ? op * 10 : null, opP != null ? opP * 10 : null, ""), sub: (S.cuenta?.config?.modulos && !S.cuenta.config.modulos.sorteo ? `${fmt(ops.length)} opiniones` : `${fmt(ops.length)} opiniones · ${fmt(so)} al sorteo`) + (F.marca?.size ? " · todas las marcas" : ""), est: op },
+    { et: `${ico("corazon")} Índice de sentimiento`, v: ind ?? "—", s: "/100", d: delta(ind, indP, " pts"), med: ind },
+    { et: `${ico("chat")} Conversaciones`, v: fmt(conv), d: delta(conv, convP, "%"), sub: `${fmt(m.length)} mensajes`, ir: "conv" },
+    { et: `${ico("megafono")} Quejas recibidas`, v: fmt(cp.length), d: delta(cp.length, cpP.length, "%", true), ir: "casos" },
+    { et: `${ico("alerta")} Casos sin resolver`, v: fmt(abiertos.length), d: { t: altas ? `${altas} de prioridad alta` : "ninguno de prioridad alta", c: altas ? "baja" : "sube" }, sub: conAsesor ? `${fmt(abiertos.length - conAsesor)} ${abiertos.length - conAsesor === 1 ? "queja" : "quejas"} · ${fmt(conAsesor)} con el asesor` : "", alerta: altas > 0, ir: "abiertos" },
+    { et: `${ico("reloj")} Tiempo de resolución`, v: mediana != null ? durTxt(mediana) : "—", d: { t: res.length ? `mediana de ${res.length} casos resueltos` : "sin casos resueltos en el periodo", c: "" } },
+    { et: `${ico("estrella")} Opinión de la visita`, v: op != null ? op.toFixed(1).replace(".", ",") : "—", s: "/5", d: delta(op != null ? op * 10 : null, opP != null ? opP * 10 : null, ""), sub: (S.cuenta?.config?.modulos && !S.cuenta.config.modulos.sorteo ? `${fmt(ops.length)} opiniones` : `${fmt(ops.length)} opiniones · ${fmt(so)} al sorteo`) + (F.marca?.size ? " · todas las marcas" : ""), est: op },
   ];
   // La opinión se compara en décimas (×10): se muestra como ▲ 2 = 0,2 puntos.
   if (t[5].d.t) t[5].d.t = t[5].d.t.replace(/(\d+)/, (n) => (Number(n) / 10).toFixed(1).replace(".", ","));
   if (S.cuenta?.config?.modulos?.interesados) {
     const ic = m.filter((x) => x.ic), icP = mp.filter((x) => x.ic);
-    t.splice(2, 0, { et: "🛒 Intención de compra", v: fmt(ic.length), d: delta(ic.length, icP.length, "%"), sub: `${fmt(new Set(ic.map((x) => x.z)).size)} conversaciones` });
+    t.splice(2, 0, { et: `${ico("carrito")} Intención de compra`, v: fmt(ic.length), d: delta(ic.length, icP.length, "%"), sub: `${fmt(new Set(ic.map((x) => x.z)).size)} conversaciones` });
   }
   pintarInteresados(r);
   $("#kpis").innerHTML = t.map((x) => `<div class="caja kpi${x.alerta ? " alerta" : ""}${x.ir ? " click" : ""}" ${x.ir ? `data-ir="${x.ir}"` : ""}>
@@ -1245,7 +1253,7 @@ function areas(r) {
   for (const k of Object.keys(AREA)) a[k] = { abierto: 0, en_proceso: 0, resuelto: 0, n: 0 };
   for (const c of cs) { const x = a[c.area] ??= { abierto: 0, en_proceso: 0, resuelto: 0, n: 0 }; x[c.estado]++; x.n++; }
   const lista = Object.entries(a).sort((x, y) => y[1].n - x[1].n).map(([k, v]) => ({ k, nom: AREA[k]?.n ?? k, ico: `<span>${AREA[k]?.i || "•"}</span>`, ...v, tip: `${AREA[k]?.n ?? k}: ${v.abierto} abiertas · ${v.en_proceso} en proceso · ${v.resuelto} resueltas` }));
-  $("#areas").innerHTML = cs.length ? filas(lista, "area", 0, (x, max) => `<i style="width:${x.abierto / max * 100}%;background:var(--rojo)"></i><i style="width:${x.en_proceso / max * 100}%;background:var(--ambar)"></i><i style="width:${x.resuelto / max * 100}%;background:var(--lima3)"></i>`) : `<div class="vacio">Sin quejas con estos filtros 🎉</div>`;
+  $("#areas").innerHTML = cs.length ? filas(lista, "area", 0, (x, max) => `<i style="width:${x.abierto / max * 100}%;background:var(--rojo)"></i><i style="width:${x.en_proceso / max * 100}%;background:var(--ambar)"></i><i style="width:${x.resuelto / max * 100}%;background:var(--lima3)"></i>`) : `<div class="vacio">Sin quejas con estos filtros</div>`;
 }
 function calor(r) {
   const m = msgsF("hora", r).filter((x) => modoCalor === "todo" || x.k === "queja");
@@ -1307,12 +1315,12 @@ function conversaciones(r, nuevos) {
 function tarjeta(c) {
   const ar = AREA[c.area] || { n: c.area, i: "•" };
   const t = c.estado === "resuelto" && c.resuelto_en ? `resuelto en ${durTxt((Date.parse(c.resuelto_en) - c._ts) / 6e4)}` : hace(c._ts);
-  const acc = c.estado === "abierto" ? `<button class="btn btn-lima" data-accion="aprobar" data-id="${c.id}">✅ Aprobar</button><button class="btn btn-claro" data-accion="decidir" data-id="${c.id}">❌ No enviar a nadie</button>`
+  const acc = c.estado === "abierto" ? `<button class="btn btn-lima" data-accion="aprobar" data-id="${c.id}">${ico("check")} Aprobar</button><button class="btn btn-claro" data-accion="decidir" data-id="${c.id}">${ico("cerrar")} No enviar a nadie</button>`
     : c.estado === "en_proceso" ? `<button class="btn btn-verde" data-accion="resuelto" data-id="${c.id}">Marcar resuelto</button>` : "";
   return `<div class="tarjeta ${c.prioridad}${nuevosCasos.has(c.id) ? " nuevo" : ""}" data-caso="${c.id}">
-    <div class="ar">${ar.i} ${esc(ar.n)} · <span class="tag ${c.prioridad}">${esc(PRIO[c.prioridad])}</span>${c.tipo === "traspaso" ? `<span class="tag ejemplo" style="margin-left:6px">🛒 paso al asesor</span>` : ""}<span class="cod">${esc(c.codigo)}</span></div>
+    <div class="ar">${ar.i} ${esc(ar.n)} · <span class="tag ${c.prioridad}">${esc(PRIO[c.prioridad])}</span>${c.tipo === "traspaso" ? `<span class="tag ejemplo" style="margin-left:6px">${ico("carrito")} paso al asesor</span>` : ""}<span class="cod">${esc(c.codigo)}</span></div>
     <div class="r">${esc(c.resumen || "(sin resumen)")}</div>
-    <div class="m">${MZ.size && marcaDe(c.z, c._ts) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaDe(c.z, c._ts))}</span>` : ""}${c.zona ? `<span>📍 ${esc(c.zona)}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${chipVerif(c)}${c.app?.piloto ? `<span>🤖 decidió ${esc(S.cuenta?.asistente || "el asistente")}</span>` : ""}${c.avisados ? `<span>📲 avisado</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
+    <div class="m">${MZ.size && marcaDe(c.z, c._ts) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaDe(c.z, c._ts))}</span>` : ""}${c.zona ? `<span>${ico("pin")} ${esc(c.zona)}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${chipVerif(c)}${c.app?.piloto ? `<span>${ico("robot")} decidió ${esc(S.cuenta?.asistente || "el asistente")}</span>` : ""}${c.avisados ? `<span>${ico("celular")} avisado</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
     ${acc ? `<div class="acc">${acc}</div>` : ""}</div>`;
 }
 function tablero(r) {
@@ -1332,8 +1340,8 @@ function tablero(r) {
     l = e === "resuelto" ? l.sort((a, b) => Date.parse(b.resuelto_en || 0) - Date.parse(a.resuelto_en || 0)) : l.sort((a, b) => orden[a.prioridad] - orden[b.prioridad] || b._ts - a._ts);
     const lim = e === "resuelto" ? 12 : 60;
     return `<div class="col${colMovil === e ? " ver" : ""}"><h3><span class="pt" style="background:${col}"></span>${nom}<span class="n">${l.length}</span></h3>
-      ${l.slice(0, lim).map(tarjeta).join("") || `<div class="vacio" style="padding:8px 6px">${e === "abierto" ? "Nada pendiente 🎉" : "Sin casos"}</div>`}
-      ${l.length > lim ? `<div class="vacio" style="text-align:center">y ${l.length - lim} más · use los filtros para encontrarlos</div>` : ""}</div>`;
+      ${l.slice(0, lim).map(tarjeta).join("") || `<div class="vacio" style="padding:8px 6px">${e === "abierto" ? "Nada pendiente" : "Sin casos"}</div>`}
+      ${l.length > lim ? `<div class="vacio" style="text-align:center">y ${l.length - lim} más · usa los filtros para encontrarlos</div>` : ""}</div>`;
   }).join("");
 }
 
@@ -1350,7 +1358,7 @@ async function abrirCaso(id) {
     $("#conv").innerHTML = ms.length ? ms.map((m) => {
       const t = Date.parse(m.t);
       const yo = m.dir === "entrante";
-      return `<div class="bu ${yo ? "v" : "a"}"><span class="quien">${yo ? "Visitante" : esc(S.cuenta?.asistente || "Asistente")}</span>${formatoWA(m.x)}<small>${m.c === "voz" ? "🎙 llamada · " : ""}${horaTxt(t)}</small></div>`;
+      return `<div class="bu ${yo ? "v" : "a"}"><span class="quien">${yo ? "Visitante" : esc(S.cuenta?.asistente || "Asistente")}</span>${formatoWA(m.x)}<small>${m.c === "voz" ? "llamada · " : ""}${horaTxt(t)}</small></div>`;
     }).join("") : `<div class="q">No hay más mensajes de esta conversación</div>`;
     $("#conv").scrollTop = $("#conv").scrollHeight;
   } catch (e) { $("#conv").innerHTML = `<div class="q">No se pudo cargar la conversación</div>`; }
@@ -1365,16 +1373,16 @@ function pintarLateral(c, completo) {
   const scrollAntes = $("#lateral").scrollTop;
   const asis = S.cuenta?.asistente || "el asistente", retenido = !!c.app?.piloto_retenido, p = retenido ? null : c.app?.prediccion;
   const acc = c.estado === "abierto" ? `<div class="decidir"><h2>Decidir</h2>
-      ${retenido ? `<div class="pred">⚠️ <b>El mensaje parece querer darle órdenes a ${esc(asis)}.</b> Decida usted con lo que dice el caso.</div>` : ""}
-      ${p ? `<div class="pred">🤖 <b>${esc(asis)} habría decidido:</b> ${esc({ aprobar: "aprobar y llamar al responsable", descartar: "no enviar a nadie", preguntar: "preguntarle a usted" }[p.decision] || p.decision)} (${Math.round((p.confianza || 0) * 100)} % seguro)${p.motivo ? ` · ${esc(p.motivo)}` : ""}</div>` : ""}
+      ${retenido ? `<div class="pred">${ico("aviso")} <b>El mensaje parece querer darle órdenes a ${esc(asis)}.</b> Decide tú con lo que dice el caso.</div>` : ""}
+      ${p ? `<div class="pred">${ico("robot")} <b>${esc(asis)} habría decidido:</b> ${esc({ aprobar: "aprobar y llamar al responsable", descartar: "no enviar a nadie", preguntar: "preguntarte a ti" }[p.decision] || p.decision)} (${Math.round((p.confianza || 0) * 100)} % seguro)${p.motivo ? ` · ${esc(p.motivo)}` : ""}</div>` : ""}
       <input id="instr" maxlength="200" placeholder="Indicación para el responsable (opcional)" value="${esc(p?.decision === "aprobar" && p.instruccion ? p.instruccion : "")}">
-      <button class="btn btn-lima" data-accion="aprobar" data-id="${c.id}">✅ Aprobar y que ${esc(asis)} llame a ${esc(ar.n.toLowerCase())}</button>
-      <div class="fila"><button class="btn btn-rojo" data-accion="decidir" data-id="${c.id}">❌ No enviar a nadie</button><button class="btn btn-claro" data-accion="resuelto" data-id="${c.id}">Marcar resuelto</button></div>
+      <button class="btn btn-lima" data-accion="aprobar" data-id="${c.id}">${ico("check")} Aprobar y que ${esc(asis)} llame a ${esc(ar.n.toLowerCase())}</button>
+      <div class="fila"><button class="btn btn-rojo" data-accion="decidir" data-id="${c.id}">${ico("cerrar")} No enviar a nadie</button><button class="btn btn-claro" data-accion="resuelto" data-id="${c.id}">Marcar resuelto</button></div>
       <div id="cajaMotivo"></div></div>`
     : c.estado === "en_proceso" ? `<button class="btn btn-verde" data-accion="resuelto" data-id="${c.id}">Marcar resuelto</button>` : `<button class="btn btn-claro" data-accion="abierto" data-id="${c.id}">Reabrir</button>`;
   $("#lateral").innerHTML = `<div class="lat-cab"><button class="x" id="cerrarLat" aria-label="Cerrar">✕</button>
     <div class="cod">${esc(c.codigo)}${c.demo ? " · EJEMPLO" : ""}</div><h3>${esc(c.resumen || "(sin resumen)")}</h3>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${c.prioridad}">Prioridad ${esc(PRIO[c.prioridad]).toLowerCase()}</span><span class="tag ${c.estado}">${esc(ESTADO[c.estado])}</span>${chipVerif(c)}</div>${c.app?.descartado ? `<div class="pred" style="margin-top:8px">❌ No se envió a nadie · ${esc(c.app.descartado.motivo || "")}${c.app.descartado.por ? ` · ${esc(c.app.descartado.por)}` : ""}</div>` : c.app?.piloto ? `<div class="pred" style="margin-top:8px">🤖 Lo decidió ${esc(S.cuenta?.asistente || "el asistente")} (piloto automático)</div>` : ""}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${c.prioridad}">Prioridad ${esc(PRIO[c.prioridad]).toLowerCase()}</span><span class="tag ${c.estado}">${esc(ESTADO[c.estado])}</span>${chipVerif(c)}</div>${c.app?.descartado ? `<div class="pred" style="margin-top:8px">${ico("cerrar")} No se envió a nadie · ${esc(c.app.descartado.motivo || "")}${c.app.descartado.por ? ` · ${esc(c.app.descartado.por)}` : ""}</div>` : c.app?.piloto ? `<div class="pred" style="margin-top:8px">${ico("robot")} Lo decidió ${esc(S.cuenta?.asistente || "el asistente")} (piloto automático)</div>` : ""}</div>
     <div class="lat-cuerpo">
       <div class="datos"><div><small>Área</small><b>${ar.i} ${esc(ar.n)}</b></div><div><small>Canal</small><b>${esc(CANAL[c.canal]?.n ?? c.canal)}</b></div>
         <div><small>Zona</small><b>${esc(c.zona || "No la indicó")}</b></div><div><small>Hora del hecho</small><b>${esc(c.hora || "No la indicó")}</b></div>
@@ -1389,8 +1397,8 @@ function pintarLateral(c, completo) {
   if (cajaAntes && $("#cajaMotivo")) $("#cajaMotivo").replaceWith(cajaAntes);
   if (!completo) $("#lateral").scrollTop = scrollAntes;
 }
-const VERIF = { ubicacion: "📍 Verificado en el C.C.", foto: "📷 Con foto", sin_verificar: "❔ Sin verificar" };
-const chipVerif = (c) => (c.verif?.bloqueado ? `<span class="verif">🚫 Bloqueado</span>` : VERIF[c.verificacion] ? `<span class="verif${c.verificacion === "sin_verificar" ? "" : " ok"}">${VERIF[c.verificacion]}</span>` : "");
+const VERIF = { ubicacion: `${ico("pin")} Verificado en el C.C.`, foto: `${ico("camara")} Con foto`, sin_verificar: `${ico("pregunta")} Sin verificar` };
+const chipVerif = (c) => (c.verif?.bloqueado ? `<span class="verif">${ico("prohibido")} Bloqueado</span>` : VERIF[c.verificacion] ? `<span class="verif${c.verificacion === "sin_verificar" ? "" : " ok"}">${VERIF[c.verificacion]}</span>` : "");
 async function aprobarCaso(id, boton) {
   const c = S.casos.get(Number(id)); if (!c) return;
   if (boton) boton.disabled = true;
@@ -1406,7 +1414,7 @@ const MOTIVOS = [["falso", "Es falso o una broma"], ["resuelto", "Ya se resolvi�
 function elegirMotivo(id) {
   const caja = $("#cajaMotivo"); if (!caja) return;
   let tipo = null;
-  caja.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px"><b style="font-size:13px;color:var(--g800)">¿Por qué no enviar a nadie? Con su motivo, ${esc(S.cuenta?.asistente || "el asistente")} aprende a decidir.</b>
+  caja.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px"><b style="font-size:13px;color:var(--g800)">¿Por qué no enviar a nadie? Con tu motivo, ${esc(S.cuenta?.asistente || "el asistente")} aprende a decidir.</b>
     <div class="motivos">${MOTIVOS.map(([k, t]) => `<button type="button" data-m="${k}">${esc(t)}</button>`).join("")}</div>
     <input id="motivoTxt" maxlength="200" placeholder="Detalle (opcional)"><button class="btn btn-verde" id="motivoOk" disabled>Confirmar</button></div>`;
   for (const b of caja.querySelectorAll("[data-m]")) b.onclick = () => { tipo = b.dataset.m; for (const x of caja.querySelectorAll("[data-m]")) x.classList.toggle("on", x === b); $("#motivoOk").disabled = false; };
@@ -1428,16 +1436,16 @@ function pintarPiloto() {
   const el = $("#piloto"), p = S.piloto; if (!el || !p) return;
   const asis = S.cuenta?.asistente || "el asistente", listo = p.comparadas >= 10 && p.pct >= 80;
   el.className = "piloto" + (p.activo ? " on" : "");
-  el.innerHTML = `<div class="pt"><h2>🤖 ${p.activo ? `${esc(asis)} está a cargo` : "Piloto automático"}</h2>
-    <p>${p.activo ? `${esc(asis)} aprueba los casos nuevos y llama al responsable. Si cree que no hay que enviar a nadie, se lo propone y usted lo confirma. Si no está seguro, o el mensaje parece querer darle órdenes, le pregunta. Usted recibe un aviso de cada decisión.${p.piloto_hoy ? ` Hoy decidió ${p.piloto_hoy}.` : ""}`
-      : p.comparadas ? `Coincide con usted en <b>${p.coincide} de ${p.comparadas}</b> decisiones (${p.pct} %). ${listo ? "Ya está listo para hacerse cargo." : "Aprende de cada decisión y de su motivo."}` : `Cada vez que usted aprueba o no envía a nadie, ${esc(asis)} aprende. Aquí verá cuánto coincide con usted.`}</p>
+  el.innerHTML = `<div class="pt"><h2>${ico("robot")} ${p.activo ? `${esc(asis)} está a cargo` : "Piloto automático"}</h2>
+    <p>${p.activo ? `${esc(asis)} aprueba los casos nuevos y llama al responsable. Si cree que no hay que enviar a nadie, te lo propone y tú lo confirmas. Si no está seguro, o el mensaje parece querer darle órdenes, te pregunta. Recibes un aviso de cada decisión.${p.piloto_hoy ? ` Hoy decidió ${p.piloto_hoy}.` : ""}`
+      : p.comparadas ? `Coincide contigo en <b>${p.coincide} de ${p.comparadas}</b> decisiones (${p.pct} %). ${listo ? "Ya está listo para hacerse cargo." : "Aprende de cada decisión y de su motivo."}` : `Cada vez que apruebas o no envías a nadie, ${esc(asis)} aprende. Aquí verás cuánto coincide contigo.`}</p>
     ${!p.activo && p.comparadas ? `<div class="barra"><i style="width:${p.pct}%"></i></div>` : ""}</div>
-    <button class="btn" id="btnPiloto">${p.activo ? "👤 Retomar el control" : `🤖 Poner a ${esc(asis)} a cargo`}</button>`;
+    <button class="btn" id="btnPiloto">${p.activo ? `${ico("persona")} Retomar el control` : `${ico("robot")} Poner a ${esc(asis)} a cargo`}</button>`;
   $("#btnPiloto").onclick = async (ev) => {
     const b = ev.currentTarget, activo = !p.activo;
     if (activo && !b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = `¿Seguro? ${asis} decidirá los casos nuevos. Clic otra vez`; return; }
     b.disabled = true;
-    try { S.piloto = await app({ accion: "piloto", activo }); pintarPiloto(); toastTxt(activo ? `🤖 ${asis} quedó a cargo` : "Usted retomó el control"); }
+    try { S.piloto = await app({ accion: "piloto", activo }); pintarPiloto(); toastTxt(activo ? `${asis} quedó a cargo` : "Retomaste el control"); }
     catch (e) { toastTxt("No se pudo cambiar: " + e.message); b.disabled = false; }
   };
 }
@@ -1473,7 +1481,7 @@ function sonar() {
 function toast(c) {
   const ar = AREA[c.area] || { n: c.area, i: "•" };
   const d = document.createElement("div"); d.className = "toast" + (c.prioridad === "alta" ? " alta" : "");
-  d.innerHTML = `<b>${c.prioridad === "alta" ? "🔴 Queja de prioridad alta" : "🟠 Nueva queja"} · ${ar.i} ${esc(ar.n)}</b><p>${esc(c.resumen || "")}</p><small>${esc(c.codigo)} · ${esc(CANAL[c.canal]?.n ?? c.canal)}${c.zona ? " · " + esc(c.zona) : ""} · tocar para ver</small>`;
+  d.innerHTML = `<b>${ico(c.prioridad === "alta" ? "alerta" : "megafono")} ${c.prioridad === "alta" ? "Queja de prioridad alta" : "Nueva queja"} · ${ar.i} ${esc(ar.n)}</b><p>${esc(c.resumen || "")}</p><small>${esc(c.codigo)} · ${esc(CANAL[c.canal]?.n ?? c.canal)}${c.zona ? " · " + esc(c.zona) : ""} · tocar para ver</small>`;
   d.onclick = () => { d.remove(); abrirCaso(c.id); };
   $("#toasts").appendChild(d); setTimeout(() => d.remove(), 12000);
 }
@@ -1606,17 +1614,17 @@ $("#btnReporte").addEventListener("click", async () => {
 });
 $("#btnCel").addEventListener("click", () => {
   const nom = S.cuenta?.asistente || "el asistente";
-  modal("En su celular", [
-    { t: `App de ${nom}`, txt: `Escanee e instale la app de ${nom}: lo más importante del panel, los casos, el chat con ${nom} y el contenido. Cuando entra algo urgente, ${nom} le llama ahí; si lo aprueba, llama al responsable y usted ve el avance.`, url: `https://creativewhisper.net/bosco/#t=${TOKEN}`, boton: "Abrir la app", cara: true },
-    { t: "Panel completo", txt: "Escanee para abrir este mismo panel en su celular. Cada queja nueva llega al instante, con aviso y vibración.", url: location.href, boton: "Abrir el panel" },
+  modal("En tu celular", [
+    { t: `App de ${nom}`, txt: `Escanea e instala la app de ${nom}: lo más importante del panel, los casos, el chat con ${nom} y el contenido. Cuando entra algo urgente, ${nom} te llama ahí; si lo apruebas, llama al responsable y tú ves el avance.`, url: `https://creativewhisper.net/bosco/#t=${TOKEN}`, boton: "Abrir la app", cara: true },
+    { t: "Panel completo", txt: "Escanea para abrir este mismo panel en tu celular. Cada queja nueva llega al instante, con aviso y vibración.", url: location.href, boton: "Abrir el panel" },
   ]);
 });
 $("#btnHablar").addEventListener("click", abrirGuia);
 function probarVisitante() {
   const cu = S.cuenta || {}, nom = cu.asistente || "el asistente", ops = [];
-  if (cu.wa_demo) ops.push({ t: "WhatsApp", txt: `Escanee como lo haría un visitante: se abre el chat de WhatsApp con ${nom}. Escríbale, mándele una foto o llámelo. Deje una queja y mírela llegar aquí.`, url: cu.wa_demo, boton: "Abrir el chat", cara: true });
+  if (cu.wa_demo) ops.push({ t: "WhatsApp", txt: `Escanea como lo haría un visitante: se abre el chat de WhatsApp con ${nom}. Escríbele, mándale una foto o llámalo. Deja una queja y mírala llegar aquí.`, url: cu.wa_demo, boton: "Abrir el chat", cara: true });
   if (cu.web) ops.push({ t: "Web nueva", txt: `Se abre la web nueva con ${nom} listo para conversar, por escrito o por voz.`, url: cu.web, boton: "Abrir la web", cara: true });
-  if (ops.length) modal(`Pruebe a ${nom} como visitante`, ops);
+  if (ops.length) modal(`Prueba a ${nom} como visitante`, ops);
 }
 
 // ---------- Generar contenido ----------
@@ -1689,16 +1697,16 @@ const cierre = (t) => { t = String(t || "").trim(); return !t || /[.!?…)»"”
 function piezaHTML(p, i) {
   const f = p.foto, tg = `<span class="tag ${esc(p.senal)}">${esc(SENAL[p.senal] || p.senal)}</span><span class="tag ${esc(p.prioridad)}">Prioridad ${esc(p.prioridad)}</span>`;
   const foto = f && f.url ? `<img src="${esc(f.url)}" alt="${esc(f.titulo || "")}" loading="lazy"><span class="cod">${esc(f.codigo)}</span>` : `<div class="sin">Sin foto del banco:<br>producir foto o video nuevo</div>`;
-  const tiendas = (p.tiendas || []).map((t) => `<div class="tienda-c">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : `<span class="ini">${esc((t.nombre || "?")[0])}</span>`}<div><b>${esc(t.nombre)}</b><small>${esc([t.planta, t.local ? "local " + t.local : "", t.categoria].filter(Boolean).join(" · "))}</small>${t.como_llegar ? `<small>📍 ${esc(t.como_llegar)}</small>` : ""}<small>${t.ruta ? `<a href="${esc(t.ruta)}" target="_blank" rel="noopener">Ver la ruta en el mapa →</a>` : ""}${t.telefono ? ` · ☎ ${esc(t.telefono)}` : ""}</small></div></div>`).join("");
+  const tiendas = (p.tiendas || []).map((t) => `<div class="tienda-c">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : `<span class="ini">${esc((t.nombre || "?")[0])}</span>`}<div><b>${esc(t.nombre)}</b><small>${esc([t.planta, t.local ? "local " + t.local : "", t.categoria].filter(Boolean).join(" · "))}</small>${t.como_llegar ? `<small>${ico("pin")} ${esc(t.como_llegar)}</small>` : ""}<small>${t.ruta ? `<a href="${esc(t.ruta)}" target="_blank" rel="noopener">Ver la ruta en el mapa →</a>` : ""}${t.telefono ? ` · ${ico("telefono")} ${esc(t.telefono)}` : ""}</small></div></div>`).join("");
   return `<article class="pieza" data-i="${i}">
     <div class="fv"><div class="foto">${foto}<span class="fmt">${esc(p.formato)} · ${esc(p.red)}</span></div>
       <div class="cab"><div class="tg">${tg}</div><h3>${esc(p.titulo)}</h3><div class="pq">${esc(cierre(p.por_que))}</div>${p.gancho ? `<div class="gancho">“${esc(p.gancho)}”</div>` : ""}</div></div>
     <div class="cuerpo">
       ${p.guion?.length ? `<details open><summary>${p.formato === "Carrusel" ? "Láminas" : "Guion"} (${p.guion.length})</summary><ol>${p.guion.map((g) => `<li>${esc(g)}</li>`).join("")}</ol></details>` : ""}
       <details open><summary>Texto para publicar</summary><div class="txt">${esc(p.texto)}</div>${p.hashtags?.length ? `<div class="hs">${p.hashtags.map((h) => `<span>${esc(h)}</span>`).join("")}</div>` : ""}</details>
-      ${p.cta ? `<div class="fila">👉 <span><b>Llamado a la acción:</b> ${esc(p.cta)}</span></div>` : ""}
-      ${p.cuando ? `<div class="fila">🗓️ <span><b>Cuándo:</b> ${esc(p.cuando)}</span></div>` : ""}
-      ${f ? `<div class="fila">📷 <span><b>Foto base:</b> ${esc(f.codigo)} · ${esc(f.titulo || "")}${f.url ? ` · <a href="${esc(f.url)}" target="_blank" rel="noopener" style="color:var(--g700);font-weight:800">abrir</a>` : ""}</span></div>` : ""}
+      ${p.cta ? `<div class="fila">${ico("flecha")} <span><b>Llamado a la acción:</b> ${esc(p.cta)}</span></div>` : ""}
+      ${p.cuando ? `<div class="fila">${ico("calendario")} <span><b>Cuándo:</b> ${esc(p.cuando)}</span></div>` : ""}
+      ${f ? `<div class="fila">${ico("camara")} <span><b>Foto base:</b> ${esc(f.codigo)} · ${esc(f.titulo || "")}${f.url ? ` · <a href="${esc(f.url)}" target="_blank" rel="noopener" style="color:var(--g700);font-weight:800">abrir</a>` : ""}</span></div>` : ""}
       ${tiendas}
       ${p.nota_interna ? `<div class="nota-i">${esc(cierre(p.nota_interna))}</div>` : ""}
       <div class="acc"><button class="btn btn-verde" data-copiar="${i}">Copiar texto y hashtags</button><button class="btn btn-claro" data-copiar-todo="${i}">Copiar la pieza completa</button></div>
@@ -1721,7 +1729,7 @@ async function generar() {
   if (tab !== "contenido") irA("contenido");
   generando = true;
   const botones = [$("#btnGenerarIA")];
-  botones.forEach((b) => { b.disabled = true; b.textContent = "✨ Escribiendo…"; });
+  botones.forEach((b) => { b.disabled = true; b.innerHTML = `${ico("chispa")} Escribiendo…`; });
   $$("#historial button").forEach((b) => b.classList.remove("on"));
   $("#lectura").classList.remove("oculto");
   $("#lectura").innerHTML = `<b>Leyendo la conversación…</b><span style="color:var(--suave)">${esc(baseTxt())}</span>`;
@@ -1758,7 +1766,7 @@ async function generar() {
     $("#piezas").insertAdjacentHTML("beforeend", `<div class="caja vacio" style="grid-column:1/-1">No se pudo terminar: ${esc(e.message)}</div>`);
   }
   generando = false;
-  botones.forEach((b) => { b.disabled = false; b.textContent = "✨ Generar contenido"; });
+  botones.forEach((b) => { b.disabled = false; b.innerHTML = `${ico("chispa")} Generar contenido`; });
 }
 $("#btnGenerarIA").addEventListener("click", generar);
 $("#enfoques").addEventListener("click", (e) => { const b = e.target.closest("button[data-e]"); if (!b) return; enfoque = b.dataset.e; $$("#enfoques button").forEach((x) => x.classList.toggle("on", x === b)); });
@@ -1778,7 +1786,7 @@ const ESTADO_P = { por_revisar: ["Por revisar", "pend"], aprobado: ["Aprobado", 
 const CLAVE_QUIEN = "cw_quien_" + String(location.hash).slice(3, 11);
 function quienAprueba(pedir) {
   let q = ""; try { q = localStorage.getItem(CLAVE_QUIEN) || ""; } catch {}
-  if (!q && pedir) { q = (prompt("¿Quién aprueba? Su nombre queda en el registro de aprobaciones.") || "").trim().slice(0, 80); if (q) try { localStorage.setItem(CLAVE_QUIEN, q); } catch {} }
+  if (!q && pedir) { q = (prompt("¿Quién aprueba? Tu nombre queda en el registro de aprobaciones.") || "").trim().slice(0, 80); if (q) try { localStorage.setItem(CLAVE_QUIEN, q); } catch {} }
   return q;
 }
 const numF = (n) => (n == null ? "—" : Number(n).toLocaleString("es-EC"));
@@ -1788,17 +1796,17 @@ function extraPost(p) {
   // Fase 7 · el reel con voz se ve y se oye ANTES de aprobarlo; la tanda de muestra de la prueba se puede descargar y no se publica.
   if (p.video_url) h += `<video class="cs-reel" controls playsinline preload="none" poster="${esc(p.slides[0] || "")}" src="${esc(p.video_url)}"></video>${(p.guion || []).length ? `<details class="cs-guion"><summary>Ver el guion de la voz${p.segundos ? ` (${Math.round(p.segundos)} s)` : ""}</summary><ol>${p.guion.map((g) => `<li><b>${esc(g.pantalla)}</b> — ${esc(g.voz)}</li>`).join("")}</ol></details>` : ""}`;
   if (p.prueba) h += `<div class="cs-prueba"><span>Esto es lo que recibirías cada semana. Es una muestra: no se publica.</span><span>${p.slides.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener" download>Descargar${p.slides.length > 1 ? " " + (i + 1) : ""}</a>`).join(" · ")} · <a href="../cuenta/#plan" target="_top">Mejorar plan</a></span></div>`;
-  if ((p.confirmar || []).length && ["por_revisar", "ajuste"].includes(p.estado)) h += `<div class="cs-aj">⚠️ Falta confirmar: ${p.confirmar.map((c) => `<b>${esc(c)}</b>`).join(", ")}<span>No se puede aprobar hasta poner el dato correcto. <button class="lnk" data-cs="editar" data-id="${p.id}">Corregir el texto</button></span></div>`;
-  if (p.estado === "necesita_pieza") h += `<div class="cs-aj">🎬 El equipo está produciendo esta pieza<span>Cuando esté lista aparecerá aquí para su aprobación. Mientras tanto no se publica.</span></div>`;
+  if ((p.confirmar || []).length && ["por_revisar", "ajuste"].includes(p.estado)) h += `<div class="cs-aj">${ico("aviso")} Falta confirmar: ${p.confirmar.map((c) => `<b>${esc(c)}</b>`).join(", ")}<span>No se puede aprobar hasta poner el dato correcto. <button class="lnk" data-cs="editar" data-id="${p.id}">Corregir el texto</button></span></div>`;
+  if (p.estado === "necesita_pieza") h += `<div class="cs-aj">${ico("video")} El equipo está produciendo esta pieza<span>Cuando esté lista aparecerá aquí para que la apruebes. Mientras tanto no se publica.</span></div>`;
   if (p.aprobacion && p.aprobacion.vigente && ["aprobado", "programado", "publicando", "publicado", "error"].includes(p.estado)) h += `<div class="cs-m">✓ Aprobado por ${esc(p.aprobacion.quien || "la gerencia")} el ${esc(fechaPost(p.aprobacion.cuando))} desde ${p.aprobacion.desde === "app" ? "la app" : p.aprobacion.desde === "ia" ? "una IA conectada a la cuenta" : "el panel"}</div>`;
-  if (p.estado === "programado") h += `<div class="cs-prog">📅 Programado: sale solo el <b>${esc(fechaPost(p.programar_en))}</b> en ${esc(p.red)}.${p.nota_publicacion ? ` <span>${esc(p.nota_publicacion)}</span>` : ""} <button class="lnk" data-cs="reabrir" data-id="${p.id}">Deshacer</button></div>`;
-  if (p.estado === "error") h += `<div class="cs-aj">⚠️ No se pudo publicar<span>El equipo ya recibió el aviso y lo está resolviendo. No se publicó dos veces.</span></div>`;
+  if (p.estado === "programado") h += `<div class="cs-prog">${ico("calendario")} Programado: sale solo el <b>${esc(fechaPost(p.programar_en))}</b> en ${esc(p.red)}.${p.nota_publicacion ? ` <span>${esc(p.nota_publicacion)}</span>` : ""} <button class="lnk" data-cs="reabrir" data-id="${p.id}">Deshacer</button></div>`;
+  if (p.estado === "error") h += `<div class="cs-aj">${ico("aviso")} No se pudo publicar<span>El equipo ya recibió el aviso y lo está resolviendo. No se publicó dos veces.</span></div>`;
   if (p.estado === "publicado") {
     const r = p.resultados || {}, e = p.efecto;
     const enl = (r.redes || []).filter((x) => x.enlace).map((x) => `<a href="${esc(x.enlace)}" target="_blank" rel="noopener">${x.red === "instagram" ? "Instagram" : "Facebook"}</a>`).join(" · ");
-    h += `<div class="cs-prog">✅ Publicado el <b>${esc(fechaPost(p.publicado_en))}</b>${enl ? ` · ${enl}` : ""}${p.nota_publicacion ? `<span>${esc(p.nota_publicacion)}</span>` : ""}</div>`;
-    h += r.horas ? `<div class="cs-sen">📈 A las ${r.horas} h: alcance ${numF(r.alcance)} · interacciones ${numF(r.interacciones)} · guardados ${numF(r.guardados)} · compartidos ${numF(r.compartidos)} · comentarios ${numF(r.comentarios)}</div>` : `<div class="cs-m">📈 Los resultados se miden a las 24 y a las 48 horas.</div>`;
-    if (e && e.cambio_pct != null) h += `<div class="cs-sen">💬 Mensajes sobre «${esc(e.tema)}»: ${numF(e.por_dia_antes)} por día antes → ${numF(e.por_dia_despues)} después (${e.cambio_pct > 0 ? "+" : ""}${e.cambio_pct} %)</div>`;
+    h += `<div class="cs-prog">${ico("check")} Publicado el <b>${esc(fechaPost(p.publicado_en))}</b>${enl ? ` · ${enl}` : ""}${p.nota_publicacion ? `<span>${esc(p.nota_publicacion)}</span>` : ""}</div>`;
+    h += r.horas ? `<div class="cs-sen">${ico("grafica")} A las ${r.horas} h: alcance ${numF(r.alcance)} · interacciones ${numF(r.interacciones)} · guardados ${numF(r.guardados)} · compartidos ${numF(r.compartidos)} · comentarios ${numF(r.comentarios)}</div>` : `<div class="cs-m">${ico("grafica")} Los resultados se miden a las 24 y a las 48 horas.</div>`;
+    if (e && e.cambio_pct != null) h += `<div class="cs-sen">${ico("chat")} Mensajes sobre «${esc(e.tema)}»: ${numF(e.por_dia_antes)} por día antes → ${numF(e.por_dia_despues)} después (${e.cambio_pct > 0 ? "+" : ""}${e.cambio_pct} %)</div>`;
   }
   return h;
 }
@@ -1809,7 +1817,7 @@ async function cargarReporteSemanal() {
     const d = await llamar({ accion: "reporte_semanal" }), r = (d.reportes || [])[0];
     if (!r) { el.innerHTML = ""; return; }
     const a = new Date(r.semana + "T12:00:00Z"), b = new Date(a.getTime() + 6 * 864e5);
-    el.innerHTML = `<details class="caja" style="margin:10px 0"${location.hash.includes("reporte") ? " open" : ""}><summary style="cursor:pointer;font-weight:700">📊 Reporte semanal · del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString("es-EC", { month: "long", timeZone: "UTC" })}</summary>
+    el.innerHTML = `<details class="caja" style="margin:10px 0"${location.hash.includes("reporte") ? " open" : ""}><summary style="cursor:pointer;font-weight:700">${ico("barras")} Reporte semanal · del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString("es-EC", { month: "long", timeZone: "UTC" })}</summary>
       <div style="white-space:pre-wrap;margin-top:10px;line-height:1.5">${esc(r.texto)}</div>
       ${(r.posts || []).length ? `<div style="margin-top:12px;display:grid;gap:8px">${r.posts.map((p) => `<div style="display:flex;gap:10px;align-items:center">${p.portada ? `<img src="${esc(p.portada)}" alt="" style="width:46px;height:58px;object-fit:cover;border-radius:6px">` : ""}<div><b>${esc(p.titulo)}</b><div class="cs-m">${esc(p.formato)} · alcance ${numF(p.alcance)} · interacciones ${numF(p.interacciones)} · guardados ${numF(p.guardados)}${p.efecto && p.efecto.cambio_pct != null ? ` · mensajes del tema ${p.efecto.cambio_pct > 0 ? "+" : ""}${p.efecto.cambio_pct} %` : ""}</div></div></div>`).join("")}</div>` : ""}
       ${d.reportes.length > 1 ? `<div class="cs-m" style="margin-top:10px">Anteriores: ${d.reportes.slice(1).map((x) => esc(x.semana)).join(" · ")}</div>` : ""}</details>`;
@@ -1819,7 +1827,7 @@ async function cargarReporteSemanal() {
     const m = await llamar({ accion: "reporte_mensual" }), x = (m.reportes || [])[0];
     if (x) {
       const f = new Date(String(x.mes).slice(0, 10) + "T12:00:00Z");
-      el.insertAdjacentHTML("beforeend", `<details class="caja" style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">📅 Reporte mensual · ${esc(f.toLocaleDateString("es-EC", { month: "long", year: "numeric", timeZone: "UTC" }))}</summary><div style="white-space:pre-wrap;margin-top:10px;line-height:1.5">${esc(x.texto)}</div>${m.reportes.length > 1 ? `<div class="cs-m" style="margin-top:10px">Anteriores: ${m.reportes.slice(1).map((y) => esc(String(y.mes).slice(0, 7))).join(" · ")}</div>` : ""}</details>`);
+      el.insertAdjacentHTML("beforeend", `<details class="caja" style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">${ico("calendario")} Reporte mensual · ${esc(f.toLocaleDateString("es-EC", { month: "long", year: "numeric", timeZone: "UTC" }))}</summary><div style="white-space:pre-wrap;margin-top:10px;line-height:1.5">${esc(x.texto)}</div>${m.reportes.length > 1 ? `<div class="cs-m" style="margin-top:10px">Anteriores: ${m.reportes.slice(1).map((y) => esc(String(y.mes).slice(0, 7))).join(" · ")}</div>` : ""}</details>`);
     }
   } catch { /* sin reporte mensual */ }
 }
@@ -1843,7 +1851,7 @@ function senalTxt(s) {
   }
   if (s.felicitaciones) { const re = new RegExp(s.felicitaciones, "i"), n = ms.filter((m) => m.k === "felicitacion" && re.test(m.x || "")).length; if (n) partes.push(`${n} felicitaciones`); }
   if (s.evento) partes.push(s.evento);
-  return partes.length ? `📊 Basado en ${partes.join(" · ")} (${per}).` : "";
+  return partes.length ? `Basado en ${partes.join(" · ")} (${per}).` : "";
 }
 async function cargarPosts(silencio) {
   try {
@@ -1860,7 +1868,7 @@ function metaCS() {
   if (!lote) return "";
   const a = new Date(lote + "T12:00:00Z"), b = new Date(a.getTime() + 6 * 864e5), hoy = new Date(Date.now() - Q);
   const sab = new Date(hoy); sab.setUTCDate(hoy.getUTCDate() + ((6 - hoy.getUTCDay() + 7) % 7 || 7));
-  return `🗓️ Semana del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString("es-EC", { month: "long", timeZone: "UTC" })} · ${CS.posts.filter((p) => !esHist(p)).length} posts y ${CS.posts.filter(esHist).length} historias · próxima tanda: sábado ${sab.getUTCDate()}`;
+  return `Semana del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString("es-EC", { month: "long", timeZone: "UTC" })} · ${CS.posts.filter((p) => !esHist(p)).length} posts y ${CS.posts.filter(esHist).length} historias · próxima tanda: sábado ${sab.getUTCDate()}`;
 }
 function pintarCS() {
   const vis = CS.visible && CS.posts.length;
@@ -1874,7 +1882,7 @@ function pintarCS() {
   $("#btnAprobar").disabled = !CS.sel.size;
   $("#btnAprobar").textContent = CS.sel.size ? `Aprobar seleccionados (${CS.sel.size})` : "Aprobar seleccionados";
   if (!vis) {
-    $("#csLista").innerHTML = `<div class="cs-vacio"><div class="cara" style="background-image:url('${esc($("#boscoFoto").src || "")}')"></div><b>Aún no hay contenido de esta semana</b><span>Toque «Generar contenido»: leemos el reporte de sentimiento y armamos los posts.</span><button class="btn btn-lima" data-cs="generar">✨ Generar contenido</button></div>`;
+    $("#csLista").innerHTML = `<div class="cs-vacio"><div class="cara" style="background-image:url('${esc($("#boscoFoto").src || "")}')"></div><b>Aún no hay contenido de esta semana</b><span>Toca «Generar contenido»: leemos el reporte de sentimiento y armamos los posts.</span><button class="btn btn-lima" data-cs="generar">${ico("chispa")} Generar contenido</button></div>`;
   } else if (!$("#csLista").dataset.animando) {
     // No borrar un ajuste que se está escribiendo.
     const escribiendo = $$(".cs-form-aj:not(.oculto) textarea").some((t) => t.value.trim() || t === document.activeElement);
@@ -1890,8 +1898,8 @@ function bloqueSemana() {
   const c = CS.cierre, pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba && p.programar_en);
   const cuando = (iso) => new Date(iso).toLocaleDateString("es-EC", { weekday: "long", timeZone: "America/Guayaquil" }) + " a las " + new Date(iso).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Guayaquil" });
   let plazo = "";
-  if (c?.activo && c.cerrado) plazo = `<div class="cs-plazo fin">⏱️ El plazo de esta semana ya pasó. ${c.cerrado.reservas_programadas ? `Como no había publicaciones aprobadas, programamos <b>${c.cerrado.reservas_programadas} reserva${c.cerrado.reservas_programadas === 1 ? "" : "s"}</b> (una por día a las ${esc(c.hora_reserva)}).` : c.cerrado.sin_aprobar ? `Quedaron <b>${c.cerrado.sin_aprobar}</b> piezas sin aprobar: esas no se publican.` : "Todo quedó aprobado."} Todavía puede aprobar lo que falta.</div>`;
-  else if (c?.activo && c.plazo) plazo = `<div class="cs-plazo">⏱️ Tiene hasta el <b>${esc(cuando(c.plazo))}</b> para aprobar. ${c.con_reservas ? (c.reservas ? `Si no se aprueba ninguna publicación, sale una <b>reserva</b> por día a las ${esc(c.hora_reserva)} (${c.reservas} guardada${c.reservas === 1 ? "" : "s"}).` : `Guarde algunas publicaciones como <b>reserva</b>: salen (una por día) solo si nadie aprueba a tiempo.`) : "Lo que no se apruebe no se publica."}</div>`;
+  if (c?.activo && c.cerrado) plazo = `<div class="cs-plazo fin">${ico("reloj")} El plazo de esta semana ya pasó. ${c.cerrado.reservas_programadas ? `Como no había publicaciones aprobadas, programamos <b>${c.cerrado.reservas_programadas} reserva${c.cerrado.reservas_programadas === 1 ? "" : "s"}</b> (una por día a las ${esc(c.hora_reserva)}).` : c.cerrado.sin_aprobar ? `Quedaron <b>${c.cerrado.sin_aprobar}</b> piezas sin aprobar: esas no se publican.` : "Todo quedó aprobado."} Todavía puedes aprobar lo que falta.</div>`;
+  else if (c?.activo && c.plazo) plazo = `<div class="cs-plazo">${ico("reloj")} Tienes hasta el <b>${esc(cuando(c.plazo))}</b> para aprobar. ${c.con_reservas ? (c.reservas ? `Si no se aprueba ninguna publicación, sale una <b>reserva</b> por día a las ${esc(c.hora_reserva)} (${c.reservas} guardada${c.reservas === 1 ? "" : "s"}).` : `Guarda algunas publicaciones como <b>reserva</b>: salen (una por día) solo si nadie aprueba a tiempo.`) : "Lo que no se apruebe no se publica."}</div>`;
   const dias = new Map(); for (const p of pend) { const d = diaQ(p.programar_en); dias.set(d, (dias.get(d) || 0) + 1); }
   const tira = [...dias.entries()].sort().map(([d, n]) => `<button class="btn btn-claro" data-cs="aprobar-dia" data-dia="${d}" title="Aprobar las ${n} piezas de ese día">✓ ${esc(new Date(d + "T12:00:00Z").toLocaleDateString("es-EC", { weekday: "short", day: "numeric", timeZone: "UTC" }))} · ${n}</button>`).join("");
   const conCodigo = CS.posts.some((p) => p.codigo);
@@ -1905,7 +1913,7 @@ function bloqueHistorias() {
   const hs = CS.posts.filter(esDiaria); if (!hs.length) return "";
   const pend = hs.filter((p) => ["por_revisar", "ajuste"].includes(p.estado)), lote = (pend[0] || hs[0]).lote, ok = hs.filter((p) => ["aprobado", "programado", "publicado", "publicando"].includes(p.estado)).length;
   const dia = (p) => new Date(p.programar_en).toLocaleDateString("es-EC", { weekday: "short", timeZone: "America/Guayaquil" });
-  return `<div class="cs-hist" id="csHist"><div class="cs-hist-cab"><div><b>📱 Historias de la semana: ${hs.length}</b><span>${pend.length ? `${pend.length} por revisar` : "todas revisadas"}${ok ? ` · ${ok} aprobadas` : ""} · se publican solas en Instagram, cada una en su día</span></div>
+  return `<div class="cs-hist" id="csHist"><div class="cs-hist-cab"><div><b>${ico("celular")} Historias de la semana: ${hs.length}</b><span>${pend.length ? `${pend.length} por revisar` : "todas revisadas"}${ok ? ` · ${ok} aprobadas` : ""} · se publican solas en Instagram, cada una en su día</span></div>
     ${pend.length ? `<button class="btn btn-verde" data-cs="aprobar-historias" data-lote="${esc(lote)}">Aprobar las ${pend.length} historias</button>` : ""}</div>
     <div class="cs-hist-tira">${hs.map((p, i) => `${i && dia(p) !== dia(hs[i - 1]) ? `<i class="cs-sep"></i>` : ""}<button type="button" class="${(ESTADO_P[p.estado] || ["", ""])[1]}" data-cs="ver" data-id="${p.id}" title="${esc(p.titulo)}"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy">${esc(p.codigo || dia(p))}</button>`).join("")}</div>
     <details${CS.histAbierto ? " open" : ""} id="csHistDet"><summary>Revisarlas una por una (ajustar o aprobar solo algunas)</summary>${hs.map(filaPost).join("")}</details></div>`;
@@ -1913,11 +1921,11 @@ function bloqueHistorias() {
 function filaPost(p) {
   const [et, cl] = ESTADO_P[p.estado] || [p.estado, ""], puede = ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba, sel = CS.sel.has(p.id);
   const sen = senalTxt(p.senal);
-  const prog = p.estado === "aprobado" ? `<div class="cs-prog">📅 Se publica solo el <b>${esc(fechaPost(p.programar_en))}</b> en ${esc(p.red)}. ${CS.redes ? "" : "<span>La programación automática se activa cuando nos den acceso a sus cuentas en la implementación.</span>"} <button class="lnk" data-cs="reabrir" data-id="${p.id}">Deshacer</button></div>` : "";
+  const prog = p.estado === "aprobado" ? `<div class="cs-prog">${ico("calendario")} Se publica solo el <b>${esc(fechaPost(p.programar_en))}</b> en ${esc(p.red)}. ${CS.redes ? "" : "<span>La programación automática se activa cuando conectes tus cuentas.</span>"} <button class="lnk" data-cs="reabrir" data-id="${p.id}">Deshacer</button></div>` : "";
   const cb = CAMB[p.id] || {};
   const aj = cb.vista?.en_curso ? `<div class="cs-aj" role="status"><span class="cargando"></span> Estamos rehaciendo la imagen${p.slides.length > 1 ? ` (lámina ${cb.vista.en_curso.lamina})` : ""}.<span>Tarda un par de minutos y pasa por el control de calidad. Puedes seguir en otra cosa.</span></div>`
-    : p.estado === "ajuste" ? `<div class="cs-aj">✏️ Pediste: «${esc(p.comentario || "")}»<span>Lo tiene nuestro equipo · en corrección${p.slides.length > 1 ? ` (lámina ${(p.ajuste_slide ?? 0) + 1})` : ""}.</span></div>` : "";
-  const v2 = p.version > 1 && p.estado === "por_revisar" ? `<div class="cs-v2">🔁 Versión ${p.version}: ${esc(p.respuesta_cw || "ajustado según su comentario")}${p.comentario ? ` <span>Pidieron: «${esc(p.comentario)}»</span>` : ""}</div>` : "";
+    : p.estado === "ajuste" ? `<div class="cs-aj">${ico("editar")} Pediste: «${esc(p.comentario || "")}»<span>Lo tiene nuestro equipo · en corrección${p.slides.length > 1 ? ` (lámina ${(p.ajuste_slide ?? 0) + 1})` : ""}.</span></div>` : "";
+  const v2 = p.version > 1 && p.estado === "por_revisar" ? `<div class="cs-v2">${ico("repetir")} Versión ${p.version}: ${esc(p.respuesta_cw || "ajustado según tu comentario")}${p.comentario ? ` <span>Pediste: «${esc(p.comentario)}»</span>` : ""}</div>` : "";
   return `<div class="cs-fila ${cl}${CS.abierto === p.id ? " ver" : ""}" data-post="${p.id}">
     ${puede ? `<label class="cs-chk"><input type="checkbox" data-sel="${p.id}" ${sel ? "checked" : ""}></label>` : `<span class="cs-chk ok">✓</span>`}
     <img class="cs-min ${esHist(p) ? "h" : ""}" src="${esc(p.slides[0] || "")}" alt="" loading="lazy" data-cs="ver" data-id="${p.id}">
@@ -1925,12 +1933,12 @@ function filaPost(p) {
       <div class="cs-t">${p.codigo ? `<code class="cs-k" title="El código de esta pieza: úselo para pedir cambios">${esc(p.codigo)}</code>` : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span></div>
       <div class="cs-m">${esc(p.formato)}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""} · ${esc(fechaPost(p.programar_en))}</div>
       ${sen ? `<div class="cs-sen">${esc(sen)}</div>` : ""}<div class="cs-pq">${esc(p.por_que || "")}</div>
-      ${p.nota_cw && p.estado !== "aprobado" ? `<div class="cs-nota">💡 Antes de publicar: ${esc(p.nota_cw)}</div>` : ""}
+      ${p.nota_cw && p.estado !== "aprobado" ? `<div class="cs-nota">${ico("idea")} Antes de publicar: ${esc(p.nota_cw)}</div>` : ""}
       ${v2}${aj}${cambioHtml(p)}${prog}${extraPost(p)}
-      <div class="cs-acc"><button class="btn btn-claro" data-cs="ver" data-id="${p.id}">👁 Ver</button>
-        ${puede && !sel ? `<button class="btn btn-claro" data-cs="ajustar" data-id="${p.id}">✏️ Ajustar</button>` : ""}
+      <div class="cs-acc"><button class="btn btn-claro" data-cs="ver" data-id="${p.id}">${ico("ojo")} Ver</button>
+        ${puede && !sel ? `<button class="btn btn-claro" data-cs="ajustar" data-id="${p.id}">${ico("editar")} Ajustar</button>` : ""}
         ${puede && sel ? `<span class="cs-hint">Se aprobará con «Aprobar seleccionados»</span>` : ""}
-        ${puede && !sel && p.clase !== "historia" && p.clase !== "reel" && CS.cierre?.activo && CS.cierre.con_reservas ? `<button class="btn btn-claro" data-cs="reserva" data-id="${p.id}" title="Queda aprobada y sin fecha: sale solo si llega el plazo y nadie aprobó la semana">🛟 Guardar como reserva</button>` : ""}
+        ${puede && !sel && p.clase !== "historia" && p.clase !== "reel" && CS.cierre?.activo && CS.cierre.con_reservas ? `<button class="btn btn-claro" data-cs="reserva" data-id="${p.id}" title="Queda aprobada y sin fecha: sale solo si llega el plazo y nadie aprobó la semana">${ico("reserva")} Guardar como reserva</button>` : ""}
         ${p.estado === "en_reserva" ? `<button class="btn btn-claro" data-cs="quitar-reserva" data-id="${p.id}">Quitar de las reservas</button>` : ""}
         <button class="btn btn-claro" data-cs="copiar" data-id="${p.id}">Copiar texto</button></div>
       <div class="cs-form-aj${cb.abierto ? "" : " oculto"}" id="aj${p.id}">${cb.pregunta ? `<b class="cs-preg">${esc(cb.pregunta)}</b>` : ""}<textarea rows="3" maxlength="800" placeholder="¿Qué cambiamos? Ej.: la foto más clara, otro título, sin precio…">${esc(cb.borrador || "")}</textarea>
@@ -1955,9 +1963,9 @@ function pintarTel() {
     t.innerHTML = `<div class="ig-bar"><button data-tel="perfil">‹</button><b>Publicaciones</b><span></span></div>
       <div class="ig-ph">${av}<div><b>${esc(igUsuario())}</b><small>${p.estado === "aprobado" ? "Programado" : "Propuesta"} · ${esc(fechaPost(p.programar_en))}</small></div></div>
       <div class="ig-img"><img src="${esc(p.slides[k] || "")}" alt="">${p.slides.length > 1 ? `<span class="ig-n">${k + 1}/${p.slides.length}</span>${k > 0 ? `<button class="ig-f iz" data-tel="ant">‹</button>` : ""}${k < p.slides.length - 1 ? `<button class="ig-f de" data-tel="sig">›</button>` : ""}` : ""}</div>
-      <div class="ig-ac"><span>♡</span><span>💬</span><span>➤</span>${p.slides.length > 1 ? `<span class="ig-pts">${p.slides.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</span>` : "<span class='ig-pts'></span>"}<span>🔖</span></div>
+      <div class="ig-ac"><span>${ico("corazon")}</span><span>${ico("chat")}</span><span>${ico("enviar")}</span>${p.slides.length > 1 ? `<span class="ig-pts">${p.slides.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</span>` : "<span class='ig-pts'></span>"}<span>${ico("marcador")}</span></div>
       <div class="ig-cap"><b>${esc(igUsuario())}</b> ${cap}</div>
-      <div class="ig-est">${(ESTADO_P[p.estado] || [p.estado])[0]}${p.estado === "aprobado" && !CS.redes ? " · se programa al conectar sus cuentas" : ""}</div>`;
+      <div class="ig-est">${(ESTADO_P[p.estado] || [p.estado])[0]}${p.estado === "aprobado" && !CS.redes ? " · se programa al conectar tus cuentas" : ""}</div>`;
     return;
   }
   if (CS.vista === "historia" && CS.historia) {
@@ -1969,7 +1977,7 @@ function pintarTel() {
     <div class="ig-perfil">${av}<div><b>${esc(S.cuenta?.nombre || "")}</b><small>${igBio()}</small></div></div>
     <div class="ig-pill">Vista previa · ${vis.length ? "tanda de esta semana" : "sin posts nuevos"}</div>
     <div class="ig-dest">${hist.map((p) => `<button data-tel="hist" data-id="${p.id}"><span style="background-image:url('${esc(p.slides[0] || "")}')"></span>${esc(((t) => (t.length > 12 ? t.split(" ")[0] : t))(p.titulo.split(":")[0]))}</button>`).join("") || `<button disabled><span class="vac"></span>Historias</button>`}</div>
-    <div class="ig-tabs"><span class="on">▦</span><span>▶</span><span>👤</span></div>
+    <div class="ig-tabs"><span class="on">▦</span><span>▶</span><span>${ico("persona")}</span></div>
     <div class="ig-grid" id="igGrid">${feed.map((p, i) => `<button class="ig-cel ${p.estado}" data-tel="post" data-id="${p.id}" style="--d:${i * 0.06}s"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy">${p.slides.length > 1 ? `<i class="ig-car">❐</i>` : ""}${p.estado === "aprobado" ? `<i class="ig-ok">✓</i>` : p.estado === "ajuste" ? `<i class="ig-aj">✎</i>` : ""}</button>`).join("") || `<div class="ig-vacio"><div class="cara" style="background-image:url('${esc(cara)}')"></div>Aún no hay posts de esta semana</div>`}</div>`;
 }
 function verPost(id) { CS.abierto = Number(id); CS.slide = 0; CS.vista = "post"; pintarTel(); $$(".cs-fila").forEach((f) => f.classList.toggle("ver", Number(f.dataset.post) === CS.abierto)); if (window.innerWidth < 980) $(".tel-col").scrollIntoView({ behavior: "smooth", block: "start" }); }
@@ -1990,7 +1998,7 @@ async function generarDemo() {
   CS.visible = false; CS.vista = "perfil"; CS.abierto = null; pintarCS();
   const L = $("#csLista"); L.dataset.animando = "1";
   L.innerHTML = `<div class="cs-gen"><div class="cara" style="background-image:url('${esc($("#boscoFoto").src || "")}')"></div><b>Armando la tanda de esta semana…</b><ol>${pasos.map((p, i) => `<li id="paso${i}">${esc(p)}</li>`).join("")}</ol></div>`;
-  ["#btnGenerar", "#btnGenerarDemo"].forEach((s) => { const b = $(s); if (b) { b.disabled = true; b.textContent = "✨ Generando…"; } });
+  ["#btnGenerar", "#btnGenerarDemo"].forEach((s) => { const b = $(s); if (b) { b.disabled = true; b.innerHTML = `${ico("chispa")} Generando…`; } });
   const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
   for (let i = 0; i < pasos.length; i++) { $("#paso" + i)?.classList.add("act"); await espera(1100); $("#paso" + i)?.classList.replace("act", "ok"); }
   CS.visible = true; delete L.dataset.animando; L.innerHTML = "";
@@ -1998,16 +2006,16 @@ async function generarDemo() {
   const orden = [...CS.posts];
   for (const p of orden) { L.insertAdjacentHTML("beforeend", filaPost(p)); L.lastElementChild.classList.add("entra"); await espera(260); }
   csGenerado = true; try { sessionStorage.setItem("cw-cs-gen", "1"); } catch (e) {}
-  ["#btnGenerar", "#btnGenerarDemo"].forEach((s) => { const b = $(s); if (b) { b.disabled = false; b.textContent = "✨ Generar contenido"; } });
+  ["#btnGenerar", "#btnGenerarDemo"].forEach((s) => { const b = $(s); if (b) { b.disabled = false; b.innerHTML = `${ico("chispa")} Generar contenido`; } });
   generandoCS = false;
-  toastTxt(`✨ ${CS.posts.filter((p) => !esHist(p)).length} posts y ${CS.posts.filter(esHist).length} historias listos para revisar`);
+  toastTxt(`${CS.posts.filter((p) => !esHist(p)).length} posts y ${CS.posts.filter(esHist).length} historias listos para revisar`);
 }
-function toastTxt(t) { const d = document.createElement("div"); d.className = "toast ok"; d.innerHTML = `<b>${esc(t)}</b>`; $("#toasts").appendChild(d); setTimeout(() => d.remove(), 5000); }
+function toastTxt(t) { const d = document.createElement("div"); d.className = "toast ok"; d.innerHTML = `<b>${esc(String(t).replace(/^[\u2600-\u27BF\u{1F000}-\u{1FAFF}\uFE0F\s]+/u, ""))}</b>`; $("#toasts").appendChild(d); setTimeout(() => d.remove(), 5000); }
 async function revisar(cuerpo, ok) {
   try {
     const aprueba = !!(cuerpo.aprobar || cuerpo.aprobar_historias || cuerpo.aprobar_dia || cuerpo.reserva?.guardar);
     const firma = { desde: "panel", quien: quienAprueba(aprueba) };
-    if (aprueba && !firma.quien) { toastTxt("Escriba su nombre para aprobar."); return; }
+    if (aprueba && !firma.quien) { toastTxt("Escribe tu nombre para aprobar."); return; }
     const r = await llamar({ accion: "revisar_posts", v: 3, ...firma, ...cuerpo });
     if ((r.rechazados || []).length) toastTxt(`${r.aprobados} aprobado(s). ${r.rechazados.length} no se pudo: ${r.rechazados[0].motivo}`); else if (ok) toastTxt(ok);
     await cargarPosts();
@@ -2020,7 +2028,7 @@ async function pintarRepo() {
     const d = await llamar({ accion: "medios", logos: true });
     const fotos = (d.fotos || []).filter((f) => f.url).sort((a, b) => (b.etiquetas || []).includes("subida por el cliente") - (a.etiquetas || []).includes("subida por el cliente") || Number(b.codigo.slice(1)) - Number(a.codigo.slice(1)));
     $("#bancoN").textContent = `${fotos.length} fotos`;
-    $("#banco").innerHTML = fotos.map((f) => { const sub = (f.etiquetas || []).includes("subida por el cliente"); return `<a href="${esc(f.url)}" target="_blank" rel="noopener" data-tip="${esc(f.descripcion || f.titulo || "")}" class="${sub ? "sub" : ""}"><img loading="lazy" src="${esc(f.url)}" alt="${esc(f.titulo || "")}"><span>${sub ? `📤 Subida por ${esc(S.cuenta?.nombre || "ustedes")}` : `${esc(f.codigo)} · ${esc(f.titulo || "")}`}</span></a>`; }).join("") || `<div class="vacio">Sin fotos todavía</div>`;
+    $("#banco").innerHTML = fotos.map((f) => { const sub = (f.etiquetas || []).includes("subida por el cliente"); return `<a href="${esc(f.url)}" target="_blank" rel="noopener" data-tip="${esc(f.descripcion || f.titulo || "")}" class="${sub ? "sub" : ""}"><img loading="lazy" src="${esc(f.url)}" alt="${esc(f.titulo || "")}"><span>${sub ? `${ico("subir")} Subida por ${esc(S.cuenta?.nombre || "ti")}` : `${esc(f.codigo)} · ${esc(f.titulo || "")}`}</span></a>`; }).join("") || `<div class="vacio">Sin fotos todavía</div>`;
     const logos = (d.logos || []).filter((l) => l.url).sort((a, b) => String(a.titulo).localeCompare(String(b.titulo)));
     $("#logosN").textContent = `(${logos.length})`;
     $("#logos").innerHTML = logos.map((l) => `<img loading="lazy" src="${esc(l.url)}" alt="${esc(l.titulo || "")}" data-tip="${esc(l.titulo || "")}">`).join("");
@@ -2042,7 +2050,7 @@ async function subirFotos(files) {
     try { const datos = await reducir(lista[i]); await llamar({ accion: "subir_medio", datos, nombre: lista[i].name.replace(/\.[^.]+$/, ""), titulo: lista[i].name.replace(/\.[^.]+$/, "") }); ok++; }
     catch (e) { toastTxt(`${lista[i].name}: ${e.message}`); }
   }
-  $("#subeEstado").textContent = ok ? `✅ ${ok} foto${ok === 1 ? "" : "s"} en el repositorio` : "";
+  $("#subeEstado").textContent = ok ? `${ok} foto${ok === 1 ? "" : "s"} en el repositorio` : "";
   if (ok) pintarRepo();
 }
 // ----- Día de producción -----
@@ -2050,14 +2058,14 @@ function pintarProd() {
   const m = new Date(Date.now() - Q + 864e5).toISOString().slice(0, 10);
   $("#prodFecha").min = m;
   const prods = CS.producciones.filter((x) => x.estado !== "cancelada");
-  $("#prodLista").innerHTML = prods.length ? `<div class="cs-prods"><b>Solicitudes enviadas</b>${prods.map((x) => `<div>🎬 ${esc(new Date(x.fecha + "T12:00:00Z").toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }))} · ${esc(x.franja || "")}<span>${x.estado === "solicitada" ? "Por confirmar con Creative Whisper" : esc(x.estado)}</span></div>`).join("")}</div>` : "";
+  $("#prodLista").innerHTML = prods.length ? `<div class="cs-prods"><b>Solicitudes enviadas</b>${prods.map((x) => `<div>${ico("video")} ${esc(new Date(x.fecha + "T12:00:00Z").toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }))} · ${esc(x.franja || "")}<span>${x.estado === "solicitada" ? "Por confirmar con Creative Whisper" : esc(x.estado)}</span></div>`).join("")}</div>` : "";
 }
 $("#formProd").addEventListener("submit", async (e) => {
   e.preventDefault();
   const b = e.target.querySelector("button[type=submit]"); b.disabled = true;
   try {
     await llamar({ accion: "agendar_produccion", fecha: $("#prodFecha").value, franja: $("#prodFranja").value, idea: $("#prodIdea").value, contacto: $("#prodContacto").value });
-    toastTxt("🎬 Listo: Creative Whisper recibió su pedido y les confirma la fecha"); e.target.reset(); await cargarPosts(true);
+    toastTxt("Listo: Creative Whisper recibió tu pedido y te confirma la fecha"); e.target.reset(); await cargarPosts(true);
   } catch (x) { toastTxt("No se pudo enviar: " + x.message); }
   b.disabled = false;
 });
@@ -2066,12 +2074,12 @@ $("#archivoFotos").addEventListener("change", (e) => { if (e.target.files?.lengt
 $("#btnGenerar").addEventListener("click", generarDemo);
 $("#btnGenerarDemo").addEventListener("click", generarDemo);
 $("#chkTodos").addEventListener("change", (e) => { const pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba); CS.sel = new Set(e.target.checked ? pend.map((p) => p.id) : []); pintarCS(); });
-document.addEventListener("click", (e) => { const b = e.target.closest('[data-cs="aprobar-historias"]'); if (b) revisar({ aprobar_historias: b.dataset.lote }, "✅ Historias de la semana aprobadas: cada una sale en su día"); });
+document.addEventListener("click", (e) => { const b = e.target.closest('[data-cs="aprobar-historias"]'); if (b) revisar({ aprobar_historias: b.dataset.lote }, "Historias de la semana aprobadas: cada una sale en su día"); });
 document.addEventListener("toggle", (e) => { if (e.target.id === "csHistDet") CS.histAbierto = e.target.open; }, true);
 // Fase 9 · aprobar un día, reservas y cambio por código.
 document.addEventListener("click", (e) => {
-  const d = e.target.closest('[data-cs="aprobar-dia"]'); if (d) return revisar({ aprobar_dia: d.dataset.dia }, "✅ Día aprobado: cada pieza sale a su hora");
-  const r = e.target.closest('[data-cs="reserva"]'); if (r) return revisar({ reserva: { id: Number(r.dataset.id), guardar: true } }, "🛟 Guardada como reserva: sale solo si nadie aprueba a tiempo");
+  const d = e.target.closest('[data-cs="aprobar-dia"]'); if (d) return revisar({ aprobar_dia: d.dataset.dia }, "Día aprobado: cada pieza sale a su hora");
+  const r = e.target.closest('[data-cs="reserva"]'); if (r) return revisar({ reserva: { id: Number(r.dataset.id), guardar: true } }, "Guardada como reserva: sale solo si nadie aprueba a tiempo");
   const q = e.target.closest('[data-cs="quitar-reserva"]'); if (q) return revisar({ reserva: { id: Number(q.dataset.id), guardar: false } }, "Vuelve a la lista por revisar");
 });
 document.addEventListener("submit", (e) => {
@@ -2083,7 +2091,7 @@ document.addEventListener("submit", (e) => {
   // (4-dic) Si la pieza está a la vista, el cambio se resuelve solo (texto al momento; imagen, con el costo avisado antes).
   const pc = CS.posts.find((x) => String(x.codigo || "").toLowerCase() === k.toLowerCase() && ["por_revisar", "ajuste", "aprobado"].includes(x.estado));
   if (pc) return pedirCambioCS(pc.id, t, null, e.target.querySelector("button"));
-  revisar({ ajustar: { codigo: k, comentario: t } }, `✏️ Cambio pedido para ${k}`);
+  revisar({ ajustar: { codigo: k, comentario: t } }, `Cambio pedido para ${k}`);
 });
 // ----- «Pedir cambio» automático (4-dic-2026) -----
 // El texto se reescribe al momento; la imagen se rehace (con el costo avisado antes) sobre la escena anterior y pasa por el
@@ -2150,7 +2158,7 @@ async function verCambioCS(p) {
   const c = cambDe(p.id); if (c.vista_de === p.version || !["por_revisar", "ajuste", "aprobado"].includes(p.estado)) return; c.vista_de = p.version;
   try { const v = await mcLlamar({ accion: "cambio_estado", post: p.id }); if (v && (v.antes || v.en_curso || v.ultimo)) { c.vista = v; pintarCS(); if (v.en_curso) sondearCambioCS(p.id); } } catch (e) { /* sin el dato, la pieza se ve como siempre */ }
 }
-$("#btnAprobar").addEventListener("click", () => { const ids = [...CS.sel]; CS.sel.clear(); revisar({ aprobar: ids }, `✅ ${ids.length} aprobado${ids.length === 1 ? "" : "s"}: se programan en sus fechas`); });
+$("#btnAprobar").addEventListener("click", () => { const ids = [...CS.sel]; CS.sel.clear(); revisar({ aprobar: ids }, `${ids.length} aprobado${ids.length === 1 ? "" : "s"}: se programan en sus fechas`); });
 $("#tContenido").addEventListener("change", (e) => { const c = e.target.closest("[data-sel]"); if (!c) return; const id = Number(c.dataset.sel); c.checked ? CS.sel.add(id) : CS.sel.delete(id); pintarCS(); });
 $("#tContenido").addEventListener("click", (e) => {
   const tl = e.target.closest("[data-tel]");
@@ -2167,7 +2175,7 @@ $("#tContenido").addEventListener("click", (e) => {
   if (a === "rehacer") rehacerCS(id, b);
   if (a === "volver") { b.disabled = true; mcLlamar({ accion: "cambio_volver", post: id, quien: quienAprueba(false) || "" }).then((v) => { cambDe(id).vista = v; cambDe(id).vista_de = v.version; toastTxt("Listo. Revísala y apruébala cuando quieras."); return cargarPosts(); }).catch((e) => { b.disabled = false; toastTxt(e.message); }); }
   if (a === "reabrir") revisar({ reabrir: id });
-  if (a === "editar" && p) { const t = prompt("Corrija el texto de la publicación (reemplace cada [confirmar: …] por el dato correcto):", p.texto || ""); if (t && t.trim()) revisar({ editar: { id, texto: t.trim() } }, "Texto corregido: ya puede aprobarlo"); }
+  if (a === "editar" && p) { const t = prompt("Corrige el texto de la publicación (reemplaza cada [confirmar: …] por el dato correcto):", p.texto || ""); if (t && t.trim()) revisar({ editar: { id, texto: t.trim() } }, "Texto corregido: ya puedes aprobarlo"); }
   if (a === "copiar" && p) copiar(`${p.texto || ""}${p.hashtags?.length ? "\n\n" + p.hashtags.join(" ") : ""}`, b);
   if (a === "ajustar") { cambDe(id).abierto = true; $("#aj" + id).classList.remove("oculto"); const s = $("#aj" + id + " select"); if (s && CS.abierto === id) s.value = String(CS.slide); $("#aj" + id + " textarea").focus(); }
   if (a === "cancelar-aj") { const c = cambDe(id), eraCosto = !!c.confirmar; c.abierto = eraCosto; c.pregunta = null; c.confirmar = null; if (eraCosto) repintarCS(); else { c.borrador = ""; $("#aj" + id).classList.add("oculto"); } }
@@ -2226,10 +2234,13 @@ function burbuja(rol, texto) {
   }
   $("#guiaMsgs").appendChild(d); $("#guiaMsgs").scrollTop = 1e6;
 }
+const EN_CUENTA = window.parent !== window;
+if (EN_CUENTA) document.body.classList.add("en-cuenta");
+const avisarCuenta = (abierta) => { if (EN_CUENTA) try { window.parent.postMessage({ cw: "panel-guia", abierta }, location.origin); } catch (x) {} };
 function abrirGuia() {
-  $("#guia").classList.remove("oculto"); $("#guiaBtn").classList.add("oculto");
+  $("#guia").classList.remove("oculto"); $("#guiaBtn").classList.add("oculto"); avisarCuenta(true);
   if (!$("#guiaMsgs").children.length) {
-    burbuja("assistant", `¡Hola! Soy ${S.cuenta?.asistente || "el asistente"} 👋 Además de atender a los ${S.cuenta?.config?.negocio?.publico_plural || "visitantes"}, le acompaño aquí: le explico cómo funciona el panel y qué conviene atender. ¿Por dónde empezamos?`);
+    burbuja("assistant", `¡Hola! Soy ${S.cuenta?.asistente || "el asistente"} 👋 Además de atender a los ${S.cuenta?.config?.negocio?.publico_plural || "visitantes"}, te acompaño aquí: te explico cómo funciona el panel y qué conviene atender. ¿Por dónde empezamos?`);
     $("#guiaSug").innerHTML = SUG.map((s) => `<button>${esc(s)}</button>`).join("");
   }
   setTimeout(() => $("#guiaTxt").focus(), 50);
@@ -2263,7 +2274,7 @@ function accionGuia(t, v) {
 // Bosco por voz dentro del panel: conversa en voz alta y mueve el panel (pestañas, filtros, acciones).
 const SDK_VOZ = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.30.0/+esm";
 const VOZ = { conv: null, conectando: false };
-const estVoz = (t) => { $("#guiaVozEst").textContent = t || "Escríbame o hábleme 🎙️"; };
+const estVoz = (t) => { $("#guiaVozEst").textContent = t || "Escríbeme o háblame"; };
 function burbujaVoz(rol, t) { burbuja(rol, t); $("#guiaMsgs").lastElementChild?.classList.add("voz"); GUIA.hist.push({ role: rol, content: t }); }
 function contextoVoz() { try { VOZ.conv?.sendContextualUpdate(`Así está el panel ahora (no lo leas en voz alta, úsalo para responder): ${JSON.stringify(contextoGuia())}`); } catch {} }
 async function conectarVoz(mod, cred, op) {
@@ -2296,10 +2307,10 @@ async function hablarGuia() {
         filtrar: mover((p) => accionGuia("filtro", `${p.dimension}=${p.valor}`)),
         accion: mover((p) => accionGuia("accion", p.nombre)),
       },
-      onConnect: () => estVoz("🎙️ Le escucho · toque 🎙️ para terminar"),
+      onConnect: () => estVoz("Te escucho · toca el micrófono para terminar"),
       onDisconnect: () => finVoz(),
       onError: (m) => console.warn("voz", m),
-      onModeChange: (m) => { if (VOZ.conv) estVoz(m?.mode === "speaking" ? `🔊 ${S.cuenta?.asistente || "el asistente"} está hablando…` : "🎙️ Le escucho"); },
+      onModeChange: (m) => { if (VOZ.conv) estVoz(m?.mode === "speaking" ? `${S.cuenta?.asistente || "el asistente"} está hablando…` : "Te escucho"); },
       onMessage: (m) => { const t = String(m?.message || "").trim(); if (t) burbujaVoz(m.role === "user" || m.source === "user" ? "user" : "assistant", t); },
     };
     const c = await conectarVoz(mod, cred, op);
@@ -2311,7 +2322,7 @@ function finVoz() { VOZ.conv = null; VOZ.conectando = false; $("#guiaMic").class
 $("#guiaMic").addEventListener("click", hablarGuia);
 $("#guiaVisitante").addEventListener("click", probarVisitante);
 window.addEventListener("pagehide", () => { try { VOZ.conv?.endSession(); } catch {} });
-function cerrarGuia() { if (VOZ.conv || VOZ.conectando) { VOZ.conectando = false; try { VOZ.conv?.endSession(); } catch {} finVoz(); } $("#guia").classList.add("oculto"); $("#guiaBtn").classList.remove("oculto"); }
+function cerrarGuia() { if (VOZ.conv || VOZ.conectando) { VOZ.conectando = false; try { VOZ.conv?.endSession(); } catch {} finVoz(); } $("#guia").classList.add("oculto"); $("#guiaBtn").classList.remove("oculto"); avisarCuenta(false); }
 $("#guiaBtn").addEventListener("click", abrirGuia);
 $("#guiaX").addEventListener("click", cerrarGuia);
 $("#guiaForm").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#guiaTxt").value; $("#guiaTxt").value = ""; if (VOZ.conv) { burbujaVoz("user", t.trim()); try { VOZ.conv.sendUserMessage(t.trim()); } catch {} return; } preguntarGuia(t); });
@@ -2347,7 +2358,7 @@ else {
       if (window.parent !== window) { try { window.parent.postMessage({ cw: "panel-vencido" }, location.origin); } catch (x) {} return; }
       const g = guardado();
       if (g && g !== TOKEN) return irCon(g);
-      franja("Este enlace ya no abre el panel. Pida un enlace nuevo a quien administra el panel en su empresa.");
+      franja("Este enlace ya no abre el panel. Pide un enlace nuevo a quien administra el panel en tu empresa.");
       return;
     }
     if (!r.ok) return;
@@ -2362,12 +2373,12 @@ else {
   }
   // Enlace compartido de antes: sigue abriendo hasta su fecha. Cada persona puede sacar el suyo.
   const hasta = new Date(e.vence).toLocaleDateString("es-EC", { day: "numeric", month: "long" });
-  const f = franja(`<span>Este enlace compartido deja de abrir el <b>${esc(hasta)}</b>. Cree su enlace personal: es solo suyo y se renueva solo.</span><button id="enlaceCrear" style="border:0;border-radius:999px;padding:8px 14px;font-weight:700;background:var(--lima);color:var(--g950);cursor:pointer">Crear mi enlace</button>`);
+  const f = franja(`<span>Este enlace compartido deja de abrir el <b>${esc(hasta)}</b>. Crea tu enlace personal: es solo tuyo y se renueva solo.</span><button id="enlaceCrear" style="border:0;border-radius:999px;padding:8px 14px;font-weight:700;background:var(--lima);color:var(--g950);cursor:pointer">Crear mi enlace</button>`);
   f.querySelector("#enlaceCrear").addEventListener("click", async () => {
     let nombre = ""; try { nombre = localStorage.getItem(typeof CLAVE_QUIEN === "string" ? CLAVE_QUIEN : "") || ""; } catch (x) {}
-    nombre = (prompt("Su nombre o su cargo (para saber de quién es cada enlace):", nombre) || "").trim().slice(0, 80);
+    nombre = (prompt("Tu nombre o tu cargo (para saber de quién es cada enlace):", nombre) || "").trim().slice(0, 80);
     if (nombre.length < 2) return;
-    try { const n = await llamar({ accion: "enlace_personal", nombre }); if (n && n.token) { alert("Listo. Se va a abrir su enlace personal: guárdelo en sus favoritos y no lo comparta."); irCon(n.token); } }
+    try { const n = await llamar({ accion: "enlace_personal", nombre }); if (n && n.token) { alert("Listo. Se va a abrir tu enlace personal: guárdalo en tus favoritos y no lo compartas."); irCon(n.token); } }
     catch (x) { alert("No se pudo crear el enlace: " + x.message); }
   });
 })();
