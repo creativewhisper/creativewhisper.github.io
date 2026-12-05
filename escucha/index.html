@@ -596,6 +596,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 /* Dentro de Mi cuenta ya hay un asistente a la vista (el de la cuenta): el del panel se abre con «Hablar con…», sin botón flotante. */
 body.en-cuenta .guia-btn{display:none}
 </style>
+<link rel="stylesheet" href="sentimiento.css?v=1">
 </head>
 <body>
 <div id="vCargando" class="pantalla"><div><div class="ico">◔</div><h2>Abriendo el panel…</h2></div></div>
@@ -608,7 +609,7 @@ body.en-cuenta .guia-btn{display:none}
     <div class="sep"></div>
     <div class="tit">
       <h1>Digital Whisper · Panel de gerencia</h1>
-      <div class="sub"><span class="vivo"><i></i>En vivo</span><span id="actualizado">—</span><span id="nombreCuenta"></span></div>
+      <div class="sub"><span class="vivo"><i></i>En vivo</span><span id="actualizado">—</span><button class="act" id="btnActualizar" type="button" title="El panel se actualiza solo cada 5 segundos e Instagram se revisa cada 2 minutos. Con este botón lo traes al instante."><svg class="i" aria-hidden="true"><use href="#i-actualizar"/></svg> Actualizar</button><span id="nombreCuenta"></span></div>
     </div>
     <div class="bosco" id="boscoChip"><img id="boscoFoto" alt=""><div><b id="boscoNom">Asistente</b><span id="boscoEst">atiende las 24 horas</span></div></div>
     <div class="acciones">
@@ -626,6 +627,7 @@ body.en-cuenta .guia-btn{display:none}
       <button class="fb" data-dim="canal">Canal</button>
       <button class="fb" data-dim="tipo">Tipo</button>
       <button class="fb" data-dim="sent">Sentimiento</button>
+      <button class="fb" data-dim="fam">Familia</button>
       <button class="fb" data-dim="tema">Tema</button>
       <button class="fb" data-dim="area">Área</button>
       <button class="fb" data-dim="prio">Prioridad</button>
@@ -648,6 +650,7 @@ body.en-cuenta .guia-btn{display:none}
     <section id="tResumen">
       <div id="piloto"></div>
       <div class="rejilla k6" id="kpis"></div>
+      <div id="famBox"></div>
       <div id="marcasBox"></div>
       <div id="intBox"></div>
       <div class="rejilla c3" style="margin-top:14px">
@@ -656,6 +659,7 @@ body.en-cuenta .guia-btn{display:none}
         <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span>Sentimiento</h2><div class="dona" id="dona"></div>
           <h2 style="margin-top:18px"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-redes"/></svg></span>Por canal</h2><div id="canales"></div></div>
       </div>
+      <div id="redesBox"></div>
       <div class="rejilla c33" style="margin-top:14px">
         <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-etiqueta"/></svg></span>Temas más mencionados</h2><div id="temas"></div></div>
         <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Quejas por área</h2><div id="areas"></div><div class="ley"><span><i style="background:var(--rojo)"></i>Abiertas</span><span><i style="background:var(--ambar)"></i>En proceso</span><span><i style="background:var(--lima3)"></i>Resueltas</span></div></div>
@@ -766,6 +770,7 @@ body.en-cuenta .guia-btn{display:none}
 </div></div>
 
 <script src="iconos.js?v=1"></script>
+<script src="sentimiento.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
 <script>
 "use strict";
@@ -790,8 +795,8 @@ const PRIO = { alta: "Alta", media: "Media", baja: "Baja" };
 const ESTADO = { abierto: "Abierto", en_proceso: "En proceso", resuelto: "Resuelto" };
 const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const HORAS = Array.from({ length: 13 }, (_, i) => 9 + i);
-const DIM = { marca: "Marca", canal: "Canal", tipo: "Tipo", sent: "Sentimiento", tema: "Tema", area: "Área", prio: "Prioridad", estado: "Estado" };
-const ETIQ = { marca: (v) => v, canal: (v) => CANAL[v]?.n ?? v, tipo: (v) => TIPO[v] ?? v, sent: (v) => SENT[v] ?? v, tema: (v) => cap(v), area: (v) => AREA[v]?.n ?? v, prio: (v) => PRIO[v] ?? v, estado: (v) => ESTADO[v] ?? v };
+const DIM = { marca: "Marca", canal: "Canal", tipo: "Tipo", sent: "Sentimiento", fam: "Familia", tema: "Tema", area: "Área", prio: "Prioridad", estado: "Estado" };
+const ETIQ = { marca: (v) => v, canal: (v) => CANAL[v]?.n ?? v, tipo: (v) => TIPO[v] ?? v, sent: (v) => SENT[v] ?? v, fam: (v) => FAM[v]?.n ?? v, tema: (v) => cap(v), area: (v) => AREA[v]?.n ?? v, prio: (v) => PRIO[v] ?? v, estado: (v) => ESTADO[v] ?? v };
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 // Formato de WhatsApp en la conversación: *negrita*, _cursiva_ y enlaces acortados.
 const formatoWA = (t) => esc(t).replace(/(^|[\s(¡¿])\*([^*\n]+?)\*(?=[\s.,!?:;)]|$)/g, "$1<b>$2</b>").replace(/(^|[\s(¡¿])_([^_\n]+?)_(?=[\s.,!?:;)]|$)/g, "$1<i>$2</i>")
@@ -828,7 +833,7 @@ function temaCaso(t) {
 
 // ---------- Estado ----------
 const S = { dias: 7, demo: true, msgs: new Map(), casos: new Map(), ops: new Map(), sorteo: new Map(), cuenta: null, cargado: false, ultimaSync: 0 };
-const F = { marca: new Set(), canal: new Set(), tipo: new Set(), sent: new Set(), tema: new Set(), area: new Set(), prio: new Set(), estado: new Set(), pregunta: null, dia: null, dow: null, hora: null, q: "" };
+const F = { marca: new Set(), canal: new Set(), tipo: new Set(), sent: new Set(), fam: new Set(), tema: new Set(), area: new Set(), prio: new Set(), estado: new Set(), pregunta: null, dia: null, dow: null, hora: null, q: "" };
 let tab = "resumen", modoCalor = "todo", verConv = 60, colMovil = "abierto", casoAbierto = null, ocupado = false;
 
 function rangos() {
@@ -867,6 +872,7 @@ function pasaM(m, a, b, ex, zs) {
   if (ex !== "canal" && F.canal.size && !F.canal.has(m.c)) return false;
   if (ex !== "tipo" && F.tipo.size && !F.tipo.has(m.k || "otro")) return false;
   if (ex !== "sent" && F.sent.size && !F.sent.has(m.s || "neutral")) return false;
+  if (ex !== "fam" && F.fam.size && !F.fam.has(famDe(m) || "neutra")) return false;
   if (ex !== "tema" && F.tema.size && !F.tema.has(m.m || "saludo u otro")) return false;
   if (ex !== "pregunta" && F.pregunta && m.q !== F.pregunta) return false;
   if (ex !== "dia" && F.dia && m._dia !== F.dia) return false;
@@ -1041,7 +1047,7 @@ async function cargarTodo() {
     S.ops = new Map(d.opiniones.map((o) => [o.i, prepT(o)]));
     S.sorteo = new Map((d.sorteo || []).map((o) => [o.i, prepT(o)]));
     S.ints = new Map((d.interesados || []).map((o) => [o.i, prepT(o)]));
-    if (d.cuenta) { S.cuenta = d.cuenta; aplicarConfig(d.cuenta); if (primera) { aplicarMarca(d.cuenta); estadoAlta(); } }
+    if (d.cuenta) { S.cuenta = d.cuenta; aplicarConfig(d.cuenta); if (primera) { aplicarMarca(d.cuenta); estadoAlta(); cargarSentimiento(); } }
     S.ultimaSync = Date.parse(d.generado) || Date.now();
     if (!primera) avisarNuevos(antes, new Set());
     S.cargado = true;
@@ -1098,7 +1104,7 @@ function pintar(nuevosM = new Set()) {
   const abiertos = [...S.casos.values()].filter((c) => c.estado !== "resuelto" && pasaC(c, r.a, r.b, null));
   $("#bCasos").textContent = abiertos.length; $("#bCasos").classList.toggle("cero", !abiertos.length);
   $("#bConv").textContent = fmt(msgsF(null, r).length);
-  if (tab === "resumen") { marcas(r); kpis(r); serie(r); dona(r); canales(r); temas(r); areas(r); calor(r); preguntas(r); destacados(r); ahora(r, nuevosM); }
+  if (tab === "resumen") { marcas(r); kpis(r); pintarFamilias(r); pintarRedes(); serie(r); dona(r); canales(r); temas(r); areas(r); calor(r); preguntas(r); destacados(r); ahora(r, nuevosM); }
   if (tab === "casos") tablero(r);
   if (tab === "conv") conversaciones(r, nuevosM);
   if (tab === "contenido") $("#genBase").textContent = baseTxt();
@@ -1145,7 +1151,8 @@ function kpis(r) {
   const op = prom(ops), opP = prom(opsP);
   const so = [...S.sorteo.values()].filter((o) => o._ts >= r.a && o._ts < r.b && canalOk(o)).length, soP = [...S.sorteo.values()].filter((o) => o._ts >= r.pa && o._ts < r.pb && canalOk(o)).length;
   const t = [
-    { et: `${ico("corazon")} Índice de sentimiento`, v: ind ?? "—", s: "/100", d: delta(ind, indP, " pts"), med: ind },
+    { et: `${ico("corazon")} Índice de sentimiento`, v: ind ?? "—", s: "/100", d: delta(ind, indP, " pts"), med: ind, calc: true,
+      sub: (() => { const n = m.filter((x) => x.p != null).length; return n ? `promedio de ${fmt(n)} ${n === 1 ? "mensaje" : "mensajes"}${n < 30 ? " · pocos: cambia rápido" : ""}` : ""; })() },
     { et: `${ico("chat")} Conversaciones`, v: fmt(conv), d: delta(conv, convP, "%"), sub: `${fmt(m.length)} mensajes`, ir: "conv" },
     { et: `${ico("megafono")} Quejas recibidas`, v: fmt(cp.length), d: delta(cp.length, cpP.length, "%", true), ir: "casos" },
     { et: `${ico("alerta")} Casos sin resolver`, v: fmt(abiertos.length), d: { t: altas ? `${altas} de prioridad alta` : "ninguno de prioridad alta", c: altas ? "baja" : "sube" }, sub: conAsesor ? `${fmt(abiertos.length - conAsesor)} ${abiertos.length - conAsesor === 1 ? "queja" : "quejas"} · ${fmt(conAsesor)} con el asesor` : "", alerta: altas > 0, ir: "abiertos" },
@@ -1163,7 +1170,7 @@ function kpis(r) {
     <div class="et">${x.et}</div><div class="v num">${esc(x.v)}${x.s ? `<small>${x.s}</small>` : ""}</div>
     ${x.med != null ? `<div class="medidor"><i style="left:${Math.max(1, Math.min(99, x.med))}%"></i></div>` : ""}
     ${x.est != null ? `<div class="estrellas">${"★".repeat(Math.round(x.est))}${"☆".repeat(5 - Math.round(x.est))}</div>` : ""}
-    <div class="dl ${x.d.c}">${esc(x.d.t || x.sub || "")}</div>${x.d.t && x.sub ? `<div class="dl">${esc(x.sub)}</div>` : ""}</div>`).join("");
+    <div class="dl ${x.d.c}">${esc(x.d.t || x.sub || "")}</div>${x.d.t && x.sub ? `<div class="dl">${esc(x.sub)}</div>` : ""}${x.calc ? `<button class="lnk" data-calculo>¿Cómo se calcula?</button>` : ""}</div>`).join("");
 }
 
 function serie(r) {
@@ -1296,7 +1303,7 @@ function filaMsg(x, nuevo) {
   const caso = siguiente || deZ.sort((p, q) => Math.abs(p._ts - x._ts) - Math.abs(q._ts - x._ts))[0];
   const origen = !!siguiente;
   const marca = MZ.size ? (x.b || marcaDe(x.z, x._ts)) : null;
-  return `<div class="msg${caso ? " click" : ""}${nuevo ? " nuevo" : ""}" ${caso ? `data-caso="${caso.id}"` : ""}><div class="cn" style="background:${ca.c}">${ca.i}</div><div>
+  return `<div class="msg${caso ? " click" : ""}${nuevo ? " nuevo" : ""}" ${caso ? `data-caso="${caso.id}"` : `data-hilo="${x.i}" title="Ver la conversación"`}><div class="cn" style="background:${ca.c}">${ca.i}</div><div>
     <div class="t">${esc(x.x)}</div>
     <div class="m"><span class="sd" style="background:${SENT_C[x.s] || "var(--neu)"}"></span>${x.k ? `<span class="tag ${x.k}">${esc(TIPO[x.k] || x.k)}</span>` : `<span class="tag">analizando…</span>`}${x.m && x.m !== "saludo u otro" ? `<span>${esc(cap(x.m))}</span>` : ""}<span>${x.w && x.w.startsWith(ca.n) ? esc(x.w) : `${esc(ca.n)}${x.w ? " · " + esc(x.w) : ""}`}</span><span>${esc(hace(x._ts))}</span>${marca && marca !== SIN_MARCA ? `<span class="tag marca">${esc(marca)}</span>` : ""}${origen ? `<span class="tag ${caso.prioridad}">${esc(caso.codigo)}</span>` : ""}${x.d ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div></div></div>`;
 }
@@ -1357,8 +1364,8 @@ async function abrirCaso(id) {
     const ms = r.mensajes || [];
     $("#conv").innerHTML = ms.length ? ms.map((m) => {
       const t = Date.parse(m.t);
-      const yo = m.dir === "entrante";
-      return `<div class="bu ${yo ? "v" : "a"}"><span class="quien">${yo ? "Visitante" : esc(S.cuenta?.asistente || "Asistente")}</span>${formatoWA(m.x)}<small>${m.c === "voz" ? "llamada · " : ""}${horaTxt(t)}</small></div>`;
+      const yo = m.dir === "entrante", propia = m.dir === "manual";
+      return `<div class="bu ${yo ? "v" : propia ? "c" : "a"}"><span class="quien">${yo ? "Visitante" : propia ? `${esc(m.a || "Tu equipo")} · tu cuenta` : esc(S.cuenta?.asistente || "Asistente")}</span>${formatoWA(m.x)}<small>${m.c === "voz" ? "llamada · " : ""}${horaTxt(t)}</small></div>`;
     }).join("") : `<div class="q">No hay más mensajes de esta conversación</div>`;
     $("#conv").scrollTop = $("#conv").scrollHeight;
   } catch (e) { $("#conv").innerHTML = `<div class="q">No se pudo cargar la conversación</div>`; }
@@ -1566,15 +1573,15 @@ function opcionesDe(dim) {
     const base = dim === "area" ? Object.keys(AREA) : dim === "prio" ? Object.keys(PRIO) : Object.keys(ESTADO);
     return { lista: base.map((k) => [k, cuenta[k] || 0]), unidad: "casos" };
   }
-  for (const m of msgsF(dim, r)) { const v = dim === "marca" ? (m.b || marcaDe(m.z, m._ts)) : dim === "canal" ? m.c : dim === "tipo" ? (m.k || "otro") : dim === "sent" ? (m.s || "neutral") : (m.m || "saludo u otro"); cuenta[v] = (cuenta[v] || 0) + 1; }
-  let base = dim === "canal" ? Object.keys(CANAL).filter((k) => cuenta[k] || F.canal.has(k)) : dim === "tipo" ? Object.keys(TIPO) : dim === "sent" ? Object.keys(SENT) : Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]);
+  for (const m of msgsF(dim, r)) { const v = dim === "marca" ? (m.b || marcaDe(m.z, m._ts)) : dim === "canal" ? m.c : dim === "tipo" ? (m.k || "otro") : dim === "sent" ? (m.s || "neutral") : dim === "fam" ? (famDe(m) || "neutra") : (m.m || "saludo u otro"); cuenta[v] = (cuenta[v] || 0) + 1; }
+  let base = dim === "canal" ? Object.keys(CANAL).filter((k) => cuenta[k] || F.canal.has(k)) : dim === "tipo" ? Object.keys(TIPO) : dim === "sent" ? Object.keys(SENT) : dim === "fam" ? Object.keys(FAM) : Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]);
   return { lista: base.map((k) => [k, cuenta[k] || 0]), unidad: "mensajes" };
 }
 function abrirPop(boton) {
   const dim = boton.dataset.dim, pop = $("#pop");
   if (!pop.classList.contains("oculto") && pop.dataset.dim === dim) { cerrarPop(); return; }
   const { lista, unidad } = opcionesDe(dim);
-  const ico = (k) => dim === "canal" ? `<span class="punto" style="background:${CANAL[k]?.c}"></span>` : dim === "sent" ? `<span class="punto" style="background:${SENT_C[k]}"></span>` : dim === "area" ? `<span>${AREA[k]?.i}</span>` : "";
+  const ico = (k) => dim === "canal" ? `<span class="punto" style="background:${CANAL[k]?.c}"></span>` : dim === "sent" ? `<span class="punto" style="background:${SENT_C[k]}"></span>` : dim === "fam" ? `<span class="punto" style="background:${FAM[k]?.c}"></span>` : dim === "area" ? `<span>${AREA[k]?.i}</span>` : "";
   pop.dataset.dim = dim;
   pop.innerHTML = `<h4>${DIM[dim]} · ${unidad}</h4>${lista.map(([k, n]) => `<label><input type="checkbox" value="${esc(k)}" ${F[dim].has(k) ? "checked" : ""}>${ico(k)}${esc(ETIQ[dim](k))}<span class="cnt num">${fmt(n)}</span></label>`).join("")}
     <div class="pie"><button data-todo="0">Quitar selección</button><button data-cerrar>Listo</button></div>`;
@@ -2221,6 +2228,7 @@ function contextoGuia() {
   const n = (e) => CS.posts.filter((p) => p.estado === e).length;
   return { pestaña: tab, periodo: S.dias === 1 ? "hoy" : `últimos ${S.dias} días`, filtros: typeof filtrosTxt === "function" ? filtrosTxt() : [], historico_de_ejemplo: !!(S.demo && S.cuenta?.modo_demo),
     indice_sentimiento: indiceDe(m), indice_periodo_anterior: indiceDe(mp), mensajes: m.length, conversaciones: new Set(m.map((x) => x.z)).size, quejas: m.filter((x) => x.k === "queja").length,
+    familias: Object.fromEntries(Object.keys(FAM).map((k) => [FAM[k].n, m.filter((x) => famDe(x) === k).length])),
     casos_abiertos: cs.length, casos_abiertos_alta: cs.filter((c) => c.prioridad === "alta").length, casos_abiertos_por_area: Object.fromEntries(cuenta(cs, (c) => c.area)),
     lugares_con_mas_quejas: cuenta(cs, (c) => c.zona).slice(0, 4), lo_que_mas_preguntan: cuenta(m, (x) => x.q).slice(0, 5), temas_con_mas_negativos: cuenta(m.filter((x) => x.s === "negativo"), (x) => x.m).slice(0, 4),
     contenido: CS.cargado ? { mostrado: CS.visible, por_revisar: n("por_revisar"), aprobados: n("aprobado"), en_ajuste: n("ajuste"), redes_conectadas: CS.redes } : "sin abrir" };
@@ -2267,6 +2275,8 @@ function accionGuia(t, v) {
     if (v === "celular" || v === "app") $("#btnCel").click();
     if (v === "qr") probarVisitante();
     if (v === "limpiar_filtros") limpiarFiltros();
+    if (v === "calculo") comoSeCalcula();
+    if (v === "actualizar") actualizarAhora();
   }
   if (window.innerWidth < 760 && !VOZ.conv) cerrarGuia();
 }
