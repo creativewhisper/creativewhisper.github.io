@@ -2,6 +2,7 @@
 // mismo tiempo; el Inicio no espera a Mercado ni a los gustos. Al volver a una pantalla ya vista, se pinta de inmediato con
 // lo que hay y se pone al día por detrás. Las miniaturas se cargan cuando se van a ver. El panel de escucha deja de consultar
 // cuando nadie lo mira (pestaña del navegador en segundo plano, u otra pestaña de Mi cuenta) y se pone al día al volver.
+// El código de Mi cuenta y del panel vive en archivos con «?v=» (antes iba dentro de la página y se bajaba entero cada vez).
 // Las respuestas del servidor se simulan (recorrido-datos.mjs).
 import { test, expect } from '@playwright/test';
 import { montar } from './recorrido-datos.mjs';
@@ -108,4 +109,18 @@ test('Mi cuenta: el panel de adentro no consulta mientras se mira otra pestaña'
   expect(datos(), 'el panel escondido no pidió nada').toBe(b);
   await page.locator('#tabs button[data-v="panel"]').click();
   await expect.poll(datos, { timeout: 6000 }).toBeGreaterThan(b);     // al volver, se pone al día
+});
+
+test('Studio, Mi cuenta y el panel traen su código en archivos con «?v=», no dentro de la página', async ({ request }) => {
+  for (const p of ['/panel/', '/cuenta/', '/escucha/']) {
+    const html = await (await request.get(p)).text();
+    expect(html, `código dentro de ${p}`).not.toMatch(/<script>/);
+    expect(html, `estilos dentro de ${p}`).not.toMatch(/<style[\s>]/);
+    const propios = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"|<link[^>]*rel="stylesheet"[^>]*\shref="([^"]+)"/g)].map((m) => m[1] || m[2]).filter((u) => !/^https?:/.test(u));
+    expect(propios.length, `archivos propios en ${p}`).toBeGreaterThan(3);
+    expect(propios.filter((u) => !/\?v=\d+$/.test(u)), `archivos sin «?v=» en ${p}`).toEqual([]);
+  }
+  // La página queda liviana: lo que pesa va en archivos que el navegador guarda.
+  expect((await (await request.get('/cuenta/')).text()).length).toBeLessThan(20_000);
+  expect((await (await request.get('/escucha/')).text()).length).toBeLessThan(40_000);
 });
