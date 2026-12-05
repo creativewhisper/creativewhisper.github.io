@@ -818,6 +818,7 @@ body.en-cuenta .guia-btn{display:none}
 <script src="escalar.js?v=1"></script>
 <script src="../assets/marcas.js?v=1"></script>
 <script src="../assets/piezas.js?v=2"></script>
+<script src="../assets/llevar.js?v=1"></script>
 <script src="../assets/campana.js?v=1"></script>
 <script src="../assets/equipo.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
@@ -2496,11 +2497,14 @@ async function preguntarGuia(txt) {
   txt = txt.trim(); if (!txt || GUIA.ocupado) return;
   GUIA.ocupado = true; $("#guiaSug").innerHTML = ""; burbuja("user", txt); GUIA.hist.push({ role: "user", content: txt });
   const esc2 = document.createElement("div"); esc2.className = "g-b bo esc"; esc2.innerHTML = "<i></i><i></i><i></i>"; $("#guiaMsgs").appendChild(esc2); $("#guiaMsgs").scrollTop = 1e6;
-  try { const r = await llamar({ accion: "guia", historial: GUIA.hist.slice(-12), contexto: contextoGuia() }); esc2.remove(); burbuja("assistant", r.texto || "…"); GUIA.hist.push({ role: "assistant", content: r.texto || "" }); }
+  try { const r = await llamar({ accion: "guia", historial: GUIA.hist.slice(-12), contexto: contextoGuia(), ...(typeof Llevar !== "undefined" ? { llevar: 1 } : {}) }); esc2.remove(); burbuja("assistant", r.texto || "…"); GUIA.hist.push({ role: "assistant", content: r.texto || "" }); }
   catch (e) { esc2.remove(); burbuja("assistant", "Uy, no pude responder ahora. ¿Lo intentamos de nuevo?"); GUIA.hist.pop(); }
   GUIA.ocupado = false;
 }
-function accionGuia(t, v) {
+// (Fase 6) El asistente lleva al lugar exacto: aquí, las pestañas del panel. Lo de Mi cuenta y de Studio se abre allá.
+if (typeof Llevar !== "undefined") Llevar.aqui("escucha", { ir: (d) => { if (d.v && tab !== d.v) irA(d.v); } });
+function accionGuia(t, v, texto) {
+  if (t === "llevar" && typeof Llevar !== "undefined") Llevar.ir(v, texto);
   if (t === "ir") irA(v);
   if (t === "filtro") { const [k, val] = v.split("="); const dim = { tipo: "tipo", tema: "tema", estado: "estado", area: "area", canal: "canal", sent: "sent", sentimiento: "sent", prioridad: "prio" }[k];
     if (dim && F[dim]) { F[dim].add(val.trim()); irA(["estado", "area", "prio"].includes(dim) ? "casos" : "resumen"); } }
@@ -2576,7 +2580,7 @@ $("#guiaBtn").addEventListener("click", abrirGuia);
 $("#guiaX").addEventListener("click", cerrarGuia);
 $("#guiaForm").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#guiaTxt").value; $("#guiaTxt").value = ""; if (VOZ.conv) { burbujaVoz("user", t.trim()); try { VOZ.conv.sendUserMessage(t.trim()); } catch {} return; } preguntarGuia(t); });
 $("#guiaSug").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) preguntarGuia(b.textContent); });
-$("#guiaMsgs").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) accionGuia(b.dataset.g, b.dataset.v); });
+$("#guiaMsgs").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (b) accionGuia(b.dataset.g, b.dataset.v, b.textContent); });
 $("#mCerrar").addEventListener("click", () => $("#modal").classList.add("oculto"));
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").classList.add("oculto"); });
 
