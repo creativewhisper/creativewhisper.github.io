@@ -530,6 +530,17 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .guia-in button{width:42px;height:42px;border-radius:50%;background:var(--lima);color:var(--g950);font-size:16px}
 @media (max-width:1180px){.cs-dos{grid-template-columns:1fr}.cs-pasos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:980px){.cs-cuerpo{grid-template-columns:1fr}.tel-col{position:static}}
+/* (4-dic · Fase 4) Tablero: las piezas grandes, ordenadas por día, tipo o estado. El teléfono queda en la vista «Lista». */
+.cs-cuerpo.ancho{grid-template-columns:minmax(0,1fr)}.cs-cuerpo.ancho .tel-col{display:none}
+.cs-tablero .pz-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.cs-tablero .cs-fila{grid-template-columns:minmax(0,1fr);gap:0;padding:0;margin:0;overflow:hidden;position:relative;align-content:start}
+.cs-tablero .cs-min{width:100%;border-radius:0;aspect-ratio:4/5;cursor:zoom-in}.cs-tablero .cs-min.h{width:100%;aspect-ratio:9/14}
+.cs-tablero .cs-chk{position:absolute;left:10px;top:10px;z-index:1;background:#fff;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.cs-tablero .cs-info{padding:12px 14px 14px}
+.cs-tablero .cs-pq{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cs-tablero .cs-acc{flex-wrap:wrap}
+.cs-tablero .cs-fila:has(.cs-form-aj:not(.oculto)){grid-column:1/-1}
+.cs-t .pz-or{margin-right:2px}
 @media (max-width:760px){.cs-cab{grid-template-columns:1fr;padding:16px}.cs-der{justify-items:stretch}.cs-der img{display:none}
   .tel{width:320px;height:660px}.cs-fila{grid-template-columns:24px 70px minmax(0,1fr);gap:9px}.cs-min{width:70px}.cs-min.h{width:56px}
   .cs-cuenta{margin-left:0;width:100%}.cs-form{grid-template-columns:1fr}.guia-btn span{display:none}.guia-btn{padding:6px}}
@@ -598,6 +609,7 @@ body.en-cuenta .guia-btn{display:none}
 </style>
 <link rel="stylesheet" href="sentimiento.css?v=1">
 <link rel="stylesheet" href="aprende.css?v=1">
+<link rel="stylesheet" href="../assets/piezas.css?v=1">
 </head>
 <body>
 <div id="vCargando" class="pantalla"><div><div class="ico">◔</div><h2>Abriendo el panel…</h2></div></div>
@@ -706,7 +718,8 @@ body.en-cuenta .guia-btn{display:none}
         <div><b>3</b><span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><strong>Tú apruebas</strong><small>«Seleccionar todos» y aprobar, o pedir un cambio con un comentario.</small></div>
         <div><b>4</b><span><svg class="i" aria-hidden="true"><use href="#i-calendario"/></svg></span><strong>Se programa solo</strong><small>Sale en Instagram y Facebook en su fecha, cuando conectes tus cuentas.</small></div>
       </div>
-      <div class="cs-cuerpo">
+      <div class="pz-barra" id="csHerr"></div>
+      <div class="cs-cuerpo" id="csCuerpo">
         <div class="tel-col"><div class="tel"><div class="tel-notch"></div><div class="tel-pant" id="tel"></div></div><div class="tel-pie">Vista previa en Instagram · aún no publicado</div></div>
         <div class="cs-rev">
           <div class="cs-barra oculto" id="csBarra">
@@ -718,6 +731,8 @@ body.en-cuenta .guia-btn{display:none}
           <div id="csLista"></div>
         </div>
       </div>
+      <div id="csReels"></div>
+      <dialog class="pz-visor" id="csVisor" aria-label="Pieza"></dialog>
       <div class="cs-dos">
         <div class="caja" id="cajaRepo"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-camara"/></svg></span>Repositorio de fotos <span class="d" id="bancoN"></span></h2>
           <p class="cs-ayuda">Toma fotos de tu negocio —eventos, locales, decoración, gente disfrutando— y súbelas aquí desde el celular o la computadora. Las usamos de base para los próximos posts.</p>
@@ -777,6 +792,7 @@ body.en-cuenta .guia-btn{display:none}
 <script src="iconos.js?v=1"></script>
 <script src="sentimiento.js?v=1"></script>
 <script src="aprende.js?v=1"></script>
+<script src="../assets/piezas.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
 <script>
 "use strict";
@@ -1479,7 +1495,7 @@ async function cambiarEstado(id, estado, boton) {
     if (estado === "abierto") c.resuelto_en = null;
     prepC(c); pintar();
     if (casoAbierto === c.id) pintarLateral(c, false);
-  } catch (e) { alert("No se pudo actualizar: " + e.message); if (boton) boton.disabled = false; }
+  } catch (e) { toastTxt("No se pudo actualizar: " + e.message); if (boton) boton.disabled = false; }
 }
 
 // ---------- Avisos ----------
@@ -1801,7 +1817,12 @@ const ESTADO_P = { por_revisar: ["Por revisar", "pend"], aprobado: ["Aprobado", 
 const CLAVE_QUIEN = "cw_quien_" + String(location.hash).slice(3, 11);
 function quienAprueba(pedir) {
   let q = ""; try { q = localStorage.getItem(CLAVE_QUIEN) || ""; } catch {}
-  if (!q && pedir) { q = (prompt("¿Quién aprueba? Tu nombre queda en el registro de aprobaciones.") || "").trim().slice(0, 80); if (q) try { localStorage.setItem(CLAVE_QUIEN, q); } catch {} }
+  return q;
+}
+// (4-dic · Fase 4) Sin ventanas del navegador: el nombre se pide en una hoja propia, una sola vez.
+async function pedirQuien() {
+  const q = ((await Piezas.pedirTexto({ titulo: "¿Quién aprueba?", ayuda: "Tu nombre queda en el registro de aprobaciones. Te lo pedimos una sola vez.", max: 80, boton: "Guardar y aprobar" })) || "").trim().slice(0, 80);
+  if (q) try { localStorage.setItem(CLAVE_QUIEN, q); } catch {}
   return q;
 }
 const numF = (n) => (n == null ? "—" : Number(n).toLocaleString("es-EC"));
@@ -1846,7 +1867,10 @@ async function cargarReporteSemanal() {
     }
   } catch { /* sin reporte mensual */ }
 }
-const CS = { posts: [], cargado: false, visible: false, sel: new Set(), redes: false, producciones: [], abierto: null, slide: 0, vista: "perfil", historia: null };
+const CS = { posts: [], cargado: false, visible: false, sel: new Set(), redes: false, producciones: [], abierto: null, slide: 0, vista: "perfil", historia: null,
+  // (4-dic · Fase 4) tablero | calendario | lista (la de antes, con el teléfono); orden día | tipo | estado; filtro por origen.
+  modo: "tablero", orden: "dia", filtro: "todo", horas: null, reels: undefined, visor: null, visorForm: null, visorClave: "" };
+try { const g = JSON.parse(localStorage.getItem("cw-contenido-vista") || "{}"); if (["tablero", "calendario", "lista"].includes(g.modo)) CS.modo = g.modo; if (["dia", "tipo", "estado"].includes(g.orden)) CS.orden = g.orden; } catch (x) { /* sin almacenamiento */ }
 let csGenerado = false;
 try { csGenerado = sessionStorage.getItem("cw-cs-gen") === "1"; } catch (e) {}
 const fechaPost = (ts) => { const d = new Date(Date.parse(ts) - Q); return `${DIAS_L[d.getUTCDay()]} ${d.getUTCDate()} ${["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.getUTCMonth()]} · ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
@@ -1871,7 +1895,8 @@ function senalTxt(s) {
 async function cargarPosts(silencio) {
   try {
     const d = await llamar({ accion: "posts", v: 3 });
-    CS.posts = d.posts || []; CS.cierre = d.cierre || null; if (!silencio) cargarReporteSemanal(); CS.redes = !!d.redes_conectadas; CS.producciones = d.producciones || []; CS.cargado = true;
+    CS.posts = d.posts || []; CS.cierre = d.cierre || null; CS.horas = d.horas || null; if (!silencio) cargarReporteSemanal(); CS.redes = !!d.redes_conectadas; CS.producciones = d.producciones || []; CS.cargado = true;
+    if (CS.reels === undefined) { CS.reels = null; llamar({ accion: "reels" }).then((r) => { CS.reels = r; pintarReelsCS(); }).catch(() => {}); }
     // Fase 7 · lo que armó la tanda automática (o la tanda de muestra de una prueba) se ve sin tocar «Generar contenido».
     if (CS.posts.some((p) => p.origen === "tanda" || p.origen === "prueba")) CS.visible = true;
     for (const id of [...CS.sel]) { const p = CS.posts.find((x) => x.id === id); if (!p || !["por_revisar", "ajuste"].includes(p.estado)) CS.sel.delete(id); }
@@ -1901,11 +1926,113 @@ function pintarCS() {
   } else if (!$("#csLista").dataset.animando) {
     // No borrar un ajuste que se está escribiendo.
     const escribiendo = $$(".cs-form-aj:not(.oculto) textarea").some((t) => t.value.trim() || t === document.activeElement);
-    if (!escribiendo || CS.forzar) $("#csLista").innerHTML = bloqueHistorias() + CS.posts.filter((p) => !esDiaria(p)).map(filaPost).join("");
+    if (!escribiendo || CS.forzar) $("#csLista").innerHTML = listaCS();
   }
+  pintarHerrCS(vis);
+  if (CS.modo === "calendario" && vis) Piezas.enlazarCalendario($("#csLista"), { posts: CS.posts, horas: CS.horas, aviso: toastTxt, abrir: (p) => abrirVisorCS(p.id), mover: (p, iso) => revisar({ reprogramar: { id: p.id, en: iso } }, `Listo: sale el ${new Date(iso).toLocaleString("es-EC", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" })}`) });
+  pintarVisorCS();
   const sem = $("#csSemana"); if (sem && !(sem.contains(document.activeElement) && document.activeElement.tagName !== "BUTTON")) sem.innerHTML = vis ? bloqueSemana() : "";
   pintarTel();
 }
+// ----- (4-dic · Fase 4) Tablero, calendario y la pieza grande, igual que «Aprobar» en Studio -----
+function listaCS() {
+  const deFiltro = Piezas.filtrar(CS.posts, CS.filtro);
+  if (CS.modo === "calendario") return Piezas.calendarioHtml(deFiltro, { horas: CS.horas });
+  if (CS.modo === "lista") return bloqueHistorias() + deFiltro.filter((p) => !esDiaria(p)).map(filaPost).join("");
+  const posts = deFiltro.filter((p) => !esDiaria(p));
+  return bloqueHistorias() + `<div class="cs-tablero">${Piezas.tableroHtml(posts, { modo: CS.orden, tarjeta: filaPost, vacio: "No hay publicaciones con este filtro." })}</div>`;
+}
+function pintarHerrCS(vis) {
+  const h = $("#csHerr"); if (!h) return;
+  $("#csCuerpo")?.classList.toggle("ancho", CS.modo !== "lista");
+  // (D4) Con piezas a la vista, los cuatro pasos de bienvenida se esconden: las piezas quedan arriba.
+  const pasos = $("#tContenido .cs-pasos"); if (pasos) pasos.hidden = !!vis;
+  if (!vis) { h.innerHTML = ""; return; }
+  const html = Piezas.vistaHtml(CS.modo, [["lista", "Lista y teléfono"]]) + (CS.modo === "tablero" ? Piezas.ordenHtml(CS.orden) : "") + Piezas.filtroHtml(CS.posts, CS.filtro);
+  if (h.innerHTML !== html) h.innerHTML = html;
+}
+function pintarReelsCS() { const z = $("#csReels"); if (z) z.innerHTML = Piezas.reelsHtml(CS.reels, { hacer: true }); }
+// «Hacer uno así» deja el pedido escrito y abre «Crear un post» en Studio (el reel se arma con tu video).
+function hacerReelCS(id, idea) {
+  const r = CS.reels || {}, x = (idea ? r.ideas : r.reels || []).find((y) => y.id === Number(id)); if (!x) return;
+  try { sessionStorage.setItem("cw-crear-pedido", Piezas.pedidoReel(r, x, idea)); } catch (e) { /* sin almacenamiento */ }
+  (window.top || window).location.href = new URL("../panel/#/crear", location.href).href;
+}
+async function editarTextoCS(p) {
+  const tx = await Piezas.pedirTexto({ titulo: "Corrige el texto", ayuda: "Reemplaza cada [confirmar: …] por el dato correcto, o bórralo si no aplica.", valor: p.texto || "", largo: true, max: 2200, boton: "Guardar el texto" });
+  if (tx == null) return;
+  if (/\[confirmar/i.test(tx)) return toastTxt("Todavía queda un [confirmar: …]: pon el dato correcto o bórralo.");
+  if (tx.length < 10) return toastTxt("Escribe el texto de la publicación.");
+  revisar({ editar: { id: p.id, texto: tx } }, "Texto corregido: ya puedes aprobarlo");
+}
+const hermanasCS = (p) => CS.posts.filter((x) => x.id !== p.id && x.opcion?.grupo && x.opcion.grupo === p.opcion?.grupo && ["por_revisar", "ajuste"].includes(x.estado));
+function abrirVisorCS(id) {
+  const p = CS.posts.find((x) => x.id === Number(id)); if (!p) return;
+  CS.visor = p.id; CS.visorForm = null; CS.visorClave = ""; pintarVisorCS();
+  const d = $("#csVisor"); if (!d.open) d.showModal();
+  verCambioCS(p);
+}
+function cerrarVisorCS() { const d = $("#csVisor"); CS.visor = null; CS.visorForm = null; if (d?.open) d.close(); }
+function pintarVisorCS() {
+  const d = $("#csVisor"); if (!d || CS.visor == null) return;
+  const p = CS.posts.find((x) => x.id === CS.visor); if (!p) { cerrarVisorCS(); return; }
+  const c = CAMB[p.id] || {}, ta = d.querySelector("#csvTexto"); if (ta) c.borrador = ta.value;
+  if (c.vista?.en_curso && CS.visorForm === "cambio") CS.visorForm = null;
+  const clave = JSON.stringify([p.estado, p.version, p.texto, (p.slides || []).map((u) => String(u).split("?")[0]), p.programar_en, c.pregunta, c.confirmar, c.vista, CS.visorForm]);
+  if (clave === CS.visorClave) return; CS.visorClave = clave;
+  const [et, cl] = ESTADO_P[p.estado] || [p.estado, ""], pend = ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba, conf = (p.confirmar || []).length;
+  const media = p.video_url ? `<video src="${esc(p.video_url)}" poster="${esc(p.slides[0] || "")}" controls playsinline preload="metadata"></video>` : (p.slides || []).slice(0, 10).map((u, i) => `<img src="${esc(u || "")}" alt="${p.slides.length > 1 ? `Lámina ${i + 1}` : ""}" loading="lazy">`).join("");
+  const loc = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const sug = p.programar_en ? Piezas.horaSugerida(CS.horas, Piezas.diaQ(p.programar_en)) : null;
+  const form = CS.visorForm === "cambio" ? `<div class="pz-v-form">${c.pregunta ? `<b>${esc(c.pregunta)}</b>` : ""}${c.confirmar ? `<div class="cs-costo" role="alert">Rehacer ${c.confirmar.laminas > 1 ? `la lámina ${c.confirmar.lamina}` : "la imagen"} usa <b>${Number(c.confirmar.creditos)} créditos</b>${c.confirmar.restantes != null ? ` (te quedan ${Number(c.confirmar.restantes)})` : ""}. <span>Pasa por el control de calidad: si no pasa, tu pieza queda como está y no se cobra.</span>
+        <div><button class="btn btn-verde" data-cs="rehacer" data-id="${p.id}">Rehacer la imagen</button> <button class="lnk" data-csv="cancelar">Cancelar</button></div></div>`
+      : `<label for="csvTexto"><b>¿Qué cambiamos?</b></label><textarea id="csvTexto" rows="3" maxlength="800" placeholder="Ej.: la foto más clara, otro título, sin precio…">${esc(c.borrador || "")}</textarea>${p.slides.length > 1 ? `<select id="csvLamina" aria-label="Dónde va el cambio"><option value="">Toda la pieza o el texto</option>${p.slides.map((_, i) => `<option value="${i}">Lámina ${i + 1}</option>`).join("")}</select>` : ""}
+      <div class="pz-v-acc"><button class="pz-btn pri" data-csv="enviar">Pedir el cambio</button><button class="pz-btn" data-csv="cancelar">Cancelar</button></div><span class="pz-ayuda">El texto se cambia al momento. Si es la imagen, te decimos el costo antes de rehacerla.</span>`}</div>`
+    : CS.visorForm === "fecha" ? `<form class="pz-v-form" id="csvFecha"><label><b>Nuevo día y hora</b><input type="datetime-local" id="csvFechaV" value="${loc(Date.parse(p.programar_en))}" min="${loc(Date.now() + 20 * 60000)}" required></label>${sug ? `<button type="button" class="pz-sug" data-csv="sugerida" data-hora="${esc(sug.hora)}">${Piezas.ico("reloj")} Mejor hora: ${esc(sug.hora)} · ${esc(sug.por)}</button>` : ""}<div class="pz-v-acc"><button class="pz-btn pri" type="submit">Guardar</button><button class="pz-btn" type="button" data-csv="cancelar">Cancelar</button></div></form>` : "";
+  const enCurso = c.vista?.en_curso ? `<div class="cs-aj" role="status"><span class="cargando"></span> Estamos rehaciendo la imagen.<span>Tarda un par de minutos y pasa por el control de calidad.</span></div>` : "";
+  d.innerHTML = `<div class="pz-v-cab">${Piezas.etiqueta(p, false)}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}<button class="pz-v-x" type="button" data-csv="cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="pz-v-c"><div class="pz-v-media">${media}</div><div>
+      <p class="pz-v-tx">${conConfirmar(p.texto)}</p><p class="pz-ayuda">${p.programar_en ? `${esc(fechaPost(p.programar_en))} · ${esc(p.red || "Instagram")}` : "Sin fecha (reserva)"}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""}</p>
+      ${conf ? `<p class="cs-nota">Falta confirmar: ${p.confirmar.map((x) => `<b>${esc(x)}</b>`).join(", ")}. Corrige el texto y después ya se puede aprobar.</p>` : ""}
+      <div class="pz-v-acc">${pend ? `<button class="pz-btn ${conf ? "" : "pri"}" data-csv="aprobar" ${conf ? 'disabled title="Primero corrige el dato por confirmar"' : ""}>Aprobar</button>` : ""}${p.estado === "aprobado" ? `<button class="pz-btn" data-csv="reabrir">Deshacer</button>` : ""}
+        ${["por_revisar", "ajuste", "aprobado"].includes(p.estado) && !p.prueba ? `<button class="pz-btn" data-csv="cambio">Pedir cambio</button>` : ""}${["por_revisar", "ajuste", "aprobado"].includes(p.estado) && p.programar_en && !p.prueba ? `<button class="pz-btn" data-csv="fecha">Cambiar día y hora</button>` : ""}
+        ${["por_revisar", "ajuste", "aprobado"].includes(p.estado) && !p.prueba && !esHist(p) ? `<button class="pz-btn" data-csv="editar">${conf ? "Corregir el texto" : "Editar el texto"}</button>` : ""}${p.opcion?.de > 1 && pend && hermanasCS(p).length ? `<button class="pz-btn" data-csv="elegir">Quedarme con esta</button>` : ""}
+        ${["por_revisar", "ajuste", "aprobado", "en_reserva", "error"].includes(p.estado) && !p.prueba ? `<button class="pz-btn" data-csv="descartar" style="color:#b3261e">Descartar</button>` : ""}</div>
+      ${form}${enCurso}${cambioHtml(p)}${Piezas.porQueHtml(p)}${Piezas.redHtml(p, { usuario: igUsuario() })}</div></div>`;
+  Piezas.enlazarRed(d); Piezas.cargarPorQue(d, p, llamar);
+  const f = d.querySelector("#csvFecha"); if (f) f.onsubmit = (e) => { e.preventDefault(); const v = d.querySelector("#csvFechaV").value; if (v) { CS.visorForm = null; revisar({ reprogramar: { id: p.id, en: new Date(v).toISOString() } }, "Listo: sale en la nueva fecha"); } };
+  if (CS.visorForm === "cambio") d.querySelector("#csvTexto")?.focus();
+}
+document.addEventListener("click", async (e) => {
+  const h = e.target.closest("#csHerr [data-pzvista], #csHerr [data-pzorden], #csHerr [data-pzfiltro]");
+  if (h) { if (h.dataset.pzvista) CS.modo = h.dataset.pzvista; if (h.dataset.pzorden) CS.orden = h.dataset.pzorden; if (h.dataset.pzfiltro) CS.filtro = h.dataset.pzfiltro;
+    try { localStorage.setItem("cw-contenido-vista", JSON.stringify({ modo: CS.modo, orden: CS.orden })); } catch (x) { /* sin almacenamiento */ }
+    CS.forzar = true; try { pintarCS(); } finally { CS.forzar = false; } return; }
+  const r = e.target.closest("#csReels [data-pzreel], #csReels [data-pzidea]"); if (r) return hacerReelCS(r.dataset.pzreel || r.dataset.pzidea, !!r.dataset.pzidea);
+  const d = $("#csVisor"); if (d && e.target === d) return cerrarVisorCS();
+  const b = e.target.closest("#csVisor [data-csv]"); if (!b) return;
+  const a = b.dataset.csv, p = CS.posts.find((x) => x.id === CS.visor); if (!p && a !== "cerrar") return;
+  if (a === "cerrar") return cerrarVisorCS();
+  if (a === "aprobar") return revisar({ aprobar: [p.id] }, "Aprobada: se programa en su fecha");
+  if (a === "reabrir") return revisar({ reabrir: p.id });
+  if (a === "cambio" || a === "fecha") { CS.visorForm = CS.visorForm === a ? null : a; return pintarVisorCS(); }
+  if (a === "cancelar") { const c = cambDe(p.id); c.pregunta = null; c.confirmar = null; CS.visorForm = null; return pintarVisorCS(); }
+  if (a === "sugerida") { const i = d.querySelector("#csvFechaV"); if (i) i.value = `${i.value.slice(0, 10)}T${b.dataset.hora}`; return; }
+  if (a === "editar") return editarTextoCS(p);
+  if (a === "enviar") { const com = (d.querySelector("#csvTexto")?.value || "").trim(); if (com.length < 3) { d.querySelector("#csvTexto")?.focus(); return toastTxt("Cuéntanos qué hay que cambiar."); }
+    const sv = d.querySelector("#csvLamina")?.value; cambDe(p.id).borrador = com; CS.visorClave = "";
+    await pedirCambioCS(p.id, com, sv === "" || sv == null ? null : Number(sv), b);
+    const c = cambDe(p.id); if (!c.pregunta && !c.confirmar && CS.visor === p.id) { CS.visorForm = null; CS.visorClave = ""; pintarVisorCS(); } return; }
+  if (a === "descartar") { const v = await Piezas.preguntar({ titulo: "¿Descartar esta pieza?", cuerpo: "<p>Sale de tu contenido y no se publica.</p>", botones: [{ valor: "cancelar", texto: "Cancelar" }, { valor: "si", texto: "Descartar", pri: true }] });
+    if (v === "si") { cerrarVisorCS(); revisar({ descartar: { id: p.id } }, "Descartada: no se publica"); } return; }
+  if (a === "elegir") { const otras = hermanasCS(p), conf = (p.confirmar || []).length;
+    const v = await Piezas.preguntar({ titulo: "¿Te quedas con esta opción?", cuerpo: `<p>Descartamos las otras ${otras.length} opciones de este pedido: no se publican.${conf ? " Esta todavía tiene un dato por confirmar: corrígelo y apruébala." : " Y esta queda aprobada."}</p>`, botones: [{ valor: "cancelar", texto: "Cancelar" }, { valor: "si", texto: "Quedarme con esta", pri: true }] });
+    if (v !== "si") return;
+    try { for (const o of otras) await llamar({ accion: "revisar_posts", v: 3, desde: "panel", quien: quienAprueba(false) || "", descartar: { id: o.id, motivo: "Se eligió otra opción" } }); } catch (x) { return toastTxt(x.message); }
+    if (conf) { toastTxt("Listo: quedó esta. Corrige el dato y apruébala."); return cargarPosts(); }
+    return revisar({ aprobar: [p.id] }, "Listo: quedó esta y está aprobada"); }
+});
+$("#csVisor")?.addEventListener("close", () => { CS.visor = null; CS.visorForm = null; });
 // Fase 9 · La semana de un vistazo: el plazo para aprobar (y qué pasa si nadie aprueba), aprobar un día entero de un toque, y pedir
 // un cambio escribiendo el código de la pieza (lun-1 = primera publicación del lunes; S-mar-2 = segunda historia del martes).
 const diaQ = (iso) => new Date(new Date(iso).getTime() - Q).toISOString().slice(0, 10);
@@ -1943,14 +2070,14 @@ function filaPost(p) {
   const v2 = p.version > 1 && p.estado === "por_revisar" ? `<div class="cs-v2">${ico("repetir")} Versión ${p.version}: ${esc(p.respuesta_cw || "ajustado según tu comentario")}${p.comentario ? ` <span>Pediste: «${esc(p.comentario)}»</span>` : ""}</div>` : "";
   return `<div class="cs-fila ${cl}${CS.abierto === p.id ? " ver" : ""}" data-post="${p.id}">
     ${puede ? `<label class="cs-chk"><input type="checkbox" data-sel="${p.id}" ${sel ? "checked" : ""}></label>` : `<span class="cs-chk ok">✓</span>`}
-    <img class="cs-min ${esHist(p) ? "h" : ""}" src="${esc(p.slides[0] || "")}" alt="" loading="lazy" data-cs="ver" data-id="${p.id}">
+    <img class="cs-min ${esHist(p) ? "h" : ""}" src="${esc(p.slides[0] || "")}" alt="${CS.modo === "lista" ? "" : "Abrir grande"}" loading="lazy" data-cs="${CS.modo === "lista" ? "ver" : "abrir"}" data-id="${p.id}">
     <div class="cs-info">
-      <div class="cs-t">${p.codigo ? `<code class="cs-k" title="El código de esta pieza: úselo para pedir cambios">${esc(p.codigo)}</code>` : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span></div>
+      <div class="cs-t">${Piezas.etiqueta(p)}${p.codigo ? `<code class="cs-k" title="El código de esta pieza: úsalo para pedir cambios">${esc(p.codigo)}</code>` : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}</div>
       <div class="cs-m">${esc(p.formato)}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""} · ${esc(fechaPost(p.programar_en))}</div>
       ${sen ? `<div class="cs-sen">${esc(sen)}</div>` : ""}<div class="cs-pq">${esc(p.por_que || "")}</div>
       ${p.nota_cw && p.estado !== "aprobado" ? `<div class="cs-nota">${ico("idea")} Antes de publicar: ${esc(p.nota_cw)}</div>` : ""}
       ${v2}${aj}${cambioHtml(p)}${prog}${extraPost(p)}
-      <div class="cs-acc"><button class="btn btn-claro" data-cs="ver" data-id="${p.id}">${ico("ojo")} Ver</button>
+      <div class="cs-acc"><button class="btn btn-claro" data-cs="abrir" data-id="${p.id}">${ico("ojo")} Abrir grande</button>${CS.modo === "lista" ? `<button class="btn btn-claro" data-cs="ver" data-id="${p.id}">Ver en el teléfono</button>` : ""}
         ${puede && !sel ? `<button class="btn btn-claro" data-cs="ajustar" data-id="${p.id}">${ico("editar")} Ajustar</button>` : ""}
         ${puede && sel ? `<span class="cs-hint">Se aprobará con «Aprobar seleccionados»</span>` : ""}
         ${puede && !sel && p.clase !== "historia" && p.clase !== "reel" && CS.cierre?.activo && CS.cierre.con_reservas ? `<button class="btn btn-claro" data-cs="reserva" data-id="${p.id}" title="Queda aprobada y sin fecha: sale solo si llega el plazo y nadie aprobó la semana">${ico("reserva")} Guardar como reserva</button>` : ""}
@@ -2029,7 +2156,7 @@ function toastTxt(t) { const d = document.createElement("div"); d.className = "t
 async function revisar(cuerpo, ok) {
   try {
     const aprueba = !!(cuerpo.aprobar || cuerpo.aprobar_historias || cuerpo.aprobar_dia || cuerpo.reserva?.guardar);
-    const firma = { desde: "panel", quien: quienAprueba(aprueba) };
+    const firma = { desde: "panel", quien: quienAprueba(false) || (aprueba ? await pedirQuien() : "") };
     if (aprueba && !firma.quien) { toastTxt("Escribe tu nombre para aprobar."); return; }
     const r = await llamar({ accion: "revisar_posts", v: 3, ...firma, ...cuerpo });
     if ((r.rechazados || []).length) toastTxt(`${r.aprobados} aprobado(s). ${r.rechazados.length} no se pudo: ${r.rechazados[0].motivo}`); else if (ok) toastTxt(ok);
@@ -2187,10 +2314,11 @@ $("#tContenido").addEventListener("click", (e) => {
   const a = b.dataset.cs, id = Number(b.dataset.id), p = CS.posts.find((x) => x.id === id);
   if (a === "generar") generarDemo();
   if (a === "ver") { verPost(id); if (p) verCambioCS(p); }
+  if (a === "abrir") abrirVisorCS(id);
   if (a === "rehacer") rehacerCS(id, b);
   if (a === "volver") { b.disabled = true; mcLlamar({ accion: "cambio_volver", post: id, quien: quienAprueba(false) || "" }).then((v) => { cambDe(id).vista = v; cambDe(id).vista_de = v.version; toastTxt("Listo. Revísala y apruébala cuando quieras."); return cargarPosts(); }).catch((e) => { b.disabled = false; toastTxt(e.message); }); }
   if (a === "reabrir") revisar({ reabrir: id });
-  if (a === "editar" && p) { const t = prompt("Corrige el texto de la publicación (reemplaza cada [confirmar: …] por el dato correcto):", p.texto || ""); if (t && t.trim()) revisar({ editar: { id, texto: t.trim() } }, "Texto corregido: ya puedes aprobarlo"); }
+  if (a === "editar" && p) editarTextoCS(p);
   if (a === "copiar" && p) copiar(`${p.texto || ""}${p.hashtags?.length ? "\n\n" + p.hashtags.join(" ") : ""}`, b);
   if (a === "ajustar") { cambDe(id).abierto = true; $("#aj" + id).classList.remove("oculto"); const s = $("#aj" + id + " select"); if (s && CS.abierto === id) s.value = String(CS.slide); $("#aj" + id + " textarea").focus(); }
   if (a === "cancelar-aj") { const c = cambDe(id), eraCosto = !!c.confirmar; c.abierto = eraCosto; c.pregunta = null; c.confirmar = null; if (eraCosto) repintarCS(); else { c.borrador = ""; $("#aj" + id).classList.add("oculto"); } }
@@ -2394,10 +2522,10 @@ else {
   const f = franja(`<span>Este enlace compartido deja de abrir el <b>${esc(hasta)}</b>. Crea tu enlace personal: es solo tuyo y se renueva solo.</span><button id="enlaceCrear" style="border:0;border-radius:999px;padding:8px 14px;font-weight:700;background:var(--lima);color:var(--g950);cursor:pointer">Crear mi enlace</button>`);
   f.querySelector("#enlaceCrear").addEventListener("click", async () => {
     let nombre = ""; try { nombre = localStorage.getItem(typeof CLAVE_QUIEN === "string" ? CLAVE_QUIEN : "") || ""; } catch (x) {}
-    nombre = (prompt("Tu nombre o tu cargo (para saber de quién es cada enlace):", nombre) || "").trim().slice(0, 80);
+    nombre = ((await Piezas.pedirTexto({ titulo: "Crea tu enlace personal", ayuda: "Tu nombre o tu cargo, para saber de quién es cada enlace.", valor: nombre, max: 80, boton: "Crear mi enlace" })) || "").trim().slice(0, 80);
     if (nombre.length < 2) return;
-    try { const n = await llamar({ accion: "enlace_personal", nombre }); if (n && n.token) { alert("Listo. Se va a abrir tu enlace personal: guárdalo en tus favoritos y no lo compartas."); irCon(n.token); } }
-    catch (x) { alert("No se pudo crear el enlace: " + x.message); }
+    try { const n = await llamar({ accion: "enlace_personal", nombre }); if (n && n.token) { await Piezas.preguntar({ titulo: "Listo", cuerpo: "<p>Se va a abrir tu enlace personal: guárdalo en tus favoritos y no lo compartas.</p>", botones: [{ valor: "ok", texto: "Abrir mi enlace", pri: true }] }); irCon(n.token); } }
+    catch (x) { toastTxt("No se pudo crear el enlace: " + x.message); }
   });
 })();
 </script>

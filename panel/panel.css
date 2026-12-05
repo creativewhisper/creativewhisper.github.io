@@ -286,3 +286,13 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
 /* 4-dic · Fase 2: ritmo de créditos y «Lo que funcionó» */
 .credito-r{font-size:12px;line-height:1.3;color:var(--gris)}.credito-r.corto{color:#8A5A00;font-weight:700}
 .res-post{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.res-post img{width:46px;height:58px;object-fit:cover;border-radius:6px;flex:none}.res-post>div{flex:1 1 180px;min-width:0}.res-post b{display:block}.res-post .ayuda{display:block}
+
+/* (4-dic · Fase 4) Aprobar como tablero: la pieza abierta grande, con su porqué y cómo se ve en cada red */
+.pz-modal .detalle{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px}
+.pz-modal .detalle img{width:100%}
+.pz-modal .pz-or{font-size:12px}
+.pz-fecha #pzSugC{flex-basis:100%}
+.cr-op button[disabled]{opacity:.45}
+@media (max-width:760px){.pz-modal .detalle{grid-template-columns:1fr}}
+.lado a .pz-i{width:18px;height:18px}.pill .pz-i,.btn .pz-i{width:14px;height:14px}
+@media (max-width:760px){#fCod label,#fCod .campo,#fCod button[type=submit]{display:none}}   /* (Fase 4) en el celular, «Pedir cambio» va en la pieza abierta */
