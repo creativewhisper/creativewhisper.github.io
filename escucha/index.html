@@ -812,15 +812,16 @@ body.en-cuenta .guia-btn{display:none}
   <div class="pie"><a class="btn btn-verde" id="mLink" target="_blank" rel="noopener">Abrir</a><button class="btn btn-claro" id="mCerrar">Cerrar</button></div>
 </div></div>
 
+<script src="../assets/errores.js?v=1"></script>
 <script src="iconos.js?v=1"></script>
-<script src="sentimiento.js?v=1"></script>
-<script src="aprende.js?v=1"></script>
-<script src="escalar.js?v=1"></script>
+<script src="sentimiento.js?v=2"></script>
+<script src="aprende.js?v=2"></script>
+<script src="escalar.js?v=2"></script>
 <script src="../assets/marcas.js?v=1"></script>
 <script src="../assets/piezas.js?v=2"></script>
 <script src="../assets/llevar.js?v=1"></script>
 <script src="../assets/campana.js?v=1"></script>
-<script src="../assets/equipo.js?v=1"></script>
+<script src="../assets/equipo.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
 <script>
 "use strict";
@@ -1112,9 +1113,18 @@ async function cargarTodo() {
     cargarPiloto();
     ver("vPanel"); pintar();
   } catch (e) {
-    if (e.enlace) ver("vError"); else $("#actualizado").textContent = "sin conexión · reintentando";
+    if (e.enlace) ver("vError"); else if (!S.cargado) noAbrio(e); else $("#actualizado").textContent = "sin conexión · reintentando";
   }
   pidiendoCompleto = false;
+}
+// (Fase 9) El panel no abrió (sin internet, o el servidor no respondió o respondió incompleto): antes se quedaba en
+// «Abriendo el panel…» para siempre. Ahora lo dice en simple, ofrece «Reintentar» y vuelve a probar solo cada 15 segundos.
+let reabrir = null;
+function noAbrio(e) {
+  const c = $("#vCargando > div"); if (!c || !$("#vPanel").classList.contains("oculto")) return;
+  c.innerHTML = `<div class="ico">${ico("alerta")}</div><h2>No pudimos abrir el panel</h2><p>${esc(CWError.texto(e, "Inténtalo otra vez en un momento."))}</p><p style="margin-top:16px"><button class="btn btn-blanco" type="button" id="btnReabrir">Reintentar</button></p>`;
+  $("#btnReabrir").onclick = () => { c.innerHTML = `<div class="ico">◔</div><h2>Abriendo el panel…</h2>`; cargarTodo(); };
+  clearTimeout(reabrir); reabrir = setTimeout(() => { if (!S.cargado && !document.hidden) cargarTodo(); }, 15000);
 }
 async function refrescar() {
   // Con la cuenta en pausa se vuelve a preguntar seguido: al reactivarla, el panel vuelve solo.
@@ -1495,7 +1505,7 @@ async function aprobarCaso(id, boton) {
     toastTxt(r.ya ? "Ya hay una tarea en curso para este caso" : r.llamados ? (nombres || `${S.cuenta?.asistente || "el asistente"} está llamando al responsable`) : "Aprobado · nadie del área tiene la app con llamadas activas");
     c.estado = "en_proceso"; c.en_proceso_en = c.en_proceso_en || new Date().toISOString(); prepC(c); pintar(); cargarPiloto();
     if (casoAbierto === c.id) pintarLateral(c, false);
-  } catch (e) { toastTxt("No se pudo aprobar: " + e.message); if (boton) boton.disabled = false; }
+  } catch (e) { toastTxt(CWError.texto(e, "No se pudo aprobar. Inténtalo otra vez.")); if (boton) boton.disabled = false; }
 }
 const MOTIVOS = [["falso", "Es falso o una broma"], ["resuelto", "Ya se resolvió"], ["repetido", "Repetido: ya hay alguien atendiendo"], ["no_corresponde", "No nos corresponde"], ["no_prioritario", "No es prioritario ahora"], ["otro", "Otro"]];
 function elegirMotivo(id) {
@@ -1513,7 +1523,7 @@ function elegirMotivo(id) {
       const c = S.casos.get(Number(id)); const ahora = new Date().toISOString();
       if (c) { c.estado = "resuelto"; c.resuelto_en = ahora; c.app = { ...(c.app || {}), descartado: { motivo: $("#motivoTxt").value.trim() || MOTIVOS.find((m) => m[0] === tipo)?.[1] } }; prepC(c); pintar(); if (casoAbierto === c.id) pintarLateral(c, false); }
       toastTxt("Listo: no se envía a nadie. Motivo guardado"); cargarPiloto();
-    } catch (e) { toastTxt("No se pudo guardar: " + e.message); ev.target.disabled = false; }
+    } catch (e) { toastTxt(CWError.texto(e, "No se pudo guardar. Inténtalo otra vez.")); ev.target.disabled = false; }
   };
   caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
@@ -1534,7 +1544,7 @@ function pintarPiloto() {
     if (activo && !b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = `¿Seguro? ${asis} decidirá los casos nuevos. Clic otra vez`; return; }
     b.disabled = true;
     try { S.piloto = await app({ accion: "piloto", activo }); pintarPiloto(); toastTxt(activo ? `${asis} quedó a cargo` : "Retomaste el control"); }
-    catch (e) { toastTxt("No se pudo cambiar: " + e.message); b.disabled = false; }
+    catch (e) { toastTxt(CWError.texto(e, "No se pudo cambiar. Inténtalo otra vez.")); b.disabled = false; }
   };
 }
 
@@ -1553,7 +1563,7 @@ async function cambiarEstado(id, estado, boton) {
     if (estado === "abierto") c.resuelto_en = null;
     prepC(c); pintar();
     if (casoAbierto === c.id) pintarLateral(c, false);
-  } catch (e) { toastTxt("No se pudo actualizar: " + e.message); if (boton) boton.disabled = false; }
+  } catch (e) { toastTxt(CWError.texto(e, "No se pudo actualizar. Inténtalo otra vez.")); if (boton) boton.disabled = false; }
 }
 
 // ---------- Avisos ----------
@@ -1698,7 +1708,7 @@ $("#btnReporte").addEventListener("click", async () => {
   try {
     const r = await llamar({ accion: "reporte", regenerar: true, demo: S.demo });
     $("#reporte").innerHTML = esc(r.texto).replace(/^(.+:)\s*$/gm, '<span class="tt">$1</span>');
-  } catch (e) { $("#reporte").textContent = "No se pudo generar ahora: " + e.message; }
+  } catch (e) { $("#reporte").textContent = CWError.texto(e, "No se pudo generar ahora. Inténtalo otra vez."); }
   b.disabled = false; b.textContent = "Generar de nuevo";
 });
 $("#btnCel").addEventListener("click", () => {
@@ -1852,7 +1862,7 @@ async function generar() {
     await cargarHistorial(fin?.id);
   } catch (e) {
     $$("#piezas .espera").forEach((x) => x.remove());
-    $("#piezas").insertAdjacentHTML("beforeend", `<div class="caja vacio" style="grid-column:1/-1">No se pudo terminar: ${esc(e.message)}</div>`);
+    $("#piezas").insertAdjacentHTML("beforeend", `<div class="caja vacio" style="grid-column:1/-1">${esc(CWError.texto(e, "No se pudo terminar. Inténtalo otra vez."))}</div>`);
   }
   generando = false;
   botones.forEach((b) => { b.disabled = false; b.innerHTML = `${ico("chispa")} Generar contenido`; });
@@ -1959,7 +1969,7 @@ async function cargarPosts(silencio) {
     if (CS.posts.some((p) => p.origen === "tanda" || p.origen === "prueba")) CS.visible = true;
     for (const id of [...CS.sel]) { const p = CS.posts.find((x) => x.id === id); if (!p || !["por_revisar", "ajuste"].includes(p.estado)) CS.sel.delete(id); }
     window.REPINTE_SILENCIOSO = !!silencio; try { pintarCS(); pintarProd(); } finally { window.REPINTE_SILENCIOSO = false; }
-  } catch (e) { if (!silencio) $("#csLista").innerHTML = `<div class="caja vacio">No se pudo cargar el contenido: ${esc(e.message)}</div>`; }
+  } catch (e) { if (!silencio) $("#csLista").innerHTML = `<div class="caja vacio">${esc(CWError.texto(e, "No pudimos cargar tu contenido."))} <button class="btn btn-claro" type="button" data-reintentar="contenido">Reintentar</button></div>`; }
 }
 function metaCS() {
   const lote = CS.posts[0]?.lote;
@@ -2015,7 +2025,7 @@ document.addEventListener("change", async (e) => {
   const sl = e.target.closest?.("select[data-mk-pieza]"); if (!sl) return;
   const id = Number(sl.dataset.mkPieza), p = (CS.todos || []).find((x) => x.id === id);
   try { const r = await llamar({ accion: "post_marca", id, marca: sl.value }); if (p) p.marca = r.marca; CS.posts = csDeMarca(); toastTxt(r.marca ? `Listo: ahora es de ${r.marca}.` : "Listo: ahora es de toda la empresa."); CS.forzar = true; pintarCS(); CS.forzar = false; }
-  catch (x) { toastTxt(x.message || "No se pudo cambiar la marca."); sl.value = p?.marca || ""; }
+  catch (x) { toastTxt(CWError.texto(x, "No se pudo cambiar la marca.")); sl.value = p?.marca || ""; }
 });
 function pintarReelsCS() { const z = $("#csReels"); if (z) z.innerHTML = Piezas.reelsHtml(CS.reels, { hacer: true }); }
 // «Hacer uno así» deja el pedido escrito y abre «Crear un post» en Studio (el reel se arma con tu video).
@@ -2096,7 +2106,7 @@ document.addEventListener("click", async (e) => {
   if (a === "elegir") { const otras = hermanasCS(p), conf = (p.confirmar || []).length;
     const v = await Piezas.preguntar({ titulo: "¿Te quedas con esta opción?", cuerpo: `<p>Descartamos las otras ${otras.length} opciones de este pedido: no se publican.${conf ? " Esta todavía tiene un dato por confirmar: corrígelo y apruébala." : " Y esta queda aprobada."}</p>`, botones: [{ valor: "cancelar", texto: "Cancelar" }, { valor: "si", texto: "Quedarme con esta", pri: true }] });
     if (v !== "si") return;
-    try { for (const o of otras) await llamar({ accion: "revisar_posts", v: 3, desde: "panel", quien: quienAprueba(false) || "", descartar: { id: o.id, motivo: "Se eligió otra opción" } }); } catch (x) { return toastTxt(x.message); }
+    try { for (const o of otras) await llamar({ accion: "revisar_posts", v: 3, desde: "panel", quien: quienAprueba(false) || "", descartar: { id: o.id, motivo: "Se eligió otra opción" } }); } catch (x) { return toastTxt(CWError.texto(x)); }
     if (conf) { toastTxt("Listo: quedó esta. Corrige el dato y apruébala."); return cargarPosts(); }
     return revisar({ aprobar: [p.id] }, "Listo: quedó esta y está aprobada"); }
 });
@@ -2235,7 +2245,7 @@ async function revisar(cuerpo, ok) {
     else if (ok) toastTxt(ok);
     await cargarPosts(); if (window.campanaDW) window.campanaDW.refrescar();
   }
-  catch (e) { toastTxt("No se pudo guardar: " + e.message); }
+  catch (e) { toastTxt(CWError.texto(e, "No se pudo guardar. Inténtalo otra vez.")); }
 }
 // ----- Repositorio de fotos -----
 async function pintarRepo() {
@@ -2263,7 +2273,7 @@ async function subirFotos(files) {
   for (let i = 0; i < lista.length; i++) {
     $("#subeEstado").textContent = `Subiendo ${i + 1} de ${lista.length}…`;
     try { const datos = await reducir(lista[i]); await llamar({ accion: "subir_medio", datos, nombre: lista[i].name.replace(/\.[^.]+$/, ""), titulo: lista[i].name.replace(/\.[^.]+$/, "") }); ok++; }
-    catch (e) { toastTxt(`${lista[i].name}: ${e.message}`); }
+    catch (e) { toastTxt(`${lista[i].name}: ${CWError.texto(e)}`); }
   }
   $("#subeEstado").textContent = ok ? `${ok} foto${ok === 1 ? "" : "s"} en el repositorio` : "";
   if (ok) pintarRepo();
@@ -2281,7 +2291,7 @@ $("#formProd").addEventListener("submit", async (e) => {
   try {
     await llamar({ accion: "agendar_produccion", fecha: $("#prodFecha").value, franja: $("#prodFranja").value, idea: $("#prodIdea").value, contacto: $("#prodContacto").value });
     toastTxt("Listo: Creative Whisper recibió tu pedido y te confirma la fecha"); e.target.reset(); await cargarPosts(true);
-  } catch (x) { toastTxt("No se pudo enviar: " + x.message); }
+  } catch (x) { toastTxt(CWError.texto(x, "No se pudo enviar. Inténtalo otra vez.")); }
   b.disabled = false;
 });
 $("#btnSubir").addEventListener("click", () => $("#archivoFotos").click());
@@ -2289,6 +2299,7 @@ $("#archivoFotos").addEventListener("change", (e) => { if (e.target.files?.lengt
 $("#btnGenerar").addEventListener("click", generarDemo);
 $("#btnGenerarDemo").addEventListener("click", generarDemo);
 $("#chkTodos").addEventListener("change", (e) => { const pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba); CS.sel = new Set(e.target.checked ? pend.map((p) => p.id) : []); pintarCS(); });
+document.addEventListener("click", (e) => { const b = e.target.closest('[data-reintentar="contenido"]'); if (b) { b.disabled = true; cargarPosts(); } });
 document.addEventListener("click", (e) => { const b = e.target.closest('[data-cs="aprobar-historias"]'); if (b) revisar({ aprobar_historias: b.dataset.lote }, "Historias de la semana aprobadas: cada una sale en su día"); });
 document.addEventListener("toggle", (e) => { if (e.target.id === "csHistDet") CS.histAbierto = e.target.open; }, true);
 // Fase 9 · aprobar un día, reservas y cambio por código.
@@ -2343,7 +2354,7 @@ function alEquipoCS(id, com, slide, motivo) { const c = cambDe(id); c.abierto = 
 async function pedirCambioCS(id, com, slide, b) {
   const c = cambDe(id); c.borrador = com; c.slide = slide; c.abierto = true; b.disabled = true;
   let r; try { r = await mcLlamar({ accion: "cambio", post: id, comentario: com, ...(slide != null ? { lamina: slide + 1 } : {}), quien: quienAprueba(false) || "" }); }
-  catch (e) { b.disabled = false; if (e.status === 409 || e.status === 400) return toastTxt(e.message); return alEquipoCS(id, com, slide); }
+  catch (e) { b.disabled = false; if (e.status === 409 || e.status === 400) return toastTxt(CWError.texto(e)); return alEquipoCS(id, com, slide); }
   b.disabled = false;
   if (r.pregunta) { c.pregunta = r.pregunta; c.confirmar = null; return repintarCS(); }
   c.pregunta = null;
@@ -2356,7 +2367,7 @@ async function rehacerCS(id, b) {
   try { const k = await mcLlamar({ accion: "cambio", post: id, comentario: c.borrador, confirmar: true, plan: c.confirmar.plan, quien: quienAprueba(false) || "" });
     if (k.equipo) return alEquipoCS(id, c.borrador, c.slide, k.motivo);
     c.vista = { en_curso: { imagen: k.imagen, lamina: k.lamina } }; c.abierto = false; c.confirmar = null; c.borrador = ""; cerrarFormCS(id); await cargarPosts(); sondearCambioCS(id); }
-  catch (e) { b.disabled = false; toastTxt(e.json?.limite ? "No te alcanzan los créditos para rehacer la imagen. Mejora tu plan en Mi cuenta." : e.message); }
+  catch (e) { b.disabled = false; toastTxt(e.json?.limite ? "No te alcanzan los créditos para rehacer la imagen. Mejora tu plan en Mi cuenta." : CWError.texto(e)); }
 }
 async function sondearCambioCS(id) {
   const c = cambDe(id); if (c.sondeo) return; c.sondeo = true;
@@ -2389,7 +2400,7 @@ $("#tContenido").addEventListener("click", (e) => {
   if (a === "ver") { verPost(id); if (p) verCambioCS(p); }
   if (a === "abrir") abrirVisorCS(id);
   if (a === "rehacer") rehacerCS(id, b);
-  if (a === "volver") { b.disabled = true; mcLlamar({ accion: "cambio_volver", post: id, quien: quienAprueba(false) || "" }).then((v) => { cambDe(id).vista = v; cambDe(id).vista_de = v.version; toastTxt("Listo. Revísala y apruébala cuando quieras."); return cargarPosts(); }).catch((e) => { b.disabled = false; toastTxt(e.message); }); }
+  if (a === "volver") { b.disabled = true; mcLlamar({ accion: "cambio_volver", post: id, quien: quienAprueba(false) || "" }).then((v) => { cambDe(id).vista = v; cambDe(id).vista_de = v.version; toastTxt("Listo. Revísala y apruébala cuando quieras."); return cargarPosts(); }).catch((e) => { b.disabled = false; toastTxt(CWError.texto(e)); }); }
   if (a === "reabrir") revisar({ reabrir: id });
   if (a === "editar" && p) editarTextoCS(p);
   if (a === "copiar" && p) copiar(`${p.texto || ""}${p.hashtags?.length ? "\n\n" + p.hashtags.join(" ") : ""}`, b);
@@ -2632,7 +2643,7 @@ else {
     nombre = ((await Piezas.pedirTexto({ titulo: "Crea tu enlace personal", ayuda: "Tu nombre o tu cargo, para saber de quién es cada enlace.", valor: nombre, max: 80, boton: "Crear mi enlace" })) || "").trim().slice(0, 80);
     if (nombre.length < 2) return;
     try { const n = await llamar({ accion: "enlace_personal", nombre }); if (n && n.token) { await Piezas.preguntar({ titulo: "Listo", cuerpo: "<p>Se va a abrir tu enlace personal: guárdalo en tus favoritos y no lo compartas.</p>", botones: [{ valor: "ok", texto: "Abrir mi enlace", pri: true }] }); irCon(n.token); } }
-    catch (x) { toastTxt("No se pudo crear el enlace: " + x.message); }
+    catch (x) { toastTxt(CWError.texto(x, "No se pudo crear el enlace. Inténtalo otra vez.")); }
   });
 })();
 </script>

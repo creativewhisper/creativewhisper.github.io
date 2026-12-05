@@ -83,7 +83,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--naranja);box-shadow:0
 .qa-falta{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}.qa-falta li{display:flex;gap:8px}.qa-falta li::before{content:"○";color:var(--suave)}.qa-falta li.ok::before{content:"✓";color:#1E5E57;font-weight:800}
 .qa-num{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}.qa-num div b{font-weight:800;font-size:28px;line-height:1.1;display:block}.qa-num div span{font-size:13px;color:var(--suave)}
 @media (max-width:719px){.qa-fila{grid-template-columns:1fr}}
-.aviso.mal{background:#FDE7E6;color:var(--mal)}.aviso.ok{background:#E3F4F1;color:#1E5E57}.aviso.info{background:#FFF1E3;color:#6B4700}
+.aviso.mal{background:#FDE7E6;color:var(--mal)}.no-cargo{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}.no-cargo span{flex:1 1 220px}.aviso.ok{background:#E3F4F1;color:#1E5E57}.aviso.info{background:#FFF1E3;color:#6B4700}
 .cargando{display:inline-block;width:16px;height:16px;border:2px solid var(--beige);border-top-color:var(--negro);border-radius:50%;animation:g .8s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes g{to{transform:rotate(360deg)}}
 /* entrar */
@@ -288,12 +288,13 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
+<script src="../assets/errores.js?v=1"></script>
 <script src="../assets/imagenes-cw.js"></script>
 <script src="../assets/llevar.js?v=1"></script>
 <script src="../assets/agente-escucha.js?v=112"></script>
 <script src="../assets/idioma.js"></script>
 <script src="../assets/campana.js?v=1"></script>
-<script src="en.js?v=117"></script>
+<script src="en.js?v=118"></script>
 <script>
 "use strict";
 const SUPABASE_URL = "https://jlyrymgbykhpktabvlkl.supabase.co";
@@ -337,6 +338,15 @@ async function api(accion, datos = {}, opciones = {}) {
 function primerNombre(n) { const p = String(n || "").trim().split(/\s+/).filter((x) => !/^(dr|dra|ing|lic|lcdo|lcda|abg|arq|econ|mg|msc|phd|sr|sra|srta|don|doña)\.?$/i.test(x)); return p[0] || ""; }
 function dialogo(html) { $("#dlgIn").innerHTML = html; const d = $("#dlg"); if (!d.open) d.showModal(); return d; }
 function cerrar() { const d = $("#dlg"); if (d.open) d.close(); }
+// (Fase 9) Una confirmación dentro de la página (sin la ventana del navegador). Devuelve true si la persona confirma.
+function confirmar(titulo, texto, si, no) {
+  return new Promise((ok) => {
+    const d = dialogo(`<div data-nt><h2>${esc(titulo)}</h2><p>${esc(texto)}</p><div class="acciones"><button class="btn" type="button" data-conf="no">${esc(no)}</button><button class="btn peligro" type="button" data-conf="si">${esc(si)}</button></div></div>`);
+    let r = false; const fin = () => { d.removeEventListener("close", fin); ok(r); };
+    d.addEventListener("close", fin);
+    for (const b of d.querySelectorAll("[data-conf]")) b.onclick = () => { r = b.dataset.conf === "si"; d.close(); };
+  });
+}
 // Fase 9: la ventana segura (#canalSeguro) NO se cierra al tocar fuera ni con Esc: solo con «Cerrar». Y mientras siga vigente se puede reabrir.
 $("#dlg").addEventListener("click", (e) => { if (e.target.closest("[data-cerrar]") || (e.target === $("#dlg") && !$("#canalSeguro") && !$("#crearClave[data-obligatoria]"))) cerrar(); });
 $("#dlg").addEventListener("cancel", (e) => { if ($("#canalSeguro") || $("#crearClave[data-obligatoria]")) e.preventDefault(); });
@@ -346,6 +356,9 @@ function muro(j) {
     <div class="acciones"><button class="btn pri" id="mVerPlanes" type="button">${j.motivo === "prueba_terminada" ? "Elegir un plan" : "Mejorar plan"}</button><button class="btn" type="button" data-cerrar>Ahora no</button></div>`);
   $("#mVerPlanes").onclick = () => { cerrar(); irAPlanes(); };
 }
+// (Fase 9) Una pantalla que no cargó: el motivo en palabras simples (nunca el error técnico) y «Reintentar».
+const noCargo = (x, suelto) => `<div class="${suelto ? "" : "tarjeta "}aviso mal no-cargo" role="alert"><span>${esc(CWError.texto(x, "No pudimos cargar esta parte. Tus datos están a salvo."))}</span> <button class="btn chico" type="button" data-reintentar>Reintentar</button></div>`;
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-reintentar]"); if (!b) return; b.disabled = true; if (D) ir(vista); else abrir(); });
 const ocupado = (b, texto) => { b.disabled = true; b.dataset.t = b.textContent; b.innerHTML = `<span class="cargando"></span>${esc(texto || "Un momento…")}`; return () => { b.disabled = false; b.textContent = b.dataset.t; }; };
 
 // ---------- Entrar ----------
@@ -413,19 +426,22 @@ async function abrir() {
   // Quien conecta su Instagram DURANTE el alta vuelve aquí desde Instagram: se termina la conexión con su enlace de alta y se le devuelve al alta.
   if (TA && q.get("state")?.startsWith("ig.") && !TOKEN && !sesion) {
     let nota = "ok";
-    if (q.get("code")) { try { await api("instagram_conectar", { codigo: q.get("code"), estado: q.get("state") }, { alta: true }); } catch (x) { nota = x.message; } } else nota = "No se dio el permiso en Instagram.";
+    if (q.get("code")) { try { await api("instagram_conectar", { codigo: q.get("code"), estado: q.get("state") }, { alta: true }); } catch (x) { nota = CWError.texto(x); } } else nota = "No se dio el permiso en Instagram.";
     ss.set("cw-alta-instagram", nota); location.replace("../alta/#a=" + TA); return;
   }
   if (!TOKEN && !sesion) return verEntrar();
-  try { D = await api("inicio"); }
+  $("#vCargando").innerHTML = `<span class="cargando"></span>Abriendo tu cuenta…`;
+  try { D = await api("inicio"); if (!D || !D.cuenta || !D.usuario) { D = null; throw new TypeError("inicio incompleto"); } }
   catch (x) {
+    // (Fase 9) La red o el servidor fallaron (no es un problema de permisos): se queda en su sitio, con el motivo y «Reintentar».
+    if (!x.status || x.status >= 500) { $("#vCargando").innerHTML = `<div class="aviso mal no-cargo" role="alert" style="margin:0"><span><b>No pudimos abrir tu cuenta.</b> ${esc(CWError.texto(x, "Inténtalo otra vez en un momento."))}</span> <button class="btn chico" type="button" data-reintentar>Reintentar</button></div>`; return; }
     $("#vCargando").hidden = true;
     // Entró con contraseña, pero esta cuenta no la acepta (hoy solo las de revisión): se dice claro en vez de volver en silencio.
     if (porClave && x.status === 401 && !TOKEN) { porClave = false; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } verEntrar(); verClave();
       $("#eClave").textContent = "No pudimos abrir tu cuenta con la contraseña. Ingresa con un código por correo."; $("#eClave").hidden = false; return; }
     if (x.status === 403 && !TOKEN) { $("#tSinCuenta").textContent = `Entraste con ${sesion?.user?.email || "tu correo"}, pero ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita. Si te invitaron, pide que revisen cómo escribieron tu correo.`; $("#vSinCuenta").hidden = false; $("#salir").hidden = false; return; }
     // Un enlace que no abre la cuenta (vencido, o el compartido de antes): se dice por qué y se ofrece entrar con el correo.
-    const porQue = TOKEN && x.status === 403 ? x.message : null;
+    const porQue = TOKEN && x.status === 403 ? CWError.texto(x) : null;
     if (TOKEN) { TOKEN = null; ss.set("cw-cuenta-token", null); }
     verEntrar();
     if (porQue) { verCodigo(); $("#eCorreo").textContent = porQue; $("#eCorreo").hidden = false; }
@@ -502,7 +518,8 @@ function ir(v) {
   for (const b of $$("#tabs button")) b.classList.toggle("on", b.dataset.v === v);
   // Contenido: arriba, lo que la cuenta elige (cuántas piezas y cuánto gastan) y su muestra; debajo, el panel de siempre para ver y aprobar.
   for (const s of $$("section[data-v]")) s.hidden = !(s.dataset.v === v || (v === "contenido" && s.dataset.v === "panel"));
-  ({ inicio: vInicio, panel: () => vPanel("panel"), contenido: () => { vContenido(); vPanel("contenido"); }, conexiones: vConexiones, archivos: vArchivos, plan: vPlan, ajustes: vAjustes, escalar: vEscalar, ia: vIA, permiso: () => {} })[v]();
+  const falla = (x) => { if (vista !== v) return; const sec = $(`section[data-v="${v}"]`); if (sec) sec.innerHTML = noCargo(x); };
+  try { const r = ({ inicio: vInicio, panel: () => vPanel("panel"), contenido: () => { const c = vContenido(); vPanel("contenido"); return c; }, conexiones: vConexiones, archivos: vArchivos, plan: vPlan, ajustes: vAjustes, escalar: vEscalar, ia: vIA, permiso: () => {} })[v](); if (r && r.catch) r.catch(falla); } catch (x) { falla(x); }
   window.scrollTo({ top: 0 });
 }
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) ir(b.dataset.v); });
@@ -560,9 +577,9 @@ async function instalarApp() {
     const r = await api("app_enlace"), enlace = "../bosco/" + new URL(r.app).hash;
     dialogo(`<h2>La app en tu celular</h2><p class="ayuda">Escanea este código con la cámara de tu celular y toca «Instalar». Ahí te llegan los avisos de quejas graves. Es tu enlace personal: no lo compartas.</p><div id="qrApp" style="display:grid;place-items:center;margin:14px 0"></div><div class="acciones"><a class="btn pri" href="${esc(enlace)}" target="_blank" rel="noopener" id="appAbrir">Abrirla aquí</a><button class="btn" data-cerrar type="button">Cerrar</button></div>`);
     try { new QRCode($("#qrApp"), { text: new URL(enlace, location.href).href, width: 180, height: 180, colorDark: "#0A0908", colorLight: "#ffffff" }); } catch (e) { $("#qrApp").textContent = ""; }
-  } catch (x) { if (x.status !== 402) dialogo(`<h2>La app</h2><p>${esc(x.message)}</p><div class="acciones"><button class="btn" data-cerrar>Cerrar</button></div>`); } finally { fin(); }
+  } catch (x) { if (x.status !== 402) dialogo(`<h2>La app</h2><p>${esc(CWError.texto(x))}</p><div class="acciones"><button class="btn" data-cerrar>Cerrar</button></div>`); } finally { fin(); }
 }
-async function volverAlAlta() { try { const r = await api("alta_enlace"); location.href = "../alta/" + new URL(r.alta).hash; } catch (x) { dialogo(`<h2>Tu alta</h2><p>${esc(x.message)}</p><div class="acciones"><button class="btn" data-cerrar>Cerrar</button></div>`); } }
+async function volverAlAlta() { try { const r = await api("alta_enlace"); location.href = "../alta/" + new URL(r.alta).hash; } catch (x) { dialogo(`<h2>Tu alta</h2><p>${esc(CWError.texto(x))}</p><div class="acciones"><button class="btn" data-cerrar>Cerrar</button></div>`); } }
 // El mismo chat que verán sus clientes en su web, con su marca.
 function probarAsistente() { if (window.CWChatCliente) return window.CWChatCliente.abrir(); const s = document.createElement("script"); s.src = "../asistente/cliente.js"; s.dataset.cuenta = D.cuenta.slug; s.dataset.abrir = "1"; s.dataset.api = SUPABASE_URL + "/functions/v1"; document.body.appendChild(s); }
 
@@ -612,7 +629,7 @@ function pintarContenido(aviso = "") {
   if (g) g.onclick = async () => {
     g.disabled = true;
     try { const n = await api("contenido_guardar", { posts_semana: v.posts, historias_dia: v.hist, reels_semana: v.reels, ...($("#pzVoz") ? { voz: $("#pzVoz").value } : {}) }); CT = n; pintarContenido(L.guardado); }
-    catch (x) { $("#pzAviso").textContent = x.message; g.disabled = false; }
+    catch (x) { $("#pzAviso").textContent = CWError.texto(x); g.disabled = false; }
   };
   const vz = $("#pzVoz"); if (vz) vz.onchange = () => { v.voz = vz.value; };
 }
@@ -738,13 +755,13 @@ async function vEscalar() {
   const s = $('section[data-v="escalar"]');
   if (!D.panel?.token) { s.innerHTML = `<div class="tarjeta"><h2>Todavía no disponible</h2><p class="ayuda">Termina de configurar tu cuenta para abrir esta parte.</p></div>`; return; }
   if (!QA) s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Abriendo…</div>`;
-  try { QA = await llamarPanel({ accion: "escalar_ver" }); } catch (x) { s.innerHTML = `<div class="tarjeta aviso mal">${esc(x.message)}</div>`; return; }
+  try { QA = await llamarPanel({ accion: "escalar_ver" }); } catch (x) { s.innerHTML = `${noCargo(x)}`; return; }
   qaPintar();
 }
 async function qaGuardar(fila, cuerpo) {
   const msg = fila.querySelector("[data-qa-msg]"); msg.hidden = true;
   try { await llamarPanel({ accion: "escalar_guardar", marca: fila.dataset.marca, tipo: fila.dataset.tipo, ...cuerpo }); QA = await llamarPanel({ accion: "escalar_ver" }); qaPintar(); return true; }
-  catch (x) { msg.textContent = x.message; msg.hidden = false; return false; }
+  catch (x) { msg.textContent = CWError.texto(x); msg.hidden = false; return false; }
 }
 $('section[data-v="escalar"]').addEventListener("change", async (e) => {
   const fila = e.target.closest("[data-qa-fila]");
@@ -756,7 +773,7 @@ $('section[data-v="escalar"]').addEventListener("change", async (e) => {
   }
   if (e.target.id === "qaAprender" || e.target.id === "qaHoras") {
     try { await llamarPanel({ accion: "escalar_ajustes", ...(e.target.id === "qaAprender" ? { aprender: e.target.value } : { seguimiento_horas: Number(e.target.value) }) }); QA = await llamarPanel({ accion: "escalar_ver" }); }
-    catch (x) { $("#qaSwMsg").textContent = x.message; $("#qaSwMsg").hidden = false; }
+    catch (x) { $("#qaSwMsg").textContent = CWError.texto(x); $("#qaSwMsg").hidden = false; }
   }
 });
 $('section[data-v="escalar"]').addEventListener("click", async (e) => {
@@ -774,7 +791,7 @@ $('section[data-v="escalar"]').addEventListener("click", async (e) => {
   if (b.id === "qaSw") {
     const encender = b.getAttribute("aria-checked") !== "true", msg = $("#qaSwMsg"); msg.hidden = true; b.disabled = true;
     try { await llamarPanel({ accion: "escalar_ajustes", whatsapp: encender }); QA = await llamarPanel({ accion: "escalar_ver" }); qaPintar(); }
-    catch (x) { b.disabled = false; msg.textContent = x.message; msg.hidden = false; }
+    catch (x) { b.disabled = false; msg.textContent = CWError.texto(x); msg.hidden = false; }
   }
 });
 
@@ -796,7 +813,7 @@ function tarjetaDropAgent(cx) {
 async function vConexiones() {
   const s = $('section[data-v="conexiones"]');
   s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Revisando tus canales…</div>`;
-  let cx, lectura = null, ventana = null; try { const r = await api("conexiones"); cx = r.conexiones; lectura = r.lectura_web || null; ventana = r.ventana_segura || null; D.conexiones = cx; } catch (x) { s.innerHTML = `<div class="tarjeta aviso mal">${esc(x.message)}</div>`; return; }
+  let cx, lectura = null, ventana = null; try { const r = await api("conexiones"); cx = r.conexiones; lectura = r.lectura_web || null; ventana = r.ventana_segura || null; D.conexiones = cx; } catch (x) { s.innerHTML = `${noCargo(x)}`; return; }
   const boton = (c) => !puedeCambiar() || !c.accion ? "" : c.canal === "web" ? `<button class="btn chico" data-con="web">${c.estado === "conectado" ? "Ver el código" : "Poner el chat en mi web"}</button>`
     : c.canal === "drive" ? (c.modo === "no_disponible" ? "" : c.estado === "conectado" ? `<button class="btn chico pri" data-con="drive-elegir">Elegir fotos, videos o una carpeta</button> ${/carpeta «/.test(c.detalle || "") ? `<button class="btn chico" data-con="drive-sinc">Traer lo nuevo de la carpeta</button> ` : ""}<button class="btn chico" data-con="drive-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="drive">Conectar</button>`)
     : c.canal === "facebook" ? (c.accion === "quitar" ? `<button class="btn chico" data-con="facebook-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="facebook">Conectar con Facebook</button>`)
@@ -840,14 +857,14 @@ function tarjetaIACanales() { const L = LC(); return !sesion ? "" : `<div class=
 async function decidirLectura(id, usar, b) {
   const L = LC(), m = $("#lwMsg"), fin = ocupado(b, "…");
   try { await api("web_lectura_decidir", { id, usar, ...(usar ? { base: $("#lwTexto").value } : {}) }); fin(); $("#lecturaWeb").innerHTML = `<div class="aviso ok">${esc(usar ? L.lwOk : L.lwDesc)}</div>`; }
-  catch (x) { fin(); m.className = "aviso mal"; m.textContent = x.message; m.hidden = false; }
+  catch (x) { fin(); m.className = "aviso mal"; m.textContent = CWError.texto(x); m.hidden = false; }
 }
 // El enlace seguro: se abre UNA vez, con la sesión de la persona, y muestra los campos protegidos (o, el día que exista, el botón de Meta).
 async function abrirCanal() {
   const L = LC(), enlace = CANAL; CANAL = null; ss.set("cw-canal-enlace", null);
   const mal = (t) => dialogo(`<div data-nt><h2>${esc(L.malT)}</h2><div class="aviso mal">${esc(t)}</div><div class="acciones"><button class="btn" type="button" data-cerrar>${esc(L.cerrar)}</button></div></div>`);
   if (!sesion) return mal(L.mal.sesion);
-  let r; try { r = await api("canal_abrir", { enlace }); } catch (x) { return mal(L.mal[x.json?.motivo] || x.message); }
+  let r; try { r = await api("canal_abrir", { enlace }); } catch (x) { return mal(L.mal[x.json?.motivo] || CWError.texto(x)); }
   ir("conexiones");
   if (r.modo === "boton") { dialogo(`<div data-nt><h2>${esc(L.botonT)}</h2><p class="ayuda">${esc(L.botonTx.replace("{c}", r.pedido_por))}</p><div class="acciones"><button class="btn pri" type="button" data-cerrar data-boton="whatsapp">${esc(L.botonWa)}</button><button class="btn pri" type="button" data-cerrar data-boton="instagram">${esc(L.botonIg)}</button><button class="btn" type="button" data-cerrar>${esc(L.cerrar)}</button></div></div>`);
     for (const b of $$("#dlgIn [data-boton]")) b.addEventListener("click", () => setTimeout(() => conectar(b.dataset.boton, b), 50)); return; }
@@ -859,7 +876,7 @@ const horaCorta = (iso) => { try { return new Date(iso).toLocaleTimeString(CWIdi
 async function reabrirCanal() {
   const L = LC();
   try { ventanaCanal(await api("canal_ventana")); }
-  catch (x) { dialogo(`<div data-nt><h2>${esc(L.malT)}</h2><div class="aviso mal">${esc(L.mal[x.json?.motivo] || x.message)}</div><div class="acciones"><button class="btn" type="button" data-cerrar>${esc(L.cerrar)}</button></div></div>`); vConexiones(); }
+  catch (x) { dialogo(`<div data-nt><h2>${esc(L.malT)}</h2><div class="aviso mal">${esc(L.mal[x.json?.motivo] || CWError.texto(x))}</div><div class="acciones"><button class="btn" type="button" data-cerrar>${esc(L.cerrar)}</button></div></div>`); vConexiones(); }
 }
 // Los enlaces «Ábrelo aquí»: la pantalla exacta de Meta donde está cada dato. El identificador de la app es TEXTO (nunca se convierte a número).
 function enlacesMeta(app) {
@@ -896,7 +913,7 @@ function ventanaCanal(r) {
       if (x.elegir) $("#csElegir").innerHTML = `<p class="ayuda" style="margin-top:10px"><b>${esc(L.elige)}</b></p>${x.elegir.map((n, i) => `<label style="display:flex;gap:8px;font-weight:400"><input type="radio" name="csNum" value="${esc(n.id)}" ${i ? "" : "checked"}> ${esc("•••• " + String(n.numero || "").slice(-4))} ${esc(n.nombre || "")}</label>`).join("")}`;
       if (x.ok) { for (const id of ["#csSec", "#csTok", "#csPin"]) $(id).value = ""; $("#csForm").innerHTML = `<div class="aviso ok">${esc(L.listo)}</div><ul class="ayuda" style="margin:10px 0 0 18px">${pasos}</ul><div class="acciones"><button class="btn pri" type="button" data-cerrar>${esc(L.cerrar)}</button></div>`; vConexiones(); }
       else res.innerHTML = x.elegir ? "" : `<div class="aviso mal" style="margin-top:10px">${esc(L.falta)}${x.error ? " " + esc(x.error) : ""}</div><ul class="ayuda" style="margin:8px 0 0 18px">${pasos}</ul>`;
-    } catch (x) { fin(); res.innerHTML = `<div class="aviso mal" style="margin-top:10px">${esc(L.mal[x.json?.motivo] || x.message)}</div>`; }
+    } catch (x) { fin(); res.innerHTML = `<div class="aviso mal" style="margin-top:10px">${esc(L.mal[x.json?.motivo] || CWError.texto(x))}</div>`; }
   });
 }
 function guiaEquipo(r) {
@@ -905,7 +922,7 @@ function guiaEquipo(r) {
     <p class="ayuda">${r.coexistencia ? "Vas a poder seguir usando tu app de WhatsApp Business en el mismo número. " : ""}¿No tienes una cuenta de empresa en Meta? No pasa nada: el equipo la crea contigo en la misma llamada.</p>`;
 }
 async function conectar(que, b) {
-  const det = $("#conDetalle"), err = (x) => { if (x.status !== 402) det.innerHTML = `<div class="aviso mal">${esc(x.message)}</div>`; };
+  const det = $("#conDetalle"), err = (x) => { if (x.status !== 402) det.innerHTML = `<div class="aviso mal">${esc(CWError.texto(x))}</div>`; };
   if (que === "whatsapp") {
     const pend = D.conexiones.find((c) => c.canal === "whatsapp")?.estado === "pendiente";
     if (pend) { try { const e = await api("whatsapp_estado"); if (e.estado === "conectado") return vConexiones(); det.innerHTML = `<div class="aviso info"><b>Tu WhatsApp está en camino.</b> ${esc(e.detalle || "")}</div>${e.asistida ? guiaEquipo({ equipo: D._equipo, coexistencia: true }) : ""}<div class="acciones"><button class="btn chico" data-con="whatsapp-nuevo">Empezar de nuevo</button></div>`; } catch (x) { err(x); } return; }
@@ -925,7 +942,7 @@ async function conectar(que, b) {
         await vConexiones();
         if (r.modo === "boton") { $("#conDetalle").innerHTML = `<div class="aviso info"><b>Un paso más.</b> Se abre una ventana de Meta: entra con tu Facebook, elige tu negocio y tu número. Al terminar vuelve aquí.</div><div class="acciones"><a class="btn pri" href="${esc(r.url)}" target="_blank" rel="noopener" id="waAbrir">Abrir la conexión</a><button class="btn" data-con="whatsapp">Ya terminé</button></div>`; esperarWhatsApp(); }
         else $("#conDetalle").innerHTML = `<div class="aviso ok"><b>Listo: el equipo ya recibió tu pedido.</b> A ti te quedan dos cosas:</div>${guiaEquipo(r)}`;
-      } catch (x) { fin(); if (x.status !== 402) { $("#waErr").textContent = x.message; $("#waErr").hidden = false; } else cerrar(); }
+      } catch (x) { fin(); if (x.status !== 402) { $("#waErr").textContent = CWError.texto(x); $("#waErr").hidden = false; } else cerrar(); }
     };
     return;
   }
@@ -942,7 +959,7 @@ async function conectar(que, b) {
       <div class="aviso mal" id="webErr" hidden></div><div id="webCod">${(w.origenes || []).length ? `<code class="cod">${esc(w.codigo)}</code>` : ""}</div>
       <div class="acciones"><button class="btn pri" id="webIr" type="button">Guardar y ver el código</button><button class="btn" type="button" id="webCopiar" ${(w.origenes || []).length ? "" : "hidden"}>Copiar</button><button class="btn" type="button" data-cerrar>Cerrar</button></div>`);
     let codigo = w.codigo || "";
-    $("#webIr").onclick = async () => { try { const r = await api("web_guardar", { url: $("#webUrl").value }); codigo = r.codigo; $("#webCod").innerHTML = `<div class="aviso ok">Listo. El chat solo funciona en ${esc(r.origenes.join(" y ").replace(/https:\/\//g, ""))}.</div><code class="cod">${esc(r.codigo)}</code>`; $("#webCopiar").hidden = false; $("#webErr").hidden = true; } catch (x) { $("#webErr").textContent = x.message; $("#webErr").hidden = false; } };
+    $("#webIr").onclick = async () => { try { const r = await api("web_guardar", { url: $("#webUrl").value }); codigo = r.codigo; $("#webCod").innerHTML = `<div class="aviso ok">Listo. El chat solo funciona en ${esc(r.origenes.join(" y ").replace(/https:\/\//g, ""))}.</div><code class="cod">${esc(r.codigo)}</code>`; $("#webCopiar").hidden = false; $("#webErr").hidden = true; } catch (x) { $("#webErr").textContent = CWError.texto(x); $("#webErr").hidden = false; } };
     $("#webCopiar").onclick = async () => { try { await navigator.clipboard.writeText(codigo); $("#webCopiar").textContent = "Copiado ✓"; } catch (e) { /* se copia a mano */ } };
     return;
   }
@@ -955,7 +972,7 @@ async function conectar(que, b) {
   }
   if (que === "drive") { const fin = ocupado(b, "Abriendo Google…"); try { const r = await api("drive_iniciar"); location.href = r.url; } catch (x) { fin(); err(x); } return; }
   if (que === "drive-elegir") return elegirEnDrive(b);
-  if (que === "drive-sinc") { const det = $("#conDetalle"), fin = ocupado(b, "Revisando tu carpeta…"); try { const r = await api("drive_sincronizar"); det.innerHTML = `<div class="aviso ${r.aviso ? "info" : "ok"}">${esc(r.aviso || `Listo: ${r.fotos} foto${r.fotos === 1 ? "" : "s"} y ${r.videos} video${r.videos === 1 ? "" : "s"} nuevos.${r.repetidos ? ` ${r.repetidos} ya estaban.` : ""}`)}</div>`; } catch (x) { det.innerHTML = `<div class="aviso mal">${esc(x.message)}</div>`; } finally { fin(); } return; }
+  if (que === "drive-sinc") { const det = $("#conDetalle"), fin = ocupado(b, "Revisando tu carpeta…"); try { const r = await api("drive_sincronizar"); det.innerHTML = `<div class="aviso ${r.aviso ? "info" : "ok"}">${esc(r.aviso || `Listo: ${r.fotos} foto${r.fotos === 1 ? "" : "s"} y ${r.videos} video${r.videos === 1 ? "" : "s"} nuevos.${r.repetidos ? ` ${r.repetidos} ya estaban.` : ""}`)}</div>`; } catch (x) { det.innerHTML = `<div class="aviso mal">${esc(CWError.texto(x))}</div>`; } finally { fin(); } return; }
   if (que === "drive-quitar") {
     dialogo(`<h2>Desconectar Google Drive</h2><p>Se quitan de tu cuenta las copias de lo que elegiste en Drive. Tus archivos originales no se tocan.</p><div class="acciones"><button class="btn peligro" id="drSi" type="button">Desconectar</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>`);
     $("#drSi").onclick = async () => { try { const r = await api("drive_desconectar"); cerrar(); await vConexiones(); $("#conDetalle").innerHTML = `<div class="aviso ok">Desconectado. ${esc(r.nota || "")}</div>`; } catch (x) { cerrar(); err(x); } };
@@ -976,11 +993,11 @@ async function elegirEnDrive(b) {
         if (det) det.innerHTML = `<div class="aviso info"><span class="cargando"></span>Trayendo lo que elegiste…</div>`;
         try { const unaCarpeta = d.docs.length === 1 && (d.docs[0].type === "folder" || d.docs[0].mimeType === "application/vnd.google-apps.folder");   // fase 10: una carpeta sola queda «conectada»
           const r = unaCarpeta ? await api("drive_carpeta", { id: d.docs[0].id }) : await api("drive_importar", { ids: d.docs.map((x) => x.id) }); if (det) det.innerHTML = `<div class="aviso ok">Listo: ${r.fotos} foto${r.fotos === 1 ? "" : "s"} y ${r.videos} video${r.videos === 1 ? "" : "s"}.${r.repetidos ? ` ${r.repetidos} ya estaban.` : ""}${r.carpetas_sin_acceso ? " Google no nos dejó ver dentro de una carpeta: ábrela y elige los archivos." : ""}${r.limite ? " Llegaste al máximo de archivos conectados de tu plan." : ""}</div>`; if (vista === "archivos") vArchivos(); }
-        catch (x) { if (det && x.status !== 402) det.innerHTML = `<div class="aviso mal">${esc(x.message)}</div>`; }
+        catch (x) { if (det && x.status !== 402) det.innerHTML = `<div class="aviso mal">${esc(CWError.texto(x))}</div>`; }
       });
     if (sel.clave) p.setDeveloperKey(sel.clave); if (sel.proyecto) p.setAppId(sel.proyecto);
     p.build().setVisible(true);
-  } catch (x) { if (det) det.innerHTML = `<div class="aviso mal">${esc(x.message)}</div>`; } finally { fin(); }
+  } catch (x) { if (det) det.innerHTML = `<div class="aviso mal">${esc(CWError.texto(x))}</div>`; } finally { fin(); }
 }
 // Al volver del permiso de Instagram o de Google, o de la página de pago.
 async function despuesDeVolver() {
@@ -1001,14 +1018,14 @@ async function despuesDeVolver() {
     else if (state.startsWith("fb.")) { const r = await api("facebook_conectar", { codigo: code, estado: state }); setTimeout(() => dialogo(`<h2>Página conectada</h2><p>${esc(r.pagina || "")}${r.instagram ? ` · @${esc(r.instagram)}` : ""}</p><p class="ayuda">${r.sin_instagram ? "Esta página no tiene una cuenta de Instagram de empresa enlazada. Enlázala en Meta y vuelve a conectar." : "Ya puedes investigar tu mercado en tu panel."}</p><div class="acciones"><button class="btn pri" data-cerrar>Seguir</button></div>`), 50); }
     else if (state.startsWith("gd.")) { await api("drive_conectar", { codigo: code, estado: state }); setTimeout(() => elegirEnDrive(null), 400); }
     D = await api("inicio");
-  } catch (x) { setTimeout(() => dialogo(`<h2>No se completó la conexión</h2><p>${esc(x.message)}</p><div class="acciones"><button class="btn" data-cerrar>Cerrar</button></div>`), 50); }
+  } catch (x) { setTimeout(() => dialogo(`<h2>No se completó la conexión</h2><p>${esc(CWError.texto(x))}</p><div class="acciones"><button class="btn" data-cerrar>Cerrar</button></div>`), 50); }
 }
 
 // ---------- Archivos ----------
 async function vArchivos() {
   const s = $('section[data-v="archivos"]');
   s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Abriendo tus archivos…</div>`;
-  let r; try { r = await api("archivos"); } catch (x) { s.innerHTML = `<div class="tarjeta aviso mal">${esc(x.message)}</div>`; return; }
+  let r; try { r = await api("archivos"); } catch (x) { s.innerHTML = `${noCargo(x)}`; return; }
   const a = r.almacenamiento || {}, drive = (D.conexiones || []).find((c) => c.canal === "drive");
   s.innerHTML = `<div class="tarjeta"><h2>Tus fotos y videos</h2><p class="ayuda">Con esto se arma tu contenido. Súbelos aquí o conéctalos desde tu Drive (esos no ocupan tu espacio).</p>
     ${a.limite_bytes == null ? `<p class="ayuda" style="margin-top:8px">Usas ${mb(a.bytes || 0)}. Tu plan no tiene tope de espacio.</p>` : `<div class="barra ${esc(a.nivel)}"><i style="width:${Math.min(100, a.pct || 0)}%"></i></div><p class="ayuda">${mb(a.bytes || 0)} de ${mb(a.limite_bytes)} usados${a.externos ? ` · ${a.externos} conectados desde tu Drive` : ""}.</p>`}
@@ -1041,7 +1058,7 @@ function borrarArchivos(usoServidor) {
     $$("[data-lote]", d).forEach((x) => (x.disabled = true));
     try { const r = await api("archivo_borrar", { ids, ...(que === "libres" ? { solo_libres: true } : u ? { forzar: true } : {}) }); d.close(); ARC.sel.clear(); await vArchivos();
       if ($("#arcAviso")) $("#arcAviso").innerHTML = `<div class="aviso ok" role="status">${r.borrados === 1 ? "Se borró 1 archivo." : `Se borraron ${r.borrados ?? n} archivos.`}</div>`; }
-    catch (x) { if (x.status === 409 && x.json?.en_uso) { d.close(); return borrarArchivos(x.json.en_uso); } $$("[data-lote]", d).forEach((y) => (y.disabled = false)); d.querySelector("p").textContent = x.message; } }));
+    catch (x) { if (x.status === 409 && x.json?.en_uso) { d.close(); return borrarArchivos(x.json.en_uso); } $$("[data-lote]", d).forEach((y) => (y.disabled = false)); d.querySelector("p").textContent = CWError.texto(x); } }));
 }
 $("#elegirArchivo").addEventListener("change", async (e) => {
   const lista = [...e.target.files]; e.target.value = ""; if (!lista.length) return;
@@ -1057,7 +1074,7 @@ $("#elegirArchivo").addEventListener("change", async (e) => {
         await api("archivo_confirmar", { id: u.id });
       }
       ok++;
-    } catch (x) { mal.push(`${f.name}: ${x.message}`); if (x.status === 402) break; }
+    } catch (x) { mal.push(`${f.name}: ${CWError.texto(x)}`); if (x.status === 402) break; }
   }
   await vArchivos();
   $("#arcAviso").innerHTML = (ok ? `<div class="aviso ok">${ok} archivo${ok === 1 ? "" : "s"} guardado${ok === 1 ? "" : "s"}.</div>` : "") + (mal.length ? `<div class="aviso mal">${mal.map(esc).join("<br>")}</div>` : "");
@@ -1114,7 +1131,7 @@ function achicarFoto(datos, lado) {
 async function vPlan() {
   const s = $('section[data-v="plan"]');
   s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Calculando tu consumo…</div>`;
-  let r; try { r = await api("plan"); } catch (x) { s.innerHTML = `<div class="tarjeta aviso mal">${esc(x.message)}</div>`; return; }
+  let r; try { r = await api("plan"); } catch (x) { s.innerHTML = `${noCargo(x)}`; return; }
   const c = r.consumo || {}, p = r.plan, a = r.almacenamiento || {}, dias = c.por_dia || [], max = Math.max(1, ...dias.map((d) => Number(d.creditos))), hoy = dias.length - 1;
   const peso = Object.fromEntries((r.tarifa || []).map((t) => [t.tipo, Number(t.creditos)]));
   const porCanal = Object.entries(c.por_canal || {}).sort((x, y) => y[1] - x[1]);
@@ -1153,7 +1170,7 @@ async function vPlan() {
       if (datos.length > 6 * 1048576 * 1.37) { fin(); return mal("El archivo pesa más de 6 MB. Sube una foto más liviana o el PDF."); }
       await api("pago_comprobante", { ref: $("#trSubir").dataset.ref, datos, nombre: f.name });
       fin(); await vPlan(); $("#pagoTr")?.scrollIntoView({ block: "start" });
-    } catch (x) { fin(); mal(x.message); }
+    } catch (x) { fin(); mal(CWError.texto(x)); }
   };
   for (const b of $$("[data-plan]")) b.onclick = async () => {
     const fin = ocupado(b, "Un momento…"), av = $("#planAviso");
@@ -1163,9 +1180,9 @@ async function vPlan() {
       if (x.pedido && x.transferencia) { D = await api("inicio").catch(() => D); pintarMarco(); await vPlan(); $("#pagoTr")?.scrollIntoView({ block: "start" }); return; }
       if (x.pedido) { D = await api("inicio").catch(() => D); pintarMarco(); await vPlan(); $("#planAviso").innerHTML = `<div class="aviso ok" id="planPedido"><b>¡Recibido! El equipo te escribe hoy para activar tu plan.</b> Mientras tanto todo sigue funcionando.</div>`; $("#planAviso").scrollIntoView({ block: "center" }); return; }
       av.innerHTML = `<div class="aviso ok">${x.pedido ? "¡Recibido! El equipo te escribe hoy para activar tu plan." : x.cancelar_al_final ? `Listo: sigues con tu plan hasta el ${esc(fecha(x.hasta))} y después pasas al plan gratis. No se borra nada.` : "Ya tienes ese plan."}</div>`; }
-    catch (x) { fin(); av.innerHTML = `<div class="aviso mal">${esc(x.message)}</div>`; }
+    catch (x) { fin(); av.innerHTML = `<div class="aviso mal">${esc(CWError.texto(x))}</div>`; }
   };
-  if ($("#fFac")) $("#fFac").onsubmit = async (e) => { e.preventDefault(); const av = $("#facAviso"); try { await api("facturacion_guardar", { razon_social: $("#fRazon").value, ruc: $("#fRuc").value, correo: $("#fCorreo2").value, direccion: $("#fDir").value }); av.className = "aviso ok"; av.textContent = "Guardado."; } catch (x) { av.className = "aviso mal"; av.textContent = x.message; } av.hidden = false; };
+  if ($("#fFac")) $("#fFac").onsubmit = async (e) => { e.preventDefault(); const av = $("#facAviso"); try { await api("facturacion_guardar", { razon_social: $("#fRazon").value, ruc: $("#fRuc").value, correo: $("#fCorreo2").value, direccion: $("#fDir").value }); av.className = "aviso ok"; av.textContent = "Guardado."; } catch (x) { av.className = "aviso mal"; av.textContent = CWError.texto(x); } av.hidden = false; };
 }
 
 // ---------- Contraseña (2-dic-2026) ----------
@@ -1198,7 +1215,7 @@ function crearClave(obligatoria) {
     if (nueva !== $("#cRepite").value) return mal("Las dos contraseñas no son iguales.");
     const fin = ocupado($("#cGuardar"), "Guardando…");
     try { await api("clave_poner", { clave: nueva, ...($("#cActualCaja").hidden ? {} : { actual: $("#cActual").value }) }); }
-    catch (x) { fin(); if (x.json?.falta_actual) { $("#cActualCaja").hidden = false; $("#cActual").focus(); } return mal(x.message); }
+    catch (x) { fin(); if (x.json?.falta_actual) { $("#cActualCaja").hidden = false; $("#cActual").focus(); } return mal(CWError.texto(x)); }
     fin(); for (const id of ["#cNueva", "#cRepite", "#cActual"]) $(id).value = "";
     D.usuario.clave = true; cerrar();
     dialogo(`<h2>${tiene ? "Contraseña cambiada" : "Contraseña creada"}</h2><p>Desde ahora ingresas con tu correo y tu contraseña.</p><div class="acciones"><button class="btn pri" type="button" data-cerrar>Listo</button></div>`);
@@ -1211,7 +1228,7 @@ let recorte = null;
 async function vAjustes() {
   const s = $('section[data-v="ajustes"]');
   s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Abriendo tus ajustes…</div>`;
-  let r; try { r = await api("ajustes"); } catch (x) { s.innerHTML = `<div class="tarjeta aviso mal">${esc(x.message)}</div>`; return; }
+  let r; try { r = await api("ajustes"); } catch (x) { s.innerHTML = `${noCargo(x)}`; return; }
   const a = r.asistente || {}, m = r.marca || {}, ro = puedeCambiar() ? "" : "disabled";
   s.innerHTML = `<div class="rejilla">
     <div class="tarjeta c6"><h2>Tu asistente</h2><p class="ayuda">El nombre y la foto se ven en el chat de tu web, en tu panel, en la app y en el perfil de tu WhatsApp.</p>
@@ -1238,7 +1255,7 @@ async function vAjustes() {
   const pintar = () => { cx.fillStyle = "#eee"; cx.fillRect(0, 0, 280, 280); const i = recorte.img; if (!i) return; const w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, lado = Math.min(w, h) / recorte.zoom; cx.drawImage(i, (w - lado) / 2 + recorte.dx * (w - lado) / 2, (h - lado) / 2 + recorte.dy * (h - lado) / 2, lado, lado, 0, 0, 280, 280); };
   const previa = new Image(); previa.onload = () => { cx.drawImage(previa, 0, 0, 280, 280); }; previa.src = a.foto || CWImagenes.inicial(a.nombre || D.cuenta.nombre, m.colores?.principal);
   $("#aElegir").onclick = () => $("#aFoto").click();
-  $("#aFoto").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { recorte.img = await CWImagenes.abrir(f); recorte.zoom = 1; recorte.dx = recorte.dy = 0; recorte.quitar = false; $("#aZoom").value = 1; for (const id of ["#aZoom", "#aZoomL", "#aAyuda"]) $(id).hidden = false; pintar(); } catch (x) { aviso("#aAviso", x.message, false); } };
+  $("#aFoto").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { recorte.img = await CWImagenes.abrir(f); recorte.zoom = 1; recorte.dx = recorte.dy = 0; recorte.quitar = false; $("#aZoom").value = 1; for (const id of ["#aZoom", "#aZoomL", "#aAyuda"]) $(id).hidden = false; pintar(); } catch (x) { aviso("#aAviso", CWError.texto(x), false); } };
   $("#aZoom").oninput = (e) => { recorte.zoom = Number(e.target.value); pintar(); };
   let arr = null; cv.onpointerdown = (e) => { if (recorte.img) { arr = { x: e.clientX, y: e.clientY, dx: recorte.dx, dy: recorte.dy }; cv.setPointerCapture(e.pointerId); } };
   cv.onpointermove = (e) => { if (!arr) return; const k = 2 / (140 * Math.max(0.2, recorte.zoom - 0.6)); recorte.dx = Math.max(-1, Math.min(1, arr.dx - (e.clientX - arr.x) * k)); recorte.dy = Math.max(-1, Math.min(1, arr.dy - (e.clientY - arr.y) * k)); pintar(); };
@@ -1249,14 +1266,14 @@ async function vAjustes() {
     try { const cuerpo = { nombre: $("#aNombre").value, saludo: $("#aSaludo").value }; if (recorte.img) { const f = CWImagenes.recorte(recorte.img, recorte.zoom, recorte.dx, recorte.dy); cuerpo.foto = f.grande; cuerpo.foto_chica = f.chica; } else if (recorte.quitar) cuerpo.foto = null;
       const x = await api("asistente_guardar", cuerpo); D.cuenta.asistente = x.asistente.nombre; D.cuenta.marca = { ...(D.cuenta.marca || {}), asistente_foto: x.asistente.foto }; fin();
       aviso("#aAviso", "Guardado." + (x.whatsapp?.ok === true ? " " + x.whatsapp.detalle : x.whatsapp?.ok === false ? " " + x.whatsapp.detalle : ""), x.whatsapp?.ok !== false); if (x.asistente.foto) $("#aQuitar").hidden = false; }
-    catch (x) { fin(); if (x.status !== 402) aviso("#aAviso", x.message, false); }
+    catch (x) { fin(); if (x.status !== 402) aviso("#aAviso", CWError.texto(x), false); }
   };
   let logoNuevo = null;
   $("#mElegir").onclick = () => $("#mArchivo").click();
-  $("#mArchivo").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const l = await CWImagenes.logo(f); logoNuevo = l.datos; $("#mLogo").style.setProperty("--logo", `url("${l.datos}")`); $("#mSin").hidden = true; $("#mNota").textContent = l.achicado ? `Lo achicamos solos: de ${mb(l.antes)} a ${mb(l.bytes)}.` : "Listo para guardar."; } catch (x) { aviso("#mAviso", x.message, false); } };
+  $("#mArchivo").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const l = await CWImagenes.logo(f); logoNuevo = l.datos; $("#mLogo").style.setProperty("--logo", `url("${l.datos}")`); $("#mSin").hidden = true; $("#mNota").textContent = l.achicado ? `Lo achicamos solos: de ${mb(l.antes)} a ${mb(l.bytes)}.` : "Listo para guardar."; } catch (x) { aviso("#mAviso", CWError.texto(x), false); } };
   for (const [id, v] of [["#mPrin", "--marca"], ["#mAcen", "--acento"]]) $(id).oninput = (e) => document.documentElement.style.setProperty(v, e.target.value);
-  $("#mGuardar").onclick = async () => { const fin = ocupado($("#mGuardar"), "Guardando…"); try { const x = await api("marca_guardar", { ...(logoNuevo ? { logo: logoNuevo } : {}), colores: { principal: $("#mPrin").value, acento: $("#mAcen").value } }); D.cuenta.marca = { ...(D.cuenta.marca || {}), logo: x.marca.logo, colores: x.marca.colores }; fin(); pintarMarco(); aviso("#mAviso", "Guardado. Tu panel y tu app ya usan tu marca.", true); } catch (x) { fin(); aviso("#mAviso", x.message, false); } };
-  if ($("#fInv")) $("#fInv").onsubmit = async (e) => { e.preventDefault(); try { await api("usuario_invitar", { correo: $("#iCorreo").value, rol: $("#iRol").value }); vAjustes(); } catch (x) { if (x.status !== 402) aviso("#iAviso", x.message, false); } };
+  $("#mGuardar").onclick = async () => { const fin = ocupado($("#mGuardar"), "Guardando…"); try { const x = await api("marca_guardar", { ...(logoNuevo ? { logo: logoNuevo } : {}), colores: { principal: $("#mPrin").value, acento: $("#mAcen").value } }); D.cuenta.marca = { ...(D.cuenta.marca || {}), logo: x.marca.logo, colores: x.marca.colores }; fin(); pintarMarco(); aviso("#mAviso", "Guardado. Tu panel y tu app ya usan tu marca.", true); } catch (x) { fin(); aviso("#mAviso", CWError.texto(x), false); } };
+  if ($("#fInv")) $("#fInv").onsubmit = async (e) => { e.preventDefault(); try { await api("usuario_invitar", { correo: $("#iCorreo").value, rol: $("#iRol").value }); vAjustes(); } catch (x) { if (x.status !== 402) aviso("#iAviso", CWError.texto(x), false); } };
   s.onclick = async (e) => { const b = e.target.closest("[data-quitar]"); if (!b) return; b.disabled = true; try { await api("usuario_retirar", { id: Number(b.dataset.quitar) }); vAjustes(); } catch (x) { b.disabled = false; } };
   s.querySelector(".rejilla").insertAdjacentHTML("beforeend", `<div class="tarjeta c12" id="privTarjeta"><h2>Tu política de privacidad</h2><div id="privCuerpo"><span class="cargando"></span></div></div>`);
   vPrivacidad();
@@ -1272,10 +1289,10 @@ function vDatos() {
     const fin = ocupado($("#datosBajar"), "Preparando tu archivo…");
     try { const x = await api("datos_descargar"); fin(); aviso("#datosAviso", `Listo: ${x.filas} registros${x.incompleto ? " (es una parte: pídenos el resto)" : ""}. El enlace vale 1 hora.`, true);
       const a = document.createElement("a"); a.href = x.url; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
-    catch (x) { fin(); aviso("#datosAviso", x.message, false); }
+    catch (x) { fin(); aviso("#datosAviso", CWError.texto(x), false); }
   };
   $("#datosBorrar").onclick = async () => {
-    let r; try { r = await api("datos_borrar", { paso: "pedir" }); } catch (x) { aviso("#datosAviso", x.message, false); return; }
+    let r; try { r = await api("datos_borrar", { paso: "pedir" }); } catch (x) { aviso("#datosAviso", CWError.texto(x), false); return; }
     dialogo(`<h2>¿Pedir que borren tus datos?</h2><p>Se borrarán los mensajes, los casos, las publicaciones y las fotos de tu cuenta, y se cerrará. <b>No se puede deshacer.</b> No se borra nada de inmediato: Matías lo revisa contigo antes, y te escribe en 15 días como máximo.</p>
       <p class="ayuda">Antes, descarga tus datos si los quieres conservar.</p>
       <label for="datosEscrito">Para confirmar, escribe el nombre de tu cuenta: <b>${esc(r.escribe)}</b></label><input id="datosEscrito" autocomplete="off">
@@ -1286,7 +1303,7 @@ function vDatos() {
     ok.onclick = async () => {
       const fin = ocupado(ok, "Enviando…");
       try { await api("datos_borrar", { paso: "confirmar", ficha: r.ficha, escrito: caja.value }); fin(); $("#dlg").close(); aviso("#datosAviso", "Recibimos tu pedido. No se borró nada todavía: te escribiremos para hacerlo juntos.", true); }
-      catch (x) { fin(); aviso("#datosAvisoDlg", x.message, false); }
+      catch (x) { fin(); aviso("#datosAvisoDlg", CWError.texto(x), false); }
     };
   };
 }
@@ -1294,7 +1311,7 @@ function vDatos() {
 // El texto de la política se pinta con textContent (data-nt: no se traduce; es el texto legal tal cual).
 async function vPrivacidad() {
   const c = $("#privCuerpo"); if (!c) return;
-  let r; try { r = await api("privacidad"); } catch (x) { c.innerHTML = `<div class="aviso mal">${esc(x.message)}</div>`; return; }
+  let r; try { r = await api("privacidad"); } catch (x) { c.innerHTML = `<div class="aviso mal">${esc(CWError.texto(x))}</div>`; return; }
   if (r.gestionada) { c.innerHTML = `<p class="ayuda">La política de privacidad de esta marca la gestiona Creative Whisper.</p>`; return; }
   const k = r.campos || {}, b = r.borrador, pub = r.publicada, ed = r.puede_editar ? "" : "disabled";
   const campo = (id, et, v, extra = "") => `<div><label for="pv_${id}">${et}</label><input id="pv_${id}" type="text" autocomplete="off" value="${esc(v)}" ${ed} ${extra}></div>`;
@@ -1311,7 +1328,7 @@ async function vPrivacidad() {
   if (guardar) guardar.onclick = async () => {
     const fin = ocupado(guardar, "Guardando…");
     try { await api("privacidad_datos", { campos: { razon_social: $("#pv_razon_social").value, ruc: $("#pv_ruc").value, direccion: $("#pv_direccion").value, telefono: $("#pv_telefono").value, correo_privacidad: $("#pv_correo_privacidad").value, edad_minima: Number($("#pv_edad").value), en: $("#pv_en").checked } }); fin(); vPrivacidad(); }
-    catch (x) { fin(); aviso("#pvAviso", x.message, false); }
+    catch (x) { fin(); aviso("#pvAviso", CWError.texto(x), false); }
   };
   if ($("#pvLeer")) $("#pvLeer").onclick = () => leerPolitica(r);
 }
@@ -1335,7 +1352,7 @@ function leerPolitica(r) {
   if (ap) ap.onclick = async () => {
     const fin = ocupado(ap, "Publicando…");
     try { const x = await api("privacidad_aprobar", { id: b.id, huella: b.huella, huella_en: b.en ? b.en.huella : null, nombre: $("#pvNombre").value, cargo: $("#pvCargo").value }); fin(); $("#dlg").close(); vPrivacidad(); dialogo(`<h2>Política publicada</h2><p>Ya está en <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url.replace("https://", ""))}</a>. Tu asistente manda ese enlace en su primera respuesta.</p><div class="acciones"><button class="btn pri" type="button" data-cerrar>Listo</button></div>`); }
-    catch (x) { fin(); aviso("#pvAvisoDlg", x.message, false); }
+    catch (x) { fin(); aviso("#pvAvisoDlg", CWError.texto(x), false); }
   };
 }
 function aviso(sel, texto, ok) { const a = $(sel); if (!a) return; a.className = "aviso " + (ok ? "ok" : "mal"); a.textContent = texto; a.hidden = false; }
@@ -1354,7 +1371,7 @@ const TI = {
     pasos: ["En Claude: toca «Agregar a Claude». Se abre con el nombre y la dirección ya puestos: confirma y toca «Conectar».", "En ChatGPT u otra IA: copia la dirección y agrégala como conector en sus ajustes (en ChatGPT, con el modo de desarrollador). Pegarla en un chat no conecta nada.", "Se abre tu cuenta: entra con tu correo y marca qué puede hacer."], guia: "Ver la guía con ejemplos",
     clave: "Con una clave de API (si programas)", claveTx: "Para tus propios programas. La clave se muestra una sola vez.", nombre: "Nombre de la clave", nombrePh: "Mi tablero de ventas", vence: "Vence en", dias: "días", crear: "Crear la clave",
     tus: "Tus conexiones", ninguna: "Todavía no hay ninguna conexión.", tipo: { oauth: "Conector", clave: "Clave de API" }, estado: { activa: "Activa", revocada: "Revocada", vencida: "Vencida" },
-    creada: "Creada por", el: "el", venceEl: "vence el", ultimo: "último uso", nunca: "sin uso todavía", guardar: "Guardar permisos", revocar: "Revocar", seguro: "¿Revocar esta conexión? Deja de funcionar al instante y no se puede deshacer.",
+    creada: "Creada por", el: "el", venceEl: "vence el", ultimo: "último uso", nunca: "sin uso todavía", guardar: "Guardar permisos", revocar: "Revocar", seguroT: "¿Revocar esta conexión?", seguro: "Deja de funcionar al instante y no se puede deshacer.", cancelar: "Cancelar",
     guardado: "Permisos guardados.", registro: "Registro de lo que hicieron", registroTx: "Cada cambio que hace una IA y cada cambio a las conexiones. Lo que solo leyó no aparece.", sinRegistro: "Todavía no hay nada en el registro.", negado: "Sin permiso", noHecho: "No se hizo",
     lista: "Tu clave está lista", listaTx: "Cópiala ahora: no la vamos a mostrar otra vez. Guárdala como una contraseña y nunca la pegues en un chat.", entendido: "Ya la guardé",
     noAdmite: { sin_plan: "Conectar una IA es para cuentas con un plan vigente.", prueba_terminada: "Tu prueba gratuita terminó. Elige un plan para conectar una IA.", cuenta_inactiva: "Tu cuenta está en pausa." }, verPlanes: "Ver los planes",
@@ -1374,7 +1391,7 @@ const TI = {
     pasos: ["In Claude: tap “Add to Claude”. It opens with the name and address already filled in: confirm and tap “Connect”.", "In ChatGPT or another AI: copy the address and add it as a connector in its settings (in ChatGPT, with developer mode). Pasting it into a chat connects nothing.", "Your account opens: sign in with your email and tick what it may do."], guia: "See the guide with examples",
     clave: "With an API key (if you code)", claveTx: "For your own programs. The key is shown only once.", nombre: "Key name", nombrePh: "My sales dashboard", vence: "Expires in", dias: "days", crear: "Create the key",
     tus: "Your connections", ninguna: "There are no connections yet.", tipo: { oauth: "Connector", clave: "API key" }, estado: { activa: "Active", revocada: "Revoked", vencida: "Expired" },
-    creada: "Created by", el: "on", venceEl: "expires on", ultimo: "last used", nunca: "not used yet", guardar: "Save permissions", revocar: "Revoke", seguro: "Revoke this connection? It stops working at once and cannot be undone.",
+    creada: "Created by", el: "on", venceEl: "expires on", ultimo: "last used", nunca: "not used yet", guardar: "Save permissions", revocar: "Revoke", seguroT: "Revoke this connection?", seguro: "It stops working at once and cannot be undone.", cancelar: "Cancel",
     guardado: "Permissions saved.", registro: "Log of what they did", registroTx: "Every change an AI makes and every change to the connections. Reads are not listed.", sinRegistro: "Nothing in the log yet.", negado: "No permission", noHecho: "Not done",
     lista: "Your key is ready", listaTx: "Copy it now: we will not show it again. Keep it like a password and never paste it into a chat.", entendido: "I saved it",
     noAdmite: { sin_plan: "Connecting an AI is for accounts with an active plan.", prueba_terminada: "Your free trial has ended. Choose a plan to connect an AI.", cuenta_inactiva: "Your account is paused." }, verPlanes: "See the plans",
@@ -1409,7 +1426,7 @@ async function vIA() {
   const s = $('section[data-v="ia"]'), L = LI();
   if (TOKEN && !sesion) { s.innerHTML = `<div class="tarjeta"><h2>${esc(L.titulo)}</h2><div class="aviso info">${esc(L.conCorreo)}</div></div>`; return; }
   if (!IA) s.innerHTML = `<div class="tarjeta"><span class="cargando"></span></div>`;
-  try { IA = await apiIA("ia_inicio"); } catch (x) { s.innerHTML = `<div class="tarjeta"><h2>${esc(L.titulo)}</h2><div class="aviso mal">${esc(x.message)}</div></div>`; return; }
+  try { IA = await apiIA("ia_inicio"); } catch (x) { s.innerHTML = `<div class="tarjeta"><h2>${esc(L.titulo)}</h2>${x.status === 401 ? `<div class="aviso info">${esc(CWError.texto(x))}</div>` : noCargo(x, true)}</div>`; return; }
   pintarIA();
 }
 function pintarIA(nota = "") {
@@ -1439,7 +1456,7 @@ function pintarIA(nota = "") {
     try { const x = await apiIA("ia_clave_crear", { nombre: $("#iaNombre").value, permisos: marcadas(form), dias: Number($("#iaDias").value) });
       dialogo(`<h2>${esc(L.lista)}</h2><p class="ayuda">${esc(L.listaTx)}</p><code class="ia-clave" id="iaClave">${esc(x.clave)}</code><div class="acciones"><button class="btn pri" type="button" data-copia-ia="${esc(x.clave)}">${esc(L.copiar)}</button><button class="btn" type="button" data-cerrar>${esc(L.entendido)}</button></div>`);
       IA = await apiIA("ia_inicio"); pintarIA();
-    } catch (x) { $("#iaErr").textContent = x.message; $("#iaErr").hidden = false; b.disabled = false; }
+    } catch (x) { $("#iaErr").textContent = CWError.texto(x); $("#iaErr").hidden = false; b.disabled = false; }
   };
 }
 document.addEventListener("click", async (e) => {
@@ -1449,9 +1466,9 @@ document.addEventListener("click", async (e) => {
   if (!g && !v) return;
   const b = g || v, caja = b.closest("[data-con]"); b.disabled = true;
   try {
-    if (v) { if (!confirm(L.seguro)) { b.disabled = false; return; } await apiIA("ia_revocar", { id: Number(v.dataset.iaRevocar) }); IA = await apiIA("ia_inicio"); pintarIA(); }
+    if (v) { if (!(await confirmar(L.seguroT, L.seguro, L.revocar, L.cancelar))) { b.disabled = false; return; } await apiIA("ia_revocar", { id: Number(v.dataset.iaRevocar) }); IA = await apiIA("ia_inicio"); pintarIA(); }
     else { await apiIA("ia_permisos", { id: Number(g.dataset.iaGuardar), permisos: marcadas(caja) }); IA = await apiIA("ia_inicio"); pintarIA(L.guardado); }
-  } catch (x) { b.disabled = false; alert(x.message); }
+  } catch (x) { b.disabled = false; let er = caja.querySelector(".ia-err"); if (!er) { er = document.createElement("div"); er.className = "aviso mal ia-err"; er.setAttribute("role", "alert"); caja.appendChild(er); } er.textContent = CWError.texto(x); }
 });
 // La pantalla de permisos: llega aquí quien está conectando su IA (…/cuenta/?ia=<pedido>). Sin decidir, no se ve nada más.
 async function verPermiso() {
@@ -1461,7 +1478,7 @@ async function verPermiso() {
   const fin = (t) => { s.innerHTML = `<div class="tarjeta permiso"><h2>${esc(L.titulo)}</h2><div class="aviso info">${esc(t)}</div><div class="acciones"><a class="btn pri" href="./">${esc(L.irCuenta)}</a></div></div>`; };
   if (TOKEN && !sesion) return fin(L.conCorreo);
   s.innerHTML = `<div class="tarjeta permiso"><span class="cargando"></span></div>`;
-  let r; try { r = await apiIA("ia_solicitud", { id: IA_PIDE }); } catch (x) { return fin(x.status === 410 ? L.yaNoVale : x.message); }
+  let r; try { r = await apiIA("ia_solicitud", { id: IA_PIDE }); } catch (x) { return fin(x.status === 410 ? L.yaNoVale : CWError.texto(x)); }
   const pedidos = r.solicitud.permisos_pedidos || [], lectura = r.permisos.filter((p) => !IA_ESCRIBE.includes(p));
   const marcados = pedidos.length ? pedidos.filter((p) => lectura.includes(p)) : ["panel:leer", "contenido:leer"];   // lo que cambia cosas nunca viene marcado: lo marca la persona
   const noPuede = !r.admite?.ok ? (L.noAdmite[r.admite?.motivo] || L.noAdmite.sin_plan) : !r.puede_cambiar ? L.lector : null;
@@ -1476,7 +1493,7 @@ async function verPermiso() {
     for (const b of s.querySelectorAll("button")) b.disabled = true; $("#pmErr").hidden = true;
     try { const x = await apiIA("ia_decidir", { id: IA_PIDE, aprobar, ...(aprobar ? { permisos: marcadas(s), nombre: $("#pmNombre").value } : {}) });
       s.innerHTML = `<div class="tarjeta permiso"><h2>${esc(L.conectando)}</h2><span class="cargando"></span></div>`; location.href = x.redirigir;
-    } catch (x) { if (x.status === 410) return fin(L.yaNoVale); for (const b of s.querySelectorAll("button")) b.disabled = false; $("#pmErr").textContent = x.message; $("#pmErr").hidden = false; }
+    } catch (x) { if (x.status === 410) return fin(L.yaNoVale); for (const b of s.querySelectorAll("button")) b.disabled = false; $("#pmErr").textContent = CWError.texto(x); $("#pmErr").hidden = false; }
   };
   if ($("#pmSi")) $("#pmSi").onclick = () => decidir(true);
   $("#pmNo").onclick = () => decidir(false);

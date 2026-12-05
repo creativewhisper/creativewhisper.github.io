@@ -35,7 +35,7 @@ const Mercado = (() => {
     { const a = alcanza(costoIdeas()); if (!a.ok) return void sinCreditos(t("Las ideas del día", "Today's ideas"), costoIdeas(), a.restantes); }
     ideando = true; ideasError = ""; pintar();
     try { IDEAS = await m({ accion: "ideas" }); if (!(IDEAS.ideas || []).length) ideasMotivo = IDEAS.motivo = IDEAS.motivo || "mas_tarde"; else window.refrescarCreditos?.(); }
-    catch (x) { if (x.status === 402 || x.json?.limite) { ideasError = msj(x.message); sinCreditos(t("Las ideas del día", "Today's ideas"), costoIdeas(), alcanza(0).restantes); } else { IDEAS = { ideas: [], motivo: "mas_tarde" }; ideasMotivo = "mas_tarde"; } }
+    catch (x) { if (x.status === 402 || x.json?.limite) { ideasError = msj(CWError.texto(x)); sinCreditos(t("Las ideas del día", "Today's ideas"), costoIdeas(), alcanza(0).restantes); } else { IDEAS = { ideas: [], motivo: "mas_tarde" }; ideasMotivo = "mas_tarde"; } }
     ideando = false; if (enMercado()) pintar();
   }
   const enMercado = () => (location.hash || "").indexOf("#/mercado") === 0;
@@ -111,7 +111,7 @@ const Mercado = (() => {
   }
   // «Ver qué pasó» (3-dic): cada opción que sacó y cada lámina, grandes, con lo que vio el control; y desde ahí decidir.
   async function verDetalle(id) {
-    let d; try { d = await m({ accion: "detalle_recreada", id }); } catch (x) { return toast(x.message); }
+    let d; try { d = await m({ accion: "detalle_recreada", id }); } catch (x) { return toast(CWError.texto(x)); }
     const notas = (x) => { const n = Object.entries(x.notas || {}); return n.length ? `<span class="mono">${n.map(([k, v]) => `${esc(NOTA_CONTROL()[k] || k)} ${Number(v)}/10`).join(" · ")}</span>` : ""; };
     const ver = (x) => (x.veredicto === "pasa" ? `<span class="pill ok">${t("Pasó el control", "Passed the check")}</span>` : x.sin_vision ? `<span class="pill">${t("Sin revisar", "Not checked")}</span>` : x.veredicto ? `<span class="pill mal">${t("No pasó", "Did not pass")}</span>` : "");
     const bloque = (x, titulo) => `<div class="mk-det">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt=""></a>` : `<div class="mk-v">—</div>`}<div><b>${esc(titulo)}</b> ${ver(x)}${x.motivo ? `<p class="ayuda">${esc(x.motivo)}</p>` : ""}${notas(x)}${x.intrusos ? `<p class="ayuda">${t("Apareció algo que no es de tu marca.", "Something that is not from your brand appeared.")}</p>` : ""}${x.aviso ? `<p class="ayuda">${esc(msj(x.aviso))}</p>` : ""}${x.url ? "" : `<p class="ayuda">${t("Esta imagen no se guardó.", "This image was not kept.")}</p>`}</div></div>`;
@@ -170,7 +170,7 @@ const Mercado = (() => {
       cuerpo: `<p>${t("Para recrear con escenas como las del original (tu producto en manos, en un carrito, varias veces) la IA necesita ver la foto recortada de tu producto. Se la enviamos a nuestro proveedor de imágenes (Higgsfield), que puede usarla para mejorar sus modelos.", "To recreate with scenes like the original (your product in hands, in a cart, several times) the AI needs to see the cut-out photo of your product. We send it to our image provider (Higgsfield), which may use it to improve its models.")}</p><p class="ayuda">${t("Puedes apagarlo cuando quieras en Tu marca. Sin este permiso tu foto no sale de Digital Whisper.", "You can turn it off anytime in Your brand. Without it your photo never leaves Digital Whisper.")}</p>`,
       botones: [{ texto: t("Ahora no", "Not now"), valor: "cancelar" }, { texto: t("Permitir y seguir", "Allow and continue"), valor: "si", pri: true }] });
     if (v !== "si") return false;
-    try { await api("fotos_permiso", { permitir: true }); E.permiso_fotos = true; return true; } catch (x) { toast(x.message); return false; }
+    try { await api("fotos_permiso", { permitir: true }); E.permiso_fotos = true; return true; } catch (x) { toast(CWError.texto(x)); return false; }
   }
   // El formulario de «Recrear algo que me gustó». La imagen elegida se queda en memoria (achicada) hasta enviar.
   function vReferencia() {
@@ -243,7 +243,7 @@ const Mercado = (() => {
       <p class="ayuda mk-pie">🔒 ${t("De otras cuentas guardamos solo números y su enlace público, con fecha. De una referencia que subes guardamos solo el enlace y nuestro análisis: la captura se borra al terminar. Se recrea la idea, nunca la pieza. Nada se publica sin tu aprobación.", "From other accounts we keep only numbers and their public link, with the date. From a reference you upload we keep only the link and our analysis: the screenshot is deleted when we finish. We recreate the idea, never the piece. Nothing is published without your approval.")}</p>`);
   }
   function enlazar() {
-    const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(x.message); } finally { fin(); pintar(); } };
+    const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(CWError.texto(x)); } finally { fin(); pintar(); } };
     const bi = $("#mkInvestigar"); if (bi) bi.onclick = () => hacer(bi, t("Empezando…", "Starting…"), async () => {
       try { await m({ accion: "investigar" }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Investigar el mercado", "Researching the market"), Number(E?.tarifa?.investigacion || 0), alcanza(0).restantes); throw x; }
       E = await m({ accion: "estado" }); window.ponerCreditos?.(E.creditos); toast(t("Investigando. Te aviso aquí cuando termine.", "Researching. I'll show it here when done.")); vigilar(); });
@@ -303,14 +303,14 @@ const Mercado = (() => {
     const br = $("#mkReferencia"); if (br) br.onclick = () => { guardaBorrador(); refAbierta = !refAbierta; refError = ""; pintar(); if (refAbierta) setTimeout(() => $("#mkRefEnlace")?.focus(), 0); };
     const bc = $("#mkRefCerrar"); if (bc) bc.onclick = () => { refAbierta = false; refError = ""; pintar(); };
     const bq = $("#mkRefQuitar"); if (bq) bq.onclick = () => { guardaBorrador(); soltarImagen(); pintar(); };
-    const fa2 = $("#mkRefArchivo"); if (fa2) fa2.onchange = async () => { guardaBorrador(); const f = fa2.files && fa2.files[0]; if (!f) return; try { soltarImagen(); refImagen = await achicar(f); refError = ""; } catch (x) { refError = x.message; } pintar(); };
+    const fa2 = $("#mkRefArchivo"); if (fa2) fa2.onchange = async () => { guardaBorrador(); const f = fa2.files && fa2.files[0]; if (!f) return; try { soltarImagen(); refImagen = await achicar(f); refError = ""; } catch (x) { refError = CWError.texto(x); } pintar(); };
     const fr = $("#mkRefF"); if (fr) fr.onsubmit = (e) => { e.preventDefault(); guardaBorrador(); const enlace = refBorrador.enlace.trim();
       if (!enlace && !refImagen) { refError = t("Pega un enlace o sube una captura de lo que te gustó.", "Paste a link or upload a screenshot of what you liked."); pintar(); return; }
       if (enlace && !refImagen && esRed(enlace)) { refError = t("De esa red no leemos la página: solo usamos lo que tú subes. Toma una captura de la publicación y súbela aquí.", "We don't read that network's pages: we only use what you upload. Take a screenshot of the post and upload it here."); pintar(); $("#mkRefArchivo")?.focus(); return; }
       const fin = ocupado($("#mkRefEnviar"), t("Enviando…", "Sending…"));
       m({ accion: "referencia", enlace, captura: refImagen ? refImagen.b64 : "", texto: refBorrador.texto, producto: Number(refBorrador.producto) || undefined, quien: quien() })
         .then(async () => { refAbierta = false; refError = ""; refBorrador = { enlace: "", texto: "", producto: "" }; soltarImagen(); toast(t("Recibida. La analizamos y armamos tu versión: la verás abajo.", "Got it. We are analyzing it and building your version: you'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); })
-        .catch(async (x) => { if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) { setTimeout(() => $("#mkRefF")?.requestSubmit(), 0); return; } } refError = msj(x.message, x.json); })
+        .catch(async (x) => { if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) { setTimeout(() => $("#mkRefF")?.requestSubmit(), 0); return; } } refError = msj(CWError.texto(x), x.json); })
         .finally(() => { fin(); pintar(); if (refError) $("#mkRefErr")?.scrollIntoView({ block: "nearest" }); else vigilar(); }); };
     // --- Ideas del día ---
     const bI = $("#mkIdear"); if (bI) bI.onclick = () => idear();

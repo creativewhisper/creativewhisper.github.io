@@ -211,7 +211,7 @@ async function traerComentarios(red) {
     S.traer[red] = r.apagado ? (r.motivo === "otra_marca" ? "La página conectada parece de otra marca: no se leyó nada." : "Todavía falta el permiso de Facebook: no se leyó nada.")
       : r.reciente ? `Ya los trajimos hace un momento. ${resultadoTxt(r.resultado)}` : resultadoTxt({ ...r.resultado, cuando: null }).replace("La última vez: r", "R");
     if (r.resultado?.nuevos) await cargarTodo();
-  } catch (e) { S.traer[red] = e.message || "No pudimos traer los comentarios ahora."; }
+  } catch (e) { S.traer[red] = CWError.texto(e, "No pudimos traer los comentarios ahora."); }
   S.trayendo = null;
   try { S.sent = await llamar({ accion: "sentimiento" }); } catch (e) { /* se queda lo que había */ }
   pintarRedes();

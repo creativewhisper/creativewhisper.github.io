@@ -13,6 +13,8 @@
       "Por seguridad no envié lo que pegaste: parece una clave de la API. Revócala en Conexiones de IA y crea otra; las claves nunca se comparten en un chat.": "For your security I did not send what you pasted: it looks like an API key. Revoke it under AI connections and create a new one; keys are never shared in a chat.",
       "Abriendo tu cuenta…": "Opening your account…", "Un momento…": "One moment…", "Cerrar": "Close", "Cancelar": "Cancel", "Guardar": "Save", "Guardado.": "Saved.", "Guardando…": "Saving…", "Preparando…": "Getting it ready…",
       "No se pudo completar. Inténtalo otra vez.": "Something went wrong. Please try again.",
+      // Fase 9 · lo que no cargó: el motivo en simple y «Reintentar»
+      "Reintentar": "Try again", "No pudimos cargar esta parte. Tus datos están a salvo.": "We could not load this part. Your data is safe.", "No pudimos abrir tu cuenta.": "We could not open your account.", "Inténtalo otra vez en un momento.": "Please try again in a moment.",
       // Privacidad (fase 11.6b)
       "Tu política de privacidad": "Your privacy policy", "Tus datos": "Your data", "Descargar mis datos": "Download my data", "Pedir que borren mis datos": "Ask us to delete my data", "Preparando tu archivo…": "Preparing your file…",
       "Son tuyos. Puedes bajarlos en un archivo o pedir que los borremos. Según la ley de protección de datos de Ecuador, te respondemos en 15 días como máximo.": "They are yours. You can download them as a file or ask us to delete them. Under Ecuador's data protection law, we answer within 15 days at most.",

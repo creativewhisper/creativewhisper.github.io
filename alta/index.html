@@ -360,6 +360,7 @@ a.btn{text-decoration:none;display:inline-block}
 <div class="pie" id="pie"><div class="in"><span class="tiempo" id="tiempo"></span><span class="tiempo" id="guardado"></span></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
+<script src="../assets/errores.js?v=1"></script>
 <script src="../assets/imagenes-cw.js"></script>
 <script src="../assets/idioma.js"></script>
 <script src="en.js?v=112"></script>
@@ -462,7 +463,7 @@ document.addEventListener("click", async (e) => {
     if (r.datos) S.datos = { ...(S.datos || {}), [paso]: r.datos };
     if (r.estado) S.estado = r.estado;
     marcarGuardado(); ir(SIGUIENTE[paso]);
-  } catch (x) { error(err, x.message); } finally { b.disabled = false; }
+  } catch (x) { error(err, CWError.texto(x)); } finally { b.disabled = false; }
 });
 
 // ---------- Web ----------
@@ -500,12 +501,12 @@ $("#subirLogo").addEventListener("change", async (e) => {
     const el = document.createElement("label"); el.id = "logoPropio"; el.title = "Tu logo";
     el.innerHTML = `<input type="radio" name="logo" value="subido" checked><img alt="Tu logo"><span class="etq-subido">Tu logo</span>`;
     el.querySelector("img").src = logoSubido; $("#logos").prepend(el); muestra();
-  } catch (x) { error("web", x.message); }
+  } catch (x) { error("web", CWError.texto(x)); }
 });
 $("#leerWeb").onclick = async () => {
   const b = $("#leerWeb"); b.disabled = true; error("web", ""); b.innerHTML = `<span class="cargando"></span>Leyendo…`;
   try { const r = await api({ accion: "importar_web", url: $("#url").value }); S.web = r.web; pintarRevision(r.web); }
-  catch (x) { error("web", x.message); } finally { b.disabled = false; b.textContent = "Leer mi web"; }
+  catch (x) { error("web", CWError.texto(x)); } finally { b.disabled = false; b.textContent = "Leer mi web"; }
 };
 $("#sinWeb").onclick = (e) => { e.preventDefault(); pintarRevision({ base: S.web?.base || `# ${S.empresa.nombre}\n\n## Quiénes somos\n\n## Productos y servicios\n\n## Sedes, horarios y contacto\n\n## Preguntas frecuentes\n` }); };
 $("#guardarWeb").onclick = async () => {
@@ -516,7 +517,7 @@ $("#guardarWeb").onclick = async () => {
       colores: $("#bloqueMarca").classList.contains("oculto") ? {} : { principal: $("#colPrincipal").value, acento: $("#colAcento").value }, fotos });
     if (r.avisos?.length) error("web", r.avisos.join(" "));
     S.pasos = { ...(S.pasos || {}), web: new Date().toISOString() }; marcarGuardado(); ir("empresa");
-  } catch (x) { error("web", x.message); } finally { b.disabled = false; }
+  } catch (x) { error("web", CWError.texto(x)); } finally { b.disabled = false; }
 };
 
 // ---------- Fase 5 · Lo que ya sabemos no se vuelve a pedir ----------
@@ -548,7 +549,7 @@ function pintarFoto() {
 $("#fotoElegir").onclick = () => $("#fotoArchivo").click();
 $("#fotoArchivo").addEventListener("change", async (e) => {
   const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; error("asistente", "");
-  try { foto.img = await CWImagenes.abrir(f); foto.zoom = 1; foto.dx = foto.dy = 0; $("#fotoZoom").value = 1; $("#fotoAjuste").classList.remove("oculto"); pintarFoto(); } catch (x) { error("asistente", x.message); }
+  try { foto.img = await CWImagenes.abrir(f); foto.zoom = 1; foto.dx = foto.dy = 0; $("#fotoZoom").value = 1; $("#fotoAjuste").classList.remove("oculto"); pintarFoto(); } catch (x) { error("asistente", CWError.texto(x)); }
 });
 $("#fotoZoom").addEventListener("input", (e) => { foto.zoom = Number(e.target.value); pintarFoto(); });
 { let arr = null; const cv = $("#fotoLienzo");
@@ -564,7 +565,7 @@ $("#guardarAsistente").onclick = async () => {
     const r = await apiCuenta("asistente_guardar", cuerpo);
     foto.guardada = r.asistente?.foto || foto.guardada; foto.img = null; $("#fotoAjuste").classList.add("oculto");
     $("#nombreAsistente").value = r.asistente?.nombre || cuerpo.nombre; S.asistente_listo = true; marcarGuardado(); ir("alertas");
-  } catch (x) { error("asistente", x.message); } finally { b.disabled = false; }
+  } catch (x) { error("asistente", CWError.texto(x)); } finally { b.disabled = false; }
 };
 
 // ---------- Fase 5 · Canales con un botón o «lo hacemos por ti» ----------
@@ -604,7 +605,7 @@ $("#waConectar").onclick = async () => {
       sondeoWa = setInterval(async () => { if (++n > 120) return clearInterval(sondeoWa); try { const e = await apiCuenta("whatsapp_estado"); if (e.estado === "conectado") { clearInterval(sondeoWa); canales.whatsapp = "conectado"; $("#waDetalle").innerHTML = `<div class="aviso ok" style="margin-top:10px">¡WhatsApp conectado!</div>`; pintarCanales(); } else if (e.estado === "fallo") { clearInterval(sondeoWa); canales.whatsapp = null; $("#waDetalle").innerHTML = `<div class="aviso mal" style="margin-top:10px">${esc(e.detalle)}</div>`; pintarCanales(); } } catch (x) { /* se reintenta */ } }, 4000);
     } else { canales.whatsapp = "asistida"; $("#waDetalle").innerHTML = guiaEquipo(r.coexistencia); }
     pintarCanales();
-  } catch (x) { error("canales", x.status === 402 ? "Tu plan incluye un canal. Puedes conectar el otro al mejorar tu plan, desde tu cuenta." : x.message); } finally { b.disabled = false; b.textContent = "Conectar WhatsApp"; }
+  } catch (x) { error("canales", x.status === 402 ? "Tu plan incluye un canal. Puedes conectar el otro al mejorar tu plan, desde tu cuenta." : CWError.texto(x)); } finally { b.disabled = false; b.textContent = "Conectar WhatsApp"; }
 };
 $("#igConectar").onclick = async () => {
   const b = $("#igConectar"); b.disabled = true; error("canales", "");
@@ -615,7 +616,7 @@ $("#igConectar").onclick = async () => {
     else if (r.modo === "boton") { ss.set("cw-alta-token", T); ss.set("alta-paso", "canales"); location.href = r.url; return; }   // vuelve a tu cuenta y de ahí a este paso
     else { canales.instagram = "asistida"; $("#igDetalle").innerHTML = canales.whatsapp === "asistida" ? `<div class="aviso ok" style="margin-top:10px">Listo: el equipo conecta tu Instagram en la misma llamada.</div>` : guiaEquipo(false); }
     pintarCanales();
-  } catch (x) { error("canales", x.status === 402 ? "Tu plan incluye un canal. Puedes conectar el otro al mejorar tu plan, desde tu cuenta." : x.message); } finally { b.disabled = false; }
+  } catch (x) { error("canales", x.status === 402 ? "Tu plan incluye un canal. Puedes conectar el otro al mejorar tu plan, desde tu cuenta." : CWError.texto(x)); } finally { b.disabled = false; }
 };
 
 // ---------- Canales: conectar (opción avanzada, con los accesos de la app de Meta del cliente) ----------
@@ -635,7 +636,7 @@ $("#conectar").onclick = async () => {
     // Los datos secretos no se quedan en la página.
     for (const id of ["#appSecret", "#tokenSu", "#pin", "#igToken"]) $(id).value = "";
     if ((r.pasos || []).length && !(r.pasos || []).some((p) => p.ok === false)) { guia?.hecho(6); leerCanales(); }
-  } catch (x) { error("canales", x.message); } finally { b.disabled = false; b.textContent = "Conectar"; }
+  } catch (x) { error("canales", CWError.texto(x)); } finally { b.disabled = false; b.textContent = "Conectar"; }
 };
 
 // ---------- Aceptación ----------
@@ -674,7 +675,7 @@ function pintarFinal(r) {
 $("#terminar").onclick = async () => {
   const b = $("#terminar"); b.disabled = true; error("listo", ""); b.innerHTML = `<span class="cargando"></span>Terminando…`;
   try { const r = await api({ accion: "terminar" }); S.estado = r.estado; S.estado_alta = "completada"; pintarEstado(); pintarFinal(r); pintarNav(); }
-  catch (x) { error("listo", x.json?.faltan ? "Faltan pasos: " + x.json.faltan.join(", ") : x.message); } finally { b.disabled = false; b.textContent = "Terminar el alta"; }
+  catch (x) { error("listo", x.json?.faltan ? "Faltan pasos: " + x.json.faltan.join(", ") : CWError.texto(x)); } finally { b.disabled = false; b.textContent = "Terminar el alta"; }
 };
 
 // ---------- Agente del alta (fase 7): siempre a la mano. En computadora, abierto al lado; en celular, una burbuja que se expande. ----------
@@ -692,7 +693,7 @@ function crearAyudante() {
     nota: en ? "Automated assistant. Never type passwords, access keys or codes here." : "Asistente automático. No escribas aquí contraseñas, claves de acceso ni códigos.",
     datos: () => ({ t: T, paso: pasoActual, paso_conexion: pasoActual === "canales" && guia?.estado().modo === "guiada" ? guia.estado().paso : null }),
     filtro: (texto) => (RE_CLAVE.test(texto) ? AVISO_CLAVE() : null),
-    voz: { pedir: async () => { try { return await api({ accion: "voz", idioma: CWIdioma.idioma, paso: pasoActual, paso_conexion: guia?.estado().paso ?? null }); } catch (x) { return { error: x.message }; } } } });
+    voz: { pedir: async () => { try { return await api({ accion: "voz", idioma: CWIdioma.idioma, paso: pasoActual, paso_conexion: guia?.estado().paso ?? null }); } catch (x) { return { error: CWError.texto(x) }; } } } });
 }
 
 // ---------- Videos (fases 7 y 7b): el de bienvenida al inicio y uno por conexión (tu web, WhatsApp, Instagram, Facebook) ----------
@@ -738,7 +739,7 @@ setInterval(() => { const m = Math.floor((Date.now() - inicio) / 60000); $("#tie
   { const tit = () => { document.title = CWIdioma.idioma === "en" ? "Setup · Digital Whisper" : "Alta · Digital Whisper"; }; tit(); CWIdioma.alCambiar(tit); }
   if (!T) { $("#vCargando").classList.add("oculto"); $("#vError").classList.remove("oculto"); $("#errorTxt").textContent = "Falta el código del enlace. Ábrelo tal como te llegó."; return; }
   try { S = await api({ accion: "abrir" }); }
-  catch (x) { $("#vCargando").classList.add("oculto"); $("#vError").classList.remove("oculto"); $("#errorTxt").textContent = x.message; $("#pie").classList.add("oculto"); return; }
+  catch (x) { $("#vCargando").classList.add("oculto"); $("#vError").classList.remove("oculto"); $("#errorTxt").textContent = CWError.texto(x); $("#pie").classList.add("oculto"); return; }
   $("#vCargando").classList.add("oculto");
   llenar();
   pintarVideos(); crearAyudante();
