@@ -286,6 +286,18 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .nota{width:100%;border:1.5px solid var(--linea);border-radius:12px;padding:10px 12px;min-height:64px;resize:vertical;background:var(--blanco);font-size:14px}
 .nota:focus{outline:none;border-color:var(--lima)}
 .lat-acc{display:flex;gap:8px;flex-wrap:wrap}
+/* (Fase 6) Quién atiende el caso, lo que contó y la lección */
+#escBox{display:grid;gap:10px}#escBox:empty{display:none}
+.esc-q{display:flex;gap:10px;align-items:center;background:var(--blanco);border:1.5px solid var(--linea);border-radius:12px;padding:10px 12px}.esc-q.sin{border-style:dashed}
+.esc-q>div{flex:1;min-width:0}.esc-q b{display:block;font-size:14.5px}.esc-q small{display:block;color:var(--suave);font-size:12.5px;line-height:1.35}
+.esc-av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--g800);color:#fff;display:grid;place-items:center;font-weight:800}.esc-q.sin .esc-av{background:var(--linea);color:var(--suave)}
+.esc-acc{display:flex;gap:8px;flex-wrap:wrap}.esc-wa{font-size:12.5px;color:var(--suave);display:flex;gap:6px;align-items:center}.esc-wa.enviado{color:var(--g800)}.esc-wa.fallo{color:var(--rojo)}
+.esc-r{background:var(--menta);border-radius:12px;padding:10px 12px}.esc-r small{color:var(--g800);font-size:12px;font-weight:700}.esc-r p{margin:4px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.esc-lec,.esc-como{display:grid;gap:8px;background:var(--blanco);border:1.5px solid var(--linea);border-radius:12px;padding:12px}.esc-lec small,.esc-como small{color:var(--suave);font-size:12.5px;line-height:1.35}
+.esc-lec label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--g800)}.esc-lec input,.esc-lec textarea,.esc-como textarea{width:100%;border:1.5px solid var(--linea);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;font-weight:400;background:#fff;resize:vertical}
+.esc-ok{background:var(--menta);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}.esc-msg{font-size:12.5px;color:var(--g800);min-height:1em}.esc-cfg{justify-self:start;font-size:12.5px}
+.tag.atiende{background:var(--menta);color:var(--g800)}
+#escBox .lnk{font-size:13px;justify-self:start;text-align:left}.esc-q .lnk{flex:none}
 
 /* Contenido */
 .btn-blanco{background:#fff;color:var(--g900)}
@@ -803,6 +815,7 @@ body.en-cuenta .guia-btn{display:none}
 <script src="iconos.js?v=1"></script>
 <script src="sentimiento.js?v=1"></script>
 <script src="aprende.js?v=1"></script>
+<script src="escalar.js?v=1"></script>
 <script src="../assets/marcas.js?v=1"></script>
 <script src="../assets/piezas.js?v=2"></script>
 <script src="../assets/campana.js?v=1"></script>
@@ -1388,7 +1401,7 @@ function tarjeta(c) {
   return `<div class="tarjeta ${c.prioridad}${nuevosCasos.has(c.id) ? " nuevo" : ""}" data-caso="${c.id}">
     <div class="ar">${ar.i} ${esc(ar.n)} · <span class="tag ${c.prioridad}">${esc(PRIO[c.prioridad])}</span>${c.tipo === "traspaso" ? `<span class="tag ejemplo" style="margin-left:6px">${ico("carrito")} paso al asesor</span>` : ""}<span class="cod">${esc(c.codigo)}</span></div>
     <div class="r">${esc(c.resumen || "(sin resumen)")}</div>
-    <div class="m">${(MZ.size || c.marca) && marcaCaso(c) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaCaso(c))}</span>` : ""}${c.zona ? `<span>${ico("pin")} ${esc(c.zona)}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${chipVerif(c)}${c.app?.piloto ? `<span>${ico("robot")} decidió ${esc(S.cuenta?.asistente || "el asistente")}</span>` : ""}${c.avisados ? `<span>${ico("celular")} avisado</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
+    <div class="m">${(MZ.size || c.marca) && marcaCaso(c) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaCaso(c))}</span>` : ""}${c.zona ? `<span>${ico("pin")} ${esc(c.zona)}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${chipVerif(c)}${c.app?.piloto ? `<span>${ico("robot")} decidió ${esc(S.cuenta?.asistente || "el asistente")}</span>` : ""}${c.avisados ? `<span>${ico("celular")} avisado</span>` : ""}${c.atiende?.nombre ? `<span class="tag atiende">${ico("persona")} ${esc(c.atiende.nombre)}</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
     ${acc ? `<div class="acc">${acc}</div>` : ""}</div>`;
 }
 function tablero(r) {
@@ -1417,11 +1430,13 @@ function tablero(r) {
 async function abrirCaso(id) {
   const c = S.casos.get(Number(id)); if (!c) return;
   casoAbierto = c.id;
+  if (typeof ESC !== "undefined") { ESC.caso = c.id; ESC.datos = null; ESC.form = null; }
   pintarLateral(c, true);
   $("#velo").classList.add("on");
   try {
     const r = await llamar({ accion: "conversacion", id: c.id });
     if (casoAbierto !== c.id) return;
+    if (typeof escAbrir === "function") escAbrir(c, r.escalamiento);   // (Fase 6) a quién se escaló, qué respondió y la lección
     const ms = r.mensajes || [];
     $("#conv").innerHTML = ms.length ? ms.map((m) => {
       const t = Date.parse(m.t);
@@ -1439,6 +1454,7 @@ function pintarLateral(c, completo) {
   // La recarga (cada 5 s) vuelve a pintar el detalle: se conservan la indicación escrita y el selector de motivos abierto.
   const instrAntes = completo ? null : $("#instr")?.value, cajaAntes = !completo && $("#cajaMotivo")?.children.length ? $("#cajaMotivo") : null;
   const scrollAntes = $("#lateral").scrollTop;
+  const escAntes = !completo && typeof ESC !== "undefined" && ESC.caso === c.id && $("#escBox")?.querySelector("form") ? $("#escBox") : null;   // (Fase 6) lo que se esté escribiendo
   const asis = S.cuenta?.asistente || "el asistente", retenido = !!c.app?.piloto_retenido, p = retenido ? null : c.app?.prediccion;
   const acc = c.estado === "abierto" ? `<div class="decidir"><h2>Decidir</h2>
       ${retenido ? `<div class="pred">${ico("aviso")} <b>El mensaje parece querer darle órdenes a ${esc(asis)}.</b> Decide tú con lo que dice el caso.</div>` : ""}
@@ -1458,11 +1474,13 @@ function pintarLateral(c, completo) {
       <div class="linea-t">${paso(true, "Recibido", c._ts)}${paso(!!c.en_proceso_en || c.estado !== "abierto", "En atención", c.en_proceso_en ? Date.parse(c.en_proceso_en) : null)}${paso(c.estado === "resuelto", "Resuelto", c.resuelto_en ? Date.parse(c.resuelto_en) : null)}</div>
       ${c.detalle ? `<div class="datos" style="grid-template-columns:1fr"><div><small>Más detalle</small><b style="font-weight:600">${esc(c.detalle)}</b></div></div>` : ""}
       <div><h2 style="margin:0 0 8px;font-size:14px;color:var(--g800)">Conversación</h2><div class="conv" id="conv">${completo || !conv ? `<div class="q">Cargando…</div>` : conv}</div></div>
+      <div id="escBox"></div>
       <div><h2 style="margin:0 0 8px;font-size:14px;color:var(--g800)">Nota interna</h2><textarea class="nota" id="notaCaso" placeholder="Qué se hizo, quién lo atendió…">${esc(completo ? (c.nota || "") : nota)}</textarea></div>
       <div class="lat-acc">${acc}</div>
     </div>`;
   if (instrAntes != null && $("#instr")) $("#instr").value = instrAntes;
   if (cajaAntes && $("#cajaMotivo")) $("#cajaMotivo").replaceWith(cajaAntes);
+  if (escAntes) $("#escBox").replaceWith(escAntes); else if (typeof escPintar === "function") escPintar(c);   // (Fase 6) quién lo atiende
   if (!completo) $("#lateral").scrollTop = scrollAntes;
 }
 const VERIF = { ubicacion: `${ico("pin")} Verificado en el C.C.`, foto: `${ico("camara")} Con foto`, sin_verificar: `${ico("pregunta")} Sin verificar` };

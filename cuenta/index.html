@@ -73,6 +73,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--naranja);box-shadow:0
 @media (max-width:560px){.fila{grid-template-columns:1fr}}
 .acciones{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .aviso{border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+/* (Fase 6) Quién atiende: una fila por tipo de problema */
+.qa-fila{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 16px;align-items:start;padding:14px 0;border-top:1px solid var(--linea)}.qa-fila:first-of-type{border-top:0}
+.qa-fila b{display:block}.qa-fila .ayuda{margin:2px 0 0;font-size:13px}.qa-fila label{margin:0 0 4px}.qa-ctl{display:grid;gap:8px}.qa-ctl .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qa-her,.qa-sub{font-size:13px;color:var(--suave)}.qa-wa{font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.qa-wa .lnk,.qa-lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit}
+.qa-marca{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:7px;background:var(--negro);color:#fff;font-size:13px;font-weight:700;margin-right:8px;vertical-align:middle}
+.qa-int{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.qa-sw{position:relative;flex:none;width:56px;height:32px;border-radius:999px;border:0;background:#C9C3B8;cursor:pointer;transition:background .15s}.qa-sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.qa-sw[aria-checked=true]{background:#2E8B7F}.qa-sw[aria-checked=true]::after{transform:translateX(24px)}.qa-sw:disabled{opacity:.55;cursor:not-allowed}.qa-sw:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+.qa-falta{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}.qa-falta li{display:flex;gap:8px}.qa-falta li::before{content:"○";color:var(--suave)}.qa-falta li.ok::before{content:"✓";color:#1E5E57;font-weight:800}
+.qa-num{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}.qa-num div b{font-weight:800;font-size:28px;line-height:1.1;display:block}.qa-num div span{font-size:13px;color:var(--suave)}
+@media (max-width:719px){.qa-fila{grid-template-columns:1fr}}
 .aviso.mal{background:#FDE7E6;color:var(--mal)}.aviso.ok{background:#E3F4F1;color:#1E5E57}.aviso.info{background:#FFF1E3;color:#6B4700}
 .cargando{display:inline-block;width:16px;height:16px;border:2px solid var(--beige);border-top-color:var(--negro);border-radius:50%;animation:g .8s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes g{to{transform:rotate(360deg)}}
@@ -223,7 +233,7 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 </header>
 <nav class="tabs" id="tabs" hidden><div>
   <button data-v="inicio" class="on">Inicio</button><button data-v="panel">Conversaciones</button><button data-v="contenido">Contenido</button><button data-v="conexiones">Conexiones<span class="n" id="nCon" hidden></span></button>
-  <button data-v="archivos">Archivos</button><button data-v="plan">Plan y consumo</button><button data-v="ajustes">Ajustes</button><button data-v="ia">Conexiones de IA</button>
+  <button data-v="archivos">Archivos</button><button data-v="plan">Plan y consumo</button><button data-v="ajustes">Ajustes</button><button data-v="escalar">Quién atiende</button><button data-v="ia">Conexiones de IA</button>
 </div></nav>
 
 <main>
@@ -269,6 +279,7 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
   <section data-v="archivos" hidden></section>
   <section data-v="plan" hidden></section>
   <section data-v="ajustes" hidden></section>
+  <section data-v="escalar" hidden></section>
   <section data-v="ia" hidden data-nt></section>
   <section data-v="permiso" hidden data-nt></section>
 </main>
@@ -489,7 +500,7 @@ function ir(v) {
   for (const b of $$("#tabs button")) b.classList.toggle("on", b.dataset.v === v);
   // Contenido: arriba, lo que la cuenta elige (cuántas piezas y cuánto gastan) y su muestra; debajo, el panel de siempre para ver y aprobar.
   for (const s of $$("section[data-v]")) s.hidden = !(s.dataset.v === v || (v === "contenido" && s.dataset.v === "panel"));
-  ({ inicio: vInicio, panel: () => vPanel("panel"), contenido: () => { vContenido(); vPanel("contenido"); }, conexiones: vConexiones, archivos: vArchivos, plan: vPlan, ajustes: vAjustes, ia: vIA, permiso: () => {} })[v]();
+  ({ inicio: vInicio, panel: () => vPanel("panel"), contenido: () => { vContenido(); vPanel("contenido"); }, conexiones: vConexiones, archivos: vArchivos, plan: vPlan, ajustes: vAjustes, escalar: vEscalar, ia: vIA, permiso: () => {} })[v]();
   window.scrollTo({ top: 0 });
 }
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) ir(b.dataset.v); });
@@ -653,6 +664,102 @@ function vPanel(cual) {
   if (!f) { s.innerHTML = `<iframe class="panel" title="Tu panel" src="../escucha/#t=${esc(D.panel.token)}${cual === "contenido" ? "&contenido" : ""}"></iframe>`; f = s.querySelector("iframe"); f.addEventListener("load", () => setTimeout(cambiar, 600)); }
   else cambiar();
 }
+
+// ---------- Quién atiende (Fase 6 · 4-dic): a quién se escala cada problema, por marca ----------
+// Una fila por tipo de problema. Se guarda al elegir. El caso nace con su responsable, su campana le avisa y, cuando cuenta
+// cómo lo resolvió, el asistente lo aprende. El WhatsApp al responsable nace apagado y dice qué falta.
+let QA = null;
+const QA_OTRA = "__otra__";
+function qaRegla(marca, tipo) { return (QA.reglas || []).find((r) => r.marca === marca && r.tipo === tipo) || null; }
+function qaHereda(marca, tipo) {   // lo que aplica si esta fila queda vacía (igual que el servidor)
+  const de = (m, t) => qaRegla(m, t);
+  return (marca ? de("", tipo) : null) || (tipo === "queja_grave" ? de(marca, "queja") || (marca ? de("", "queja") : null) : null);
+}
+function qaFila(marca, t) {
+  const r = qaRegla(marca, t.id), her = r ? null : qaHereda(marca, t.id), ro = QA.puedo.editar ? "" : "disabled", id = `qa-${t.id}-${(QA.marcas || []).indexOf(marca)}`;
+  const esEquipo = r && r.usuario_id != null, esOtra = r && r.usuario_id == null;
+  const ops = [`<option value="">${her ? "Como arriba" : "Nadie todavía"}</option>`, ...(QA.equipo || []).map((u) => `<option value="${Number(u.id)}" ${esEquipo && r.usuario_id === u.id ? "selected" : ""}>${esc(u.nombre)}${u.id === QA.yo?.usuario_id ? " (yo)" : ""}</option>`), `<option value="${QA_OTRA}" ${esOtra ? "selected" : ""}>Otra persona…</option>`].join("");
+  const wa = !r ? "" : r.whatsapp
+    ? `<div class="qa-wa"><span>WhatsApp: ${esc(r.whatsapp)}</span>${ro ? "" : `<button type="button" class="lnk" data-qa-wa-cambiar>Cambiar</button><button type="button" class="lnk" data-qa-wa-quitar>Quitar</button>`}</div>`
+    : ro ? "" : `<div class="qa-wa"><button type="button" class="lnk" data-qa-wa-cambiar>Agregar su WhatsApp</button><span class="qa-sub">para avisarle ahí cuando se encienda</span></div>`;
+  return `<div class="qa-fila" data-qa-fila data-marca="${esc(marca)}" data-tipo="${esc(t.id)}">
+    <div><b>${esc(t.nombre)}</b><p class="ayuda">${esc(t.ayuda)}</p></div>
+    <div class="qa-ctl"><label for="${id}">Lo atiende</label><select id="${id}" data-qa-quien ${ro}>${ops}</select>
+      ${her ? `<span class="qa-her">Hoy le llega a <b style="display:inline">${esc(her.nombre)}</b>${her.marca === marca ? " (otras quejas)" : " (todas las marcas)"}.</span>` : ""}
+      <div class="fila" data-qa-otra ${esOtra ? "" : "hidden"}><input type="text" data-qa-nombre maxlength="80" placeholder="Nombre de la persona" value="${esOtra ? esc(r.nombre) : ""}" aria-label="Nombre de la persona" style="flex:1;min-width:160px" ${ro}><button class="btn chico" type="button" data-qa-guardar-nombre ${ro}>Guardar</button></div>
+      ${wa}<div class="fila" data-qa-wa-form hidden><input type="tel" data-qa-numero maxlength="20" inputmode="tel" autocomplete="off" placeholder="+593 9…" aria-label="WhatsApp de la persona" style="flex:1;min-width:160px"><button class="btn chico" type="button" data-qa-guardar-wa>Guardar</button></div>
+      <div class="aviso mal" data-qa-msg hidden role="alert"></div></div></div>`;
+}
+function qaTarjeta(marca) {
+  const titulo = marca ? `<span class="qa-marca">${esc(marca)}</span>Solo para esta marca` : (QA.marcas || []).length > 1 ? "Todas las marcas" : "Tus casos";
+  const nota = marca ? "Lo que dejes en «Como arriba» usa lo de todas las marcas." : (QA.marcas || []).length > 1 ? "Vale para cualquier marca que no tenga a alguien propio." : "Elige quién atiende cada tipo de problema.";
+  return `<div class="tarjeta c12" data-qa-tarjeta="${esc(marca)}"><h2>${titulo}</h2><p class="ayuda">${nota}</p>${QA.tipos.map((t) => qaFila(marca, t)).join("")}</div>`;
+}
+function qaWhatsapp() {
+  const w = QA.whatsapp, puede = QA.puedo.whatsapp;
+  const pasos = [[w.conectado, "El WhatsApp de tu cuenta está conectado."], [(QA.reglas || []).some((r) => r.whatsapp), "Al menos una persona responsable tiene su WhatsApp."], [w.plantillas === "aprobadas", w.plantillas === "en_revision" ? "Meta está revisando los dos mensajes." : "Meta aprobó los dos mensajes (lo tramita Creative Whisper)."]];
+  return `<div class="tarjeta c8"><h2>Avisarle por WhatsApp</h2>
+      <p class="ayuda">Además de la campana, tu asistente le escribe a la persona responsable desde el WhatsApp de tu cuenta: le avisa del caso, después le pregunta si ya lo atendió, y ella responde con un mensaje o un audio.</p>
+      <div class="qa-int"><button class="qa-sw" id="qaSw" type="button" role="switch" aria-checked="${w.encendido && w.activo}" aria-label="Avisar por WhatsApp al responsable" ${puede && (w.puede_encender || w.encendido) ? "" : "disabled"}></button>
+        <b id="qaSwTx">${w.activo ? "Encendido" : "Apagado: no se envía nada"}</b></div>
+      <ul class="qa-falta" id="qaFalta">${pasos.map(([ok, tx]) => `<li class="${ok ? "ok" : ""}">${esc(tx)}</li>`).join("")}</ul>
+      ${puede ? "" : `<p class="ayuda">Lo enciende la persona dueña de la cuenta.</p>`}
+      <p class="ayuda">Al poner el número de alguien confirmas que esa persona aceptó recibir estos avisos.</p><div class="aviso mal" id="qaSwMsg" hidden role="alert"></div></div>
+    <div class="tarjeta c4"><h2>Lo que aprende</h2><p class="ayuda">Cuando alguien cuenta cómo resolvió un caso, tu asistente saca una lección para la próxima vez.</p>
+      <label for="qaAprender">La lección</label><select id="qaAprender" ${QA.puedo.editar ? "" : "disabled"}><option value="proponer" ${QA.aprender === "proponer" ? "selected" : ""}>Me la propone y yo la confirmo</option><option value="solo" ${QA.aprender === "solo" ? "selected" : ""}>La aprende sin preguntarme</option></select>
+      <label for="qaHoras">Pregunta «¿ya la atendiste?» después de</label><select id="qaHoras" ${QA.puedo.editar ? "" : "disabled"}>${[1, 2, 4, 8, 24, 48].map((h) => `<option value="${h}" ${Number(QA.seguimiento_horas) === h ? "selected" : ""}>${h === 1 ? "1 hora" : h + " horas"}</option>`).join("")}</select>
+      <div class="qa-num"><div><b>${num(QA.ultimos_30.escalados)}</b><span>casos con responsable (30 días)</span></div><div><b>${num(QA.ultimos_30.respondidos)}</b><span>con respuesta</span></div><div><b>${num(QA.ultimos_30.aprendidos)}</b><span>lecciones</span></div></div></div>`;
+}
+function qaPintar() {
+  const s = $('section[data-v="escalar"]');
+  s.innerHTML = `<div class="rejilla"><div class="tarjeta c12" id="qaCab"><h2>Quién atiende cada problema</h2>
+      <p class="ayuda">Cuando llega una queja, o una pregunta que tu asistente no puede resolver, el caso nace con su responsable: le avisa su campana y queda marcado en el caso. Se guarda al elegir.</p>
+      ${QA.puedo.editar ? "" : `<div class="aviso info">Tu acceso es de lectura: puedes ver quién atiende, pero no cambiarlo.</div>`}</div>
+    ${qaTarjeta("")}${(QA.marcas || []).length > 1 ? QA.marcas.map(qaTarjeta).join("") : ""}${qaWhatsapp()}</div>`;
+}
+async function vEscalar() {
+  const s = $('section[data-v="escalar"]');
+  if (!D.panel?.token) { s.innerHTML = `<div class="tarjeta"><h2>Todavía no disponible</h2><p class="ayuda">Termina de configurar tu cuenta para abrir esta parte.</p></div>`; return; }
+  if (!QA) s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Abriendo…</div>`;
+  try { QA = await llamarPanel({ accion: "escalar_ver" }); } catch (x) { s.innerHTML = `<div class="tarjeta aviso mal">${esc(x.message)}</div>`; return; }
+  qaPintar();
+}
+async function qaGuardar(fila, cuerpo) {
+  const msg = fila.querySelector("[data-qa-msg]"); msg.hidden = true;
+  try { await llamarPanel({ accion: "escalar_guardar", marca: fila.dataset.marca, tipo: fila.dataset.tipo, ...cuerpo }); QA = await llamarPanel({ accion: "escalar_ver" }); qaPintar(); return true; }
+  catch (x) { msg.textContent = x.message; msg.hidden = false; return false; }
+}
+$('section[data-v="escalar"]').addEventListener("change", async (e) => {
+  const fila = e.target.closest("[data-qa-fila]");
+  if (fila && e.target.matches("[data-qa-quien]")) {
+    const v = e.target.value;
+    if (v === QA_OTRA) { fila.querySelector("[data-qa-otra]").hidden = false; fila.querySelector("[data-qa-nombre]").focus(); return; }
+    await qaGuardar(fila, v ? { usuario_id: Number(v) } : { quitar: true });
+    return;
+  }
+  if (e.target.id === "qaAprender" || e.target.id === "qaHoras") {
+    try { await llamarPanel({ accion: "escalar_ajustes", ...(e.target.id === "qaAprender" ? { aprender: e.target.value } : { seguimiento_horas: Number(e.target.value) }) }); QA = await llamarPanel({ accion: "escalar_ver" }); }
+    catch (x) { $("#qaSwMsg").textContent = x.message; $("#qaSwMsg").hidden = false; }
+  }
+});
+$('section[data-v="escalar"]').addEventListener("click", async (e) => {
+  const fila = e.target.closest("[data-qa-fila]"), b = e.target.closest("button"); if (!b) return;
+  if (fila && b.matches("[data-qa-guardar-nombre]")) { const n = fila.querySelector("[data-qa-nombre]").value.trim(); if (!n) return fila.querySelector("[data-qa-nombre]").focus(); b.disabled = true; if (!(await qaGuardar(fila, { nombre: n }))) b.disabled = false; return; }
+  if (fila && b.matches("[data-qa-wa-cambiar]")) { fila.querySelector("[data-qa-wa-form]").hidden = false; fila.querySelector("[data-qa-numero]").focus(); return; }
+  if (fila && (b.matches("[data-qa-guardar-wa]") || b.matches("[data-qa-wa-quitar]"))) {
+    const r = qaRegla(fila.dataset.marca, fila.dataset.tipo); if (!r) return;
+    const quitar = b.matches("[data-qa-wa-quitar]"), n = quitar ? "" : fila.querySelector("[data-qa-numero]").value.trim();
+    if (!quitar && !n) return fila.querySelector("[data-qa-numero]").focus();
+    b.disabled = true;
+    if (!(await qaGuardar(fila, { ...(r.usuario_id != null ? { usuario_id: r.usuario_id } : { nombre: r.nombre }), whatsapp: n }))) b.disabled = false;
+    return;
+  }
+  if (b.id === "qaSw") {
+    const encender = b.getAttribute("aria-checked") !== "true", msg = $("#qaSwMsg"); msg.hidden = true; b.disabled = true;
+    try { await llamarPanel({ accion: "escalar_ajustes", whatsapp: encender }); QA = await llamarPanel({ accion: "escalar_ver" }); qaPintar(); }
+    catch (x) { b.disabled = false; msg.textContent = x.message; msg.hidden = false; }
+  }
+});
 
 // ---------- Conexiones ----------
 const ICONO = { whatsapp: "💬", instagram: "📸", facebook: "📘", web: "🌐", drive: "🗂️" };
