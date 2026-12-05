@@ -12,7 +12,7 @@
 "use strict";
 const Crear = (() => {
   const API_C = () => SUPABASE_URL + "/functions/v1/mercado-cliente";
-  let OP = null, sel = [], desc = "", modo = "propio", prods = [], formato = "post", escena = null, escenaCarga = false, subiendoProd = false, subiendo = false, armando = null, aviso = null;
+  let OP = null, sel = [], desc = "", modo = "propio", prods = [], formato = "post", nOp = 1, escena = null, escenaCarga = false, subiendoProd = false, subiendo = false, armando = null, aviso = null;
   const CAMPOS = () => [["lugar", t("Lugar", "Place")], ["luz", t("Luz", "Light")], ["encuadre", t("Encuadre", "Framing")], ["quien", t("Quién aparece", "Who appears")], ["producto", t("Cómo está el producto", "How the product appears")], ["frase", t("Frase encima (opcional)", "Phrase on top (optional)")], ["evitar", t("Que no aparezca", "Must not appear")]];
   async function mc(cuerpo, otra = true) {
     if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
@@ -93,7 +93,9 @@ const Crear = (() => {
 
   function vista() {
     if (!puede()) return marco("crear", `<div class="cab"><div><h1>${t("Crear un post", "Create a post")}</h1></div></div><div class="vacio">${t("Tu acceso es solo de lectura. Pídele a quien administra la cuenta que cree el post.", "Your access is read-only. Ask whoever manages the account to create the post.")}</div>`);
-    const ia = !!OP?.ia, tar = OP?.tarifa || {}, credIA = Number(tar.pieza || 3) + Number(tar.imagen_ia || 2);
+    const ia = !!OP?.ia, tar = OP?.tarifa || {}, credUna = Number(tar.pieza || 3) + Number(tar.imagen_ia || 2), maxOp = Math.max(1, Math.min(3, Number(OP?.max_opciones) || 1));
+    if (nOp > maxOp) nOp = maxOp;
+    const credIA = credUna * (modo === "ia" ? nOp : 1);
     // Créditos (2-dic): la imagen nueva dice su costo y, si no alcanza, el botón lleva a «Mejorar plan».
     const al = window.alcanza ? window.alcanza(credIA) : { ok: true, restantes: null }, iaSinCred = ia && !al.ok;
     const fichas = sel.map((x, i) => `<figure class="cr-f">${x.vista ? `<img src="${esc(x.vista)}" alt="">` : ""}${x.video ? `<span class="cr-v" aria-hidden="true">▶</span>` : ""}<button type="button" data-quitar="${i}" aria-label="${t("Quitar", "Remove")}">×</button></figure>`).join("");
@@ -108,13 +110,13 @@ const Crear = (() => {
         <input type="file" id="crArchivos" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple hidden>
         <fieldset class="cr-modo"><legend><b>${t("¿Cómo lo armamos?", "How should we build it?")}</b></legend>
           <label class="${modo === "propio" ? "on" : ""}"><input type="radio" name="crModo" value="propio" ${modo === "propio" ? "checked" : ""}><span><b>${t("Con mi material tal cual", "With my own material as is")}</b><small>${t("Tu foto, tus fotos en carrusel o tu video como reel, con el texto en el tono de tu marca.", "Your photo, your photos as a carousel or your video as a reel, with the caption in your brand's tone.")}</small></span></label>
-          <label class="${modo === "ia" ? "on" : ""} ${ia ? "" : "no"}"><input type="radio" name="crModo" value="ia" ${modo === "ia" ? "checked" : ""} ${ia ? "" : "disabled"}><span><b>${t("Imagen nueva con mi producto", "New image with my product")}</b><small>${ia ? t(`Hacemos una imagen nueva con tu producto real; tus fotos solo guían el estilo. Usa ${credIA} créditos${al.restantes != null ? ` (te quedan ${al.restantes})` : ""}.`, `We make a new image with your real product; your photos only guide the style. Uses ${credIA} credits${al.restantes != null ? ` (${al.restantes} left)` : ""}.`) : t("Tu plan todavía no incluye imágenes nuevas con tu producto.", "Your plan does not include new images with your product yet.")}</small></span></label>
+          <label class="${modo === "ia" ? "on" : ""} ${ia ? "" : "no"}"><input type="radio" name="crModo" value="ia" ${modo === "ia" ? "checked" : ""} ${ia ? "" : "disabled"}><span><b>${t("Imagen nueva con mi producto", "New image with my product")}</b><small>${ia ? t(`Hacemos una imagen nueva con tu producto real; tus fotos solo guían el estilo. Usa ${credUna} créditos por opción${al.restantes != null ? ` (te quedan ${al.restantes})` : ""}.`, `We make a new image with your real product; your photos only guide the style. Uses ${credUna} credits per option${al.restantes != null ? ` (${al.restantes} left)` : ""}.`) : t("Tu plan todavía no incluye imágenes nuevas con tu producto.", "Your plan does not include new images with your product yet.")}</small></span></label>
         </fieldset>
-        ${modo === "ia" && ia ? vGaleria() + vPermiso() + vEscena() : ""}
+        ${modo === "ia" && ia ? vGaleria() + vPermiso() + vEscena() + vOpciones(credUna, maxOp) : ""}
         <div class="cr-tit"><b>${t("¿Dónde va?", "Where does it go?")}</b></div>
         <div class="chips cr-fmt" role="group" aria-label="${t("Dónde va", "Where it goes")}">${[["post", t("Publicación", "Post")], ["historia", t("Historia", "Story")]].map(([k, n]) => `<button type="button" data-fmt="${k}" aria-pressed="${formato === k}" class="${formato === k ? "on" : ""}" ${k === "historia" && modo === "propio" && (sel.length > 1 || hayVideo()) ? "disabled" : ""}>${n}</button>`).join("")}</div>
         ${formato === "historia" ? `<p class="ayuda">${modo === "ia" ? t("Sale vertical, lista para Historias.", "It comes out vertical, ready for Stories.") : t("Una sola foto, mejor si es vertical.", "A single photo, ideally vertical.")}</p>` : ""}
-        <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">⬆ ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}</button>`}</div>
+        <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">⬆ ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${modo === "ia" && ia && nOp > 1 ? t(`Crear ${nOp} opciones`, `Create ${nOp} options`) : t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}</button>`}</div>
         <p class="ayuda">${t("Queda en «Aprobar»: nada se publica sin que lo apruebes.", "It goes to “Approve”: nothing is published until you approve it.")}</p>
       </div>${vPorRevisar()}`);
   }
@@ -125,6 +127,14 @@ const Crear = (() => {
       <div class="cr-gal" role="group" aria-label="${t("Foto de producto de referencia", "Product reference photo")}">${ps.map((p) => { const i = prods.indexOf(Number(p.id)); return `<button type="button" class="cr-p ${i >= 0 ? "on" : ""}" data-prod="${Number(p.id)}" aria-pressed="${i >= 0}" title="${esc(p.nombre || "")}">${p.url ? `<img src="${esc(p.url)}" alt="" loading="lazy">` : `<span class="cr-p-sin" aria-hidden="true"></span>`}<span class="cr-p-n">${esc(p.nombre || t("Producto", "Product"))}</span>${i >= 0 && prods.length > 1 ? `<i aria-hidden="true">${i + 1}</i>` : ""}</button>`; }).join("")}
         <button type="button" class="cr-p mas" id="crProdMas" ${subiendoProd || armando ? "disabled" : ""}>${subiendoProd ? `<span class="cargando"></span>` : `<span class="cr-p-mas" aria-hidden="true">＋</span>`}<span class="cr-p-n">${subiendoProd ? t("Subiendo…", "Uploading…") : t("Subir otra foto", "Upload another")}</span></button></div>
       <input type="file" id="crProdArch" accept="image/png,image/webp,image/jpeg" hidden>`;
+  }
+  // (Fase 4 · mejora 6) 2 o 3 opciones del mismo post, con el costo claro antes. Cada opción es una imagen; eliges una en «Aprobar».
+  function vOpciones(credUna, maxOp) {
+    if (maxOp < 2) return "";
+    const r = window.alcanza ? window.alcanza(0).restantes : null;
+    return `<div class="cr-tit"><b>${t("¿Cuántas opciones?", "How many options?")}</b><span class="ayuda">${t("Te llegan todas a «Aprobar» y eliges la que más te guste.", "They all arrive in “Approve” and you pick the one you like best.")}</span></div>
+      <div class="chips cr-op" role="group" aria-label="${t("Cuántas opciones", "How many options")}">${[1, 2, 3].filter((n) => n <= maxOp).map((n) => { const c = n * credUna, no = r != null && c > r; return `<button type="button" data-nop="${n}" aria-pressed="${nOp === n}" class="${nOp === n ? "on" : ""}" ${no ? `disabled title="${t("No te alcanzan los créditos", "Not enough credits")}"` : ""}>${n === 1 ? t("1 opción", "1 option") : t(`${n} opciones`, `${n} options`)} · ${c} ${t("créditos", "credits")}</button>`; }).join("")}</div>
+      <p class="ayuda" id="crOpCosto">${nOp > 1 ? t(`${nOp} opciones × ${credUna} créditos = ${nOp * credUna} créditos${r != null ? `. Te quedan ${r}` : ""}. Solo se cobra lo que pasa el control de calidad.`, `${nOp} options × ${credUna} credits = ${nOp * credUna} credits${r != null ? `. You have ${r} left` : ""}. Only what passes the quality check is charged.`) : t(`Una opción: ${credUna} créditos.`, `One option: ${credUna} credits.`)}</p>`;
   }
   // Sin permiso sigue la ruta de antes; una línea dice qué se gana al permitirlo.
   function vPermiso() {
@@ -180,6 +190,7 @@ const Crear = (() => {
     const pm = $("#crProdMas"); if (pm) pm.onclick = () => $("#crProdArch").click();
     const pa = $("#crProdArch"); if (pa) pa.onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) subirProducto(f); };
     $$("[data-fmt]").forEach((bf) => (bf.onclick = () => { guarda(); formato = bf.dataset.fmt; pintar(); }));
+    $$("[data-nop]").forEach((bo) => (bo.onclick = () => { guarda(); nOp = Number(bo.dataset.nop) || 1; pintar(); }));
     const ve = $("#crVerEsc"); if (ve) ve.onclick = verEscena;
     const eq = $("#crEscQuitar"); if (eq) eq.onclick = () => { guarda(); escena = null; pintar(); };
     const pe = $("#crPermitir"); if (pe) pe.onclick = async () => { guarda();
@@ -197,8 +208,8 @@ const Crear = (() => {
       const medios = sel.flatMap((x) => (x.video ? [x.id, x.portada] : [x.id]));
       const fin = ocupado($("#crCrear"), modo === "ia" ? t("Empezando…", "Starting…") : t("Escribiendo el texto…", "Writing the caption…"));
       try {
-        const r = await mc({ accion: "crear_post", descripcion: desc, modo, medios, producto: prods[0] ?? null, productos: prods, formato, ...(modo === "ia" && escena && conEscena() ? { escena } : {}) });
-        if (r.imagen) { sel = []; desc = ""; escena = null; window.refrescarCreditos?.(); esperar(r.imagen); return; }
+        const r = await mc({ accion: "crear_post", descripcion: desc, modo, medios, producto: prods[0] ?? null, productos: prods, formato, ...(modo === "ia" && escena && conEscena() ? { escena } : {}), ...(modo === "ia" && nOp > 1 ? { opciones: nOp } : {}) });
+        if (r.imagen) { sel = []; desc = ""; escena = null; window.refrescarCreditos?.(); if (r.aviso) toast(r.aviso); else if ((r.imagenes || []).length > 1) toast(t(`Armando ${r.imagenes.length} opciones. Te llegan a «Aprobar».`, `Building ${r.imagenes.length} options. They arrive in “Approve”.`)); nOp = 1; esperar(r.imagen); return; }
         sel = []; desc = ""; escena = null; D.posts = null; pzSel = r.post || null; toast(t("Listo: tu post quedó en «Aprobar».", "Done: your post is in “Approve”.")); ir("#/aprobar");
       } catch (x) { fin(); aviso = { ok: false, texto: x.message }; pintar(); }
     };

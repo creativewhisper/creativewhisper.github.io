@@ -153,6 +153,20 @@ test('Reels con alcance (Studio): salen del Mercado y «Hacer uno así» deja el
   await expect(page.locator('#crDesc')).toHaveValue(/Un reel sobre festival de motor/);
 });
 
+test('Crear un post: 2 o 3 opciones con el costo claro antes de pedirlas', async ({ page }, info) => {
+  const pedidos = []; await studio(page, { hash: '#/crear', pedidos, consumo: { total: 100, usados: 88, restantes: 12 } });
+  await page.locator('input[name="crModo"][value="ia"]').check({ force: true });
+  await expect(page.locator('[data-nop="2"]')).toContainText('10 créditos');
+  await expect(page.locator('[data-nop="3"]')).toBeDisabled();             // 15 créditos y quedan 12
+  await page.locator('[data-nop="2"]').click();
+  await expect(page.locator('#crOpCosto')).toContainText('2 opciones × 5 créditos = 10 créditos');
+  await expect(page.locator('#crCrear')).toContainText('Crear 2 opciones · 10 créditos');
+  await foto(page, 'crear-opciones', info);
+  await page.locator('#crDesc').fill('Viernes de piña en la oficina.');
+  await page.locator('#crCrear').click();
+  await expect.poll(() => pedidos.find((x) => x.a === 'crear_post')?.b.opciones).toBe(2);
+});
+
 // ---------- Mi cuenta · Contenido (panel de escucha) ----------
 async function contenido(page, { pedidos = [], lista = posts } = {}) {
   page.on('dialog', (d) => { throw new Error('ventana del navegador: ' + d.message()); });
