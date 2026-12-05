@@ -12,6 +12,8 @@
 <title>Digital Whisper · Panel de gerencia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- (Fase 9) El servidor de la cuenta: la conexión se abre mientras baja la página, para que el primer pedido no la espere. -->
+<link rel="preconnect" href="https://jlyrymgbykhpktabvlkl.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Colores por defecto (bosque); la marca del cliente los reemplaza al cargar. */
@@ -847,7 +849,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
 <script src="aprende.js?v=2"></script>
 <script src="escalar.js?v=2"></script>
 <script src="../assets/marcas.js?v=1"></script>
-<script src="../assets/piezas.js?v=6"></script>
+<script src="../assets/piezas.js?v=7"></script>
 <script src="../assets/llevar.js?v=1"></script>
 <script src="../assets/campana.js?v=1"></script>
 <script src="../assets/equipo.js?v=2"></script>
@@ -1159,12 +1161,26 @@ function noAbrio(e) {
   const c = $("#vCargando > div"); if (!c || !$("#vPanel").classList.contains("oculto")) return;
   c.innerHTML = `<div class="ico">${ico("alerta")}</div><h1>No pudimos abrir el panel</h1><p>${esc(CWError.texto(e, "Inténtalo otra vez en un momento."))}</p><p style="margin-top:16px"><button class="btn btn-blanco" type="button" id="btnReabrir">Reintentar</button></p>`;
   $("#btnReabrir").onclick = () => { c.innerHTML = `<div class="ico">◔</div><h1>Abriendo el panel…</h1>`; cargarTodo(); };
-  clearTimeout(reabrir); reabrir = setTimeout(() => { if (!S.cargado && !document.hidden) cargarTodo(); }, 15000);
+  clearTimeout(reabrir); reabrir = setTimeout(() => { if (!S.cargado && aLaVista()) cargarTodo(); }, 15000);
+}
+// (Fase 9 · 5-dic) El panel solo consulta cuando alguien lo mira. Con la pestaña del navegador en segundo plano o, dentro
+// de Mi cuenta, con otra pestaña abierta (el marco está escondido), no pide nada: antes seguía consultando cada 5
+// segundos. Al volver se pone al día enseguida, sin esperar el siguiente turno.
+const marcoVisible = () => { try { const f = window.frameElement; return !f || f.getClientRects().length > 0; } catch (e) { return true; } };
+const aLaVista = () => !document.hidden && marcoVisible();
+let dormido = false;
+function despertar() {
+  if (!aLaVista()) { dormido = true; return; }
+  if (!dormido) return;
+  dormido = false;
+  if (S.cargado && Date.now() - S.ultimaSync > 170e3) cargarTodo(); else refrescar();
+  if (S.cargado && tab !== "conv") pintar();   // «hace 3 min» y los plazos vuelven a estar al día
 }
 async function refrescar() {
   // Con la cuenta en pausa se vuelve a preguntar seguido: al reactivarla, el panel vuelve solo.
-  if (!S.cargado) { if (!$("#vSuspendida").classList.contains("oculto") && !document.hidden) cargarTodo(); return; }
-  if (ocupado || document.hidden) return;
+  if (!aLaVista()) { dormido = true; return; }
+  if (!S.cargado) { if (!$("#vSuspendida").classList.contains("oculto")) cargarTodo(); return; }
+  if (ocupado) return;
   ocupado = true;
   try {
     const r = rangos();
@@ -1831,8 +1847,8 @@ function verHistorial(id) {
 const cierre = (t) => { t = String(t || "").trim(); return !t || /[.!?…)»"”]$/.test(t) ? t : t + "…"; };
 function piezaHTML(p, i) {
   const f = p.foto, tg = `<span class="tag ${esc(p.senal)}">${esc(SENAL[p.senal] || p.senal)}</span><span class="tag ${esc(p.prioridad)}">Prioridad ${esc(p.prioridad)}</span>`;
-  const foto = f && f.url ? `<img src="${esc(f.url)}" alt="${esc(f.titulo || "")}" loading="lazy"><span class="cod">${esc(f.codigo)}</span>` : `<div class="sin">Sin foto del banco:<br>producir foto o video nuevo</div>`;
-  const tiendas = (p.tiendas || []).map((t) => `<div class="tienda-c">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : `<span class="ini">${esc((t.nombre || "?")[0])}</span>`}<div><b>${esc(t.nombre)}</b><small>${esc([t.planta, t.local ? "local " + t.local : "", t.categoria].filter(Boolean).join(" · "))}</small>${t.como_llegar ? `<small>${ico("pin")} ${esc(t.como_llegar)}</small>` : ""}<small>${t.ruta ? `<a href="${esc(t.ruta)}" target="_blank" rel="noopener">Ver la ruta en el mapa →</a>` : ""}${t.telefono ? ` · ${ico("telefono")} ${esc(t.telefono)}` : ""}</small></div></div>`).join("");
+  const foto = f && f.url ? `<img src="${esc(f.url)}" alt="${esc(f.titulo || "")}" loading="lazy" decoding="async"><span class="cod">${esc(f.codigo)}</span>` : `<div class="sin">Sin foto del banco:<br>producir foto o video nuevo</div>`;
+  const tiendas = (p.tiendas || []).map((t) => `<div class="tienda-c">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" decoding="async">` : `<span class="ini">${esc((t.nombre || "?")[0])}</span>`}<div><b>${esc(t.nombre)}</b><small>${esc([t.planta, t.local ? "local " + t.local : "", t.categoria].filter(Boolean).join(" · "))}</small>${t.como_llegar ? `<small>${ico("pin")} ${esc(t.como_llegar)}</small>` : ""}<small>${t.ruta ? `<a href="${esc(t.ruta)}" target="_blank" rel="noopener">Ver la ruta en el mapa →</a>` : ""}${t.telefono ? ` · ${ico("telefono")} ${esc(t.telefono)}` : ""}</small></div></div>`).join("");
   return `<article class="pieza" data-i="${i}">
     <div class="fv"><div class="foto">${foto}<span class="fmt">${esc(p.formato)} · ${esc(p.red)}</span></div>
       <div class="cab"><div class="tg">${tg}</div><h3>${esc(p.titulo)}</h3><div class="pq">${ico("grafica")} ${esc(cierre(p.por_que))}</div>${p.gancho ? `<div class="gancho">${ico("video")} “${esc(p.gancho)}”</div>` : ""}</div></div>
@@ -1959,7 +1975,7 @@ async function cargarReporteSemanal() {
     const a = new Date(r.semana + "T12:00:00Z"), b = new Date(a.getTime() + 6 * 864e5);
     el.innerHTML = `<details class="caja" style="margin:10px 0"${location.hash.includes("reporte") ? " open" : ""}><summary style="cursor:pointer;font-weight:700">${ico("barras")} Reporte semanal · del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString("es-EC", { month: "long", timeZone: "UTC" })}</summary>
       <div style="white-space:pre-wrap;margin-top:10px;line-height:1.5">${esc(r.texto)}</div>
-      ${(r.posts || []).length ? `<div style="margin-top:12px;display:grid;gap:8px">${r.posts.map((p) => `<div style="display:flex;gap:10px;align-items:center">${p.portada ? `<img src="${esc(p.portada)}" alt="" style="width:46px;height:58px;object-fit:cover;border-radius:6px">` : ""}<div><b>${esc(p.titulo)}</b><div class="cs-m">${esc(p.formato)} · alcance ${numF(p.alcance)} · interacciones ${numF(p.interacciones)} · guardados ${numF(p.guardados)}${p.efecto && p.efecto.cambio_pct != null ? ` · mensajes del tema ${p.efecto.cambio_pct > 0 ? "+" : ""}${p.efecto.cambio_pct} %` : ""}</div></div></div>`).join("")}</div>` : ""}
+      ${(r.posts || []).length ? `<div style="margin-top:12px;display:grid;gap:8px">${r.posts.map((p) => `<div style="display:flex;gap:10px;align-items:center">${p.portada ? `<img src="${esc(p.portada)}" alt="" style="width:46px;height:58px;object-fit:cover;border-radius:6px" loading="lazy" decoding="async">` : ""}<div><b>${esc(p.titulo)}</b><div class="cs-m">${esc(p.formato)} · alcance ${numF(p.alcance)} · interacciones ${numF(p.interacciones)} · guardados ${numF(p.guardados)}${p.efecto && p.efecto.cambio_pct != null ? ` · mensajes del tema ${p.efecto.cambio_pct > 0 ? "+" : ""}${p.efecto.cambio_pct} %` : ""}</div></div></div>`).join("")}</div>` : ""}
       ${d.reportes.length > 1 ? `<div class="cs-m" style="margin-top:10px">Anteriores: ${d.reportes.slice(1).map((x) => esc(x.semana)).join(" · ")}</div>` : ""}</details>`;
   } catch { el.innerHTML = ""; }
   // Fase 4 · Reporte mensual (se arma solo el día 1): va debajo del semanal.
@@ -2096,7 +2112,7 @@ function pintarVisorCS() {
   const clave = JSON.stringify([p.marca || "", p.estado, p.version, p.texto, (p.slides || []).map((u) => String(u).split("?")[0]), p.programar_en, c.pregunta, c.confirmar, c.vista, CS.visorForm, p.propuesta || null, p.comentarios || 0, CS.yo?.rol, CS.yo?.puede_aprobar]);
   if (clave === CS.visorClave) return; CS.visorClave = clave;
   const [et, cl] = ESTADO_P[p.estado] || [p.estado, ""], pend = ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba, conf = (p.confirmar || []).length;
-  const media = p.video_url ? `<video src="${esc(p.video_url)}" poster="${esc(p.slides[0] || "")}" controls playsinline preload="metadata"></video>` : (p.slides || []).slice(0, 10).map((u, i) => `<img src="${esc(u || "")}" alt="${p.slides.length > 1 ? `Lámina ${i + 1}` : ""}" loading="lazy">`).join("");
+  const media = p.video_url ? `<video src="${esc(p.video_url)}" poster="${esc(p.slides[0] || "")}" controls playsinline preload="metadata"></video>` : (p.slides || []).slice(0, 10).map((u, i) => `<img src="${esc(u || "")}" alt="${p.slides.length > 1 ? `Lámina ${i + 1}` : ""}" loading="lazy" decoding="async">`).join("");
   const loc = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   const sug = p.programar_en ? Piezas.horaSugerida(CS.horas, Piezas.diaQ(p.programar_en)) : null;
   const form = CS.visorForm === "cambio" ? `<div class="pz-v-form">${c.pregunta ? `<b>${esc(c.pregunta)}</b>` : ""}${c.confirmar ? `<div class="cs-costo" role="alert">Rehacer ${c.confirmar.laminas > 1 ? `la lámina ${c.confirmar.lamina}` : "la imagen"} usa <b>${Number(c.confirmar.creditos)} créditos</b>${c.confirmar.restantes != null ? ` (te quedan ${Number(c.confirmar.restantes)})` : ""}. <span>Pasa por el control de calidad: si no pasa, tu pieza queda como está y no se cobra.</span>
@@ -2183,7 +2199,7 @@ function filaPost(p) {
   const v2 = p.version > 1 && p.estado === "por_revisar" ? `<div class="cs-v2">${ico("repetir")} Versión ${p.version}: ${esc(p.respuesta_cw || "ajustado según tu comentario")}${p.comentario ? ` <span>Pediste: «${esc(p.comentario)}»</span>` : ""}</div>` : "";
   return `<div class="cs-fila ${cl}${CS.abierto === p.id ? " ver" : ""}" data-post="${p.id}">
     ${puede ? `<label class="cs-chk"><input type="checkbox" data-sel="${p.id}" ${sel ? "checked" : ""} aria-label="${esc("Elegir: " + (p.titulo || "pieza"))}"></label>` : `<span class="cs-chk ok">✓</span>`}
-    <img class="cs-min ${esHist(p) ? "h" : ""}" src="${esc(p.slides[0] || "")}" alt="${CS.modo === "lista" ? "" : "Abrir grande"}" loading="lazy" data-cs="${CS.modo === "lista" ? "ver" : "abrir"}" data-id="${p.id}">
+    <img class="cs-min ${esHist(p) ? "h" : ""}" src="${esc(p.slides[0] || "")}" alt="${CS.modo === "lista" ? "" : "Abrir grande"}" loading="lazy" data-cs="${CS.modo === "lista" ? "ver" : "abrir"}" data-id="${p.id}" decoding="async">
     <div class="cs-info">
       <div class="cs-t">${Piezas.etiqueta(p)}${typeof Marcas !== "undefined" ? Marcas.etiqueta(p.marca) : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}</div>
       <div class="cs-m">${esc(p.formato)}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""} · ${esc(fechaPost(p.programar_en))}</div>
@@ -2217,7 +2233,7 @@ function pintarTel() {
     const cap = esc(p.texto || "").replace(/(#[\wáéíóúñÁÉÍÓÚÑ]+)/g, '<span class="ig-h">$1</span>').replace(/\n/g, "<br>");
     t.innerHTML = `<div class="ig-bar"><button data-tel="perfil">‹</button><b>Publicaciones</b><span></span></div>
       <div class="ig-ph">${av}<div><b>${esc(igUsuario())}</b><small>${p.estado === "aprobado" ? "Programado" : "Propuesta"} · ${esc(fechaPost(p.programar_en))}</small></div></div>
-      <div class="ig-img"><img src="${esc(p.slides[k] || "")}" alt="">${p.slides.length > 1 ? `<span class="ig-n">${k + 1}/${p.slides.length}</span>${k > 0 ? `<button class="ig-f iz" data-tel="ant">‹</button>` : ""}${k < p.slides.length - 1 ? `<button class="ig-f de" data-tel="sig">›</button>` : ""}` : ""}</div>
+      <div class="ig-img"><img src="${esc(p.slides[k] || "")}" alt="" loading="lazy" decoding="async">${p.slides.length > 1 ? `<span class="ig-n">${k + 1}/${p.slides.length}</span>${k > 0 ? `<button class="ig-f iz" data-tel="ant">‹</button>` : ""}${k < p.slides.length - 1 ? `<button class="ig-f de" data-tel="sig">›</button>` : ""}` : ""}</div>
       <div class="ig-ac"><span>${ico("corazon")}</span><span>${ico("chat")}</span><span>${ico("enviar")}</span>${p.slides.length > 1 ? `<span class="ig-pts">${p.slides.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</span>` : "<span class='ig-pts'></span>"}<span>${ico("marcador")}</span></div>
       <div class="ig-cap"><b>${esc(igUsuario())}</b> ${cap}</div>
       <div class="ig-est">${(ESTADO_P[p.estado] || [p.estado])[0]}${p.estado === "aprobado" && !CS.redes ? " · se programa al conectar tus cuentas" : ""}</div>`;
@@ -2225,7 +2241,7 @@ function pintarTel() {
   }
   if (CS.vista === "historia" && CS.historia) {
     const p = CS.posts.find((x) => x.id === CS.historia);
-    t.innerHTML = `<div class="ig-hist"><img src="${esc(p?.slides[0] || "")}" alt=""><div class="ig-hbar"><i></i></div><div class="ig-hcab">${av}<b>${esc(igUsuario())}</b><small>${esc(fechaPost(p?.programar_en))}</small><button data-tel="perfil">✕</button></div></div>`;
+    t.innerHTML = `<div class="ig-hist"><img src="${esc(p?.slides[0] || "")}" alt="" loading="lazy" decoding="async"><div class="ig-hbar"><i></i></div><div class="ig-hcab">${av}<b>${esc(igUsuario())}</b><small>${esc(fechaPost(p?.programar_en))}</small><button data-tel="perfil">✕</button></div></div>`;
     return;
   }
   t.innerHTML = `<div class="ig-bar"><span></span><b>${esc(igUsuario())} ⌄</b><span>☰</span></div>
@@ -2233,7 +2249,7 @@ function pintarTel() {
     <div class="ig-pill">Vista previa · ${vis.length ? "tanda de esta semana" : "sin posts nuevos"}</div>
     <div class="ig-dest">${hist.map((p) => `<button data-tel="hist" data-id="${p.id}"><span style="background-image:url('${esc(p.slides[0] || "")}')"></span>${esc(((t) => (t.length > 12 ? t.split(" ")[0] : t))(p.titulo.split(":")[0]))}</button>`).join("") || `<button disabled><span class="vac"></span>Historias</button>`}</div>
     <div class="ig-tabs"><span class="on">▦</span><span>${ico("video")}</span><span>${ico("persona")}</span></div>
-    <div class="ig-grid" id="igGrid">${feed.map((p, i) => `<button class="ig-cel ${p.estado}" data-tel="post" data-id="${p.id}" style="--d:${i * 0.06}s"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy">${p.slides.length > 1 ? `<i class="ig-car">❐</i>` : ""}${p.estado === "aprobado" ? `<i class="ig-ok">✓</i>` : p.estado === "ajuste" ? `<i class="ig-aj">✎</i>` : ""}</button>`).join("") || `<div class="ig-vacio"><div class="cara" style="background-image:url('${esc(cara)}')"></div>Aún no hay posts de esta semana</div>`}</div>`;
+    <div class="ig-grid" id="igGrid">${feed.map((p, i) => `<button class="ig-cel ${p.estado}" data-tel="post" data-id="${p.id}" style="--d:${i * 0.06}s"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy" decoding="async">${p.slides.length > 1 ? `<i class="ig-car">❐</i>` : ""}${p.estado === "aprobado" ? `<i class="ig-ok">✓</i>` : p.estado === "ajuste" ? `<i class="ig-aj">✎</i>` : ""}</button>`).join("") || `<div class="ig-vacio"><div class="cara" style="background-image:url('${esc(cara)}')"></div>Aún no hay posts de esta semana</div>`}</div>`;
 }
 function verPost(id) { CS.abierto = Number(id); CS.slide = 0; CS.vista = "post"; pintarTel(); $$(".cs-fila").forEach((f) => f.classList.toggle("ver", Number(f.dataset.post) === CS.abierto)); if (window.innerWidth < 980) $(".tel-col").scrollIntoView({ behavior: "smooth", block: "start" }); }
 // ----- «Generar contenido»: la tanda aparece post por post -----
@@ -2288,10 +2304,10 @@ async function pintarRepo() {
     const d = await llamar({ accion: "medios", logos: true });
     const fotos = (d.fotos || []).filter((f) => f.url).sort((a, b) => (b.etiquetas || []).includes("subida por el cliente") - (a.etiquetas || []).includes("subida por el cliente") || Number(b.codigo.slice(1)) - Number(a.codigo.slice(1)));
     $("#bancoN").textContent = `${fotos.length} fotos`;
-    $("#banco").innerHTML = fotos.map((f) => { const sub = (f.etiquetas || []).includes("subida por el cliente"); return `<a href="${esc(f.url)}" target="_blank" rel="noopener" data-tip="${esc(f.descripcion || f.titulo || "")}" class="${sub ? "sub" : ""}"><img loading="lazy" src="${esc(f.url)}" alt="${esc(f.titulo || "")}"><span>${sub ? `${ico("subir")} Subida por ${esc(S.cuenta?.nombre || "ti")}` : `${esc(f.codigo)} · ${esc(f.titulo || "")}`}</span></a>`; }).join("") || `<div class="vacio">Sin fotos todavía</div>`;
+    $("#banco").innerHTML = fotos.map((f) => { const sub = (f.etiquetas || []).includes("subida por el cliente"); return `<a href="${esc(f.url)}" target="_blank" rel="noopener" data-tip="${esc(f.descripcion || f.titulo || "")}" class="${sub ? "sub" : ""}"><img loading="lazy" src="${esc(f.url)}" alt="${esc(f.titulo || "")}" decoding="async"><span>${sub ? `${ico("subir")} Subida por ${esc(S.cuenta?.nombre || "ti")}` : `${esc(f.codigo)} · ${esc(f.titulo || "")}`}</span></a>`; }).join("") || `<div class="vacio">Sin fotos todavía</div>`;
     const logos = (d.logos || []).filter((l) => l.url).sort((a, b) => String(a.titulo).localeCompare(String(b.titulo)));
     $("#logosN").textContent = `(${logos.length})`;
-    $("#logos").innerHTML = logos.map((l) => `<img loading="lazy" src="${esc(l.url)}" alt="${esc(l.titulo || "")}" data-tip="${esc(l.titulo || "")}">`).join("");
+    $("#logos").innerHTML = logos.map((l) => `<img loading="lazy" src="${esc(l.url)}" alt="${esc(l.titulo || "")}" data-tip="${esc(l.titulo || "")}" decoding="async">`).join("");
   } catch (e) { $("#banco").innerHTML = `<div class="vacio">No se pudo cargar el repositorio.</div>`; }
 }
 function reducir(file) {
@@ -2368,7 +2384,7 @@ function cambioHtml(p) {
     const tx = (v.antes.texto || "") !== (v.despues?.texto ?? p.texto ?? ""), a = v.antes.slides || [], d = v.despues?.slides || p.slides || [];
     const dif = a.map((u, i) => i).filter((i) => String(a[i] || "").split("?")[0] !== String(d[i] || "").split("?")[0]);
     out += `<div class="cs-ad"><b>${v.ultimo?.tipo === "volver" ? "Volviste a la versión anterior" : "Cambio hecho"}</b>
-      <div class="cs-ad-c"><div><i>Antes</i>${dif.map((i) => `<img src="${esc(a[i] || "")}" alt="Imagen de antes" loading="lazy">`).join("")}${tx ? `<p>${conConfirmar(v.antes.texto)}</p>` : ""}</div><div><i>Ahora</i>${dif.map((i) => `<img src="${esc(d[i] || "")}" alt="Imagen de ahora" loading="lazy">`).join("")}${tx ? `<p>${conConfirmar(v.despues?.texto ?? p.texto)}</p>` : ""}</div></div>
+      <div class="cs-ad-c"><div><i>Antes</i>${dif.map((i) => `<img src="${esc(a[i] || "")}" alt="Imagen de antes" loading="lazy" decoding="async">`).join("")}${tx ? `<p>${conConfirmar(v.antes.texto)}</p>` : ""}</div><div><i>Ahora</i>${dif.map((i) => `<img src="${esc(d[i] || "")}" alt="Imagen de ahora" loading="lazy" decoding="async">`).join("")}${tx ? `<p>${conConfirmar(v.despues?.texto ?? p.texto)}</p>` : ""}</div></div>
       ${v.puede_volver && ["por_revisar", "ajuste", "aprobado"].includes(p.estado) ? `<button class="btn btn-claro" data-cs="volver" data-id="${p.id}">${v.ultimo?.tipo === "volver" ? "Deshacer: quedarme con el cambio" : "Volver a la versión anterior"}</button>` : ""}</div>`;
   }
   return out;
@@ -2461,7 +2477,7 @@ $("#tContenido").addEventListener("click", (e) => {
     } });
   }
 })();
-setInterval(() => { if (tab === "contenido" && CS.visible && !generandoCS && !document.hidden) cargarPosts(true); }, 20000);
+setInterval(() => { if (tab === "contenido" && CS.visible && !generandoCS && aLaVista()) cargarPosts(true); }, 20000);
 
 // ---------- Bosco, guía del panel ----------
 const GUIA = { hist: [], ocupado: false };
@@ -2490,7 +2506,7 @@ const EN_CUENTA = window.parent !== window;
 if (EN_CUENTA) document.body.classList.add("en-cuenta");
 // (Fase 9) Dentro de Mi cuenta hay dos modos: «panel» (pestaña Conversaciones) y «contenido» (pestaña Contenido). Mi cuenta
 // avisa cuál (modoCuenta); y si aquí adentro se salta de uno a otro, se le avisa a Mi cuenta para que marque su pestaña.
-function modoCuenta(m) { if (!EN_CUENTA) return; document.body.dataset.modo = m === "contenido" ? "contenido" : "panel"; }
+function modoCuenta(m) { if (!EN_CUENTA) return; document.body.dataset.modo = m === "contenido" ? "contenido" : "panel"; if (typeof despertar === "function") setTimeout(despertar, 0); }
 function pestanaActual() { return tab; }
 if (EN_CUENTA) modoCuenta(/[#&]contenido\b/.test(location.hash) ? "contenido" : "panel");
 // (Fase 5 · 4-dic) La campana de avisos. Dentro de Mi cuenta la pone Mi cuenta (la misma para toda la cuenta); aquí, solo cuando el panel se abre solo.
@@ -2628,9 +2644,11 @@ if (!TOKEN) ver("vError");
 else {
   cargarTodo();
   setInterval(refrescar, 5000);
-  setInterval(cargarTodo, 180000);
-  setInterval(() => { if (S.cargado && tab !== "conv") pintar(); }, 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refrescar(); });
+  setInterval(() => { if (aLaVista()) cargarTodo(); else dormido = true; }, 180000);
+  setInterval(() => { if (aLaVista() && S.cargado && tab !== "conv") pintar(); }, 60000);
+  document.addEventListener("visibilitychange", despertar);
+  // Dentro de Mi cuenta: el marco se esconde y vuelve a verse al cambiar de pestaña (además, Mi cuenta avisa con modoCuenta).
+  if (EN_CUENTA && "IntersectionObserver" in window) new IntersectionObserver(() => despertar()).observe(document.documentElement);
 }
 
 // ---------- Fase 4 · El enlace del panel vence y se renueva solo; el enlace compartido de antes tiene fecha ----------

@@ -23,8 +23,8 @@ const Cambio = (() => {
       const txCambio = (v.antes.texto || "") !== (v.despues?.texto ?? p.texto ?? ""), a = v.antes.slides || [], d = v.despues?.slides || p.slides || [];
       const dif = a.map((u, i) => i).filter((i) => (a[i] || "").split("?")[0] !== (d[i] || "").split("?")[0]);
       out += `<div class="cb-ad" id="cbAntesDespues"><div class="cb-ad-t"><b>${v.ultimo?.tipo === "volver" ? t("Volviste a la versión anterior", "You went back to the previous version") : t("Cambio hecho", "Change done")}</b>${v.antes.pedido && v.ultimo?.tipo !== "volver" ? `<span class="ayuda">«${esc(v.antes.pedido)}»</span>` : ""}</div>
-        <div class="cb-cols"><div><span class="mono">${t("Antes", "Before")}</span>${dif.map((i) => `<img src="${esc(a[i] || "")}" alt="${t("Imagen de antes", "Image before")}" loading="lazy">`).join("")}${txCambio ? `<p>${marcarConfirmar(v.antes.texto)}</p>` : ""}</div>
-          <div><span class="mono">${t("Ahora", "Now")}</span>${dif.map((i) => `<img src="${esc(d[i] || "")}" alt="${t("Imagen de ahora", "Image now")}" loading="lazy">`).join("")}${txCambio ? `<p>${marcarConfirmar(v.despues?.texto ?? p.texto)}</p>` : ""}</div></div>
+        <div class="cb-cols"><div><span class="mono">${t("Antes", "Before")}</span>${dif.map((i) => `<img src="${esc(a[i] || "")}" alt="${t("Imagen de antes", "Image before")}" loading="lazy" decoding="async">`).join("")}${txCambio ? `<p>${marcarConfirmar(v.antes.texto)}</p>` : ""}</div>
+          <div><span class="mono">${t("Ahora", "Now")}</span>${dif.map((i) => `<img src="${esc(d[i] || "")}" alt="${t("Imagen de ahora", "Image now")}" loading="lazy" decoding="async">`).join("")}${txCambio ? `<p>${marcarConfirmar(v.despues?.texto ?? p.texto)}</p>` : ""}</div></div>
         ${v.puede_volver && puede() ? `<button class="btn chico" type="button" id="cbVolver">${v.ultimo?.tipo === "volver" ? t("Deshacer: quedarme con el cambio", "Undo: keep the change") : t("Volver a la versión anterior", "Go back to the previous version")}</button>` : ""}</div>`;
     }
     return out;

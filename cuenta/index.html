@@ -15,6 +15,8 @@
 <link rel="icon" href="../assets/favicon-cw.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- (Fase 9) El servidor de la cuenta: la conexión se abre mientras baja la página, para que el primer pedido no la espere. -->
+<link rel="preconnect" href="https://jlyrymgbykhpktabvlkl.supabase.co" crossorigin>
 <link rel="stylesheet" href="../assets/campana.css?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -316,10 +318,10 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <script src="../assets/errores.js?v=1"></script>
 <script src="../escucha/iconos.js?v=2"></script>
-<script src="../assets/imagenes-cw.js"></script>
+<script src="../assets/imagenes-cw.js?v=1"></script>
 <script src="../assets/llevar.js?v=1"></script>
 <script src="../assets/agente-escucha.js?v=113"></script>
-<script src="../assets/idioma.js"></script>
+<script src="../assets/idioma.js?v=1"></script>
 <script src="../assets/campana.js?v=1"></script>
 <script src="en.js?v=119"></script>
 <script>
@@ -587,7 +589,7 @@ function vInicio() {
     ${ll.join("")}
     ${av.map((a) => `<div class="c12 aviso info">${esc(typeof TXT_AVISO[a.clave] === "function" ? TXT_AVISO[a.clave](a.datos || {}) : TXT_AVISO[a.clave] || "")} <a href="#" data-ir="plan">Ver mi plan</a></div>`).join("")}
     <div class="tarjeta c8"><h2>Tu consumo</h2>${barra(D.consumo)}<div class="acciones"><button class="btn chico" data-ir="plan">Ver el detalle</button></div></div>
-    <div class="tarjeta c4"><div class="asis"><img src="${esc(fotoAsistente())}" alt=""><div><h2 style="margin:0"${c.asistente ? " data-nt" : ""}>${esc(c.asistente || "Tu asistente")}</h2><p class="ayuda">${D.suspendida ? "en pausa" : "atiende las 24 horas"}</p></div></div>
+    <div class="tarjeta c4"><div class="asis"><img src="${esc(fotoAsistente())}" alt="" loading="lazy" decoding="async"><div><h2 style="margin:0"${c.asistente ? " data-nt" : ""}>${esc(c.asistente || "Tu asistente")}</h2><p class="ayuda">${D.suspendida ? "en pausa" : "atiende las 24 horas"}</p></div></div>
       <div class="acciones"><button class="btn chico oscuro" id="probar" type="button">Probar mi asistente</button><button class="btn chico" data-ir="ajustes">Cambiar nombre o foto</button></div></div>
     <div class="tarjeta c6"><h2>Para dejarlo listo</h2><ul class="pasos">${(D.pasos || []).map((p) => `<li class="${p.hecho ? "hecho" : ""}" ${p.hecho ? "" : `data-paso="${esc(p.pestana)}"`}><span class="ic">${p.hecho ? "✓" : ""}</span><span>${esc(p.texto)}</span></li>`).join("")}</ul></div>
     <div class="tarjeta c6"><h2>Últimos 7 días</h2><div class="kpis"><div><b>${num(r.mensajes_7d)}</b><span class="ayuda">mensajes recibidos</span></div><div><b>${num(r.casos_abiertos)}</b><span class="ayuda">casos abiertos</span></div><div><b>${num(r.graves_7d)}</b><span class="ayuda">quejas graves</span></div></div>
@@ -640,7 +642,7 @@ function pintarContenido(aviso = "") {
   const v = CT.elige || (CT.elige = { posts: pz.posts_semana || 0, hist: pz.historias_dia || 0, reels: pz.reels_semana || 0, voz: r.voz || "" });
   const incluye = (mx.posts_semana || 0) + (mx.historias_dia || 0) + (mx.reels_semana || 0) > 0;
   let h = "";
-  if ((r.muestra || []).length) h += `<div class="tarjeta" id="muestra" style="margin-bottom:16px"><h2>${esc(L.muestra)}</h2><p class="ayuda">${esc(L.muestraTx)}</p><div class="mu">${r.muestra.map((m) => `<article><div class="cinta"><span>${esc(L.cinta)}</span><a href="#plan" data-planes>${esc(L.mejorar)}</a></div>${m.imagenes[0] ? `<img src="${esc(m.imagenes[0])}" alt="" loading="lazy">` : ""}<div class="tx"><b>${esc(m.titulo)}</b><div class="pq">${esc(m.por_que || "")}</div><div class="cap">${esc(m.texto || "")}</div><div class="ac">${m.imagenes.map((u, i) => `<a class="btn chico" href="${esc(u)}" target="_blank" rel="noopener" download>${esc(L.descargar)}${m.imagenes.length > 1 ? " " + (i + 1) : ""}</a>`).join("")}<button type="button" class="btn chico" data-copia="${esc([m.texto, (m.hashtags || []).join(" ")].filter(Boolean).join("\n\n"))}">${esc(L.copiar)}</button></div></div></article>`).join("")}</div></div>`;
+  if ((r.muestra || []).length) h += `<div class="tarjeta" id="muestra" style="margin-bottom:16px"><h2>${esc(L.muestra)}</h2><p class="ayuda">${esc(L.muestraTx)}</p><div class="mu">${r.muestra.map((m) => `<article><div class="cinta"><span>${esc(L.cinta)}</span><a href="#plan" data-planes>${esc(L.mejorar)}</a></div>${m.imagenes[0] ? `<img src="${esc(m.imagenes[0])}" alt="" loading="lazy" decoding="async">` : ""}<div class="tx"><b>${esc(m.titulo)}</b><div class="pq">${esc(m.por_que || "")}</div><div class="cap">${esc(m.texto || "")}</div><div class="ac">${m.imagenes.map((u, i) => `<a class="btn chico" href="${esc(u)}" target="_blank" rel="noopener" download>${esc(L.descargar)}${m.imagenes.length > 1 ? " " + (i + 1) : ""}</a>`).join("")}<button type="button" class="btn chico" data-copia="${esc([m.texto, (m.hashtags || []).join(" ")].filter(Boolean).join("\n\n"))}">${esc(L.copiar)}</button></div></div></article>`).join("")}</div></div>`;
   if (!incluye) {
     const enPrueba = D.plan?.prueba_hasta != null;
     h += `<div class="tarjeta" id="piezas"><h2>${esc(L.titulo)}</h2><p class="ayuda">${esc(enPrueba ? L.prueba : L.sinTanda)}${enPrueba && !(r.muestra || []).length ? " " + esc(L.pronto) : ""}</p><div class="acciones" style="justify-content:flex-start"><button class="btn pri" data-planes>${esc(L.mejorar)}</button></div></div>`;
@@ -1072,7 +1074,7 @@ async function vArchivos() {
     <div class="acciones">${puedeCambiar() ? `<button class="btn pri" id="arcSubir" type="button">Subir fotos o videos</button>` : ""}${puedeCambiar() && drive?.estado === "conectado" ? `<button class="btn" id="arcDrive" type="button">Elegir de mi Drive</button>` : puedeCambiar() && drive?.modo === "boton" ? `<button class="btn" data-ir="conexiones" type="button">Conectar mi Drive</button>` : ""}</div>
     <div id="arcAviso"></div>
     ${puedeCambiar() && r.archivos.length ? `<div class="lote" id="arcLote"><label class="lote-todo"><input type="checkbox" id="arcTodo"><span>Seleccionar todo</span></label><span id="arcN" aria-live="polite">Ninguno elegido</span><span class="sp"></span><button class="btn chico peligro" id="arcBorrar" type="button" disabled>Borrar</button></div>` : ""}
-    <div class="archivos">${r.archivos.map((f) => `<div class="arch${ARC.sel.has(f.id) ? " sel" : ""}" data-id="${f.id}">${f.tipo === "video" ? `<div class="vid">${ico("video")}</div>` : f.url ? `<img src="${esc(f.url)}" alt="" loading="lazy">` : `<div class="vid">${ico("imagen")}</div>`}
+    <div class="archivos">${r.archivos.map((f) => `<div class="arch${ARC.sel.has(f.id) ? " sel" : ""}" data-id="${f.id}">${f.tipo === "video" ? `<div class="vid">${ico("video")}</div>` : f.url ? `<img src="${esc(f.url)}" alt="" loading="lazy" decoding="async">` : `<div class="vid">${ico("imagen")}</div>`}
       ${f.origen !== "cw" ? `<span class="dr">Drive</span>` : ""}${f.en_uso ? `<span class="uso" title="Está en una pieza que todavía no se publica">En uso</span>` : ""}${puedeCambiar() && !f.pendiente ? `<label class="chk"><input type="checkbox" data-sel="${f.id}" ${ARC.sel.has(f.id) ? "checked" : ""} aria-label="Elegir este archivo"></label>` : ""}<div class="pie"><span title="${esc(f.titulo || "")}">${esc(f.pendiente ? "Subiendo…" : f.nombre || f.titulo || "")}</span></div></div>`).join("") || `<p class="ayuda">Todavía no hay archivos.</p>`}</div></div>`;
   if ($("#arcSubir")) $("#arcSubir").onclick = () => $("#elegirArchivo").click();
   if ($("#arcDrive")) $("#arcDrive").onclick = (e) => elegirEnDrive(e.target);
