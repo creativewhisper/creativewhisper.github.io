@@ -52,8 +52,10 @@ window.Llevar = (() => {
   document.head.appendChild(css);
 
   const visible = (el) => !!el && el.getClientRects().length > 0;
-  function buscar(d) {
+  // soloPrimero: nada más el control exacto (el primero de la lista). Los demás son el respaldo, por si ese no existe.
+  function buscar(d, soloPrimero) {
     for (const [i, s] of (d.sel || []).entries()) {
+      if (soloPrimero && i > 0) break;
       let els; try { els = [...document.querySelectorAll(s)]; } catch (e) { continue; }
       // Con «titulo», el primer selector es una lista de tarjetas: vale la que lleva ese título.
       if (d.titulo && i === 0) { const t = els.find((x) => d.titulo.test(x.querySelector("h2,h3")?.textContent || "")); if (visible(t)) return t; continue; }
@@ -61,7 +63,7 @@ window.Llevar = (() => {
     }
     return null;
   }
-  let voz = null;
+  let voz = null, turno = 0;
   function decir(t) { if (!voz) { voz = document.createElement("div"); voz.className = "dw-aqui-voz"; voz.setAttribute("role", "status"); voz.setAttribute("aria-live", "polite"); document.body.appendChild(voz); } voz.textContent = t; }
   // Espera a que el control exista (la pantalla puede estar cargando), lo trae a la vista y lo resalta unos segundos.
   function resaltar(k, texto) {
@@ -69,15 +71,26 @@ window.Llevar = (() => {
     return new Promise((fin) => {
       let n = 0;
       const t = setInterval(() => {
-        const el = buscar(d);
+        // Los primeros 4 segundos se espera el control exacto (la pantalla puede estar trayendo sus datos); después vale el respaldo.
+        const el = buscar(d, n < 20);
         if (!el && ++n < 40) return;
         clearInterval(t);
         if (!el) return fin(false);
         document.querySelectorAll(".dw-aqui").forEach((x) => { x.classList.remove("dw-aqui"); x.removeAttribute("data-llevar"); });
-        el.classList.add("dw-aqui"); el.setAttribute("data-llevar", k);
+        const marcar = (x) => { x.classList.add("dw-aqui"); x.setAttribute("data-llevar", k); };
+        marcar(el);
         try { el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); } catch (e) { el.scrollIntoView(); }
         decir((EN() ? "Here it is: " : "Aquí está: ") + (texto || el.getAttribute("aria-label") || (el.textContent || "").trim().slice(0, 60)));
-        setTimeout(() => { el.classList.remove("dw-aqui"); el.removeAttribute("data-llevar"); }, 7000);
+        // Si la pantalla se vuelve a pintar mientras tanto (llegaron sus datos), el control nuevo se resalta otra vez.
+        const viaje = ++turno, hasta = Date.now() + 7000;
+        const vela = setInterval(() => {
+          const vivo = document.querySelector(`[data-llevar="${k}"]`);
+          if (viaje !== turno) return clearInterval(vela);
+          if (Date.now() > hasta) { clearInterval(vela); if (vivo) { vivo.classList.remove("dw-aqui"); vivo.removeAttribute("data-llevar"); } return; }
+          const exacto = buscar(d, true);
+          if (exacto && exacto !== vivo) { if (vivo) { vivo.classList.remove("dw-aqui"); vivo.removeAttribute("data-llevar"); } marcar(exacto); }
+          else if (!vivo) { const otro = buscar(d); if (otro) marcar(otro); }
+        }, 250);
         fin(true);
       }, 200);
     });

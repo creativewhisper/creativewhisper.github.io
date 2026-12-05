@@ -25,8 +25,9 @@ async function montar(page, { respuesta, pedidos = [], escucha = servidorEscucha
   return pedidos;
 }
 async function preguntar(page, texto) {
-  const abrir = page.locator('#aeAbrir');
-  if (await abrir.isVisible().catch(() => false)) await abrir.click();
+  // El asistente se monta cuando la pantalla termina de entrar: se espera, y se abre si está plegado.
+  await page.waitForSelector('#aeAbrir', { state: 'attached' });
+  if (!(await page.locator('#aeTexto').isVisible())) await page.locator('#aeAbrir').click();
   await page.locator('#aeTexto').fill(texto);
   await page.locator('#aeTexto').press('Enter');
 }

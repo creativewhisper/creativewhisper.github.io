@@ -656,11 +656,13 @@ function abrirAviso(a) {
 if (typeof Llevar !== "undefined") Llevar.aqui("cuenta", {
   ir: (d) => { if (d.v) ir(d.v); },
   panel: (k, texto) => {
-    ir("panel"); let n = 0;
+    ir("panel"); let n = 0, listo = 0;
+    // El panel recién abierto se acomoda en su primera pestaña un momento después de cargar: se espera a que esté quieto
+    // (tres miradas seguidas) y recién ahí se le pide ir al lugar.
     const t = setInterval(() => {
       const f = $('section[data-v="panel"] iframe'); let ok = false;
-      try { const w = f?.contentWindow; ok = !!(w?.Llevar && w.document.querySelector("#vPanel:not(.oculto)")); if (ok) w.Llevar.ir(k, texto); } catch (x) { /* todavía cargando */ }
-      if (ok || ++n > 50) clearInterval(t);
+      try { const w = f?.contentWindow; ok = !!(w?.Llevar && w.document.readyState === "complete" && w.document.querySelector("#vPanel:not(.oculto)")); listo = ok ? listo + 1 : 0; if (listo >= 3) w.Llevar.ir(k, texto); } catch (x) { listo = 0; /* todavía cargando */ }
+      if (listo >= 3 || ++n > 60) clearInterval(t);
     }, 400);
   },
 });
