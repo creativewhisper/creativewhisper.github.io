@@ -289,10 +289,11 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <script src="../assets/imagenes-cw.js"></script>
-<script src="../assets/agente-escucha.js?v=111"></script>
+<script src="../assets/llevar.js?v=1"></script>
+<script src="../assets/agente-escucha.js?v=112"></script>
 <script src="../assets/idioma.js"></script>
 <script src="../assets/campana.js?v=1"></script>
-<script src="en.js?v=115"></script>
+<script src="en.js?v=116"></script>
 <script>
 "use strict";
 const SUPABASE_URL = "https://jlyrymgbykhpktabvlkl.supabase.co";
@@ -441,6 +442,7 @@ async function abrir() {
   CWIdioma.sugerir(D.cuenta.idioma);   // el idioma de la cuenta, si la persona no eligió otro antes
   pintarMarco(); await despuesDeVolver();
   { const hm = location.hash.replace("#", "").match(/^([a-z]+)(?:\?(caso|pz)=(\d+))?$/), h = hm ? hm[1] : ""; ir((h && h !== "permiso" && $(`section[data-v="${h}"]`) ? h : null) || ss.get("cw-cuenta-vista") || "inicio");   // …/cuenta/#ia abre esa pestaña
+  if (typeof Llevar !== "undefined") Llevar.alLlegar();   // (Fase 6) si se venía de un «llévame» del asistente, se termina el viaje
     if (hm && hm[2]) { history.replaceState(null, "", location.pathname + location.search + "#" + h); enPanel(hm[2] === "caso" ? "caso" : "post", hm[3]); } }   // …/cuenta/#panel?caso=7 y …#contenido?pz=7: el aviso abre ese caso o esa pieza
   agente();
   if (CANAL && !IA_PIDE) abrirCanal();
@@ -649,6 +651,19 @@ function abrirAviso(a) {
   else if (v === "crear" || v === "mercado") location.href = "../panel/#/" + v;
   else ir("inicio");
 }
+// (Fase 6) El asistente lleva al lugar exacto. Lo del panel de escucha está dentro de «Conversaciones»: se abre y se le pide al
+// panel que resalte (se insiste hasta que termine de cargar).
+if (typeof Llevar !== "undefined") Llevar.aqui("cuenta", {
+  ir: (d) => { if (d.v) ir(d.v); },
+  panel: (k, texto) => {
+    ir("panel"); let n = 0;
+    const t = setInterval(() => {
+      const f = $('section[data-v="panel"] iframe'); let ok = false;
+      try { const w = f?.contentWindow; ok = !!(w?.Llevar && w.document.querySelector("#vPanel:not(.oculto)")); if (ok) w.Llevar.ir(k, texto); } catch (x) { /* todavía cargando */ }
+      if (ok || ++n > 50) clearInterval(t);
+    }, 400);
+  },
+});
 function montarCampana() {
   if (window.campanaDW || typeof Campana === "undefined" || !D?.panel?.token) return;
   window.campanaDW = Campana.montar($("#campanaHost"), { llamar: llamarPanel, abrir: abrirAviso, idioma: () => CWIdioma.idioma, base: "../" });

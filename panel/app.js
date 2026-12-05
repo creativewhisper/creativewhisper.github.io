@@ -833,5 +833,8 @@ sb.auth.onAuthStateChange((_e, s) => { sesion = s; });
     sugerencias: dentro ? [t("¿Qué hago ahora?", "What do I do next?"), t("¿Cómo pido un cambio en una pieza?", "How do I request a change to a piece?"), t("¿Qué es una reserva?", "What is a backup?")] : [t("¿Cómo entro a mi cuenta?", "How do I sign in?"), t("¿Cómo pido la prueba?", "How do I request the trial?")],
     filtro: (texto) => (/\b(?:EAA|IGAA|IGQV)[A-Za-z0-9_-]{10,}|\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? t("Por seguridad no envié lo que pegaste: parece una clave. Las claves se pegan solo en la ventana protegida de Conexiones.", "For your security I did not send what you pasted: it looks like a key. Keys are pasted only in the protected window under Connections.") : null),
     datos: () => ({ idioma: CWIdioma.idioma, pantalla: PANTALLA, ...(TOKEN ? { t: TOKEN } : CUENTA ? { cuenta: CUENTA } : {}) }), cabeceras: () => (sesion && !TOKEN ? { authorization: "Bearer " + sesion.access_token } : {}) });
-  pintar();
+  // (Fase 6) El asistente lleva al lugar exacto: aquí, las pantallas de Studio. Lo de Mi cuenta y del panel se abre allá.
+  if (typeof Llevar !== "undefined") Llevar.aqui("studio", { ir: (d) => { if (d.v) ir("#/" + d.v); } });
+  await pintar();
+  if (typeof Llevar !== "undefined" && dentro) Llevar.alLlegar();
 })();

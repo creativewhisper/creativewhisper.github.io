@@ -96,10 +96,14 @@
       s.textContent = ""; chat.push({ rol: "usuario", texto: texto }); burbuja("yo", texto);
       var espera = burbuja("el", "…");
       try {
-        var r = await fetch(o.api, { method: "POST", headers: Object.assign({ "content-type": "application/json" }, o.cabeceras ? o.cabeceras() : {}), body: JSON.stringify(Object.assign({ accion: o.accion, idioma: EN ? "en" : "es", mensajes: chat.slice(-10) }, o.datos ? o.datos() : {})) });
+        var r = await fetch(o.api, { method: "POST", headers: Object.assign({ "content-type": "application/json" }, o.cabeceras ? o.cabeceras() : {}), body: JSON.stringify(Object.assign({ accion: o.accion, idioma: EN ? "en" : "es", mensajes: chat.slice(-10) }, window.Llevar ? { llevar: 1 } : {}, o.datos ? o.datos() : {})) });
         var j = await r.json().catch(function () { return {}; });
         var resp = j.texto || (EN ? null : j.error) || L.falla;
+        // (Fase 6) Si la respuesta trae un lugar exacto, debajo va un botón que abre esa pantalla y resalta el control.
+        var pt = window.Llevar && j.texto ? window.Llevar.partir(resp) : { texto: resp, botones: [] };
+        resp = pt.texto || resp;
         espera.textContent = resp; if (j.texto && r.ok) chat.push({ rol: "asistente", texto: resp });
+        if (pt.botones.length) { var z = document.createElement("div"); z.className = "ae-ir"; pt.botones.forEach(function (bt) { var q = document.createElement("button"); q.type = "button"; q.textContent = bt.texto; q.setAttribute("data-llevar-a", bt.clave); q.onclick = function () { if (!(FIJO && ancho())) abrir(false); window.Llevar.ir(bt.clave, bt.texto); }; z.appendChild(q); }); m.appendChild(z); }
       } catch (err) { espera.textContent = L.red; }
       m.scrollTop = 1e9;
     }
