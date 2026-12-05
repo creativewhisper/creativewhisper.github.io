@@ -152,3 +152,32 @@ export async function montar(page, { rol = 'dueno', via = 'sesion', nuevo = fals
   await page.route('**/functions/v1/panel-cliente', async (r) => { await espera(); return esc.responder(r); });
   return { pedidos, TOK };
 }
+
+// Lo que se mide dentro de la página (y de su marco, si lo tiene): corre igual en la página y en el panel de adentro.
+export const medir = (celular) => {
+  const visible = (e) => { if (!e.isConnected || (e.checkVisibility && !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))) return false; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05 && !e.closest('[hidden], [aria-hidden="true"], [inert]'); };
+  const enModal = document.querySelector('dialog[open]');   // con una ventana abierta, solo cuenta lo de la ventana
+  const raiz = enModal || document.body;
+  const nombre = (e) => (e.getAttribute('aria-label') || e.getAttribute('title') || e.innerText || e.value || e.getAttribute('alt') || e.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim();
+  const de = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}`;
+  const h1 = [...document.querySelectorAll('h1')].filter(visible).map((e) => e.innerText.replace(/\s+/g, ' ').trim().slice(0, 60));
+  // Tamaño de toque: lo que se toca debe medir al menos 44 px en el celular (32 en la computadora). Un enlace dentro de una frase no cuenta.
+  const min = celular ? 44 : 32, chicos = [];
+  for (const e of raiz.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=switch], summary, label.sel-ch, label.chk')) {
+    if (!visible(e) || e.disabled || e.matches('.pz-r-mas')) continue;
+    if (e.matches('a') && getComputedStyle(e).display === 'inline' && e.parentElement && e.parentElement.innerText.trim().length > e.innerText.trim().length + 12) continue;
+    let r = e.getBoundingClientRect();
+    if (e.matches('input[type=checkbox], input[type=radio], input[type=search]')) { const l = e.closest('label'); if (l) r = l.getBoundingClientRect(); }   // la casilla (o el buscador) se toca por su etiqueta
+    if (r.height < min - 0.5 || r.width < min - 0.5) chicos.push(`${de(e)} «${nombre(e).slice(0, 28)}» ${Math.round(r.width)}×${Math.round(r.height)}`);
+  }
+  const sinNombre = [...raiz.querySelectorAll('button, a[href], [role=button], select, input:not([type=hidden]):not([type=file])')].filter((e) => visible(e) && !nombre(e) && !(e.id && document.querySelector(`label[for="${e.id}"]`)) && !e.closest('label')).map(de);
+  const sinAlt = [...document.querySelectorAll('img')].filter((e) => visible(e) && !e.hasAttribute('alt')).map((e) => (e.getAttribute('src') || '').slice(-40));
+  const sinDiferir = [...document.querySelectorAll('img')].filter((e) => visible(e) && e.getAttribute('loading') !== 'lazy' && !/^data:/.test(e.getAttribute('src') || '')).length;
+  // Emojis fuera del contenido: en la navegación, los títulos, los botones y los íconos.
+  const RE = /(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)/gu, emojis = new Set();
+  for (const e of raiz.querySelectorAll('nav, h1, h2, h3, button, a.btn, .btn, .ic, .pill, .pastilla, summary, label, .mono, .et, th')) { if (!visible(e)) continue; for (const m of (e.innerText || '').match(RE) || []) if (!/[©®™✓✕✔↗←→↑↓▶◼▦♥−＋]/.test(m)) emojis.add(m); }
+  const texto = raiz.innerText || '';
+  const tecnico = (texto.match(/(Cannot read|undefined|is not a function|is not defined|Unexpected token|Failed to fetch|NetworkError|TypeError|\[object Object\]|\bNaN\b|\bnull\b)[^\n]{0,60}/g) || []).slice(0, 5);
+  const usted = (texto.match(/\b(usted(es)?|su cuenta|sus clientes|aquí verá|puede ver|le ayudo|escríbanos|ingrese|revise su|haga clic)\b[^\n]{0,40}/gi) || []).slice(0, 5);
+  return { h1, chicos, sinNombre, sinAlt, sinDiferir, emojis: [...emojis], tecnico, usted, desborde: Math.max(0, document.documentElement.scrollWidth - window.innerWidth), alto: document.documentElement.scrollHeight, titulo: document.title };
+};

@@ -26,6 +26,7 @@ const Piezas = (() => {
 
   // Íconos propios (SVG, se ven igual en Windows). 24×24, trazo.
   const P = {
+    ayuda: "M4 5h16v10H9l-5 4zM9.8 8.6a2.3 2.3 0 114 1.5c-.7.6-1.3 1-1.3 1.9M12.5 13.3v.1", mas3: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
     gente: "M4 5h16v10H9l-5 4z", mercado: "M3 17l6-6 4 4 8-8M15 7h6v6", tuyo: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", marca: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z",
     ojo: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", reloj: "M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z", mover: "M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4",
     chispa: "M12 3v6M12 15v6M3 12h6M15 12h6", casa: "M3 11l9-7 9 7M5 10v10h14V10", mas: "M12 5v14M5 12h14", lupa: "M11 18a7 7 0 110-14 7 7 0 010 14zM16 16l5 5",

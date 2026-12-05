@@ -15,7 +15,7 @@
 <link rel="icon" href="../assets/favicon-cw.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="../assets/campana.css?v=1">
+<link rel="stylesheet" href="../assets/campana.css?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* El marco es de Creative Whisper (su paleta). Lo de adentro lleva la marca del cliente: su logo, su color y su asistente. */
@@ -52,6 +52,9 @@ nav.tabs button.on{color:#fff;border-bottom-color:var(--acento)}
 /* En el celular, la ayuda vive en la barra de pestañas (fija arriba): así el botón flotante no tapa el texto ni los botones. */
 nav.tabs .ayuda-tab{display:none}
 @media (max-width:719px){nav.tabs .ayuda-tab{display:grid;place-items:center;flex:none;width:52px;padding:0;color:#fff;border:0;border-left:1px solid #2a2520;border-bottom:0;background:var(--negro)}nav.tabs .ayuda-tab[hidden]{display:none}body.ayuda-en-barra .ae-b{display:none!important}}
+/* Foco visible al moverse con el teclado (los campos ya lo marcan con su borde). */
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input[type=checkbox]:focus-visible,input[type=color]:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+header a:focus-visible,header button:focus-visible,nav.tabs button:focus-visible{outline-color:#fff}
 .solo-lector{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 nav.tabs .n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--rojo);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:4px}
 main{max-width:var(--ancho);margin:0 auto;padding:22px var(--lado) 110px}
@@ -310,7 +313,7 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <script src="../assets/errores.js?v=1"></script>
 <script src="../assets/imagenes-cw.js"></script>
 <script src="../assets/llevar.js?v=1"></script>
-<script src="../assets/agente-escucha.js?v=112"></script>
+<script src="../assets/agente-escucha.js?v=113"></script>
 <script src="../assets/idioma.js"></script>
 <script src="../assets/campana.js?v=1"></script>
 <script src="en.js?v=118"></script>
@@ -1326,7 +1329,7 @@ function vDatos() {
     let r; try { r = await api("datos_borrar", { paso: "pedir" }); } catch (x) { aviso("#datosAviso", CWError.texto(x), false); return; }
     dialogo(`<h2>¿Pedir que borren tus datos?</h2><p>Se borrarán los mensajes, los casos, las publicaciones y las fotos de tu cuenta, y se cerrará. <b>No se puede deshacer.</b> No se borra nada de inmediato: Matías lo revisa contigo antes, y te escribe en 15 días como máximo.</p>
       <p class="ayuda">Antes, descarga tus datos si los quieres conservar.</p>
-      <label for="datosEscrito">Para confirmar, escribe el nombre de tu cuenta: <b>${esc(r.escribe)}</b></label><input id="datosEscrito" autocomplete="off">
+      <label for="datosEscrito">Para confirmar, escribe el nombre de tu cuenta: <b>${esc(r.escribe)}</b></label><input id="datosEscrito" type="text" autocomplete="off">
       <div class="aviso mal" id="datosAvisoDlg" hidden></div>
       <div class="acciones"><button class="btn" type="button" data-cerrar>Cancelar</button><button class="btn pri" type="button" id="datosConfirmar" disabled>Sí, pedir el borrado</button></div>`);
     const caja = $("#datosEscrito"), ok = $("#datosConfirmar");
