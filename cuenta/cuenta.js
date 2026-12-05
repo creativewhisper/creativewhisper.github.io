@@ -375,7 +375,7 @@ function abrirAviso(a) {
   else if (v === "casos") { ir("panel"); if (d.caso) enPanel("caso", d.caso); }
   else if (v === "plan") ir("plan");
   else if (v === "canales") ir("conexiones");
-  else if (v === "crear" || v === "mercado") location.href = "../panel/#/" + v;
+  else if (v === "crear" || v === "mercado" || v === "ads") location.href = "../panel/#/" + v;
   else ir("inicio");
 }
 // (Fase 6) El asistente lleva al lugar exacto. Lo del panel de escucha está dentro de «Conversaciones»: se abre y se le pide al

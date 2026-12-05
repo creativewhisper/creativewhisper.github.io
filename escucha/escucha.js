@@ -1681,7 +1681,7 @@ function montarCampana() {
       const d = a?.destino || {}, v = d.v;
       if (v === "aprobar") { irA("contenido"); if (d.post) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("post", d.post) || ++n > 40) clearInterval(t); }, 400); } }
       else if (v === "casos") { irA("casos"); if (d.caso) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("caso", d.caso) || ++n > 40) clearInterval(t); }, 400); } }
-      else if (v === "plan" || v === "canales" || v === "crear" || v === "mercado") location.href = v === "plan" ? "../cuenta/#plan" : v === "canales" ? "../cuenta/#conexiones" : "../panel/#/" + v;
+      else if (v === "plan" || v === "canales" || v === "crear" || v === "mercado" || v === "ads") location.href = v === "plan" ? "../cuenta/#plan" : v === "canales" ? "../cuenta/#conexiones" : "../panel/#/" + v;
     },
   });
 }

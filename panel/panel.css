@@ -346,3 +346,31 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
 h3 .pz-i,h2 .pz-i{width:.82em;height:.82em;vertical-align:-.06em;margin-right:.12em}.aviso .pz-i,.ayuda .pz-i,.mono .pz-i{vertical-align:-3px}
 .mk-ic .pz-i{width:12px;height:12px;display:block}.mk-portada.sin .mk-ic .pz-i{width:24px;height:24px}.cr-f .cr-v .pz-i{width:30px;height:30px;fill:rgba(255,255,255,.92);stroke:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
 .mk-num{white-space:nowrap}.mk-num .pz-i{width:13px;height:13px;margin-right:3px}.cred-chip .pz-i{width:13px;height:13px}
+/* (Fase 7 · 4-dic) Ads: presupuesto por marca, por aprobar, listos para lanzar y activos. */
+.ad-seg{margin:0 0 16px;white-space:normal}
+.ad-pres h2,.ad-sec h2{font-size:26px;margin-bottom:6px}
+.ad-marcas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.ad-m{border:1px solid var(--linea);border-radius:14px;padding:14px;background:var(--papel);display:flex;flex-direction:column;gap:10px;min-width:0}
+.ad-m-c{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.ad-tope{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.ad-tope label{flex:1;min-width:120px;display:flex;flex-direction:column;gap:4px}.ad-tope .campo{width:100%}
+.ad-barra{height:8px;border-radius:99px;background:var(--linea);overflow:hidden}.ad-barra i{display:block;height:100%;background:var(--verde);border-radius:99px}.ad-barra.alto i{background:var(--naranja)}
+.ad-num{margin:0;font-size:14px}.ad-alto{color:var(--naranja-o);font-weight:700}
+.ad-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.ad-kpi div{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:8px 10px}.ad-kpi dt{font-size:11.5px;color:var(--gris)}.ad-kpi dd{margin:2px 0 0;font-weight:700}
+.ad-kpi .sin{font-weight:600;color:var(--gris);font-size:13px}
+.ad-con{margin-top:12px;display:flex;gap:6px;align-items:flex-start}.ad-con .pz-i{flex:none;width:16px;height:16px;margin-top:2px}
+.ad-sec{margin-top:26px}.ad-sec-t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.ad-sec .cnt{font-size:14px;vertical-align:middle}
+.ad-lista{display:grid;gap:12px;margin-top:12px}
+.ad{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:16px}
+.ad-img{width:140px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:var(--papel)}.ad-img.sin{display:grid;place-items:center;color:var(--gris2)}.ad-img.sin .pz-i{width:40px;height:40px}
+.ad-c{min-width:0;display:flex;flex-direction:column;gap:8px}.ad-c h3{font-size:22px;margin:0}.ad-c p{margin:0}
+.ad-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ad-tx{white-space:pre-wrap;background:var(--papel);border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere}
+.ad-mon{display:flex;gap:6px;align-items:center}.ad-mon .pz-i{width:16px;height:16px}
+.ad-b{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ad-falta ul{margin:6px 0 0;padding-left:18px}
+.ad-ed{display:flex;flex-direction:column;gap:10px}.ad-ed label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.ad-ed .campo{width:100%}
+.ad-ed-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cr-ad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.cr-ad label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.cr-ad .campo{width:100%}
+@media (max-width:640px){.ad{grid-template-columns:1fr}.ad-img{width:100%;max-height:260px;aspect-ratio:auto}}
+/* (Fase 9) En el celular, lo que se toca en Ads mide al menos 44 px. */
+@media (max-width:860px){.ad-tope .campo,.ad-ed .campo,.cr-ad .campo{min-height:44px}}

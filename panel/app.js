@@ -47,6 +47,7 @@ function abrirAviso(a) {
   const d = a?.destino || {}, v = d.v;
   if (v === "aprobar") { if (d.post) pzSel = Number(d.post); ir("#/aprobar"); }
   else if (["crear", "mercado", "canales"].includes(v)) ir("#/" + v);
+  else if (v === "ads") { if (typeof Ads !== "undefined") Ads.ir(d.ad); if (d.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(d.marca); ir("#/ads"); }
   else if (v === "plan") location.href = "../cuenta/#plan";
   else if (v === "casos") location.href = "../cuenta/#panel" + (d.caso ? "?caso=" + Number(d.caso) : "");
   else ir("#/inicio");
@@ -140,7 +141,7 @@ const clase = (p) => (OKP(p) ? "ok" : p.estado === "ajuste" ? "aj" : p.estado ==
 
 // ============================== Marco ==============================
 // (4-dic · Fase 4) Íconos propios (SVG) en la navegación: se ven igual en Windows. Los emojis quedan en el contenido.
-const NAV = () => [["inicio", Piezas.ico("casa"), t("Inicio", "Home")], ["aprobar", Piezas.ico("check"), t("Aprobar", "Approve")], ...(puede() && typeof Crear !== "undefined" ? [["crear", Piezas.ico("mas"), t("Crear un post", "Create a post")]] : []), ...(D.merc?.activo ? [["mercado", Piezas.ico("lupa"), t("Mercado", "Market")]] : []), ["semana", Piezas.ico("calendario"), t("Tu semana", "Your week")], ["marca", Piezas.ico("paleta"), t("Tu marca", "Your brand")], ["canales", Piezas.ico("enchufe"), t("Canales", "Channels")], ["flujo", Piezas.ico("lista"), t("Trae tu flujo", "Bring your workflow")], ["estado", Piezas.ico("senal"), t("Estado", "Status")]];
+const NAV = () => [["inicio", Piezas.ico("casa"), t("Inicio", "Home")], ["aprobar", Piezas.ico("check"), t("Aprobar", "Approve")], ...(puede() && typeof Crear !== "undefined" ? [["crear", Piezas.ico("mas"), t("Crear un post", "Create a post")]] : []), ...(D.merc?.activo ? [["mercado", Piezas.ico("lupa"), t("Mercado", "Market")]] : []), ...(typeof Ads !== "undefined" ? [["ads", Piezas.ico("megafono"), "Ads"]] : []), ["semana", Piezas.ico("calendario"), t("Tu semana", "Your week")], ["marca", Piezas.ico("paleta"), t("Tu marca", "Your brand")], ["canales", Piezas.ico("enchufe"), t("Canales", "Channels")], ["flujo", Piezas.ico("lista"), t("Trae tu flujo", "Bring your workflow")], ["estado", Piezas.ico("senal"), t("Estado", "Status")]];
 // (Fase 9 · 5-dic) El ícono de cada canal, propio y en SVG: antes eran emojis, que se ven distinto en cada sistema.
 const canalIco = (c) => Piezas.ico({ whatsapp: "chat", instagram: "instagram", facebook: "facebook", tiktok: "musica", web: "globo", drive: "carpeta" }[c] || "enchufe");
 // ============================== Créditos a la vista (2-dic-2026) ==============================
@@ -700,7 +701,7 @@ async function pintar() {
     if (!D.arr) await traerArranque();
     // Fase 11B · 8a: la pantalla «Mercado» solo existe para las cuentas que la tienen (se pregunta una vez).
     if (D.merc === undefined && typeof Mercado !== "undefined") { D.merc = null; if (v === "mercado") await Mercado.sondear(); else Mercado.sondear().then((x) => { if (x.activo) pintar(); }); }
-    if (!ma && !["inicio", "aprobar", "crear", "semana", "marca", "canales", "flujo", "estado", ...(D.merc?.activo ? ["mercado"] : [])].includes(v)) return ir(!D.arr.terminado && puede() && !(D.arr.pasos || []).every((p) => p.hecho) ? `#/arranque/${D.arr.paso}` : "#/inicio");
+    if (!ma && !["inicio", "aprobar", "crear", "semana", "marca", "canales", "flujo", "estado", ...(typeof Ads !== "undefined" ? ["ads"] : []), ...(D.merc?.activo ? ["mercado"] : [])].includes(v)) return ir(!D.arr.terminado && puede() && !(D.arr.pasos || []).every((p) => p.hecho) ? `#/arranque/${D.arr.paso}` : "#/inicio");
     if (ma) {
       if (!MED.inicio) { MED.inicio = Date.now(); MED.clics = 0; MED.campos = 0; }
       const n = ma[1] === "ia" ? 0 : Math.min(6, Math.max(1, Number(ma[1])));
@@ -724,12 +725,13 @@ async function pintar() {
       if (v === "estado") { if (!D.estado) await unaVez("estado", pedirEstado); else if (entra) alDia("estado", "estado", pedirEstado, () => D.estado); }
       if (v === "mercado") await Mercado.cargar();
       if (v === "crear") await Crear.cargar();
+      if (v === "ads") { if (!Ads.datos()) await unaVez("ads", Ads.cargar); else if (entra) alDia("ads", "ads", Ads.cargar, () => Ads.datos()); }
       // (4-dic · Fase 4) Si mientras se cargaba se cambió de pantalla, este pintado ya no vale: lo hace el de la pantalla nueva.
       if ((location.hash || "#/") !== r) return;
       const y = window.scrollY, misma = app.dataset.v === v;
-      ponerHtml(app, { inicio: vInicio, aprobar: vAprobar, crear: () => Crear.vista(), semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado, mercado: () => Mercado.vista() }[v](), misma);
+      ponerHtml(app, { inicio: vInicio, aprobar: vAprobar, crear: () => Crear.vista(), semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado, mercado: () => Mercado.vista(), ads: () => Ads.vista() }[v](), misma);
       if (misma) window.scrollTo(0, y); else window.scrollTo(0, 0);
-      if (v === "mercado") Mercado.enlazar(); else if (v === "crear") Crear.enlazar(); else enlazar(v); if (v === "marca") vistaPrevia();
+      if (v === "mercado") Mercado.enlazar(); else if (v === "crear") Crear.enlazar(); else if (v === "ads") Ads.enlazar(); else enlazar(v); if (v === "marca") vistaPrevia();
     }
     app.dataset.v = ma ? "arranque" : v; PANTALLA = ma ? "arranque" : v; pintarMedidor();
   } catch (x) {

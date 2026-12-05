@@ -17,6 +17,8 @@ window.Llevar = (() => {
     st_marca: { donde: "studio", v: "marca", sel: ["#cont .tarjeta", "#cont h1"] },
     st_canales: { donde: "studio", v: "canales", sel: ["#cont .tarjeta", "#cont h1"] },
     st_estado: { donde: "studio", v: "estado", sel: ["#cont .tarjeta", "#cont h1"] },
+    st_ads: { donde: "studio", v: "ads", sel: ["#adsPres", "#cont h1"] },
+    st_ads_presupuesto: { donde: "studio", v: "ads", sel: ["[data-ads-tope] input", "#adsPres", "#cont h1"] },
     cu_conversaciones: { donde: "cuenta", v: "panel", sel: ['#tabs button[data-v="panel"]'] },
     cu_contenido: { donde: "cuenta", v: "contenido", sel: ['section[data-v="contenido"] .tarjeta', '#tabs button[data-v="contenido"]'] },
     cu_conexiones: { donde: "cuenta", v: "conexiones", sel: ['section[data-v="conexiones"] .tarjeta', '#tabs button[data-v="conexiones"]'] },
