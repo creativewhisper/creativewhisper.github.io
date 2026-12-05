@@ -42,6 +42,20 @@ async function panel(cuerpo, otra = true) {
 const toast = (m) => { $$(".toast").forEach((x) => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); };
 const ocupado = (b, tx) => { if (!b) return () => {}; const a = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="cargando"></span>${esc(tx || "")}`; return () => { b.disabled = false; b.innerHTML = a; }; };
 const ir = (h) => { if (location.hash === h) pintar(); else location.hash = h; };
+// (Fase 5 · 4-dic) La campana de avisos, en el encabezado. Cada aviso abre el lugar exacto: la pieza, el caso o la pantalla.
+function abrirAviso(a) {
+  const d = a?.destino || {}, v = d.v;
+  if (v === "aprobar") { if (d.post) pzSel = Number(d.post); ir("#/aprobar"); }
+  else if (["crear", "mercado", "canales"].includes(v)) ir("#/" + v);
+  else if (v === "plan") location.href = "../cuenta/#plan";
+  else if (v === "casos") location.href = "../cuenta/#panel" + (d.caso ? "?caso=" + Number(d.caso) : "");
+  else ir("#/inicio");
+}
+function montarCampana() {
+  if (window.campanaDW || typeof Campana === "undefined") return;
+  const h = $("#campanaHost"); if (!h) return;
+  window.campanaDW = Campana.montar(h, { llamar: (c) => panel(c), abrir: abrirAviso, idioma: () => CWIdioma.idioma, base: "../" });
+}
 const quien = () => D.inicio?.usuario?.nombre || D.inicio?.usuario?.correo || "";
 const puede = () => D.inicio?.usuario?.rol !== "lector";
 const diaQ = (iso) => new Date(new Date(iso).getTime() - Q).toISOString().slice(0, 10);
@@ -56,7 +70,9 @@ function pintarMedidor() { let m = $("#medidor"); if (!/[?&]medir=1/.test(locati
   m.textContent = `${MED.clics} toques · ${MED.campos} campos · ${MED.inicio ? Math.round((Date.now() - MED.inicio) / 1000) : 0} s` + Object.entries(MED.hitos).map(([k, v]) => ` · ${k}: ${v.seg}s/${v.clics}t`).join(""); }
 
 // ============================== Datos ==============================
-async function cargarPosts() { const r = await panel({ accion: "posts" }); D.posts = r.posts || []; D.cierre = r.cierre || null; D.horas = r.horas || null; return D.posts; }
+async function cargarPosts() { const r = await panel({ accion: "posts" }); D.posts = r.posts || []; D.cierre = r.cierre || null; D.horas = r.horas || null; D.yo = r.yo || D.yo || null; return D.posts; }
+// (Fase 5, 4-dic) Quien administra propone; el dueño aprueba. El servidor decide; aquí solo se dice con la palabra justa.
+const vAp = (es, en) => Equipo.verbo(D.yo, es, en);
 const esH = (p) => p.clase === "historia";
 // El texto de una pieza se puede corregir mientras no se esté publicando (si estaba aprobada, vuelve a «por revisar»).
 const EDITABLE = (p) => ["por_revisar", "ajuste", "aprobado", "programado"].includes(p.estado) && !p.prueba;
@@ -326,8 +342,8 @@ function detalleDe(sel) {
   // (3-dic) Se abre grande, en una ventana encima de la grilla: verla, corregirla, cambiarle la fecha, aprobarla o descartarla.
   return `<dialog class="pz-modal" id="pzModal" aria-label="${esc(sel.titulo || "")}"><button class="pz-cerrar" type="button" data-pzcerrar aria-label="${t("Cerrar", "Close")}">✕</button><div class="tarjeta" id="detalle"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-right:44px">${Piezas.etiqueta(sel, false)}<b>${esc(sel.titulo)}</b>${sel.opcion?.de > 1 ? `<span class="pill">${t(`Opción ${sel.opcion.n} de ${sel.opcion.de}`, `Option ${sel.opcion.n} of ${sel.opcion.de}`)}</span>` : ""}<span class="pill ${OKP(sel) ? "ok" : sel.estado === "ajuste" ? "pend" : ""}">${esc(({ por_revisar: t("Por revisar", "To review"), aprobado: t("Aprobada", "Approved"), programado: t("Programada", "Scheduled"), ajuste: t("En ajuste", "Being adjusted"), en_reserva: t("Reserva", "Backup"), publicado: t("Publicada", "Published") })[sel.estado] || sel.estado)}</span></div>
       <div class="detalle"><div>${sel.video_url ? `<video src="${esc(sel.video_url)}" poster="${esc(sel.slides[0] || "")}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;margin-bottom:6px"></video>` : sel.slides.slice(0, 5).map((u) => `<img src="${esc(u || "")}" alt="" style="margin-bottom:6px">`).join("")}</div><div><p style="margin-top:0;white-space:pre-wrap" id="pzTexto">${marcarConfirmar(sel.texto)}</p><p class="ayuda">${sel.programar_en ? `${esc(diaCorto(diaQ(sel.programar_en)))} · ${esc(horaQ(sel.programar_en))}` : t("Sin fecha (reserva)", "No date (backup)")}${sel.slides.length > 1 ? ` · ${sel.slides.length} ${t("láminas", "slides")}` : ""}</p>${sel.comentario && sel.estado === "ajuste" ? `<p class="aviso info">✏️ ${t("Pediste", "You asked")}: «${esc(sel.comentario)}»</p>` : ""}${(sel.confirmar || []).length ? `<p class="aviso info">⚠️ ${t("Falta confirmar", "To confirm")}: ${sel.confirmar.map((x) => `<b>${esc(x)}</b>`).join(", ")}. ${puede() ? t("Toca «Corregir el texto» y pon el dato correcto (o quítalo): después ya se puede aprobar.", "Tap “Fix the text” and put the right detail (or remove it): then it can be approved.") : t("No se puede aprobar hasta corregirlo.", "It cannot be approved until fixed.")}</p>` : ""}
-        ${puede() ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${(sel.confirmar || []).length && EDITABLE(sel) ? `<button class="btn pri chico" type="button" data-ac="editar">${Piezas.ico("tuyo")} ${t("Corregir el texto", "Fix the text")}</button>` : ""}${PEND(sel) ? `<button class="btn ${(sel.confirmar || []).length ? "" : "pri"} chico" type="button" data-ac="aprobar" ${(sel.confirmar || []).length ? `disabled title="${t("Primero corrige el dato por confirmar", "Fix the detail to confirm first")}"` : ""}>${t("Aprobar", "Approve")}</button>` : ""}${["aprobado", "programado"].includes(sel.estado) ? `<button class="btn chico" type="button" data-ac="deshacer">${t("Deshacer", "Undo")}</button>` : ""}${PEND(sel) && !esH(sel) && sel.clase !== "reel" && c?.activo && c.con_reservas ? `<button class="btn chico" type="button" data-ac="reserva">${Piezas.ico("escudo")} ${t("Guardar como reserva", "Save as backup")}</button>` : ""}${sel.estado === "en_reserva" ? `<button class="btn chico" type="button" data-ac="quitar">${t("Quitar de las reservas", "Remove from backups")}</button>` : ""}${!(sel.confirmar || []).length && EDITABLE(sel) && !esH(sel) ? `<button class="btn chico" type="button" data-ac="editar">${Piezas.ico("tuyo")} ${t("Editar el texto", "Edit the text")}</button>` : ""}${PEND(sel) ? `<button class="btn chico" type="button" data-ac="cambio">${Piezas.ico("gente")} ${t("Pedir cambio", "Request change")}</button>` : ""}${["por_revisar", "ajuste", "aprobado"].includes(sel.estado) && sel.programar_en ? `<button class="btn chico" type="button" data-ac="fecha">${Piezas.ico("calendario")} ${t("Cambiar día y hora", "Change date and time")}</button>` : ""}${["por_revisar", "ajuste", "aprobado", "en_reserva", "error"].includes(sel.estado) ? `<button class="btn chico peligro" type="button" data-ac="descartar">${Piezas.ico("basura")} ${t("Descartar", "Discard")}</button>` : ""}${sel.opcion?.de > 1 && PEND(sel) && hermanas(sel).length ? `<button class="btn chico" type="button" data-ac="elegir">${t("Quedarme con esta", "Keep this one")}</button>` : ""}</div><div id="pzEditor"></div>` : ""}${typeof Cambio !== "undefined" ? Cambio.bloque(sel) : ""}
-        ${Piezas.porQueHtml(sel)}${Piezas.redHtml(sel, { usuario: usuarioIg() })}</div></div></div></dialog>`;
+        ${puede() ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${(sel.confirmar || []).length && EDITABLE(sel) ? `<button class="btn pri chico" type="button" data-ac="editar">${Piezas.ico("tuyo")} ${t("Corregir el texto", "Fix the text")}</button>` : ""}${PEND(sel) ? `<button class="btn ${(sel.confirmar || []).length ? "" : "pri"} chico" type="button" data-ac="aprobar" ${(sel.confirmar || []).length ? `disabled title="${t("Primero corrige el dato por confirmar", "Fix the detail to confirm first")}"` : ""}>${vAp("Aprobar", "Approve")}</button>` : ""}${["aprobado", "programado"].includes(sel.estado) ? `<button class="btn chico" type="button" data-ac="deshacer">${t("Deshacer", "Undo")}</button>` : ""}${PEND(sel) && !esH(sel) && sel.clase !== "reel" && c?.activo && c.con_reservas ? `<button class="btn chico" type="button" data-ac="reserva">${Piezas.ico("escudo")} ${t("Guardar como reserva", "Save as backup")}</button>` : ""}${sel.estado === "en_reserva" ? `<button class="btn chico" type="button" data-ac="quitar">${t("Quitar de las reservas", "Remove from backups")}</button>` : ""}${!(sel.confirmar || []).length && EDITABLE(sel) && !esH(sel) ? `<button class="btn chico" type="button" data-ac="editar">${Piezas.ico("tuyo")} ${t("Editar el texto", "Edit the text")}</button>` : ""}${PEND(sel) ? `<button class="btn chico" type="button" data-ac="cambio">${Piezas.ico("gente")} ${t("Pedir cambio", "Request change")}</button>` : ""}${["por_revisar", "ajuste", "aprobado"].includes(sel.estado) && sel.programar_en ? `<button class="btn chico" type="button" data-ac="fecha">${Piezas.ico("calendario")} ${t("Cambiar día y hora", "Change date and time")}</button>` : ""}${["por_revisar", "ajuste", "aprobado", "en_reserva", "error"].includes(sel.estado) ? `<button class="btn chico peligro" type="button" data-ac="descartar">${Piezas.ico("basura")} ${t("Descartar", "Discard")}</button>` : ""}${sel.opcion?.de > 1 && PEND(sel) && hermanas(sel).length ? `<button class="btn chico" type="button" data-ac="elegir">${t("Quedarme con esta", "Keep this one")}</button>` : ""}</div><div id="pzEditor"></div>` : ""}${typeof Cambio !== "undefined" ? Cambio.bloque(sel) : ""}
+        ${Equipo.html(sel, D.yo)}${Piezas.porQueHtml(sel)}${Piezas.redHtml(sel, { usuario: usuarioIg() })}</div></div></div></dialog>`;
 }
 // (Fase 4 · 4-dic) «Aprobar» como tablero: piezas grandes, ordenadas por día, tipo o estado, con su origen (lo que dice tu
 // gente, tu mercado, lo pediste tú o tu marca) y su filtro; el calendario para arrastrar a otro día; y la vista de antes
@@ -347,8 +363,8 @@ function vAprobar() {
   const cerr = c?.cerrado ? `<div class="aviso info">${c.cerrado.reservas_programadas ? t(`Como no había publicaciones aprobadas, programamos ${c.cerrado.reservas_programadas} reserva(s), una por día a las ${c.hora_reserva}.`, `As no posts were approved, we scheduled ${c.cerrado.reservas_programadas} backup(s), one per day at ${c.hora_reserva}.`) : c.cerrado.sin_aprobar ? t(`Quedaron ${c.cerrado.sin_aprobar} piezas sin aprobar: esas no se publican.`, `${c.cerrado.sin_aprobar} pieces were left unapproved: those are not published.`) : ""} ${t("Todavía puedes aprobar lo que falta.", "You can still approve what is left.")}</div>` : "";
   const barra = `<div class="pz-barra">${Piezas.vistaHtml(AV.vista, [["instagram", t("Como en Instagram", "Like Instagram")]])}${AV.vista === "tablero" ? Piezas.ordenHtml(AV.orden) : ""}${Piezas.filtroHtml(todas, AV.filtro)}</div>`;
   // En el tablero, cada día puede aprobarse entero y las historias de un toque.
-  const cabExtra = (g) => !puede() ? "" : AV.orden === "dia" && g.k !== "sin" && g.items.some(PEND) ? `<button class="btn chico pz-g-acc" type="button" data-apdia="${esc(g.k)}">${t("Aprobar este día", "Approve this day")} (${g.items.filter(PEND).length})</button>`
-    : AV.orden === "tipo" && g.k === "historia" && S.lote && g.items.some(PEND) ? `<button class="btn chico pz-g-acc" type="button" id="apHist">${t("Aprobar las", "Approve all")} ${g.items.filter(PEND).length}</button>` : "";
+  const cabExtra = (g) => !puede() ? "" : AV.orden === "dia" && g.k !== "sin" && g.items.some(PEND) ? `<button class="btn chico pz-g-acc" type="button" data-apdia="${esc(g.k)}">${vAp("Aprobar este día", "Approve this day")} (${g.items.filter(PEND).length})</button>`
+    : AV.orden === "tipo" && g.k === "historia" && S.lote && g.items.some(PEND) ? `<button class="btn chico pz-g-acc" type="button" id="apHist">${vAp("Aprobar las", "Approve all")} ${g.items.filter(PEND).length}</button>` : "";
   let cuerpo;
   if (AV.vista === "calendario") cuerpo = `<div class="tarjeta">${Piezas.calendarioHtml(vis, { horas: D.horas })}</div>`;
   else if (AV.vista === "instagram") {
@@ -359,7 +375,7 @@ function vAprobar() {
       <p class="ayuda">${t("Toca una pieza para verla grande y aprobarla. Las atenuadas ya están publicadas.", "Tap a piece to see it large and approve it. Dimmed ones are already published.")}</p>`;
   } else cuerpo = Piezas.tableroHtml(vis, { modo: AV.orden, sel: pzSel, cabExtra, tarjeta: (p) => Piezas.tarjeta(p, { sel: p.id === pzSel }) });
   return marco("aprobar", `${cab}${cerr}${barra}${cuerpo}<div id="pzReels">${AV.reels ? Piezas.reelsHtml(AV.reels, { hacer: puede() && typeof Crear !== "undefined" }) : ""}</div>${sel ? detalleDe(sel) : ""}
-    ${puede() ? `<form class="barra-ap" id="fCod"><button class="btn pri chico" type="button" id="apTodo" ${pr ? "" : "disabled"}>${t("Aprobar todo", "Approve everything")}${pr ? ` (${pr})` : ""}</button><span class="sp"></span><label class="mono" style="color:#fff" for="codK">${t("Pedir cambio", "Request change")}</label><input class="campo" id="codK" placeholder="lun-1" size="7" maxlength="10" autocapitalize="none" autocomplete="off" spellcheck="false"><input class="campo" id="codT" placeholder="${t("¿Qué cambiamos?", "What should change?")}" style="flex:1 1 160px" maxlength="800" aria-label="${t("Qué cambiar", "What to change")}"><button class="btn chico" type="submit">${t("Enviar", "Send")}</button></form>` : ""}`);
+    ${puede() ? `<form class="barra-ap" id="fCod"><button class="btn pri chico" type="button" id="apTodo" ${pr ? "" : "disabled"}>${vAp("Aprobar todo", "Approve everything")}${pr ? ` (${pr})` : ""}</button><span class="sp"></span><label class="mono" style="color:#fff" for="codK">${t("Pedir cambio", "Request change")}</label><input class="campo" id="codK" placeholder="lun-1" size="7" maxlength="10" autocapitalize="none" autocomplete="off" spellcheck="false"><input class="campo" id="codT" placeholder="${t("¿Qué cambiamos?", "What should change?")}" style="flex:1 1 160px" maxlength="800" aria-label="${t("Qué cambiar", "What to change")}"><button class="btn chico" type="submit">${t("Enviar", "Send")}</button></form>` : ""}`);
 }
 // Corregir el texto en el mismo detalle: se abre con el primer «[confirmar…]» seleccionado para escribir encima.
 function editorTexto(p) {
@@ -394,7 +410,10 @@ function editorFecha(p) {
   $("#fFecha").onsubmit = (e) => { e.preventDefault(); const v = $("#pzFecha").value; if (v) revisar({ reprogramar: { id: p.id, en: new Date(v).toISOString() } }, t("Listo: sale en la nueva fecha.", "Done: it goes out on the new date.")); };
 }
 async function revisar(cuerpo, ok) {
-  try { const r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", ...cuerpo }); await cargarPosts(); toast((r.rechazados || []).length ? `${r.aprobados ?? 0} ${t("aprobadas", "approved")}. ${r.rechazados.length} ${t("no se pudo", "could not be")}: ${r.rechazados[0].motivo}` : ok); pintar(); }
+  try { const r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", ...cuerpo }); await cargarPosts(); const prop = r.propuestos != null;
+    toast((r.rechazados || []).length ? `${r.aprobados ?? 0} ${prop ? t("propuestas", "proposed") : t("aprobadas", "approved")}. ${r.rechazados.length} ${t("no se pudo", "could not be")}: ${r.rechazados[0].motivo}`
+      : prop ? (r.propuestos ? t(`Listo: se lo propusiste a quien aprueba (${r.propuestos}). Te avisamos cuando lo apruebe.`, `Done: you proposed it to the approver (${r.propuestos}). We will tell you when it is approved.`) : t("No había nada que proponer.", "There was nothing to propose.")) : ok);
+    pintar(); if (window.campanaDW) window.campanaDW.refrescar(); }
   catch (x) { toast(x.message); }
 }
 
@@ -569,11 +588,13 @@ const vEntrar = () => `<div class="vacio" style="margin:60px auto;max-width:520p
 // desde aquí: en vez de dejarla chocar en el paso 1, se le dice qué falta y se la lleva.
 const vAlta = () => `<div class="vacio" style="margin:60px auto;max-width:560px"><span class="mono">${t("Antes de empezar", "Before you start")}</span><h1 style="font-size:40px;color:var(--negro);margin-top:8px">${t("Termina tu alta", "Finish your setup")}</h1><p>${t("Son unos 10 minutos: los datos de tu negocio y las condiciones del servicio. Después armamos tus primeras piezas aquí.", "It takes about 10 minutes: your business details and the service terms. Then we prepare your first pieces here.")}</p><div id="altaMsg"></div>${D.inicio?.usuario?.rol === "dueno" && D.inicio?.usuario?.via === "sesion" ? `<button class="btn pri" type="button" id="irAlta">${t("Ir a mi alta", "Go to my setup")}</button>` : `<p class="ayuda">${t("El alta la termina la persona dueña de la cuenta, entrando con su correo.", "Setup is finished by the account owner, signing in with their email.")}</p>`} <a class="btn" href="../cuenta/">${t("Volver a mi cuenta", "Back to my account")}</a></div>`;
 async function pintar() {
+  // (Fase 5) Un aviso del celular llega como «#/aprobar?pz=ID»: se abre esa pieza en grande y la dirección queda limpia.
+  { const mp = (location.hash || "").match(/^#\/aprobar\?pz=(\d+)/); if (mp) { pzSel = Number(mp[1]); history.replaceState(null, "", "#/aprobar"); } }
   const r = location.hash || "#/", app = $("#app"), ma = r.match(/^#\/arranque\/(\d|ia)/), v = (r.match(/^#\/(\w+)/) || [])[1] || "";
   try {
     if (!listo) return;   // todavía no se sabe si hay sesión: el arranque de abajo vuelve a pintar
     if (!TOKEN && !sesion) { app.innerHTML = vEntrar(); return; }
-    if (!D.inicio) { D.inicio = await api("inicio"); D.cx = D.inicio.conexiones; $("#cuentaNombre").textContent = D.inicio.cuenta.nombre; pintarCredChip(); }
+    if (!D.inicio) { D.inicio = await api("inicio"); D.cx = D.inicio.conexiones; $("#cuentaNombre").textContent = D.inicio.cuenta.nombre; pintarCredChip(); montarCampana(); }
     if (D.inicio.cuenta?.etapa === "alta") {
       app.innerHTML = vAlta(); app.dataset.v = "alta"; PANTALLA = "alta";
       if ($("#irAlta")) $("#irAlta").onclick = async (e) => { const fin = ocupado(e.currentTarget, t("Abriendo…", "Opening…")); try { const x = await api("alta_enlace"); location.href = "../alta/" + new URL(x.alta).hash; } catch (err) { fin(); $("#altaMsg").innerHTML = `<div class="aviso mal" role="alert">${esc(err.message)}</div>`; } };
@@ -697,7 +718,7 @@ function enlazar(v) {
     // La pieza elegida se abre grande, encima de la grilla (3-dic). Al cerrarla (✕, Esc o tocando fuera) se deselecciona.
     const md = $("#pzModal");
     if (md && typeof Cambio !== "undefined") { const pa = [...S.posts, ...S.hist, ...S.reservas, ...S.manuales].find((x) => x.id === pzSel); if (pa) Cambio.cargar(pa); }
-    if (md) { const pa = todasAp.find((x) => x.id === pzSel); if (pa) { Piezas.cargarPorQue(md, pa, (c) => panel(c)); Piezas.enlazarRed(md); } }
+    if (md) { const pa = todasAp.find((x) => x.id === pzSel); if (pa) { Piezas.cargarPorQue(md, pa, (c) => panel(c)); Piezas.enlazarRed(md); Equipo.cargar(md, pa, (c) => panel(c), () => { cargarPosts().catch(() => {}); }); } }
     if (md) { if (!md.open) md.showModal(); md.onclose = () => { if (md.isConnected && pzSel != null) { pzSel = null; pintar(); } }; md.onclick = (e) => { if (e.target === md) md.close(); }; const cx = md.querySelector("[data-pzcerrar]"); if (cx) cx.onclick = () => md.close(); }
     const f = $("#fCod"); if (f) f.onsubmit = (e) => { e.preventDefault(); const k = $("#codK").value.trim(), tx = $("#codT").value.trim();
       if (!/^(S-|R-)?(lun|mar|mie|jue|vie|sab|dom)-\d{1,2}$/i.test(k)) return toast(t("Escribe el código como aparece en la pieza: lun-1, S-mar-2…", "Type the code as shown on the piece: lun-1, S-mar-2…"));
@@ -764,7 +785,7 @@ window.addEventListener("hashchange", pintar);
 // Idioma y cabecera
 CWIdioma.boton($("#idioma"));
 const cabecera = () => { document.documentElement.lang = CWIdioma.idioma; $("#aClasico").textContent = t("Mi cuenta", "My account"); $("#aClasico").title = t("Plan, pagos, conexiones, archivos y ajustes", "Plan, payments, connections, files and settings"); $(".saltar").setAttribute("aria-label", t("Mi cuenta o Studio", "My account or Studio")); document.title = t("Studio · Digital Whisper", "Digital Whisper Studio"); pintarCredChip(); };
-CWIdioma.alCambiar(() => { cabecera(); pintar(); }); cabecera();
+CWIdioma.alCambiar(() => { cabecera(); window.campanaDW?.repintar(); pintar(); }); cabecera();
 // El asistente, en todas las pantallas: sabe en cuál está la persona. No recibe claves.
 sb.auth.onAuthStateChange((_e, s) => { sesion = s; });
 (async () => {

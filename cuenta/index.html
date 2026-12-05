@@ -6,10 +6,16 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0A0908">
+<link rel="manifest" href="../manifest-dw.webmanifest">
+<link rel="apple-touch-icon" href="../assets/pwa/icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Digital Whisper">
 <title>Mi cuenta · Digital Whisper</title>
 <link rel="icon" href="../assets/favicon-cw.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../assets/campana.css?v=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* El marco es de Creative Whisper (su paleta). Lo de adentro lleva la marca del cliente: su logo, su color y su asistente. */
@@ -210,6 +216,7 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
     <select id="cCuentas" hidden aria-label="Cambiar de cuenta" data-nt></select>
     <nav class="saltar" id="saltar" aria-label="Mi cuenta o Studio" hidden><span class="on" aria-current="page">Mi cuenta</span><a href="../panel/" title="Aprobar, tu semana, tu marca, mercado y crear posts">Studio</a></nav>
     <button class="mejorar" id="mejorar" type="button" hidden>Mejorar plan</button>
+    <span id="campanaHost"></span>
     <button class="idioma" id="idioma" type="button"></button>
     <button class="salir" id="salir" type="button" hidden>Salir</button>
   </div>
@@ -273,6 +280,7 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <script src="../assets/imagenes-cw.js"></script>
 <script src="../assets/agente-escucha.js?v=111"></script>
 <script src="../assets/idioma.js"></script>
+<script src="../assets/campana.js?v=1"></script>
 <script src="en.js?v=115"></script>
 <script>
 "use strict";
@@ -289,7 +297,7 @@ const fecha = (f) => { try { return new Date(String(f).length === 10 ? f + "T12:
 // Idioma: el botón de la cabecera cambia entre español e inglés sin salir de la página; la vista abierta se vuelve a pintar.
 CWIdioma.boton($("#idioma"));
 const enlacesPublica = () => { for (const a of $$("[data-publica]")) a.href = CWIdioma.idioma === "en" ? "../digital-whisper/#solicitar" : "../susurro-digital/#solicitar"; };
-CWIdioma.alCambiar(() => { enlacesPublica(); if (D) { pintarMarco(); if (vista !== "permiso") ir(vista); } });
+CWIdioma.alCambiar(() => { enlacesPublica(); window.campanaDW?.repintar(); if (D) { pintarMarco(); if (vista !== "permiso") ir(vista); } });
 enlacesPublica();
 const mb = (b) => (b >= 1048576 * 1000 ? (b / 1073741824).toFixed(1) + " GB" : b >= 1048576 ? Math.round(b / 1048576) + " MB" : Math.max(0, Math.round(b / 1024)) + " KB");
 
@@ -417,11 +425,12 @@ async function abrir() {
     if (!location.hash && !q.get("code") && !q.get("pago")) { ss.set("cw-volver", null); location.replace("../panel/"); return; }
     if (!$("#volverPanel")) { const v = document.createElement("a"); v.id = "volverPanel"; v.href = "../panel/"; v.className = "btn pri"; v.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:60;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)"; v.textContent = CWIdioma.idioma === "en" ? "← Back to Studio" : "← Volver a Studio"; v.addEventListener("click", () => ss.set("cw-volver", null)); document.body.appendChild(v); }
   }
-  $("#vCargando").hidden = true; $("#tabs").hidden = false; $("#salir").hidden = false; $("#saltar").hidden = false;
+  $("#vCargando").hidden = true; $("#tabs").hidden = false; $("#salir").hidden = false; $("#saltar").hidden = false; montarCampana();
   if (IA_PIDE) setTimeout(() => verPermiso(), 0);   // una IA pidió conectarse: primero la pantalla de permisos
   CWIdioma.sugerir(D.cuenta.idioma);   // el idioma de la cuenta, si la persona no eligió otro antes
   pintarMarco(); await despuesDeVolver();
-  { const h = location.hash.replace("#", ""); ir((/^[a-z]+$/.test(h) && h !== "permiso" && $(`section[data-v="${h}"]`) ? h : null) || ss.get("cw-cuenta-vista") || "inicio"); }   // …/cuenta/#ia abre esa pestaña
+  { const hm = location.hash.replace("#", "").match(/^([a-z]+)(?:\?(caso|pz)=(\d+))?$/), h = hm ? hm[1] : ""; ir((h && h !== "permiso" && $(`section[data-v="${h}"]`) ? h : null) || ss.get("cw-cuenta-vista") || "inicio");   // …/cuenta/#ia abre esa pestaña
+    if (hm && hm[2]) { history.replaceState(null, "", location.pathname + location.search + "#" + h); enPanel(hm[2] === "caso" ? "caso" : "post", hm[3]); } }   // …/cuenta/#panel?caso=7 y …#contenido?pz=7: el aviso abre ese caso o esa pieza
   agente();
   if (CANAL && !IA_PIDE) abrirCanal();
   else if (!IA_PIDE && D.usuario.via === "sesion" && D.usuario.clave === false) setTimeout(() => crearClave(true), 300);
@@ -599,6 +608,40 @@ document.addEventListener("click", (e) => {
   if (b && CT) { const mx = CT.piezas.max, lim = { posts: [1, mx.posts_semana], hist: [0, mx.historias_dia], reels: [0, mx.reels_semana] }[b.dataset.pz]; CT.elige[b.dataset.pz] = Math.max(lim[0], Math.min(lim[1], CT.elige[b.dataset.pz] + Number(b.dataset.d))); pintarContenido(); return; }
   const c = e.target.closest("[data-copia]"); if (c) { try { navigator.clipboard.writeText(c.dataset.copia); } catch (x) { /* sin portapapeles */ } c.textContent = TC[CWIdioma.idioma === "en" ? "en" : "es"].copiado; }
 });
+
+// ---------- La campana de avisos (Fase 5 · 4-dic) ----------
+// Habla con panel-cliente con el mismo enlace que usa el panel de adentro. Cada aviso lleva al lugar exacto.
+const API_PANEL = API.replace("cuenta-cliente", "panel-cliente");
+async function llamarPanel(c, otra = true) {
+  if (!D?.panel?.token) throw new Error("sin panel");
+  const r = await fetch(API_PANEL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: D.panel.token, v: 3, ...c }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && otra && !TOKEN) { try { D.panel = await api("panel_token"); } catch (x) { throw new Error("sesión vencida"); } return llamarPanel(c, false); }
+  if (!r.ok || j.error) throw new Error(j.error || "No se pudo completar.");
+  return j;
+}
+// El panel de adentro (escucha) abre una pieza o un caso cuando ya cargó: se le pregunta cada medio segundo, hasta 20 s.
+function enPanel(tipo, id) {
+  let n = 0;
+  const t = setInterval(() => {
+    const f = $('section[data-v="panel"] iframe'); let ok = false;
+    try { ok = !!f?.contentWindow?.abrirDesdeAviso?.(tipo, id); } catch (x) { /* todavía cargando */ }
+    if (ok || ++n > 40) clearInterval(t);
+  }, 500);
+}
+function abrirAviso(a) {
+  const d = a?.destino || {}, v = d.v;
+  if (v === "aprobar") { ir("contenido"); if (d.post) enPanel("post", d.post); }
+  else if (v === "casos") { ir("panel"); if (d.caso) enPanel("caso", d.caso); }
+  else if (v === "plan") ir("plan");
+  else if (v === "canales") ir("conexiones");
+  else if (v === "crear" || v === "mercado") location.href = "../panel/#/" + v;
+  else ir("inicio");
+}
+function montarCampana() {
+  if (window.campanaDW || typeof Campana === "undefined" || !D?.panel?.token) return;
+  window.campanaDW = Campana.montar($("#campanaHost"), { llamar: llamarPanel, abrir: abrirAviso, idioma: () => CWIdioma.idioma, base: "../" });
+}
 
 // ---------- Conversaciones y Contenido: el panel de siempre, dentro de la cuenta ----------
 function vPanel(cual) {
