@@ -62,13 +62,13 @@ document.addEventListener("click", async (e) => {
   if (a === "tomar" && c) {
     b.disabled = true;
     try { const r = await llamar({ accion: "caso_atender", caso: c.id }); c.atiende = r.atiende; if (ESC.caso === c.id && ESC.datos) ESC.datos.nombre = r.atiende.nombre; toastTxt(`Listo: lo atiende ${r.atiende.nombre}.`); pintar(); escPintar(c); }
-    catch (x) { b.disabled = false; toastTxt(x.message || "No se pudo guardar."); }
+    catch (x) { b.disabled = false; toastTxt(CWError.texto(x, "No se pudo guardar.")); }
     return;
   }
   if (a === "no-leccion" && c) {
     b.disabled = true;
     try { await llamar({ accion: "escalar_leccion", caso: c.id, descartar: true }); if (ESC.datos) ESC.datos.leccion = null; escPintar(c); }
-    catch (x) { b.disabled = false; toastTxt(x.message || "No se pudo guardar."); }
+    catch (x) { b.disabled = false; toastTxt(CWError.texto(x, "No se pudo guardar.")); }
   }
 });
 document.addEventListener("submit", async (e) => {
@@ -93,5 +93,5 @@ document.addEventListener("submit", async (e) => {
       ESC.datos = { ...(ESC.datos || {}), leccion_id: 1, leccion: { cuando: f.cuando.value.trim(), respuesta: f.respuesta.value.trim() } }; escPintar(c);
       toastTxt("Listo: el asistente ya lo sabe. Lo ves en «Aprende».");
     }
-  } catch (x) { decir(x.message || "No se pudo guardar. Inténtalo otra vez."); if (bt) bt.disabled = false; }
+  } catch (x) { decir(CWError.texto(x, "No se pudo guardar. Inténtalo otra vez.")); if (bt) bt.disabled = false; }
 });

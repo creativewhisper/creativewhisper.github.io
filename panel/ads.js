@@ -12,7 +12,7 @@ const Ads = (() => {
   const deMarca = (lista, k = (x) => x.marca) => { const m = marcaAct(); return m ? lista.filter((x) => (k(x) || "") === m) : lista; };
   const nombreMarca = (m) => (m ? m : (typeof Marcas !== "undefined" && Marcas.varias() ? t("Toda la empresa", "Whole company") : t("Tu cuenta", "Your account")));
 
-  async function cargar() { try { A = await panel({ accion: "ads_ver" }); } catch (x) { A = { error: x.message }; } }
+  async function cargar() { try { A = await panel({ accion: "ads_ver" }); } catch (x) { A = { error: CWError.texto(x) }; } }
   // Lo que «Crear un post» necesita saber: cuánto queda del mes en una marca.
   async function restante(marca) { if (!A) await cargar(); const fs = A?.por_marca || [], f = fs.find((x) => x.marca === (marca || "")) || (fs.length === 1 ? fs[0] : null); return A?.listo_db ? { tope: f?.tope ?? null, restante: f?.restante ?? null } : { tope: null, restante: null, todavia: true }; }
 
@@ -84,7 +84,7 @@ const Ads = (() => {
   }
 
   const repintar = () => { if ((location.hash || "").startsWith("#/ads")) pintar(); };
-  async function hacer(b, cuerpo, ok) { const fin = ocupado(b, ""); try { const r = await panel(cuerpo); await cargar(); abierto = null; if (ok) toast(typeof ok === "function" ? ok(r) : ok); repintar(); return r; } catch (x) { fin(); toast(x.message); return null; } }
+  async function hacer(b, cuerpo, ok) { const fin = ocupado(b, ""); try { const r = await panel(cuerpo); await cargar(); abierto = null; if (ok) toast(typeof ok === "function" ? ok(r) : ok); repintar(); return r; } catch (x) { fin(); toast(CWError.texto(x)); return null; } }
   function enlazar() {
     if (resaltar) { const el = $("#ad-" + resaltar); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); resaltar = null; }
     $$("[data-ads-tope]").forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const v = f.querySelector("input").value; hacer(f.querySelector("button"), { accion: "ads_presupuesto", marca: f.dataset.adsTope, mensual_usd: v }, t("Listo: presupuesto guardado.", "Done: budget saved.")); }));
@@ -106,9 +106,11 @@ const Ads = (() => {
     $$("[data-ad-lanzar]").forEach((b) => (b.onclick = async () => { const a = (A.ads || []).find((x) => x.id === Number(b.dataset.adLanzar)); if (!a) return;
       const v = await window.preguntar({ titulo: t("Lanzar este ad", "Launch this ad"), cuerpo: `<p>${t(`Se gastarán hasta ${usd(a.presupuesto_usd)} en ${a.dias} días.`, `Up to ${usd(a.presupuesto_usd)} will be spent over ${a.dias} days.`)}</p><label>${t("Escribe el monto para confirmar", "Type the amount to confirm")}<input class="campo" id="adConfirmo" type="number" inputmode="decimal"></label>`,
         botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t("Lanzar", "Launch"), valor: "si", pri: true }] });
-      if (v !== "si") return; try { await panel({ accion: "ad_lanzar", id: a.id, confirmo: $("#adConfirmo")?.value }); } catch (x) { toast(x.message); } }));
+      if (v !== "si") return; try { await panel({ accion: "ad_lanzar", id: a.id, confirmo: $("#adConfirmo")?.value }); } catch (x) { toast(CWError.texto(x)); } }));
   }
   // Un aviso de la campana trae el ad: se resalta al llegar.
-  const ir = (id) => { resaltar = Number(id) || null; };
-  return { cargar, vista, enlazar, restante, ir, datos: () => A };
+  const ir = (id) => { resaltar = Number(id) || null; if (resaltar && !(A?.ads || []).some((x) => x.id === resaltar)) A = null; };
+  // Se creó o cambió algo desde otra pantalla (p. ej. un post pedido como ad): lo guardado ya no vale, se vuelve a pedir al entrar.
+  const viejo = () => { A = null; };
+  return { cargar, vista, enlazar, restante, ir, viejo, datos: () => (A && !A.error ? A : null) };
 })();

@@ -23,8 +23,8 @@ const Cambio = (() => {
       const txCambio = (v.antes.texto || "") !== (v.despues?.texto ?? p.texto ?? ""), a = v.antes.slides || [], d = v.despues?.slides || p.slides || [];
       const dif = a.map((u, i) => i).filter((i) => (a[i] || "").split("?")[0] !== (d[i] || "").split("?")[0]);
       out += `<div class="cb-ad" id="cbAntesDespues"><div class="cb-ad-t"><b>${v.ultimo?.tipo === "volver" ? t("Volviste a la versión anterior", "You went back to the previous version") : t("Cambio hecho", "Change done")}</b>${v.antes.pedido && v.ultimo?.tipo !== "volver" ? `<span class="ayuda">«${esc(v.antes.pedido)}»</span>` : ""}</div>
-        <div class="cb-cols"><div><span class="mono">${t("Antes", "Before")}</span>${dif.map((i) => `<img src="${esc(a[i] || "")}" alt="${t("Imagen de antes", "Image before")}" loading="lazy">`).join("")}${txCambio ? `<p>${marcarConfirmar(v.antes.texto)}</p>` : ""}</div>
-          <div><span class="mono">${t("Ahora", "Now")}</span>${dif.map((i) => `<img src="${esc(d[i] || "")}" alt="${t("Imagen de ahora", "Image now")}" loading="lazy">`).join("")}${txCambio ? `<p>${marcarConfirmar(v.despues?.texto ?? p.texto)}</p>` : ""}</div></div>
+        <div class="cb-cols"><div><span class="mono">${t("Antes", "Before")}</span>${dif.map((i) => `<img src="${esc(a[i] || "")}" alt="${t("Imagen de antes", "Image before")}" loading="lazy" decoding="async">`).join("")}${txCambio ? `<p>${marcarConfirmar(v.antes.texto)}</p>` : ""}</div>
+          <div><span class="mono">${t("Ahora", "Now")}</span>${dif.map((i) => `<img src="${esc(d[i] || "")}" alt="${t("Imagen de ahora", "Image now")}" loading="lazy" decoding="async">`).join("")}${txCambio ? `<p>${marcarConfirmar(v.despues?.texto ?? p.texto)}</p>` : ""}</div></div>
         ${v.puede_volver && puede() ? `<button class="btn chico" type="button" id="cbVolver">${v.ultimo?.tipo === "volver" ? t("Deshacer: quedarme con el cambio", "Undo: keep the change") : t("Volver a la versión anterior", "Go back to the previous version")}</button>` : ""}</div>`;
     }
     return out;
@@ -35,7 +35,7 @@ const Cambio = (() => {
     const b = $("#cbVolver"); if (!b) return;
     b.onclick = async () => { const fin = ocupado(b, "");
       try { const v = await mc({ accion: "cambio_volver", post: p.id, quien: quien() }); de(p.id).vista = v; de(p.id).cargada = v.version; await cargarPosts(); toast(t("Listo. Revísala y apruébala cuando quieras.", "Done. Review and approve it whenever you like.")); pintar(); }
-      catch (x) { fin(); toast(x.message); } };
+      catch (x) { fin(); toast(CWError.texto(x)); } };
   }
   // Al abrir la pieza: ¿tiene un cambio en curso o una versión anterior?
   async function cargar(p) {
@@ -62,7 +62,7 @@ const Cambio = (() => {
     const s = de(p.id), fin = ocupado(boton, t("Viendo cómo hacerlo…", "Working out how…"));
     let r;
     try { r = await mc({ accion: "cambio", post: p.id, comentario: tx, ...(lamina ? { lamina } : {}), quien: quien() }); }
-    catch (x) { fin(); if (x.status === 409 || x.status === 400) return toast(x.message); return alEquipo(p, tx, lamina); }
+    catch (x) { fin(); if (x.status === 409 || x.status === 400) return toast(CWError.texto(x)); return alEquipo(p, tx, lamina); }
     fin();
     if (r.pregunta) { s.pregunta = r.pregunta; s.borrador = tx; return editor(p); }
     s.pregunta = null; s.borrador = "";
@@ -74,7 +74,7 @@ const Cambio = (() => {
       try { const k = await mc({ accion: "cambio", post: p.id, comentario: tx, confirmar: true, plan: r.plan, quien: quien() });
         if (k.equipo) return alEquipo(p, tx, r.lamina, k.motivo);
         s.vista = { en_curso: { imagen: k.imagen, lamina: k.lamina } }; window.refrescarCreditos?.(); await cargarPosts(); pintar(); sondear(p); }
-      catch (x) { toast(x.json?.limite ? t("No te alcanzan los créditos para rehacer la imagen. Mejora tu plan en Mi cuenta.", "You do not have enough credits to redo the image. Upgrade your plan in My account.") : x.message); }
+      catch (x) { toast(x.json?.limite ? t("No te alcanzan los créditos para rehacer la imagen. Mejora tu plan en Mi cuenta.", "You do not have enough credits to redo the image. Upgrade your plan in My account.") : CWError.texto(x)); }
       return;
     }
     return alEquipo(p, tx, lamina, r.motivo);

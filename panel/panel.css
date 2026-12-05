@@ -23,7 +23,7 @@ h1,h2,h3{font-family:var(--f-d);font-weight:800;letter-spacing:.005em;line-heigh
 .btn.fantasma{border-color:var(--linea)}
 .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font:500 11.5px/1 var(--f-m);letter-spacing:.08em;text-transform:uppercase;background:var(--papel);border:1px solid var(--linea);white-space:nowrap}
-.pill.ok{background:#E6F4F2;border-color:#BFE1DC;color:var(--verde-o)}.pill.pend{background:#FFF4E0;border-color:#F8D58C;color:#8A5A00}.pill.mal{background:#FDE8EA;border-color:#F5B8BF;color:#A3121F}.pill.osc{background:var(--negro);color:#fff;border-color:var(--negro)}
+.pill.ok{background:#E6F4F2;border-color:#BFE1DC;color:#1F6B62}.pill.pend{background:#FFF4E0;border-color:#F8D58C;color:#8A5A00}.pill.mal{background:#FDE8EA;border-color:#F5B8BF;color:#A3121F}.pill.osc{background:var(--negro);color:#fff;border-color:var(--negro)}
 .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:22px;box-shadow:var(--sombra)}
 .ayuda{color:var(--gris);font-size:14px}
 .entra{animation:entra .45s cubic-bezier(.2,.7,.2,1) both}
@@ -80,7 +80,7 @@ h1,h2,h3{font-family:var(--f-d);font-weight:800;letter-spacing:.005em;line-heigh
 .grid3 figure{margin:0;position:relative;aspect-ratio:4/5;background:#222;cursor:pointer}.grid3 img{width:100%;height:100%;object-fit:cover}.grid3 figcaption{position:absolute;left:5px;top:5px;font:600 10.5px/1 var(--f-m);background:var(--negro);color:#fff;border-radius:5px;padding:3px 5px}
 .grid3 figure.pub{opacity:.5}.grid3 figure.pub figcaption{background:#fff;color:var(--negro)}.grid3 figure.ok::after{content:"✓";position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font-size:12px}
 .grid3 figure.aj::after{content:"✎";position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;background:var(--naranja);display:grid;place-items:center;font-size:12px}
-.grid3 figure.res::after{content:"🛟";position:absolute;right:5px;top:5px;font-size:14px}
+.grid3 figure.res::after{content:"";position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3C/svg%3E") center/12px no-repeat}
 .tel{width:min(330px,100%);border:10px solid var(--negro);border-radius:36px;overflow:hidden;background:#fff;box-shadow:var(--sombra);margin:0 auto}
 .tel .tcab{display:flex;gap:10px;align-items:center;padding:12px}.tel .tcab i{width:46px;height:46px;border-radius:50%;background:var(--naranja);flex:none}.tel .tcab b{font-size:14px}.tel .tcab small{display:block;color:var(--gris);font-size:12px}
 .hoja{display:grid;gap:10px}.hoja .dia-h{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center}.hoja .dia-h > b{font:800 22px/1 var(--f-d);text-transform:uppercase}
@@ -141,7 +141,7 @@ html,body{overflow-x:clip}
 .lado{top:59px;height:calc(100vh - 59px)}.pega{top:76px}
 .arr{min-height:calc(100vh - 59px)}.app{min-height:calc(100vh - 59px)}
 .cargando{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid var(--linea);border-top-color:var(--naranja);animation:gira .7s linear infinite;vertical-align:-3px;margin-right:8px}
-.aviso{border-radius:14px;padding:12px 14px;font-size:14.5px;margin:10px 0}.aviso.ok{background:#E6F4F2;color:var(--verde-o)}.aviso.mal{background:#FDE8EA;color:#A3121F}.aviso.info{background:#FFF4E0;color:#6B4600}
+.aviso{border-radius:14px;padding:12px 14px;font-size:14.5px;margin:10px 0}.aviso.ok{background:#E6F4F2;color:#1F6B62}.aviso.mal{background:#FDE8EA;color:#A3121F}.aviso.info{background:#FFF4E0;color:#6B4600}
 .logos-op{display:flex;gap:10px;flex-wrap:wrap}.logos-op button{border:1.5px solid var(--linea);border-radius:12px;background:repeating-conic-gradient(#f1eee8 0 25%,#fff 0 50%) 0 0/14px 14px;padding:8px;cursor:pointer;width:112px;height:72px;display:grid;place-items:center}.logos-op button.on{border-color:var(--negro);box-shadow:4px 4px 0 var(--naranja)}.logos-op img{max-width:92px;max-height:54px;object-fit:contain}
 .fotos-op{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.fotos-op label{position:relative;cursor:pointer}.fotos-op img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid var(--linea)}.fotos-op input{position:absolute;left:6px;top:6px;width:18px;height:18px}.fotos-op input:checked + img{border-color:var(--verde)}
 .vistareal{border-radius:16px;overflow:hidden;border:1.5px solid var(--negro);aspect-ratio:4/5;background:var(--papel);display:grid;place-items:center;position:relative}.vistareal img{width:100%;height:100%;object-fit:cover}.vistareal .vel{position:absolute;inset:0;background:rgba(255,255,255,.6);display:grid;place-items:center}
@@ -152,8 +152,8 @@ html,body{overflow-x:clip}
 .vacio b{color:var(--negro)}
 [hidden]{display:none!important}
 /* El botón del asistente va siempre por encima de las barras fijas de abajo (pie del arranque, barra de aprobar, menú del celular). */
-:root{--ae-sube:74px}
-@media (max-width:860px){.arr-pie{padding-right:16px}.barra-ap{bottom:70px}:root{--ae-sube:140px}body:has(.arr){--ae-sube:74px}}
+:root{--ae-sube:0px}body:has(.arr){--ae-sube:74px}
+@media (max-width:860px){.arr-pie{padding-right:16px}:root{--ae-sube:74px}}
 @media (max-width:560px){.cabeza #cuentaNombre{display:none}.cabeza{gap:8px}}
 .barra-ap .btn:not(.pri){color:var(--negro)}
 .btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--naranja,#F5A300);outline-offset:2px}
@@ -296,6 +296,56 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
 @media (max-width:760px){.pz-modal .detalle{grid-template-columns:1fr}}
 .lado a .pz-i{width:18px;height:18px}.pill .pz-i,.btn .pz-i{width:14px;height:14px}
 @media (max-width:760px){#fCod label,#fCod .campo,#fCod button[type=submit]{display:none}}   /* (Fase 4) en el celular, «Pedir cambio» va en la pieza abierta */
+
+/* ---------- Fase 9 · 5-dic-2026 · «crispy clean» ---------- */
+/* Una pantalla que no cargó: mensaje humano y «Reintentar». */
+.no-cargo{max-width:560px;margin:24px auto}.no-cargo b{font-size:17px}
+/* El menú lateral cabe en pantallas bajas (1366 × 768): la lista se desliza y los créditos quedan siempre a la vista. */
+.lado{overflow-y:auto;scrollbar-width:thin;gap:2px}
+@media (max-height:820px){.lado a{padding:8px 12px}.lado .marca{padding-bottom:10px}.lado .abajo .pill{display:none}}
+/* El final de cada pantalla queda libre del botón del asistente. */
+.cont{padding-bottom:104px}
+/* Aprobar: «Aprobar todo» va en el título y al final de la lista (antes, una barra fija tapaba las piezas). */
+.ap-fin{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:22px;padding:16px;border:1px dashed var(--arena);border-radius:var(--r);background:#fff;color:var(--gris)}
+/* Botones chicos: en la computadora, 32 px o más. */
+.chips button{min-height:34px}.cred-chip{min-height:34px;display:inline-flex;align-items:center;gap:.4em}.act-l select{min-height:32px;font-size:12px}.pz-lnk{min-height:32px}.cabeza .logo{min-height:32px;display:inline-flex;align-items:center;gap:.3em}
+/* La hoja «Más» del celular. */
+.nav-hoja{border:0;padding:0;margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;background:#fff;color:var(--negro);box-shadow:0 -18px 50px -20px rgba(10,9,8,.5)}
+.nav-hoja::backdrop{background:rgba(10,9,8,.5)}
+.nav-hoja-cab{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}.nav-hoja-cab b{font:800 24px/1 var(--f-d);text-transform:uppercase}.nav-hoja-cab .pz-cerrar{position:static;float:none;margin:0;width:44px;height:44px}
+.nav-hoja-l{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px}
+.nav-hoja-l a{display:flex;gap:10px;align-items:center;min-height:56px;padding:0 14px;border:1.5px solid var(--linea);border-radius:14px;text-decoration:none;font-weight:600;font-size:15px}
+.nav-hoja-l a.on{background:var(--negro);color:#fff;border-color:var(--negro)}.nav-hoja-l a .pz-i{width:20px;height:20px}
+.nav-hoja-pie{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px))}.nav-hoja-pie .btn{flex:1 1 140px;min-height:48px}
+@media (max-width:860px){
+  /* La barra de abajo: tres secciones, la ayuda y «Más». Lo que se toca mide al menos 44 px. */
+  .movil-nav{padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));justify-content:stretch;gap:2px}
+  .movil-nav a,.movil-nav button{flex:1 1 0;min-width:0;min-height:54px;display:grid;justify-items:center;align-content:center;gap:3px;font:600 11px/1.1 var(--f-s);text-decoration:none;padding:4px 2px;border-radius:12px;color:var(--gris);background:none;border:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .movil-nav a em,.movil-nav button em{font-style:normal;position:relative;display:grid;place-items:center;height:24px}.movil-nav .pz-i{width:22px;height:22px}
+  .movil-nav a.on,.movil-nav button.on{color:var(--negro);background:var(--papel)}
+  .movil-nav .cnt{position:absolute;left:calc(50% + 6px);top:-5px;background:var(--naranja);color:var(--negro);border-radius:99px;font:700 10px/1 var(--f-m);font-style:normal;padding:3px 5px}
+  /* Con la barra de abajo, la ayuda se abre desde ahí: el botón flotante ya no tapa el texto. */
+  body:has(.movil-nav) .ae-b{display:none!important}
+  .cont{padding-bottom:96px}
+  /* La cabecera del celular cabe en 360 px: marca, Mi cuenta | Studio, campana y créditos. El idioma va en «Más». */
+  body:has(.movil-nav) .cabeza #idioma{display:none}
+  .cabeza{gap:6px;padding-left:12px;padding-right:12px}.cabeza .sp{flex:1 1 0;min-width:0}
+  .saltar a,.saltar span{min-height:40px;display:inline-flex;align-items:center}.saltar{padding:2px}
+  .cred-chip{min-height:44px;margin-right:0}
+  .btn.chico{min-height:44px}.chips button{min-height:44px;padding:0 14px}.pz-cerrar{width:44px;height:44px}
+  .act-l select{min-height:44px;font-size:13px;max-width:100%}.pz-lnk,.pz-r-mas{min-height:44px}
+  .sel-ch{min-width:44px;min-height:44px}.lote-todo{min-height:44px}
+  input[type=range]{min-height:44px}.mk-f input{min-height:44px}.chips span button{min-width:44px;min-height:44px}
+  .lista-ch li .btn{min-height:44px}.tbl .btn.chico{min-width:44px}.saltar a,.saltar span{min-height:44px}
+}
+@media (max-width:560px){.cabeza .logo{font-size:15px;line-height:.95;max-width:74px;white-space:normal;display:flex;align-items:center;min-height:44px}}
+@media (max-width:380px){.cabeza .logo{display:none}.saltar a,.saltar span{padding:7px 9px}}
+/* (Fase 9 · 5-dic) Íconos propios donde antes había emojis: se ven igual en todos los teléfonos y computadoras. */
+.proa .ic{color:var(--negro)}.proa .ic .pz-i{width:22px;height:22px}.fila-c .ic .pz-i{width:20px;height:20px}.opc em{display:block;line-height:1}.opc em .pz-i{width:28px;height:28px}
+.ic-suelto{width:44px;height:44px;border-radius:14px;background:var(--papel);display:grid;place-items:center;flex:none}.ic-suelto .pz-i{width:24px;height:24px}
+h3 .pz-i,h2 .pz-i{width:.82em;height:.82em;vertical-align:-.06em;margin-right:.12em}.aviso .pz-i,.ayuda .pz-i,.mono .pz-i{vertical-align:-3px}
+.mk-ic .pz-i{width:12px;height:12px;display:block}.mk-portada.sin .mk-ic .pz-i{width:24px;height:24px}.cr-f .cr-v .pz-i{width:30px;height:30px;fill:rgba(255,255,255,.92);stroke:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+.mk-num{white-space:nowrap}.mk-num .pz-i{width:13px;height:13px;margin-right:3px}.cred-chip .pz-i{width:13px;height:13px}
 /* (Fase 7 · 4-dic) Ads: presupuesto por marca, por aprobar, listos para lanzar y activos. */
 .ad-seg{margin:0 0 16px;white-space:normal}
 .ad-pres h2,.ad-sec h2{font-size:26px;margin-bottom:6px}
@@ -322,3 +372,5 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
 .ad-ed-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cr-ad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.cr-ad label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.cr-ad .campo{width:100%}
 @media (max-width:640px){.ad{grid-template-columns:1fr}.ad-img{width:100%;max-height:260px;aspect-ratio:auto}}
+/* (Fase 9) En el celular, lo que se toca en Ads mide al menos 44 px. */
+@media (max-width:860px){.ad-tope .campo,.ad-ed .campo,.cr-ad .campo{min-height:44px}}

@@ -27,7 +27,8 @@ async function montar(page, { respuesta, pedidos = [], escucha = servidorEscucha
 async function preguntar(page, texto) {
   // El asistente se monta cuando la pantalla termina de entrar: se espera, y se abre si está plegado.
   await page.waitForSelector('#aeAbrir', { state: 'attached' });
-  if (!(await page.locator('#aeTexto').isVisible())) await page.locator('#aeAbrir').click();
+  // (Fase 9) En el celular la ayuda se abre desde la barra: la de pestañas en Mi cuenta y la de abajo en Studio.
+  if (!(await page.locator('#aeTexto').isVisible())) await page.locator('#aeAbrir:visible, #ayudaTab:visible, #navAyuda:visible').first().click();
   await page.locator('#aeTexto').fill(texto);
   await page.locator('#aeTexto').press('Enter');
 }
@@ -58,7 +59,7 @@ test('Studio → Mi cuenta · el botón cruza de pantalla y resalta «Quién ati
   await expect(page).toHaveURL(/\/cuenta\/.*#escalar/);
   await expect(page.locator('#tabs button.on')).toHaveText('Quién atiende');
   await expect(page.locator('[data-qa-tarjeta=""]')).toHaveClass(/dw-aqui/);
-  await expect(page.locator('.ae-b:visible, .ae-p:not([hidden])')).toHaveCount(1);   // y allá también hay un solo asistente
+  await expect(page.locator('.ae-b:visible, .ae-p:not([hidden]), #ayudaTab:visible')).toHaveCount(1);   // y allá también hay un solo asistente (en el celular, en la barra de pestañas)
 });
 
 test('Mi cuenta · lleva a una pestaña de la cuenta y, si el lugar está en el panel, lo abre adentro y lo resalta', async ({ page }) => {
@@ -72,7 +73,7 @@ test('Mi cuenta · lleva a una pestaña de la cuenta y, si el lugar está en el 
   await expect(page.locator('#tabs button.on')).toHaveText('Quién atiende');
   await expect(page.locator('.qa-int')).toHaveClass(/dw-aqui/);
   // 2) Un lugar del panel de escucha, que vive dentro de «Conversaciones».
-  if (await page.locator('#aeAbrir').isVisible().catch(() => false)) await page.locator('#aeAbrir').click();
+  if (!(await page.locator('.ae-ir button').first().isVisible().catch(() => false))) await page.locator('#aeAbrir:visible, #ayudaTab:visible, #navAyuda:visible').first().click();
   await page.locator('.ae-ir button').first().click();
   await expect(page.locator('#tabs button.on')).toHaveText('Conversaciones');
   const marco = page.frameLocator('section[data-v="panel"] iframe');

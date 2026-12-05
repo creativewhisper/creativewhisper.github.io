@@ -28,7 +28,7 @@ const Crear = (() => {
     return j;
   }
   async function cargar() { try { const pd = sessionStorage.getItem("cw-crear-pedido"); if (pd) { sessionStorage.removeItem("cw-crear-pedido"); prellenar(pd); } } catch (x) { /* sin almacenamiento: (Fase 4) el pedido que deja «Reels con alcance» de Mi cuenta */ }
-    try { OP = await mc({ accion: "crear_opciones" }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: x.message }; }
+    try { OP = await mc({ accion: "crear_opciones" }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: CWError.texto(x) }; }
     const hay = new Set((OP.productos || []).map((p) => Number(p.id))); prods = prods.filter((id) => hay.has(id)); if (!prods.length && OP.productos?.[0]) prods = [Number(OP.productos[0].id)]; }
   const conEscena = () => OP?.ruta === "escena";
   // Una foto de producto nueva, ahí mismo: un PNG sin fondo entra tal cual; a una foto con fondo se le quita y se muestra antes de guardarla.
@@ -40,12 +40,12 @@ const Crear = (() => {
       if (a.tipo === "recorte") nuevo = (await api("archivo_subir", { nombre: f.name, datos: a.datos, tipo: "recorte" })).id;
       else {
         const sub = await api("archivo_subir", { nombre: f.name, datos: a.datos, tipo: "foto" }), r = await api("quitar_fondo", { id: sub.id });
-        const v = await window.preguntar({ titulo: t("Así queda tu producto sin fondo", "Your product without the background"), cuerpo: `<p style="text-align:center"><img src="${esc(r.vista)}" alt="" style="max-height:240px;max-width:100%"></p><p class="ayuda">${t("Si se ve bien recortado, úsala. Si no, sube otra foto con fondo liso y buena luz.", "If the cut-out looks right, use it. If not, upload another photo with a plain background and good light.")}</p>`,
+        const v = await window.preguntar({ titulo: t("Así queda tu producto sin fondo", "Your product without the background"), cuerpo: `<p style="text-align:center"><img src="${esc(r.vista)}" alt="" style="max-height:240px;max-width:100%" decoding="async"></p><p class="ayuda">${t("Si se ve bien recortado, úsala. Si no, sube otra foto con fondo liso y buena luz.", "If the cut-out looks right, use it. If not, upload another photo with a plain background and good light.")}</p>`,
           botones: [{ texto: t("Descartar", "Discard"), valor: "no" }, { texto: t("Usar esta foto", "Use this photo"), valor: "si", pri: true }] });
         if (v === "si") nuevo = (await api("quitar_fondo", { id: sub.id, guardar: true })).id; else api("archivo_borrar", { id: sub.id }).catch(() => {});
       }
       if (nuevo) { await cargar(); prods = [Number(nuevo), ...prods.filter((x) => x !== Number(nuevo))].slice(0, OP.max_refs || 2); toast(t("Lista: ya puedes usarla.", "Ready: you can use it now.")); }
-    } catch (x) { toast(x.json?.motivo === "apagado" ? t("Sube tu producto como PNG con fondo transparente.", "Upload your product as a PNG with a transparent background.") : x.message || t("No se pudo subir.", "Upload failed.")); }
+    } catch (x) { toast(x.json?.motivo === "apagado" ? t("Sube tu producto como PNG con fondo transparente.", "Upload your product as a PNG with a transparent background.") : CWError.texto(x, t("No se pudo subir.", "Upload failed."))); }
     subiendoProd = false; pintar();
   }
   // «Ver cómo la vamos a pedir»: la escena completa, para leerla y ajustarla antes de gastar. Es opcional y no usa créditos.
@@ -54,7 +54,7 @@ const Crear = (() => {
     if (desc.replace(/\s/g, "").length < 8) { aviso = { ok: false, texto: t("Primero cuéntanos qué quieres publicar.", "First tell us what you want to post.") }; return pintar(); }
     aviso = null; escenaCarga = true; pintar();
     try { const r = await mc({ accion: "crear_escena", descripcion: desc, medios: sel.filter((x) => !x.video).map((x) => x.id), productos: prods, formato, ...(escena ? { escena } : {}) }); escena = r.escena || null; }
-    catch (x) { aviso = { ok: false, texto: x.message }; }
+    catch (x) { aviso = { ok: false, texto: CWError.texto(x) }; }
     escenaCarga = false; pintar();
   }
   const hayVideo = () => sel.some((x) => x.video);
@@ -92,7 +92,7 @@ const Crear = (() => {
         const f = vids[0], cap = await portadaDe(f), [vid, por] = await Promise.all([subirVideo(f), subirFoto(cap)]);
         sel.push({ id: vid, video: true, portada: por.id, vista: por.vista, nombre: f.name });
       } else for (const f of fotos) { const r = await subirFoto(f); sel.push({ id: r.id, vista: r.vista, nombre: f.name }); guarda(); pintar(); }
-    } catch (x) { toast(x.json?.limite ? x.message : x.message || t("No se pudo subir.", "Upload failed.")); }
+    } catch (x) { toast(x.json?.limite ? CWError.texto(x) : CWError.texto(x, t("No se pudo subir.", "Upload failed."))); }
     subiendo = false; pintar();
   }
   const guarda = () => { if ($("#crAdMonto")) adMonto = $("#crAdMonto").value; if ($("#crAdDias")) adDias = Number($("#crAdDias").value) || 7; if ($("#crDesc")) desc = $("#crDesc").value; const m = $('input[name="crModo"]:checked'); if (m) modo = m.value; if (escena) $$("[data-esc]").forEach((i) => { escena[i.dataset.esc] = i.value; }); };
@@ -104,7 +104,7 @@ const Crear = (() => {
     const credIA = credUna * (modo === "ia" ? nOp : 1);
     // Créditos (2-dic): la imagen nueva dice su costo y, si no alcanza, el botón lleva a «Mejorar plan».
     const al = window.alcanza ? window.alcanza(credIA) : { ok: true, restantes: null }, iaSinCred = ia && !al.ok;
-    const fichas = sel.map((x, i) => `<figure class="cr-f">${x.vista ? `<img src="${esc(x.vista)}" alt="">` : ""}${x.video ? `<span class="cr-v" aria-hidden="true">▶</span>` : ""}<button type="button" data-quitar="${i}" aria-label="${t("Quitar", "Remove")}">×</button></figure>`).join("");
+    const fichas = sel.map((x, i) => `<figure class="cr-f">${x.vista ? `<img src="${esc(x.vista)}" alt="" decoding="async">` : ""}${x.video ? `<span class="cr-v" aria-hidden="true">${Piezas.ico("play")}</span>` : ""}<button type="button" data-quitar="${i}" aria-label="${t("Quitar", "Remove")}">×</button></figure>`).join("");
     const armandoTx = armando ? `<div class="aviso info"><span class="cargando"></span>${t("Armando tu imagen con tu producto. Puede tardar un par de minutos; puedes seguir en otra pantalla, la verás en «Aprobar».", "Building your image with your product. It can take a couple of minutes; you can keep working elsewhere, you'll see it in “Approve”.")}</div>` : "";
     return marco("crear", `<div class="cab"><div><span class="mono">${t("Tú dices qué, nosotros lo armamos", "You say what, we build it")}</span><h1>${t("Crear un post", "Create a post")}</h1></div></div>
       ${armandoTx}${aviso ? `<div class="aviso ${aviso.ok ? "ok" : "mal"}">${esc(aviso.texto)}${aviso.revision ? vRevisionCr(aviso) : ""}</div>` : ""}
@@ -125,7 +125,7 @@ const Crear = (() => {
         <div class="chips cr-fmt" role="group" aria-label="${t("Dónde va", "Where it goes")}">${[["post", t("Publicación", "Post")], ["historia", t("Historia", "Story")]].map(([k, n]) => `<button type="button" data-fmt="${k}" aria-pressed="${formato === k}" class="${formato === k ? "on" : ""}" ${k === "historia" && modo === "propio" && (sel.length > 1 || hayVideo()) ? "disabled" : ""}>${n}</button>`).join("")}</div>
         ${vUso()}
         ${formato === "historia" ? `<p class="ayuda">${modo === "ia" ? t("Sale vertical, lista para Historias.", "It comes out vertical, ready for Stories.") : t("Una sola foto, mejor si es vertical.", "A single photo, ideally vertical.")}</p>` : ""}
-        <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">⬆ ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${modo === "ia" && ia && nOp > 1 ? t(`Crear ${nOp} opciones`, `Create ${nOp} options`) : t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}</button>`}</div>
+        <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">${Piezas.ico("subir")} ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${modo === "ia" && ia && nOp > 1 ? t(`Crear ${nOp} opciones`, `Create ${nOp} options`) : t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}</button>`}</div>
         <p class="ayuda">${t("Queda en «Aprobar»: nada se publica sin que lo apruebes.", "It goes to “Approve”: nothing is published until you approve it.")}</p>
       </div>${vPorRevisar()}`);
   }
@@ -147,7 +147,7 @@ const Crear = (() => {
   function vGaleria() {
     const ps = OP.productos || [], max = OP.max_refs || 2;
     return `<div class="cr-tit"><b>${t("Foto de producto de referencia", "Product reference photo")}</b><span class="ayuda">${ps.length ? (conEscena() ? t(`Toca la que va en la imagen. Puedes elegir ${max} ángulos del mismo producto: cuesta lo mismo.`, `Tap the one for the image. You can pick ${max} angles of the same product: same cost.`) : t("Toca la que va en la imagen.", "Tap the one for the image.")) : t("Sube una foto de tu producto para empezar.", "Upload a photo of your product to start.")}</span></div>
-      <div class="cr-gal" role="group" aria-label="${t("Foto de producto de referencia", "Product reference photo")}">${ps.map((p) => { const i = prods.indexOf(Number(p.id)); return `<button type="button" class="cr-p ${i >= 0 ? "on" : ""}" data-prod="${Number(p.id)}" aria-pressed="${i >= 0}" title="${esc(p.nombre || "")}">${p.url ? `<img src="${esc(p.url)}" alt="" loading="lazy">` : `<span class="cr-p-sin" aria-hidden="true"></span>`}<span class="cr-p-n">${esc(p.nombre || t("Producto", "Product"))}</span>${i >= 0 && prods.length > 1 ? `<i aria-hidden="true">${i + 1}</i>` : ""}</button>`; }).join("")}
+      <div class="cr-gal" role="group" aria-label="${t("Foto de producto de referencia", "Product reference photo")}">${ps.map((p) => { const i = prods.indexOf(Number(p.id)); return `<button type="button" class="cr-p ${i >= 0 ? "on" : ""}" data-prod="${Number(p.id)}" aria-pressed="${i >= 0}" title="${esc(p.nombre || "")}">${p.url ? `<img src="${esc(p.url)}" alt="" loading="lazy" decoding="async">` : `<span class="cr-p-sin" aria-hidden="true"></span>`}<span class="cr-p-n">${esc(p.nombre || t("Producto", "Product"))}</span>${i >= 0 && prods.length > 1 ? `<i aria-hidden="true">${i + 1}</i>` : ""}</button>`; }).join("")}
         <button type="button" class="cr-p mas" id="crProdMas" ${subiendoProd || armando ? "disabled" : ""}>${subiendoProd ? `<span class="cargando"></span>` : `<span class="cr-p-mas" aria-hidden="true">＋</span>`}<span class="cr-p-n">${subiendoProd ? t("Subiendo…", "Uploading…") : t("Subir otra foto", "Upload another")}</span></button></div>
       <input type="file" id="crProdArch" accept="image/png,image/webp,image/jpeg" hidden>`;
   }
@@ -176,7 +176,7 @@ const Crear = (() => {
   const NOTA_CR = () => ({ forma: t("Forma", "Shape"), etiqueta: t("Etiqueta", "Label"), logo: "Logo", color: "Color", escena: t("Escena", "Scene"), integracion: t("Integración", "Blending") });
   function vRevisionCr(a) {
     const r = a.revision, n = Object.entries(r.notas || {});
-    return `<div class="cr-rev">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(r.url)}" alt="${esc(t("La imagen que no pasó", "The image that did not pass"))}"></a>` : ""}<div>
+    return `<div class="cr-rev">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("Ver la imagen en grande", "See the image full size"))}"><img src="${esc(r.url)}" alt="${esc(t("La imagen que no pasó", "The image that did not pass"))}" loading="lazy" decoding="async"></a>` : ""}<div>
       <b>${t("Por qué no pasó", "Why it did not pass")}</b>${r.motivo ? `<p>${esc(r.motivo)}</p>` : ""}${n.length ? `<p class="mono">${n.map(([k, v]) => `${esc(NOTA_CR()[k] || k)} ${Number(v)}/10`).join(" · ")}</p>` : ""}
       ${(r.consejos || []).length ? `<b>${t("Para que salga mejor", "To get a better result")}</b><ul>${r.consejos.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
       ${a.revisable && puede() ? `<div class="cr-rev-b"><button class="btn chico pri" type="button" data-cr-usar="${Number(a.imagen)}">${t("Usarla igual", "Use it anyway")}</button><button class="btn chico" type="button" data-cr-quitar="${Number(a.imagen)}">${t("Descartar", "Discard")}</button></div><p class="ayuda">${t("Si la usas, pasa a «Aprobar» y se cobra como cualquier imagen. Igual no se publica sin tu aprobación.", "If you use it, it goes to Approve and is charged like any image. It is still not published without your approval.")}</p>` : ""}</div></div>`;
@@ -185,14 +185,14 @@ const Crear = (() => {
   function vPorRevisar() {
     const l = (OP?.por_revisar || []).filter((x) => x.id !== aviso?.imagen);
     if (!l.length) return "";
-    return `<div class="tarjeta" style="margin-top:14px"><h3 style="font-size:22px">${t("Lo que no pasó el control de calidad", "What did not pass the quality check")}</h3><p class="ayuda">${t("Mírala, lee por qué y decide si va igual. Nada se cobra hasta que la uses.", "Look at it, read why and decide if it goes anyway. Nothing is charged until you use it.")}</p>
+    return `<div class="tarjeta" style="margin-top:14px"><h2 style="font-size:22px">${t("Lo que no pasó el control de calidad", "What did not pass the quality check")}</h2><p class="ayuda">${t("Mírala, lee por qué y decide si va igual. Nada se cobra hasta que la uses.", "Look at it, read why and decide if it goes anyway. Nothing is charged until you use it.")}</p>
       ${l.map((x) => `<div class="cr-pr">${x.titulo || x.descripcion ? `<b>${esc(x.titulo || "")}</b>${x.descripcion ? ` <span class="ayuda">«${esc(x.descripcion)}»</span>` : ""}` : ""}${vRevisionCr({ revision: x.revision, revisable: true, imagen: x.id })}</div>`).join("")}</div>`;
   }
   // La pieza ya existe: si se pidió como ad, queda marcada «Ad» y su ad por aprobar en «Ads». Si no cabe, sigue orgánica y se dice.
   async function comoAd(postId) {
     const p = adPend; adPend = null; if (!p || !postId) return null;
-    try { await panel({ accion: "ad_desde_post", post_id: Number(postId), ...p }); uso = "organico"; adMonto = ""; return true; }
-    catch (x) { toast(t("El post quedó como orgánico: ", "The post stayed organic: ") + x.message); return false; }
+    try { await panel({ accion: "ad_desde_post", post_id: Number(postId), ...p }); uso = "organico"; adMonto = ""; if (typeof Ads !== "undefined") Ads.viejo(); return true; }
+    catch (x) { toast(t("El post quedó como orgánico: ", "The post stayed organic: ") + CWError.texto(x)); return false; }
   }
   async function esperar(id) {
     armando = id; pintar();
@@ -206,7 +206,7 @@ const Crear = (() => {
   }
   function enlazar() {
     const fuera = (id) => { if (OP?.por_revisar) OP.por_revisar = OP.por_revisar.filter((x) => x.id !== id); if (aviso?.imagen === id) aviso = null; };
-    $$("[data-cr-usar]").forEach((bu) => (bu.onclick = async () => { const id = Number(bu.dataset.crUsar); bu.disabled = true; try { const r = await mc({ accion: "revisar_descartada", id, decision: "usar" }); window.ponerCreditos?.(r.creditos); fuera(id); esperar(id); } catch (x) { bu.disabled = false; toast(x.message); } }));
+    $$("[data-cr-usar]").forEach((bu) => (bu.onclick = async () => { const id = Number(bu.dataset.crUsar); bu.disabled = true; try { const r = await mc({ accion: "revisar_descartada", id, decision: "usar" }); window.ponerCreditos?.(r.creditos); fuera(id); esperar(id); } catch (x) { bu.disabled = false; toast(CWError.texto(x)); } }));
     $$("[data-cr-quitar]").forEach((bq) => (bq.onclick = async () => { const id = Number(bq.dataset.crQuitar); try { await mc({ accion: "revisar_descartada", id, decision: "descartar" }); } catch (x) { /* ya no se podía revisar */ } fuera(id); toast(t("Descartada.", "Discarded.")); pintar(); }));
     if (!$("#crCrear")) return;
     $("#crDesc").oninput = () => { desc = $("#crDesc").value; };
@@ -228,7 +228,7 @@ const Crear = (() => {
       const v = await window.preguntar({ titulo: t("Permite usar la foto de tu producto", "Allow using your product photo"), cuerpo: `<p>${t("Para que la imagen salga como una foto real con tu producto, la IA necesita ver la foto recortada de tu producto. Se la enviamos a nuestro proveedor de imágenes (Higgsfield), que puede usarla para mejorar sus modelos. Puedes apagarlo cuando quieras en Tu marca.", "For the image to come out like a real photo with your product, the AI needs to see the cut-out photo of your product. We send it to our image provider (Higgsfield), which may use it to improve its models. You can turn it off anytime in Your brand.")}</p>`,
         botones: [{ texto: t("Ahora no", "Not now"), valor: "cancelar" }, { texto: t("Permitir", "Allow"), valor: "si", pri: true }] });
       if (v !== "si") return;
-      try { await api("fotos_permiso", { permitir: true }); await cargar(); toast(t("Listo: tus imágenes nuevas salen como fotos reales.", "Done: your new images come out like real photos.")); } catch (x) { aviso = { ok: false, texto: x.message }; }
+      try { await api("fotos_permiso", { permitir: true }); await cargar(); toast(t("Listo: tus imágenes nuevas salen como fotos reales.", "Done: your new images come out like real photos.")); } catch (x) { aviso = { ok: false, texto: CWError.texto(x) }; }
       pintar(); };
     $$("[data-quitar]").forEach((b) => (b.onclick = () => { guarda(); const x = sel.splice(Number(b.dataset.quitar), 1)[0]; if (x) { api("archivo_borrar", { id: x.id }).catch(() => {}); if (x.portada) api("archivo_borrar", { id: x.portada }).catch(() => {}); } pintar(); }));
     $("#crCrear").onclick = async () => {
@@ -249,7 +249,7 @@ const Crear = (() => {
         if (r.imagen) { sel = []; desc = ""; escena = null; window.refrescarCreditos?.(); if (r.aviso) toast(r.aviso); else if ((r.imagenes || []).length > 1) toast(t(`Armando ${r.imagenes.length} opciones. Te llegan a «Aprobar».`, `Building ${r.imagenes.length} options. They arrive in “Approve”.`)); nOp = 1; esperar(r.imagen); return; }
         if (adPend) await window.marcarNueva?.(r.post, marcaPend); else window.marcarNueva?.(r.post, marcaPend); const comoAdOk = await comoAd(r.post);
         sel = []; desc = ""; escena = null; D.posts = null; pzSel = r.post || null; if (comoAdOk !== false) toast(comoAdOk ? t("Listo: tu post quedó en «Aprobar» y su ad, por aprobar en «Ads». No se gastó nada.", "Done: your post is in “Approve” and its ad awaits approval in “Ads”. Nothing was spent.") : t("Listo: tu post quedó en «Aprobar».", "Done: your post is in “Approve”.")); ir("#/aprobar");
-      } catch (x) { fin(); aviso = { ok: false, texto: x.message }; pintar(); }
+      } catch (x) { fin(); aviso = { ok: false, texto: CWError.texto(x) }; pintar(); }
     };
   }
   // Mejora 4 (4-dic · Fase 2): «Haz más de esto» en el Inicio deja escrito el pedido.

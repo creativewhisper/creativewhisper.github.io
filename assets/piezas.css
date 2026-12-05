@@ -41,7 +41,7 @@
 .pz-t-n{right:8px;top:8px;background:rgba(10,9,8,.75);color:#fff}
 .pz-t-op{left:8px;bottom:8px;background:var(--pz-durazno);color:var(--pz-negro)}
 .pz-t-est{left:8px;top:8px;background:#fff;color:var(--pz-negro)}
-.pz-t-est.ok{background:var(--pz-verde);color:#fff}.pz-t-est.aj{background:var(--pz-naranja)}.pz-t-est.pub{background:#ECEAE6;color:var(--pz-gris)}.pz-t-est.res{background:var(--pz-beige)}.pz-t-est.mal{background:var(--pz-rojo);color:#fff}
+.pz-t-est.ok{background:#2C7E74;color:#fff}.pz-t-est.aj{background:var(--pz-naranja)}.pz-t-est.pub{background:#ECEAE6;color:var(--pz-gris)}.pz-t-est.res{background:var(--pz-beige)}.pz-t-est.mal{background:var(--pz-rojo);color:#fff}
 .pz-t-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;pointer-events:none}.pz-t-play .pz-i{width:46px;height:46px;fill:rgba(255,255,255,.9);stroke:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
 .pz-t-c{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:1}
 .pz-t-tit{font-size:15px;line-height:1.25}
@@ -52,7 +52,7 @@
 .pz-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;border-radius:10px;border:1px solid var(--pz-linea);background:#fff;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--pz-negro)}
 .pz-btn.pri{background:var(--pz-negro);border-color:var(--pz-negro);color:#fff}
 .pz-btn:disabled{opacity:.5;cursor:not-allowed}
-.pz-lnk{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:#1F6E66;text-decoration:underline;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.pz-lnk{min-width:32px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:#1F6E66;text-decoration:underline;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
 .pz-ayuda{font-size:12.5px;color:var(--pz-gris);margin:8px 0 0;line-height:1.45}
 .pz-carga{font-size:12.5px;color:var(--pz-gris)}
 
@@ -159,3 +159,5 @@
 .pz-sug{display:inline-flex;align-items:center;gap:6px;border:1px solid #BFE3DE;background:#E2F3F1;color:#1F6E66;border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 @media (max-width:760px){.pz-v-c{grid-template-columns:1fr}.pz-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.pz-t-c{padding:10px}.pz-insp{grid-template-columns:80px minmax(0,1fr)}.pz-insp img,.pz-insp-sin{width:80px}}
 @media (max-width:420px){.pz-grid{grid-template-columns:1fr 1fr}.pz-t-pq{-webkit-line-clamp:2}}
+/* (Fase 9 · 5-dic) En el celular, lo que se toca mide al menos 44 px. */
+@media (max-width:860px){.pz-seg button,.pz-filtro button,.pz-btn,.pz-sug{min-height:44px;min-width:44px}.pz-lnk{min-height:44px;min-width:44px;justify-content:center}.pz-g-acc{min-height:44px}}

@@ -63,7 +63,7 @@ test('Studio · Lo que funcionó: veredicto, «haz más de esto» y crear uno pa
 
 test('Studio · Lo que funcionó: sin publicaciones medidas no aparece', async ({ page }) => {
   await studio(page, { gustos: { le_gusta: ['Carruseles'], evita: [], basado_en: 6, resultados: { medidos: 0 } } });
-  await expect(page.locator('h3', { hasText: 'Lo que aprendimos' })).toBeVisible();
+  await expect(page.locator('h2', { hasText: 'Lo que aprendimos' })).toBeVisible();
   await expect(page.locator('#resFunciono')).toHaveCount(0);
 });
 

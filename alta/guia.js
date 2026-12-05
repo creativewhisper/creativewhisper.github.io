@@ -12,7 +12,7 @@
       guardado: "Tu avance quedó guardado. Vuelve con el mismo enlace y sigues donde quedaste.", ayuda: "¿Te trabaste? Pregúntame en el chat o toca «Hablar con el agente».", copiar: "Copiar", copiado: "Copiado",
       faltaLista: "Marca lo que ya tienes. Lo que falte, te digo cómo conseguirlo.", todoListo: "Tienes todo. ¡Vamos!", pideTitulo: "Listo: abrimos tu WhatsApp con el mensaje escrito", pideTx: "Envíalo y el equipo te responde hoy para agendar la videollamada (unos 45 minutos). Mientras tanto puedes seguir con el alta: este paso se puede dejar para después.",
       pideMsg: "Hola. Soy de {e}. Estoy en el alta de Digital Whisper y prefiero que me guíen por videollamada para conectar WhatsApp e Instagram. Me queda bien este día y hora: ",
-      pideBtn: "Pedir la videollamada por WhatsApp", volverGuia: "Mejor lo intento con la guía", seguridad: "🔒 Estos tres campos están protegidos: se guardan cifrados y nadie los vuelve a ver. Nunca los pegues en el chat ni se los des a nadie por teléfono.",
+      pideBtn: "Pedir la videollamada por WhatsApp", volverGuia: "Mejor lo intento con la guía", seguridad: "Estos tres campos están protegidos: se guardan cifrados y nadie los vuelve a ver. Nunca los pegues en el chat ni se los des a nadie por teléfono.",
       otras: "¿Tu página muestra un botón «Conectar»? También sirve", hecho: "Hecho", ver: "Ver",
       queConecto: "¿Qué vas a conectar? Mira cómo funciona y qué pasos sigues", verVideo: "Ver cómo funciona", asi: "Así se ve la pantalla", ruta: "Si el botón no te deja en el lugar exacto, sigue la ruta que ves al pie de la imagen.", atajo: "Ir directo a mi app",
       idApp: "¿Ya creaste tu app? Pega aquí su identificador (el número que aparece arriba en tu app; no es secreto) y los botones te llevan directo a ella.", idAppPh: "Identificador de la app", ampliar: "Ampliar la imagen",
@@ -25,7 +25,7 @@
       guardado: "Your progress is saved. Come back with the same link and pick up where you left off.", ayuda: "Stuck? Ask me in the chat or tap “Talk to the agent”.", copiar: "Copy", copiado: "Copied",
       faltaLista: "Tick what you already have. For anything missing, I'll tell you how to get it.", todoListo: "You have everything. Let's go!", pideTitulo: "Done: we open your WhatsApp with the message written", pideTx: "Send it and the team will reply today to schedule the video call (about 45 minutes). Meanwhile you can continue the setup: this step can wait.",
       pideMsg: "Hi. I'm from {e}. I'm setting up Digital Whisper and I'd rather be guided on a video call to connect WhatsApp and Instagram. This day and time works for me: ",
-      pideBtn: "Ask for the video call on WhatsApp", volverGuia: "I'll try the guide instead", seguridad: "🔒 These three fields are protected: they are stored encrypted and nobody sees them again. Never paste them in the chat or give them to anyone over the phone.",
+      pideBtn: "Ask for the video call on WhatsApp", volverGuia: "I'll try the guide instead", seguridad: "These three fields are protected: they are stored encrypted and nobody sees them again. Never paste them in the chat or give them to anyone over the phone.",
       otras: "Does your page show a “Connect” button? That works too", hecho: "Done", ver: "View",
       queConecto: "What are you connecting? See how it works and the steps to follow", verVideo: "See how it works", asi: "This is what the screen looks like", ruta: "If the button does not land on the exact place, follow the path shown at the bottom of the picture.", atajo: "Go straight to my app",
       idApp: "Already created your app? Paste its ID here (the number shown at the top of your app; it is not a secret) and the buttons take you straight to it.", idAppPh: "App ID", ampliar: "Enlarge the picture",
@@ -115,13 +115,13 @@
       var en = o.idioma() === "en", id = appId();
       return '<div class="g-caps">' + CAPS[i].map(function (c) {
         var img = "capturas-meta/" + c.f + "-" + (en ? "en" : "es") + ".png";
-        return '<figure class="g-cap"><a href="' + img + '" target="_blank" rel="noopener" title="' + esc(l.ampliar) + '"><img src="' + img + '" alt="' + esc(en ? c.en : c.es) + '" loading="lazy" width="1200" height="750" onerror="this.closest(\'a\').hidden=true"></a><figcaption><b>' + esc(en ? c.en : c.es) + '</b><span class="g-abrir"><a class="btn oscuro chico" target="_blank" rel="noopener" href="' + esc(c.u) + '">' + esc(l.abrir) + " ↗</a>" + (c.id && id ? '<a class="btn chico" data-atajo target="_blank" rel="noopener" href="' + DEV + id + "/" + c.id + '">' + esc(l.atajo) + " ↗</a>" : "") + "</span></figcaption></figure>";
+        return '<figure class="g-cap"><a href="' + img + '" target="_blank" rel="noopener" title="' + esc(l.ampliar) + '"><img src="' + img + '" alt="' + esc(en ? c.en : c.es) + '" loading="lazy" width="1200" height="750" onerror="this.closest(\'a\').hidden=true"></a><figcaption><b>' + esc(en ? c.en : c.es) + '</b><span class="g-abrir"><a class="btn oscuro chico" target="_blank" rel="noopener" href="' + esc(c.u) + '">' + esc(l.abrir) + " " + ico("abrir") + "</a>" + (c.id && id ? '<a class="btn chico" data-atajo target="_blank" rel="noopener" href="' + DEV + id + "/" + c.id + '">' + esc(l.atajo) + " " + ico("abrir") + "</a>" : "") + "</span></figcaption></figure>";
       }).join("") + '</div><small class="g-ruta">' + esc(l.nueva) + " " + esc(l.ruta) + "</small>";
     }
     function restan() { return P().reduce(function (n, p, i) { return n + (E.hechos.indexOf(i) >= 0 ? 0 : p.m); }, 0); }
     function pintar() {
       var l = L(), ps = P(), emp = o.empresa() || "", r = o.raiz, n = ps.length, hechos = E.hechos.length;
-      var html = '<div class="g-modos"><button type="button" class="g-modo' + (E.modo === "guiada" ? " on" : "") + '" data-modo="guiada"><span class="ic">🧭</span><b>' + esc(l.guiada) + "</b><small>" + esc(l.guiadaTx) + '</small></button><button type="button" class="g-modo' + (E.modo === "equipo" ? " on" : "") + '" data-modo="equipo"><span class="ic">🤝</span><b>' + esc(l.equipo) + "</b><small>" + esc(l.equipoTx) + "</small></button></div>";
+      var html = '<div class="g-modos"><button type="button" class="g-modo' + (E.modo === "guiada" ? " on" : "") + '" data-modo="guiada"><span class="ic">' + ico("libro") + '</span><b>' + esc(l.guiada) + "</b><small>" + esc(l.guiadaTx) + '</small></button><button type="button" class="g-modo' + (E.modo === "equipo" ? " on" : "") + '" data-modo="equipo"><span class="ic">' + ico("personas") + '</span><b>' + esc(l.equipo) + "</b><small>" + esc(l.equipoTx) + "</small></button></div>";
       if (E.modo === "equipo") {
         var msg = l.pideMsg.replace("{e}", emp);
         html += '<div class="g-caja"><h3>' + esc(l.pideTitulo) + '</h3><p class="ayuda">' + esc(l.pideTx) + '</p><div class="acciones" style="justify-content:flex-start"><a class="btn pri" id="gPedir" target="_blank" rel="noopener" href="https://wa.me/' + CW_WA + "?text=" + encodeURIComponent(msg) + '">' + esc(l.pideBtn) + '</a><button type="button" class="btn" data-modo="guiada">' + esc(l.volverGuia) + "</button></div></div>";
@@ -131,7 +131,7 @@
         html += '<div class="g-avance"><div class="g-barra"><i style="width:' + Math.round(hechos / n * 100) + '%"></i></div><div class="g-cuenta"><b>' + esc(l.paso) + " " + (i + 1) + " " + esc(l.de) + " " + n + "</b><span>" + (hechos >= n ? esc(l.listo) : esc(l.faltan) + " " + restan() + " " + esc(l.min)) + '</span></div><div class="g-puntos">' + ps.map(function (_x, k) { return '<button type="button" data-ira="' + k + '" class="' + (k === i ? "on " : "") + (E.hechos.indexOf(k) >= 0 ? "ok" : "") + '" aria-label="' + esc(l.paso) + " " + (k + 1) + '">' + (E.hechos.indexOf(k) >= 0 ? "✓" : k + 1) + "</button>"; }).join("") + "</div></div>";
         html += '<div class="g-caja" id="gPaso" data-paso-guia="' + i + '"><div class="g-cab"><h3>' + (i + 1) + ". " + esc(p.t.replace("{e}", emp)) + '</h3><span class="g-min">≈ ' + p.m + " min</span></div>";
         if (p.lista) {
-          html += '<p class="ayuda">' + esc(l.faltaLista) + '</p><ul class="g-lista">' + p.lista.map(function (x) { return '<li><label><input type="checkbox" data-lista="' + x[0] + '"' + (E.lista[x[0]] ? " checked" : "") + "><span><b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></span></label>" + (x[3] ? '<a class="btn chico" target="_blank" rel="noopener" href="' + esc(x[3]) + '">' + esc(l.ver) + " ↗</a>" : "") + "</li>"; }).join("") + "</ul>";
+          html += '<p class="ayuda">' + esc(l.faltaLista) + '</p><ul class="g-lista">' + p.lista.map(function (x) { return '<li><label><input type="checkbox" data-lista="' + x[0] + '"' + (E.lista[x[0]] ? " checked" : "") + "><span><b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></span></label>" + (x[3] ? '<a class="btn chico" target="_blank" rel="noopener" href="' + esc(x[3]) + '">' + esc(l.ver) + " " + ico("abrir") + "</a>" : "") + "</li>"; }).join("") + "</ul>";
           html += capturas(i, l);
         } else {
           html += '<ol class="g-que">' + p.que.map(function (q) { return "<li>" + esc(q.replace("{e}", emp)) + "</li>"; }).join("") + "</ol>";
@@ -139,8 +139,8 @@
           if (CAPS[i]) html += capturas(i, l); else if (p.d) html += '<div class="g-dib">' + dibujo(p.d, emp) + "</div>";
           if (p.copia) html += '<div class="g-copia"><code>' + esc(p.copia) + '</code><button type="button" class="btn chico" data-copiar="' + esc(p.copia) + '">' + esc(l.copiar) + "</button></div>";
           if (p.permisos) html += '<div class="g-perm">' + PERMISOS.map(function (x) { return "<code>" + x + "</code>"; }).join("") + "</div>";
-          if (p.url && !CAPS[i]) html += '<div class="g-abrir"><a class="btn oscuro" target="_blank" rel="noopener" href="' + esc(p.url) + '">' + esc(l.abrir) + ' ↗</a><small>' + esc(l.nueva) + "</small></div>";
-          if (p.pegar) html += '<div class="aviso info">' + esc(l.seguridad) + '</div><div id="gPegar"></div>';
+          if (p.url && !CAPS[i]) html += '<div class="g-abrir"><a class="btn oscuro" target="_blank" rel="noopener" href="' + esc(p.url) + '">' + esc(l.abrir) + ' ' + ico("abrir") + '</a><small>' + esc(l.nueva) + "</small></div>";
+          if (p.pegar) html += '<div class="aviso info">' + ico("candado") + " " + esc(l.seguridad) + '</div><div id="gPegar"></div>';
         }
         html += '<p class="g-ayuda">' + esc(l.ayuda) + '</p><div class="acciones"><button type="button" class="btn" data-gatras' + (i === 0 ? " disabled" : "") + ">" + esc(l.atras) + '</button><span class="g-fin"><button type="button" class="btn" data-gdespues>' + esc(l.despues) + "</button>" + (p.fin ? "" : '<button type="button" class="btn pri" data-gsig>' + esc(l.sig) + "</button>") + "</span></div></div>";
       }

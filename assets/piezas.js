@@ -26,6 +26,14 @@ const Piezas = (() => {
 
   // Íconos propios (SVG, se ven igual en Windows). 24×24, trazo.
   const P = {
+    ayuda: "M4 5h16v10H9l-5 4zM9.8 8.6a2.3 2.3 0 114 1.5c-.7.6-1.3 1-1.3 1.9M12.5 13.3v.1", mas3: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+    // (Fase 9 · 5-dic) Los que reemplazan a los emojis que quedaban como ícono: un emoji se dibuja distinto en cada sistema.
+    chat: "M4 5h16v10H9l-5 4z", instagram: "M7.5 3.5h9a4 4 0 014 4v9a4 4 0 01-4 4h-9a4 4 0 01-4-4v-9a4 4 0 014-4zM12 16a4 4 0 100-8 4 4 0 000 8zM17 7h.01", facebook: "M14.5 21v-7.5h2.6l.5-3.5h-3.1V8c0-1 .5-1.6 1.7-1.6h1.6V3.3c-.6-.1-1.5-.2-2.5-.2-2.5 0-4.3 1.5-4.3 4.4V10H8.3v3.5H11V21",
+    musica: "M9 17.5V5.5l10-2v12M9 17.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM19 15.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z", globo: "M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z", carpeta: "M3.5 6h6l2 2.5h9V19h-17z",
+    robot: "M7.5 8h9A2.5 2.5 0 0119 10.5V16a2.5 2.5 0 01-2.5 2.5h-9A2.5 2.5 0 015 16v-5.5A2.5 2.5 0 017.5 8zM12 8V4.5M9.3 12.5V14M14.7 12.5V14M2.8 12.5v3M21.2 12.5v3", pin: "M12 21s6.5-6.2 6.5-11a6.5 6.5 0 00-13 0c0 4.8 6.5 11 6.5 11zM12 12.3a2.3 2.3 0 100-4.6 2.3 2.3 0 000 4.6z", bandera: "M5.5 21V4M5.5 4.5h11l-2.2 4 2.2 4h-11",
+    aviso: "M12 4l9 15.5H3zM12 10v4.5M12 17.2v.1", tijera: "M6 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12", idea: "M8.5 14.5a6 6 0 117 0c-.7.6-1 1.3-1 2.3h-5c0-1-.3-1.7-1-2.3zM9.8 20h4.4", corazon: "M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.3 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z",
+    abrir: "M13.5 4.5h6v6M19.5 4.5L11 13M18 14v5.5H4.5V6H10", pulso: "M3 12h4l2.5-6 4 12 2.5-6h5", aprende: "M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.8V16c1.5 1.5 3.3 2.2 5.5 2.2s4-.7 5.5-2.2v-4.2M21.5 9.5V15", lapiz: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+    imagen: "M4 5h16v14H4zM4 15.5l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01", laminas: "M8 4h12v12H8zM4 8v12h12",
     gente: "M4 5h16v10H9l-5 4z", mercado: "M3 17l6-6 4 4 8-8M15 7h6v6", tuyo: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", marca: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z",
     ojo: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", reloj: "M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z", mover: "M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4",
     chispa: "M12 3v6M12 15v6M3 12h6M15 12h6", casa: "M3 11l9-7 9 7M5 10v10h14V10", mas: "M12 5v14M5 12h14", lupa: "M11 18a7 7 0 110-14 7 7 0 010 14zM16 16l5 5",
@@ -84,7 +92,7 @@ const Piezas = (() => {
     const img = (p.slides || [])[0] || "", tp = tipoDe(p), est = ESTADOS()[p.estado] || p.estado, n = (p.slides || []).length;
     const cuando = p.programar_en ? `${cap(fechaCorta(diaQ(p.programar_en)))} · ${horaQ(p.programar_en)}` : t("Sin fecha", "No date");
     return `<article class="pz-t ${tp === "historia" || tp === "reel" ? "vert" : ""} ${o.sel ? "sel" : ""}" data-pz="${Number(p.id)}" data-pzt="${Number(p.id)}" ${o.arrastrar ? 'draggable="true"' : ""}>
-      <button type="button" class="pz-t-img" data-pzabrir="${Number(p.id)}" aria-label="${esc(t("Abrir grande", "Open large") + ": " + (p.titulo || ""))}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span class="pz-t-sin">${t("Sin imagen todavía", "No image yet")}</span>`}
+      <button type="button" class="pz-t-img" data-pzabrir="${Number(p.id)}" aria-label="${esc(t("Abrir grande", "Open large") + ": " + (p.titulo || ""))}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<span class="pz-t-sin">${t("Sin imagen todavía", "No image yet")}</span>`}
         ${n > 1 ? `<span class="pz-t-n">${n} ${t("láminas", "slides")}</span>` : ""}${p.video_url || tp === "reel" ? `<span class="pz-t-play">${ico("play")}</span>` : ""}
         <span class="pz-t-est ${ESTADO_CL[p.estado] || ""}">${esc(est)}</span>${p.opcion?.de > 1 ? `<span class="pz-t-op">${t(`Opción ${p.opcion.n} de ${p.opcion.de}`, `Option ${p.opcion.n} of ${p.opcion.de}`)}</span>` : ""}</button>
       <div class="pz-t-c">${etiqueta(p)}${window.Marcas ? window.Marcas.etiqueta(p.marca) : ""}<b class="pz-t-tit">${esc(p.titulo || "")}</b><span class="pz-t-m">${esc(TIPO1()[tp])} · ${esc(cuando)}</span>
@@ -120,7 +128,7 @@ const Piezas = (() => {
     if (i) {
       const tipo = { reel: "Reel", carrusel: t("Carrusel", "Carousel"), video: "Video", foto: t("Foto", "Photo") }[i.tipo] || "";
       h += `<b class="pz-pq-sub">${i.de === "propia" ? t("Tu publicación que la inspiró", "Your post that inspired it") : t("La publicación del Mercado que la inspiró", "The Market post that inspired it")}</b>
-        <div class="pz-insp">${i.portada ? `<img src="${esc(i.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="pz-insp-sin">${ico("mercado")}</span>`}<div>
+        <div class="pz-insp">${i.portada ? `<img src="${esc(i.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">` : `<span class="pz-insp-sin">${ico("mercado")}</span>`}<div>
           <div class="pz-insp-q">${i.cuenta ? `<b>@${esc(i.cuenta)}</b>` : i.hashtag ? `<b>#${esc(i.hashtag)}</b>` : ""}${tipo ? `<span>${esc(tipo)}</span>` : ""}${i.publicado ? `<span>${esc(new Date(i.publicado).toLocaleDateString(loc(), { day: "numeric", month: "short" }))}</span>` : ""}</div>
           <div class="pz-insp-n">${i.vistas ? `<span><b>${num(i.vistas)}</b> ${t("vistas", "views")}</span>` : ""}${i.me_gusta != null ? `<span><b>${num(i.me_gusta)}</b> ${t("me gusta", "likes")}</span>` : ""}${i.comentarios != null ? `<span><b>${num(i.comentarios)}</b> ${t("comentarios", "comments")}</span>` : ""}${i.seguidores ? `<span>${t("de una cuenta de", "from an account of")} ${num(i.seguidores)} ${t("seguidores", "followers")}</span>` : ""}</div>
           ${i.por_que ? `<p><b>${t("Por qué funcionó", "Why it worked")}:</b> ${esc(i.por_que)}</p>` : ""}${i.gancho ? `<p><b>${t("El gancho", "The hook")}:</b> ${esc(i.gancho)}</p>` : ""}
@@ -155,7 +163,7 @@ const Piezas = (() => {
     const vertical = /historia|reel|tiktok/.test(red), n = red.startsWith("fb") ? CORTE.facebook : red.startsWith("ig_feed") ? CORTE.instagram : /historia/.test(red) ? 0 : red === "ig_reel" ? CORTE.reel : CORTE.tiktok;
     const c = corte(txt, n), mas = red.startsWith("fb") ? t("Ver más", "See more") : t("más", "more");
     const capTx = n ? `<p class="pz-r-cap"><b>${usuario}</b> <span class="pz-r-vis">${esc(c.vis)}</span>${c.corta ? `<span class="pz-r-resto" hidden> ${esc(c.resto)}</span>… <button type="button" class="pz-r-mas" data-pzmas>${mas}</button>` : ""}</p>` : "";
-    const media = p.video_url && /reel|tiktok/.test(red) ? `<video src="${esc(p.video_url)}" poster="${esc(img)}" muted playsinline preload="metadata"></video>` : img ? `<img src="${esc(img)}" alt="" loading="lazy">` : "";
+    const media = p.video_url && /reel|tiktok/.test(red) ? `<video src="${esc(p.video_url)}" poster="${esc(img)}" muted playsinline preload="metadata"></video>` : img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : "";
     // Zonas que tapa la interfaz (aprox.): arriba (perfil y barra), abajo (texto, música y botones) y a la derecha (botones).
     const zonas = vertical ? `<div class="pz-zonas" hidden><i class="z-arr" style="height:${/historia/.test(red) ? 13 : 9}%"><span>${t("Perfil y barra", "Profile and bar")}</span></i><i class="z-aba" style="height:${/historia/.test(red) ? 14 : red === "tiktok" ? 24 : 20}%"><span>${/historia/.test(red) ? t("Responder y reacciones", "Reply and reactions") : t("Texto, música y cuenta", "Caption, music and account")}</span></i>${/historia/.test(red) ? "" : `<i class="z-der" style="width:15%"><span>${t("Botones", "Buttons")}</span></i>`}</div>` : "";
     const cab = `<div class="pz-r-cab"><i></i><b>${usuario}</b><small>${red.startsWith("fb") ? t("Ahora", "Just now") : ""}</small></div>`;
@@ -201,9 +209,9 @@ const Piezas = (() => {
     const dias = Array.from({ length: o.dias || 14 }, (_, i) => { const d = new Date(lunes); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
     const fin = dias[dias.length - 1], fuera = conFecha.filter((p) => diaQ(p.programar_en) > fin).length;
     return `<div class="pz-cal-ayuda">${ico("mover")}<span>${t("Arrastra una pieza a otro día (o tócala y elige «Mover»). Te sugerimos la mejor hora según lo que funcionó.", "Drag a piece to another day (or tap it and choose “Move”). We suggest the best time based on what worked.")}${o.horas?.texto ? ` <b>${esc(o.horas.texto)}</b>` : ""}${o.horas?.aprendido ? ` ${esc(o.horas.aprendido)}` : ""}</span></div>
-      <div class="pz-cal" role="grid">${dias.map((d) => { const its = conFecha.filter((p) => diaQ(p.programar_en) === d).sort((a, b) => a.programar_en.localeCompare(b.programar_en)), h = horaSugerida(o.horas, d), pasado = d < hoy;
-        return `<div class="pz-cal-d ${d === hoy ? "hoy" : ""} ${pasado ? "pasado" : ""}" data-pzdia="${d}" role="gridcell" aria-label="${esc(cap(fechaLarga(d)))}"><div class="pz-cal-c"><b>${esc(cap(fechaCorta(d)))}</b>${h && !pasado ? `<span title="${esc(h.por)}">${ico("reloj")}${esc(h.hora)}</span>` : ""}</div>
-          ${its.map((p) => `<div class="pz-cal-p ${MOVIBLE(p) ? "" : "fija"} ${ESTADO_CL[p.estado] || ""}" data-pzcal="${Number(p.id)}" ${MOVIBLE(p) ? 'draggable="true" tabindex="0" role="button"' : ""} title="${esc(p.titulo || "")}">${(p.slides || [])[0] ? `<img src="${esc(p.slides[0])}" alt="" loading="lazy">` : ""}<span><b>${esc(horaQ(p.programar_en))}</b>${esc(p.titulo || "")}</span><i class="pz-or-p pz-or-${origen(p)}"></i></div>`).join("")}</div>`; }).join("")}</div>
+      <div class="pz-cal" role="list">${dias.map((d) => { const its = conFecha.filter((p) => diaQ(p.programar_en) === d).sort((a, b) => a.programar_en.localeCompare(b.programar_en)), h = horaSugerida(o.horas, d), pasado = d < hoy;
+        return `<div class="pz-cal-d ${d === hoy ? "hoy" : ""} ${pasado ? "pasado" : ""}" data-pzdia="${d}" role="listitem" aria-label="${esc(cap(fechaLarga(d)))}"><div class="pz-cal-c"><b>${esc(cap(fechaCorta(d)))}</b>${h && !pasado ? `<span title="${esc(h.por)}">${ico("reloj")}${esc(h.hora)}</span>` : ""}</div>
+          ${its.map((p) => `<div class="pz-cal-p ${MOVIBLE(p) ? "" : "fija"} ${ESTADO_CL[p.estado] || ""}" data-pzcal="${Number(p.id)}" ${MOVIBLE(p) ? 'draggable="true" tabindex="0" role="button"' : ""} title="${esc(p.titulo || "")}">${(p.slides || [])[0] ? `<img src="${esc(p.slides[0])}" alt="" loading="lazy" decoding="async">` : ""}<span><b>${esc(horaQ(p.programar_en))}</b>${esc(p.titulo || "")}</span><i class="pz-or-p pz-or-${origen(p)}"></i></div>`).join("")}</div>`; }).join("")}</div>
       ${fuera ? `<p class="pz-ayuda">${t(`${fuera} pieza(s) más adelante: muévelas desde el tablero.`, `${fuera} piece(s) later on: move them from the board.`)}</p>` : ""}`;
   }
   // mover(p, iso) lo pone cada pantalla (reprogramar en panel-cliente). Al soltar se elige la hora: la de la pieza o la sugerida.
@@ -246,7 +254,7 @@ const Piezas = (() => {
   function reelsHtml(r, o = {}) {
     if (!r || !r.mercado || (!(r.reels || []).length && !(r.ideas || []).length)) return "";
     return `<section class="pz-reels"><header><h3>${ico("mercado")}${t("Reels con alcance", "Reels with reach")}</h3><p>${t("Temas que hoy llegan lejos en tu mercado, más allá de lo que dicen tus clientes. Sale de tu investigación de mercado (Instagram oficial): no gasta créditos.", "Topics reaching far in your market today, beyond what your customers say. From your market research (official Instagram): uses no credits.")}</p></header>
-      <div class="pz-reels-l">${(r.reels || []).map((x) => `<article class="pz-reel">${x.portada ? `<img src="${esc(x.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="pz-reel-sin">${ico("play")}</span>`}<div>
+      <div class="pz-reels-l">${(r.reels || []).map((x) => `<article class="pz-reel">${x.portada ? `<img src="${esc(x.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">` : `<span class="pz-reel-sin">${ico("play")}</span>`}<div>
         <b>${esc(x.tema ? cap(x.tema) : x.cuenta ? "@" + x.cuenta : t("Reel de tu mercado", "Reel in your market"))}</b>
         <span class="pz-reel-n"><b>${num(x.vistas)}</b> ${t("vistas", "views")}${x.alcance ? ` · ${String(x.alcance).replace(".", EN() ? "." : ",")}× ${t("sus seguidores", "its followers")}` : ""}${x.cuenta && x.tema ? ` · @${esc(x.cuenta)}` : ""}</span>
         ${x.gancho ? `<p>${t("Gancho", "Hook")}: ${esc(x.gancho)}</p>` : x.por_que ? `<p>${esc(x.por_que)}</p>` : ""}
