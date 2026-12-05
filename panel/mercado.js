@@ -185,11 +185,19 @@ const Mercado = (() => {
         <p class="ayuda" id="mkRefAy">${t("De Instagram y TikTok no leemos la página: hace falta la captura. De una web normal leemos solo el texto, si el sitio lo permite.", "We don't read Instagram or TikTok pages: the screenshot is needed. From a regular website we read only the text, if the site allows it.")}</p>
         <label for="mkRefTexto" class="mono">${t("Texto de la publicación (opcional)", "Post text (optional)")}</label>
         <textarea id="mkRefTexto" rows="3" maxlength="2200" placeholder="${t("Pégalo aquí si quieres que también lo tengamos en cuenta.", "Paste it here if you want us to consider it too.")}">${esc(refBorrador.texto)}</textarea>
-        ${(E.productos || []).length > 1 ? `<label for="mkRefProd" class="mono">${t("Tu producto", "Your product")}</label><select id="mkRefProd"><option value="">${t("El que mejor calce", "Whichever fits best")}</option>${E.productos.map((p) => `<option value="${Number(p.id)}" ${String(refBorrador.producto) === String(p.id) ? "selected" : ""}>${esc(p.nombre)}</option>`).join("")}</select>` : ""}
+        ${(E.productos || []).length > 1 ? refGaleria() : ""}
         ${refError ? `<div class="aviso mal" role="alert" id="mkRefErr">${esc(refError)}</div>` : ""}
         <div class="mk-b"><button class="btn pri" type="submit" id="mkRefEnviar">${t("Crear mi versión", "Create my version")}</button><button class="btn fantasma" type="button" id="mkRefCerrar">${t("Cancelar", "Cancel")}</button></div>
         <p class="ayuda">🔒 ${t(`Tu captura se borra en cuanto terminamos de comparar; guardamos solo el enlace y nuestro análisis. Si la pieza llega a tu cola usa ${costoRecrear()} créditos; si no se propone, no se cobra.`, `Your screenshot is deleted as soon as we finish comparing; we keep only the link and our analysis. If the piece reaches your queue it uses ${costoRecrear()} credits; if it is not proposed, you are not charged.`)}</p>
       </form></section>`;
+  }
+  // (Fase 4) «Tu producto» como galería de fotos, igual que en «Crear un post» (antes era un menú con nombres). Las
+  // miniaturas salen de crear_opciones (las mismas de Crear); mientras llegan, se ven los nombres.
+  let refFotos = null;
+  function refGaleria() {
+    if (refFotos === null && typeof Crear !== "undefined") { refFotos = {}; Crear.mc({ accion: "crear_opciones" }).then((o) => { for (const x of o.productos || []) refFotos[Number(x.id)] = x.url; if (refAbierta) { guardaBorrador(); pintar(); } }).catch(() => {}); }
+    const v = String(refBorrador.producto || ""), b = (id, nombre, url) => `<button type="button" class="cr-p ${v === id ? "on" : ""}" data-refprod="${esc(id)}" aria-pressed="${v === id}" title="${esc(nombre)}">${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : `<span class="cr-p-sin" aria-hidden="true">${id ? "" : "✦"}</span>`}<span class="cr-p-n">${esc(nombre)}</span></button>`;
+    return `<span class="mono">${t("Tu producto", "Your product")}</span><input type="hidden" id="mkRefProd" value="${esc(v)}"><div class="cr-gal" role="group" aria-label="${t("Tu producto", "Your product")}">${b("", t("El que mejor calce", "Whichever fits best"), null)}${E.productos.map((p) => b(String(Number(p.id)), p.nombre, (refFotos || {})[Number(p.id)])).join("")}</div>`;
   }
   const ESTADO_REF = () => ({ procesando: t("Analizando tu referencia…", "Analyzing your reference…"), en_imagen: t("Armando la imagen…", "Building the image…"), descartada: t("No se propuso", "Not proposed"), error: t("No se pudo", "Failed"), en_cola: t("Por aprobar", "Awaiting approval") });
   function vIdeas() {
@@ -291,6 +299,7 @@ const Mercado = (() => {
     const fp = $("#mkPreguntar"); if (fp) fp.onsubmit = (e) => { e.preventDefault(); const q = $("#mkPregunta").value.trim(); if (!q) return; charla.push({ role: "user", content: q });
       hacer(e.submitter, "", async () => { try { const r = await m({ accion: "guia", historial: charla.slice(-10) }); charla.push({ role: "assistant", content: String(r.texto || "").replace(/\[\[[^\]]*\]\]/g, "").trim() || t("No tengo una respuesta ahora.", "I have no answer right now.") }); } catch (x) { charla.pop(); throw x; } }); };
     // --- Recrear algo que me gustó ---
+    $$("[data-refprod]").forEach((bp) => (bp.onclick = () => { const h = $("#mkRefProd"); if (h) h.value = bp.dataset.refprod; guardaBorrador(); pintar(); }));
     const br = $("#mkReferencia"); if (br) br.onclick = () => { guardaBorrador(); refAbierta = !refAbierta; refError = ""; pintar(); if (refAbierta) setTimeout(() => $("#mkRefEnlace")?.focus(), 0); };
     const bc = $("#mkRefCerrar"); if (bc) bc.onclick = () => { refAbierta = false; refError = ""; pintar(); };
     const bq = $("#mkRefQuitar"); if (bq) bq.onclick = () => { guardaBorrador(); soltarImagen(); pintar(); };

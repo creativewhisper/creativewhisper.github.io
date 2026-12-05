@@ -68,7 +68,8 @@ test('Referencia: con la captura se envía una sola vez (achicada, en JPG), con 
   await expect(page.locator('.mk-arch img')).toBeVisible();
   await expect(page.locator('#mkRefEnlace')).toHaveValue('https://www.instagram.com/p/AbC123/');   // elegir la imagen no borra lo escrito
   await expect(page.locator('#mkRefTexto')).toHaveValue('El texto del post que me gustó');
-  await page.locator('#mkRefProd').selectOption('376');
+  await page.locator('[data-refprod="376"]').click();                            // (Fase 4) galería de fotos, no un menú
+  await expect(page.locator('[data-refprod="376"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#mkRefEnviar').click();
   await expect.poll(() => pedidos.filter((p) => p.a === 'referencia').length).toBe(1);
   const b = pedidos.find((p) => p.a === 'referencia').b;
