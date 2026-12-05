@@ -101,7 +101,7 @@ const Crear = (() => {
     const credIA = credUna * (modo === "ia" ? nOp : 1);
     // Créditos (2-dic): la imagen nueva dice su costo y, si no alcanza, el botón lleva a «Mejorar plan».
     const al = window.alcanza ? window.alcanza(credIA) : { ok: true, restantes: null }, iaSinCred = ia && !al.ok;
-    const fichas = sel.map((x, i) => `<figure class="cr-f">${x.vista ? `<img src="${esc(x.vista)}" alt="">` : ""}${x.video ? `<span class="cr-v" aria-hidden="true">▶</span>` : ""}<button type="button" data-quitar="${i}" aria-label="${t("Quitar", "Remove")}">×</button></figure>`).join("");
+    const fichas = sel.map((x, i) => `<figure class="cr-f">${x.vista ? `<img src="${esc(x.vista)}" alt="">` : ""}${x.video ? `<span class="cr-v" aria-hidden="true">${Piezas.ico("play")}</span>` : ""}<button type="button" data-quitar="${i}" aria-label="${t("Quitar", "Remove")}">×</button></figure>`).join("");
     const armandoTx = armando ? `<div class="aviso info"><span class="cargando"></span>${t("Armando tu imagen con tu producto. Puede tardar un par de minutos; puedes seguir en otra pantalla, la verás en «Aprobar».", "Building your image with your product. It can take a couple of minutes; you can keep working elsewhere, you'll see it in “Approve”.")}</div>` : "";
     return marco("crear", `<div class="cab"><div><span class="mono">${t("Tú dices qué, nosotros lo armamos", "You say what, we build it")}</span><h1>${t("Crear un post", "Create a post")}</h1></div></div>
       ${armandoTx}${aviso ? `<div class="aviso ${aviso.ok ? "ok" : "mal"}">${esc(aviso.texto)}${aviso.revision ? vRevisionCr(aviso) : ""}</div>` : ""}
@@ -121,7 +121,7 @@ const Crear = (() => {
         <div class="cr-tit"><b>${t("¿Dónde va?", "Where does it go?")}</b></div>
         <div class="chips cr-fmt" role="group" aria-label="${t("Dónde va", "Where it goes")}">${[["post", t("Publicación", "Post")], ["historia", t("Historia", "Story")]].map(([k, n]) => `<button type="button" data-fmt="${k}" aria-pressed="${formato === k}" class="${formato === k ? "on" : ""}" ${k === "historia" && modo === "propio" && (sel.length > 1 || hayVideo()) ? "disabled" : ""}>${n}</button>`).join("")}</div>
         ${formato === "historia" ? `<p class="ayuda">${modo === "ia" ? t("Sale vertical, lista para Historias.", "It comes out vertical, ready for Stories.") : t("Una sola foto, mejor si es vertical.", "A single photo, ideally vertical.")}</p>` : ""}
-        <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">⬆ ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${modo === "ia" && ia && nOp > 1 ? t(`Crear ${nOp} opciones`, `Create ${nOp} options`) : t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}</button>`}</div>
+        <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">${Piezas.ico("subir")} ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${modo === "ia" && ia && nOp > 1 ? t(`Crear ${nOp} opciones`, `Create ${nOp} options`) : t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}</button>`}</div>
         <p class="ayuda">${t("Queda en «Aprobar»: nada se publica sin que lo apruebes.", "It goes to “Approve”: nothing is published until you approve it.")}</p>
       </div>${vPorRevisar()}`);
   }
@@ -167,7 +167,7 @@ const Crear = (() => {
   function vPorRevisar() {
     const l = (OP?.por_revisar || []).filter((x) => x.id !== aviso?.imagen);
     if (!l.length) return "";
-    return `<div class="tarjeta" style="margin-top:14px"><h3 style="font-size:22px">${t("Lo que no pasó el control de calidad", "What did not pass the quality check")}</h3><p class="ayuda">${t("Mírala, lee por qué y decide si va igual. Nada se cobra hasta que la uses.", "Look at it, read why and decide if it goes anyway. Nothing is charged until you use it.")}</p>
+    return `<div class="tarjeta" style="margin-top:14px"><h2 style="font-size:22px">${t("Lo que no pasó el control de calidad", "What did not pass the quality check")}</h2><p class="ayuda">${t("Mírala, lee por qué y decide si va igual. Nada se cobra hasta que la uses.", "Look at it, read why and decide if it goes anyway. Nothing is charged until you use it.")}</p>
       ${l.map((x) => `<div class="cr-pr">${x.titulo || x.descripcion ? `<b>${esc(x.titulo || "")}</b>${x.descripcion ? ` <span class="ayuda">«${esc(x.descripcion)}»</span>` : ""}` : ""}${vRevisionCr({ revision: x.revision, revisable: true, imagen: x.id })}</div>`).join("")}</div>`;
   }
   async function esperar(id) {

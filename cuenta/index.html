@@ -119,6 +119,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--naranja);box-shadow:0
 .canal{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--linea)}
 .canal:first-of-type{border-top:0}
 .canal .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#F4EEE5;flex:none}
+/* (Fase 9 · 5-dic) Íconos propios en SVG (escucha/iconos.js) donde antes había emojis. */
+.i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.canal .ic .i{width:22px;height:22px}.arch .vid .i{width:34px;height:34px}.permiso .quien .ic .i{width:26px;height:26px}h2 .i,h3 .i{width:.9em;height:.9em;vertical-align:-.08em}
+.res-pasos{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.res-pasos li{display:flex;gap:8px;align-items:flex-start}.res-pasos .i{margin-top:.15em}.res-pasos .paso-bien .i{color:var(--ok)}.res-pasos .paso-mal .i{color:var(--mal,#B3261E)}
 .canal .tx{flex:1;min-width:0}
 .pastilla{white-space:nowrap}
 @media (max-width:560px){.canal{flex-wrap:wrap;row-gap:10px}.canal .tx{flex:1 1 calc(100% - 60px)}.canal>div:last-child{flex:1 1 100%;margin-left:58px}.canal>div:last-child:empty{display:none}}
@@ -311,12 +315,13 @@ iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <script src="../assets/errores.js?v=1"></script>
+<script src="../escucha/iconos.js?v=2"></script>
 <script src="../assets/imagenes-cw.js"></script>
 <script src="../assets/llevar.js?v=1"></script>
 <script src="../assets/agente-escucha.js?v=113"></script>
 <script src="../assets/idioma.js"></script>
 <script src="../assets/campana.js?v=1"></script>
-<script src="en.js?v=118"></script>
+<script src="en.js?v=119"></script>
 <script>
 "use strict";
 const SUPABASE_URL = "https://jlyrymgbykhpktabvlkl.supabase.co";
@@ -642,7 +647,7 @@ function pintarContenido(aviso = "") {
   } else {
     const semana = v.posts * t.pieza + v.hist * 7 * t.historia + v.reels * t.reel_voz, rest = pv.restantes, corto = rest != null && semana > rest;
     const paso = (k, n, max, min) => `<div class="paso"><button type="button" data-pz="${k}" data-d="-1" ${n <= min ? "disabled" : ""} aria-label="−">−</button><output id="pz-${k}">${n}</output><button type="button" data-pz="${k}" data-d="1" ${n >= max ? "disabled" : ""} aria-label="+">+</button><small>${esc(L.max(max))}</small></div>`;
-    const caja = (k, tit, tx, n, max, min) => max > 0 ? `<div><b>${esc(tit)}</b><small>${esc(tx)}</small>${paso(k, n, max, min)}</div>` : `<div class="cand"><b>🔒 ${esc(tit)}</b><small>${esc(tx)}</small><p style="margin:8px 0 0;font-size:14px">${esc(L.noPlan)} <a href="#plan" data-planes>${esc(L.mejorar)}</a></p></div>`;
+    const caja = (k, tit, tx, n, max, min) => max > 0 ? `<div><b>${esc(tit)}</b><small>${esc(tx)}</small>${paso(k, n, max, min)}</div>` : `<div class="cand"><b>${ico("candado")} ${esc(tit)}</b><small>${esc(tx)}</small><p style="margin:8px 0 0;font-size:14px">${esc(L.noPlan)} <a href="#plan" data-planes>${esc(L.mejorar)}</a></p></div>`;
     const abierta = CT.abierta ?? false;
     h += `<div class="tarjeta" id="piezas"><details class="pz-mas" id="pzMas" ${abierta ? "open" : ""}><summary><h2>${esc(L.titulo)}</h2><span class="pz-res${corto ? " corto" : ""}" id="pzRes">${esc(corto ? L.cortoRes(num(semana - rest)) : L.resumen(v.posts, v.hist, v.reels, num(semana)))}</span><span class="btn chico pz-abrir">${esc(L.cambiar)}</span><span class="btn chico pz-cerrar">${esc(L.plegar)}</span></summary><p class="ayuda">${esc(L.ayuda)}</p><div class="pz">${caja("posts", L.posts, L.postsTx, v.posts, mx.posts_semana || 0, 1)}${caja("hist", L.hist, L.histTx, v.hist, mx.historias_dia || 0, 0)}${caja("reels", L.reels, L.reelsTx, v.reels, mx.reels_semana || 0, 0)}</div>
       ${(mx.reels_semana || 0) > 0 && (r.voces || []).length ? `<label for="pzVoz" style="margin-top:14px">${esc(L.voz)}</label><select id="pzVoz" style="max-width:320px"><option value="">${esc(L.vozCasa)}</option>${r.voces.map((x) => `<option value="${esc(x.id)}" ${x.id === v.voz ? "selected" : ""}>${esc(x.nombre)}</option>`).join("")}</select>` : ""}
@@ -753,7 +758,7 @@ function qaFila(marca, t) {
   return `<div class="qa-fila" data-qa-fila data-marca="${esc(marca)}" data-tipo="${esc(t.id)}">
     <div><b>${esc(t.nombre)}</b><p class="ayuda">${esc(t.ayuda)}</p></div>
     <div class="qa-ctl"><label for="${id}">Lo atiende</label><select id="${id}" data-qa-quien ${ro}>${ops}</select>
-      ${her ? `<span class="qa-her">Hoy le llega a <b style="display:inline">${esc(her.nombre)}</b>${her.marca === marca ? " (otras quejas)" : " (todas las marcas)"}.</span>` : ""}
+      ${her ? `<span class="qa-her">Hoy le llega a <b style="display:inline" data-nt>${esc(her.nombre)}</b>${her.marca === marca ? " (otras quejas)" : " (todas las marcas)"}.</span>` : ""}
       <div class="fila" data-qa-otra ${esOtra ? "" : "hidden"}><input type="text" data-qa-nombre maxlength="80" placeholder="Nombre de la persona" value="${esOtra ? esc(r.nombre) : ""}" aria-label="Nombre de la persona" style="flex:1;min-width:160px" ${ro}><button class="btn chico" type="button" data-qa-guardar-nombre ${ro}>Guardar</button></div>
       ${wa}<div class="fila" data-qa-wa-form hidden><input type="tel" data-qa-numero maxlength="20" inputmode="tel" autocomplete="off" placeholder="+593 9…" aria-label="WhatsApp de la persona" style="flex:1;min-width:160px"><button class="btn chico" type="button" data-qa-guardar-wa>Guardar</button></div>
       <div class="aviso mal" data-qa-msg hidden role="alert"></div></div></div>`;
@@ -830,7 +835,8 @@ $('section[data-v="escalar"]').addEventListener("click", async (e) => {
 });
 
 // ---------- Conexiones ----------
-const ICONO = { whatsapp: "💬", instagram: "📸", facebook: "📘", web: "🌐", drive: "🗂️" };
+// (Fase 9 · 5-dic) Íconos propios (escucha/iconos.js): antes eran emojis, que se ven distinto en cada teléfono.
+const ICONO = { whatsapp: "chat", instagram: "instagram", facebook: "facebook", web: "globo", drive: "carpeta" }, icoCanal = (c) => ico(ICONO[c] || "enchufe");
 const ESTADO = { conectado: "Conectado", pendiente: "En camino", error: "Revisar", sin_conectar: "Sin conectar", no_disponible: "Pronto" };
 // DropAgent (servicio 20 de Creative Whisper): vende, cobra y entrega por WhatsApp. Se activa con el equipo: el botón abre
 // WhatsApp con el pedido escrito. Si algún día cuenta-cliente lo devuelve como canal propio («dropagent»), esta tarjeta no se muestra.
@@ -841,7 +847,7 @@ function tarjetaDropAgent(cx) {
   if ((cx || []).some((c) => c.canal === "dropagent")) return "";
   const L = DA[CWIdioma.idioma === "en" ? "en" : "es"], wa = (cx || []).find((c) => c.canal === "whatsapp");
   const activar = puedeCambiar() ? `<a class="btn chico pri" target="_blank" rel="noopener" href="https://wa.me/593969235680?text=${encodeURIComponent(L.m(D.cuenta.nombre))}">${esc(L.a)}</a>` : "";
-  return `<div class="canal" data-canal="dropagent" data-nt><div class="ic">🛵</div><div class="tx"><b>DropAgent</b><span class="pastilla sin_conectar">${esc(L.p)}</span>
+  return `<div class="canal" data-canal="dropagent" data-nt><div class="ic">${ico("carrito")}</div><div class="tx"><b>DropAgent</b><span class="pastilla sin_conectar">${esc(L.p)}</span>
     <p class="ayuda">${esc(L.d)}${wa?.estado === "conectado" ? "" : esc(L.wa)}</p></div><div><a class="btn chico" target="_blank" rel="noopener" href="${L.vid}">${esc(L.v)}</a> ${activar}</div></div>`;
 }
 async function vConexiones() {
@@ -853,7 +859,7 @@ async function vConexiones() {
     : c.canal === "facebook" ? (c.accion === "quitar" ? `<button class="btn chico" data-con="facebook-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="facebook">Conectar con Facebook</button>`)
     : `<button class="btn chico pri" data-con="${esc(c.canal)}">${c.estado === "pendiente" ? "Ver cómo va" : "Conectar"}</button>`;
   s.innerHTML = `<div class="tarjeta"><h2>Tus canales</h2><p class="ayuda">Aquí conectas por dónde responde tu asistente y de dónde salen tus fotos. No necesitas saber de Meta.</p>
-    ${cx.map((c) => `<div class="canal" data-canal="${esc(c.canal)}"><div class="ic">${ICONO[c.canal] || "🔌"}</div><div class="tx"><b>${esc(c.nombre)}</b><span class="pastilla ${esc(c.estado)}">${ESTADO[c.estado] || esc(c.estado)}</span>
+    ${cx.map((c) => `<div class="canal" data-canal="${esc(c.canal)}"><div class="ic">${icoCanal(c.canal)}</div><div class="tx"><b>${esc(c.nombre)}</b><span class="pastilla ${esc(c.estado)}">${ESTADO[c.estado] || esc(c.estado)}</span>
       <p class="ayuda">${esc(c.detalle || c.nota || (c.canal === "whatsapp" ? "Tu asistente responde en tu número. Puedes seguir usando tu app de WhatsApp Business." : c.canal === "instagram" ? "Responde los comentarios de tus publicaciones." : c.canal === "web" ? "Un chat con tu marca para tu página web." : c.canal === "drive" ? "Tus fotos y videos se quedan en tu Drive: eliges cuáles usamos." : ""))}</p></div><div>${boton(c)}</div></div>`).join("")}${tarjetaDropAgent(cx)}
     <div id="conDetalle"></div></div>${tarjetaVentana(ventana)}${tarjetaLectura(lectura)}${tarjetaIACanales()}`;
   if (lectura) $("#lwTexto").value = lectura.base;
@@ -865,29 +871,29 @@ const TCN = {
     iaT: "¿Te ayuda tu IA a conectar?", iaTx: "Si usas Claude, ChatGPT u otro asistente, conéctalo a tu cuenta y dale permiso para ayudar con los canales: te dice qué falta, te lleva paso a paso y te manda un enlace seguro. La clave la pegas tú; la IA nunca la ve.", iaBtn: "Abrir «Conexiones de IA»",
     t: "Pega tus datos de Meta", pidio: "Abriste el enlace seguro que pidió «{c}». Estos campos están protegidos: lo que pegues se guarda cifrado y nadie lo vuelve a ver. Tu IA no los recibe.", app: "Identificador de la app", sec: "Clave secreta de la app", tok: "Clave de acceso (Meta la llama «token»)", mas: "Solo si te lo piden", waba: "Identificador de tu cuenta de WhatsApp", pin: "PIN de verificación en dos pasos (si tu número ya tiene uno)",
     reT: "Tu ventana segura sigue abierta", reTx: "Tienes hasta las {h} para pegar tus datos de Meta. Puedes reabrirla las veces que necesites.", reBtn: "Reabrir la ventana segura",
-    aqui: "Ábrelo aquí ↗", appAyuda: "Solo números. Si ya lo conocemos, viene escrito.", igNota: "Esta clave empieza con IGAA (inicio de sesión de Instagram): no hacen falta el identificador ni la clave secreta de la app.", eaaNota: "Esta clave empieza con EAA: hacen falta también el identificador y la clave secreta de la app.", noClave: "Eso no parece una clave de acceso de Meta: empiezan con EAA o con IGAA y son largas.",
+    aqui: "Ábrelo aquí", appAyuda: "Solo números. Si ya lo conocemos, viene escrito.", igNota: "Esta clave empieza con IGAA (inicio de sesión de Instagram): no hacen falta el identificador ni la clave secreta de la app.", eaaNota: "Esta clave empieza con EAA: hacen falta también el identificador y la clave secreta de la app.", noClave: "Eso no parece una clave de acceso de Meta: empiezan con EAA o con IGAA y son largas.",
     dSec: "Configuración de la app → Básica → Clave secreta → «Mostrar»", dTokIg: "Caso de uso de Instagram → Configuración de la API → «Generate token»", dTokSu: "Configuración del negocio → Usuarios del sistema → «Generate token»", dExp: "Comprobar una clave en el Explorador de la API Graph",
-    conectar: "Conectar", conectando: "Revisando con Meta…", cerrar: "Cerrar", vence: "Esta ventana sigue abierta hasta las {h}: solo se cierra con «Cerrar», y puedes reabrirla desde Conexiones.", elige: "Hay varios números: elige cuál conectar.", listo: "¡Conectado! Vuelve a tu IA y dile que revise: va a ver el resultado.", falta: "Todavía falta algo. Corrige y vuelve a intentar:", nunca: "🔒 Nunca pegues estas claves en un chat ni se las des a nadie.",
+    conectar: "Conectar", conectando: "Revisando con Meta…", cerrar: "Cerrar", vence: "Esta ventana sigue abierta hasta las {h}: solo se cierra con «Cerrar», y puedes reabrirla desde Conexiones.", elige: "Hay varios números: elige cuál conectar.", listo: "¡Conectado! Vuelve a tu IA y dile que revise: va a ver el resultado.", falta: "Todavía falta algo. Corrige y vuelve a intentar:", nunca: "Nunca pegues estas claves en un chat ni se las des a nadie.",
     botonT: "Conecta con un botón", botonTx: "Abriste el enlace seguro que pidió «{c}». Toca el canal que quieres conectar y sigue los pasos de Meta. No hace falta ninguna clave.", botonWa: "Conectar WhatsApp", botonIg: "Conectar Instagram",
     mal: { usado: "Este enlace ya se usó. Pídele otro a tu IA.", vencido: "Este enlace venció (duran 15 minutos). Pídele otro a tu IA.", otra_cuenta: "Este enlace es de otra cuenta. Entra con la cuenta para la que se pidió.", no_existe: "Este enlace no es válido. Pídele otro a tu IA.", cerrado: "Esta ventana ya se cerró. Pídele otro enlace seguro a tu IA.", sesion: "Para abrir un enlace seguro entra con tu correo (no con un enlace)." }, malT: "No se pudo abrir el enlace seguro" },
   en: { lwT: "Your AI read your website: review it", lwTx: "“{c}” read {u} ({n} pages). This is what your assistant would learn. Fix anything you need. Nothing changes until you tap “Use this text”.", lwUsar: "Use this text", lwNo: "Discard", lwOk: "Done: your assistant now uses this text.", lwDesc: "Discarded. Nothing changed.", lwSolo: "Only an account admin can decide.",
     iaT: "Want your AI to help you connect?", iaTx: "If you use Claude, ChatGPT or another assistant, connect it to your account and let it help with channels: it tells you what is missing, walks you through each step and sends you a secure link. You paste the key; the AI never sees it.", iaBtn: "Open “AI connections”",
     reT: "Your secure window is still open", reTx: "You have until {h} to paste your Meta details. You can reopen it as many times as you need.", reBtn: "Reopen the secure window",
-    aqui: "Open it here ↗", appAyuda: "Digits only. If we already know it, it is filled in for you.", igNota: "This key starts with IGAA (Instagram login): the App ID and the App secret are not needed.", eaaNota: "This key starts with EAA: we also need the App ID and the App secret.", noClave: "That does not look like a Meta access key: they start with EAA or IGAA and are long.",
+    aqui: "Open it here", appAyuda: "Digits only. If we already know it, it is filled in for you.", igNota: "This key starts with IGAA (Instagram login): the App ID and the App secret are not needed.", eaaNota: "This key starts with EAA: we also need the App ID and the App secret.", noClave: "That does not look like a Meta access key: they start with EAA or IGAA and are long.",
     dSec: "App settings → Basic → App secret → Show", dTokIg: "Instagram use case → API setup → Generate token", dTokSu: "Business settings → System users → Generate token", dExp: "Check a key in the Graph API Explorer",
     t: "Paste your Meta details", pidio: "You opened the secure link requested by “{c}”. These fields are protected: what you paste is stored encrypted and nobody sees it again. Your AI does not receive it.", app: "App ID", sec: "App secret", tok: "Access key (Meta calls it a “token”)", mas: "Only if asked", waba: "Your WhatsApp account ID", pin: "Two-step verification PIN (if your number already has one)",
-    conectar: "Connect", conectando: "Checking with Meta…", cerrar: "Close", vence: "This window stays open until {h}: it only closes with “Close”, and you can reopen it from Connections.", elige: "There are several numbers: choose which one to connect.", listo: "Connected! Go back to your AI and ask it to check: it will see the result.", falta: "Something is still missing. Fix it and try again:", nunca: "🔒 Never paste these keys in a chat or give them to anyone.",
+    conectar: "Connect", conectando: "Checking with Meta…", cerrar: "Close", vence: "This window stays open until {h}: it only closes with “Close”, and you can reopen it from Connections.", elige: "There are several numbers: choose which one to connect.", listo: "Connected! Go back to your AI and ask it to check: it will see the result.", falta: "Something is still missing. Fix it and try again:", nunca: "Never paste these keys in a chat or give them to anyone.",
     botonT: "Connect with a button", botonTx: "You opened the secure link requested by “{c}”. Tap the channel you want to connect and follow Meta's steps. No key is needed.", botonWa: "Connect WhatsApp", botonIg: "Connect Instagram",
     mal: { usado: "This link was already used. Ask your AI for another one.", vencido: "This link expired (they last 15 minutes). Ask your AI for another one.", otra_cuenta: "This link belongs to another account. Sign in to the account it was requested for.", no_existe: "This link is not valid. Ask your AI for another one.", cerrado: "This window already closed. Ask your AI for another secure link.", sesion: "To open a secure link, sign in with your email (not with a link)." }, malT: "The secure link could not be opened" },
 };
 const LC = () => TCN[CWIdioma.idioma === "en" ? "en" : "es"];
 function tarjetaLectura(l) {
   if (!l) return ""; const L = LC();
-  return `<div class="tarjeta" id="lecturaWeb" data-nt style="margin-top:16px"><h2>🌐 ${esc(L.lwT)}</h2><p class="ayuda">${esc(L.lwTx.replace("{c}", l.pedida_por).replace("{u}", l.url.replace(/^https?:\/\//, "").replace(/\/$/, "")).replace("{n}", l.paginas ?? "?"))}</p>
+  return `<div class="tarjeta" id="lecturaWeb" data-nt style="margin-top:16px"><h2>${ico("globo")} ${esc(L.lwT)}</h2><p class="ayuda">${esc(L.lwTx.replace("{c}", l.pedida_por).replace("{u}", l.url.replace(/^https?:\/\//, "").replace(/\/$/, "")).replace("{n}", l.paginas ?? "?"))}</p>
     <textarea id="lwTexto" rows="12" style="width:100%;margin-top:8px" ${puedeCambiar() ? "" : "readonly"}></textarea><div class="aviso" id="lwMsg" hidden></div>
     ${puedeCambiar() ? `<div class="acciones"><button class="btn pri" type="button" data-lw="usar">${esc(L.lwUsar)}</button><button class="btn" type="button" data-lw="no">${esc(L.lwNo)}</button></div>` : `<p class="ayuda">${esc(L.lwSolo)}</p>`}</div>`;
 }
-function tarjetaIACanales() { const L = LC(); return !sesion ? "" : `<div class="tarjeta" id="iaAyuda" data-nt style="margin-top:16px"><h2>🤖 ${esc(L.iaT)}</h2><p class="ayuda">${esc(L.iaTx)}</p><div class="acciones"><button class="btn chico" type="button" onclick="ir('ia')">${esc(L.iaBtn)}</button></div></div>`; }
+function tarjetaIACanales() { const L = LC(); return !sesion ? "" : `<div class="tarjeta" id="iaAyuda" data-nt style="margin-top:16px"><h2>${ico("robot")} ${esc(L.iaT)}</h2><p class="ayuda">${esc(L.iaTx)}</p><div class="acciones"><button class="btn chico" type="button" onclick="ir('ia')">${esc(L.iaBtn)}</button></div></div>`; }
 async function decidirLectura(id, usar, b) {
   const L = LC(), m = $("#lwMsg"), fin = ocupado(b, "…");
   try { await api("web_lectura_decidir", { id, usar, ...(usar ? { base: $("#lwTexto").value } : {}) }); fin(); $("#lecturaWeb").innerHTML = `<div class="aviso ok">${esc(usar ? L.lwOk : L.lwDesc)}</div>`; }
@@ -905,7 +911,7 @@ async function abrirCanal() {
   ventanaCanal(r);
 }
 // Fase 9 · Se cerró la ventana sin terminar: mientras siga vigente, se reabre (el servidor entrega un pase nuevo; el anterior deja de servir).
-function tarjetaVentana(v) { if (!v || !sesion || !puedeCambiar()) return ""; const L = LC(); return `<div class="tarjeta" id="ventanaSegura" data-nt style="margin-top:16px;border-color:#F5A300"><h2>🔒 ${esc(L.reT)}</h2><p class="ayuda">${esc(L.reTx.replace("{h}", horaCorta(v.vence)))}</p><div class="acciones"><button class="btn pri" type="button" data-reabrir>${esc(L.reBtn)}</button></div></div>`; }
+function tarjetaVentana(v) { if (!v || !sesion || !puedeCambiar()) return ""; const L = LC(); return `<div class="tarjeta" id="ventanaSegura" data-nt style="margin-top:16px;border-color:#F5A300"><h2>${ico("candado")} ${esc(L.reT)}</h2><p class="ayuda">${esc(L.reTx.replace("{h}", horaCorta(v.vence)))}</p><div class="acciones"><button class="btn pri" type="button" data-reabrir>${esc(L.reBtn)}</button></div></div>`; }
 const horaCorta = (iso) => { try { return new Date(iso).toLocaleTimeString(CWIdioma.idioma === "en" ? "en-US" : "es-EC", { hour: "2-digit", minute: "2-digit", hour12: false }); } catch { return ""; } };
 async function reabrirCanal() {
   const L = LC();
@@ -920,13 +926,13 @@ function enlacesMeta(app) {
 }
 function ventanaCanal(r) {
   const L = LC();
-  const aqui = (k) => `<a class="aqui" data-aqui="${k}" href="#" target="_blank" rel="noopener noreferrer" style="font-weight:600;white-space:nowrap">${esc(L.aqui)}</a>`;
+  const aqui = (k) => `<a class="aqui" data-aqui="${k}" href="#" target="_blank" rel="noopener noreferrer" style="font-weight:600;white-space:nowrap">${esc(L.aqui)} ${ico("abrir")}</a>`;
   const campo = (id, et, o = {}) => `<div data-campo="${id}"><label for="${id}" style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><span>${esc(et)}</span>${o.aqui || ""}</label><input id="${id}" type="${o.secreto ? "password" : "text"}" name="cw-meta-${id}" ${o.num ? 'inputmode="numeric" pattern="[0-9]*"' : ""} maxlength="${o.max || 40}" autocomplete="${o.secreto ? "new-password" : "off"}" data-lpignore="true" data-1p-ignore spellcheck="false">${o.ayuda ? `<span class="ayuda" style="display:block;margin:2px 0 0">${esc(o.ayuda)}</span>` : ""}</div>`;
   dialogo(`<div data-nt id="canalSeguro"><h2>${esc(L.t)}</h2><p class="ayuda">${esc(L.pidio.replace("{c}", r.pedido_por))}</p>
     <form id="csForm" autocomplete="off">${campo("csTok", L.tok, { secreto: 1, max: 1000, aqui: `<span>IGAA ${aqui("ig")} · EAA ${aqui("su")}</span>`, ayuda: `IGAA: ${L.dTokIg} · EAA: ${L.dTokSu}` })}<div id="csTipo" class="aviso info" style="margin-top:8px" hidden></div>
       ${campo("csApp", L.app, { num: 1, max: 25, aqui: aqui("app"), ayuda: L.appAyuda })}${campo("csSec", L.sec, { secreto: 1, max: 32, aqui: aqui("sec"), ayuda: L.dSec })}
       <details style="margin-top:10px"><summary>${esc(L.mas)}</summary>${campo("csWaba", L.waba, { num: 1, max: 25 })}${campo("csPin", L.pin, { secreto: 1, num: 1, max: 6 })}<p class="ayuda" style="margin-top:8px">${esc(L.dExp)} ${aqui("exp")}</p></details>
-      <div id="csElegir"></div><div id="csRes"></div><p class="ayuda" style="margin-top:10px">${esc(L.nunca)} ${esc(L.vence.replace("{h}", horaCorta(r.vence)))}</p>
+      <div id="csElegir"></div><div id="csRes"></div><p class="ayuda" style="margin-top:10px">${ico("candado")} ${esc(L.nunca)} ${esc(L.vence.replace("{h}", horaCorta(r.vence)))}</p>
       <div class="acciones"><button class="btn pri" type="submit" id="csIr">${esc(L.conectar)}</button><button class="btn" type="button" data-cerrar>${esc(L.cerrar)}</button></div></form></div>`);
   // El identificador de la app, si se conoce, viene escrito (como texto: un identificador largo pasado a número pierde sus últimos dígitos).
   if (typeof r.app_id === "string" && /^\d{5,25}$/.test(r.app_id)) $("#csApp").value = r.app_id;
@@ -943,10 +949,10 @@ function ventanaCanal(r) {
       const tok = $("#csTok").value.trim(), esIg = /^IG/.test(tok);
       const x = await api("canal_conectar", { pase, ...(esIg ? { ig_token: tok } : { token: tok, app_id: $("#csApp").value.trim(), app_secret: $("#csSec").value.trim() }), waba_id: $("#csWaba").value.trim(), pin: $("#csPin").value.trim(), ...(num ? { phone_number_id: num } : {}) });
       fin();
-      const pasos = (x.pasos || []).map((p) => `<li>${p.ok === true ? "✅" : p.ok === false ? "❌" : "ℹ️"} ${esc(p.detalle)}</li>`).join("");
+      const pasos = (x.pasos || []).map((p) => `<li class="paso-${p.ok === true ? "bien" : p.ok === false ? "mal" : "nota"}">${ico(p.ok === true ? "check" : p.ok === false ? "cerrar" : "info")} ${esc(p.detalle)}</li>`).join("");
       if (x.elegir) $("#csElegir").innerHTML = `<p class="ayuda" style="margin-top:10px"><b>${esc(L.elige)}</b></p>${x.elegir.map((n, i) => `<label style="display:flex;gap:8px;font-weight:400"><input type="radio" name="csNum" value="${esc(n.id)}" ${i ? "" : "checked"}> ${esc("•••• " + String(n.numero || "").slice(-4))} ${esc(n.nombre || "")}</label>`).join("")}`;
-      if (x.ok) { for (const id of ["#csSec", "#csTok", "#csPin"]) $(id).value = ""; $("#csForm").innerHTML = `<div class="aviso ok">${esc(L.listo)}</div><ul class="ayuda" style="margin:10px 0 0 18px">${pasos}</ul><div class="acciones"><button class="btn pri" type="button" data-cerrar>${esc(L.cerrar)}</button></div>`; vConexiones(); }
-      else res.innerHTML = x.elegir ? "" : `<div class="aviso mal" style="margin-top:10px">${esc(L.falta)}${x.error ? " " + esc(x.error) : ""}</div><ul class="ayuda" style="margin:8px 0 0 18px">${pasos}</ul>`;
+      if (x.ok) { for (const id of ["#csSec", "#csTok", "#csPin"]) $(id).value = ""; $("#csForm").innerHTML = `<div class="aviso ok">${esc(L.listo)}</div><ul class="ayuda res-pasos">${pasos}</ul><div class="acciones"><button class="btn pri" type="button" data-cerrar>${esc(L.cerrar)}</button></div>`; vConexiones(); }
+      else res.innerHTML = x.elegir ? "" : `<div class="aviso mal" style="margin-top:10px">${esc(L.falta)}${x.error ? " " + esc(x.error) : ""}</div><ul class="ayuda res-pasos">${pasos}</ul>`;
     } catch (x) { fin(); res.innerHTML = `<div class="aviso mal" style="margin-top:10px">${esc(L.mal[x.json?.motivo] || CWError.texto(x))}</div>`; }
   });
 }
@@ -1066,7 +1072,7 @@ async function vArchivos() {
     <div class="acciones">${puedeCambiar() ? `<button class="btn pri" id="arcSubir" type="button">Subir fotos o videos</button>` : ""}${puedeCambiar() && drive?.estado === "conectado" ? `<button class="btn" id="arcDrive" type="button">Elegir de mi Drive</button>` : puedeCambiar() && drive?.modo === "boton" ? `<button class="btn" data-ir="conexiones" type="button">Conectar mi Drive</button>` : ""}</div>
     <div id="arcAviso"></div>
     ${puedeCambiar() && r.archivos.length ? `<div class="lote" id="arcLote"><label class="lote-todo"><input type="checkbox" id="arcTodo"><span>Seleccionar todo</span></label><span id="arcN" aria-live="polite">Ninguno elegido</span><span class="sp"></span><button class="btn chico peligro" id="arcBorrar" type="button" disabled>Borrar</button></div>` : ""}
-    <div class="archivos">${r.archivos.map((f) => `<div class="arch${ARC.sel.has(f.id) ? " sel" : ""}" data-id="${f.id}">${f.tipo === "video" ? `<div class="vid">▶</div>` : f.url ? `<img src="${esc(f.url)}" alt="" loading="lazy">` : `<div class="vid">🖼️</div>`}
+    <div class="archivos">${r.archivos.map((f) => `<div class="arch${ARC.sel.has(f.id) ? " sel" : ""}" data-id="${f.id}">${f.tipo === "video" ? `<div class="vid">${ico("video")}</div>` : f.url ? `<img src="${esc(f.url)}" alt="" loading="lazy">` : `<div class="vid">${ico("imagen")}</div>`}
       ${f.origen !== "cw" ? `<span class="dr">Drive</span>` : ""}${f.en_uso ? `<span class="uso" title="Está en una pieza que todavía no se publica">En uso</span>` : ""}${puedeCambiar() && !f.pendiente ? `<label class="chk"><input type="checkbox" data-sel="${f.id}" ${ARC.sel.has(f.id) ? "checked" : ""} aria-label="Elegir este archivo"></label>` : ""}<div class="pie"><span title="${esc(f.titulo || "")}">${esc(f.pendiente ? "Subiendo…" : f.nombre || f.titulo || "")}</span></div></div>`).join("") || `<p class="ayuda">Todavía no hay archivos.</p>`}</div></div>`;
   if ($("#arcSubir")) $("#arcSubir").onclick = () => $("#elegirArchivo").click();
   if ($("#arcDrive")) $("#arcDrive").onclick = (e) => elegirEnDrive(e.target);
@@ -1327,9 +1333,9 @@ function vDatos() {
   };
   $("#datosBorrar").onclick = async () => {
     let r; try { r = await api("datos_borrar", { paso: "pedir" }); } catch (x) { aviso("#datosAviso", CWError.texto(x), false); return; }
-    dialogo(`<h2>¿Pedir que borren tus datos?</h2><p>Se borrarán los mensajes, los casos, las publicaciones y las fotos de tu cuenta, y se cerrará. <b>No se puede deshacer.</b> No se borra nada de inmediato: Matías lo revisa contigo antes, y te escribe en 15 días como máximo.</p>
+    dialogo(`<h2>¿Pedir que borren tus datos?</h2><p>Se borrarán los mensajes, los casos, las publicaciones y las fotos de tu cuenta, y la cuenta se cerrará. <b>No se puede deshacer.</b> No se borra nada de inmediato: el equipo lo revisa contigo antes y te escribe en 15 días como máximo.</p>
       <p class="ayuda">Antes, descarga tus datos si los quieres conservar.</p>
-      <label for="datosEscrito">Para confirmar, escribe el nombre de tu cuenta: <b>${esc(r.escribe)}</b></label><input id="datosEscrito" type="text" autocomplete="off">
+      <label for="datosEscrito">Para confirmar, escribe el nombre de tu cuenta: <b data-nt>${esc(r.escribe)}</b></label><input id="datosEscrito" type="text" autocomplete="off">
       <div class="aviso mal" id="datosAvisoDlg" hidden></div>
       <div class="acciones"><button class="btn" type="button" data-cerrar>Cancelar</button><button class="btn pri" type="button" id="datosConfirmar" disabled>Sí, pedir el borrado</button></div>`);
     const caja = $("#datosEscrito"), ok = $("#datosConfirmar");
@@ -1466,12 +1472,12 @@ async function vIA() {
 function pintarIA(nota = "") {
   const s = $('section[data-v="ia"]'), L = LI(), r = IA, puede = r.puede_cambiar && r.admite?.ok;
   const f = (x) => (x ? fecha(x) : "");
-  s.innerHTML = `<div class="tarjeta"><h2>${esc(L.titulo)}</h2><p class="ayuda">${esc(L.intro)}</p><p class="ayuda" id="iaCanales">🔗 ${esc(L.canalesTx)}</p>
+  s.innerHTML = `<div class="tarjeta"><h2>${esc(L.titulo)}</h2><p class="ayuda">${esc(L.intro)}</p><p class="ayuda" id="iaCanales">${ico("enlace")} ${esc(L.canalesTx)}</p>
     ${!r.admite?.ok ? `<div class="aviso info">${esc(L.noAdmite[r.admite?.motivo] || L.noAdmite.sin_plan)} ${r.puede_cambiar ? `<button class="btn chico pri" data-planes type="button" style="margin-left:6px">${esc(L.verPlanes)}</button>` : ""}</div>` : !r.puede_cambiar ? `<div class="aviso info">${esc(L.lector)}</div>` : ""}
     ${puede ? `<div class="ia-dos">
-      <div class="ia-con" style="margin:0"><h3>🔌 ${esc(L.conector)}</h3><p class="ayuda">${esc(L.conectorTx)}</p><a class="btn oscuro" href="${esc(enlaceClaude(r.mcp))}" target="_blank" rel="noopener" style="margin-top:10px">${esc(L.agregarClaude)} ↗</a><div class="ia-url"><code id="iaUrl">${esc(r.mcp)}</code><button class="btn chico oscuro" type="button" data-copia-ia="${esc(r.mcp)}">${esc(L.copiar)}</button></div>
-        <ol class="ia-pasos">${L.pasos.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><p class="ayuda" style="margin-top:8px"><a href="../api/" target="_blank" rel="noopener">${esc(L.guia)} ↗</a></p></div>
-      <div class="ia-con" style="margin:0"><h3>🔑 ${esc(L.clave)}</h3><p class="ayuda">${esc(L.claveTx)}</p><form id="iaForm" autocomplete="off">
+      <div class="ia-con" style="margin:0"><h3>${ico("enchufe")} ${esc(L.conector)}</h3><p class="ayuda">${esc(L.conectorTx)}</p><a class="btn oscuro" href="${esc(enlaceClaude(r.mcp))}" target="_blank" rel="noopener" style="margin-top:10px">${esc(L.agregarClaude)} ${ico("abrir")}</a><div class="ia-url"><code id="iaUrl">${esc(r.mcp)}</code><button class="btn chico oscuro" type="button" data-copia-ia="${esc(r.mcp)}">${esc(L.copiar)}</button></div>
+        <ol class="ia-pasos">${L.pasos.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><p class="ayuda" style="margin-top:8px"><a href="../api/" target="_blank" rel="noopener">${esc(L.guia)} ${ico("abrir")}</a></p></div>
+      <div class="ia-con" style="margin:0"><h3>${ico("llave")} ${esc(L.clave)}</h3><p class="ayuda">${esc(L.claveTx)}</p><form id="iaForm" autocomplete="off">
         <label for="iaNombre">${esc(L.nombre)}</label><input id="iaNombre" type="text" name="cw-ia-nombre" maxlength="80" placeholder="${esc(L.nombrePh)}" autocomplete="off">
         ${casillas(L, r.permisos, ["panel:leer"])}
         <label for="iaDias">${esc(L.vence)}</label><select id="iaDias"><option value="30">30 ${esc(L.dias)}</option><option value="90" selected>90 ${esc(L.dias)}</option><option value="180">180 ${esc(L.dias)}</option><option value="365">365 ${esc(L.dias)}</option></select>
@@ -1516,7 +1522,7 @@ async function verPermiso() {
   const pedidos = r.solicitud.permisos_pedidos || [], lectura = r.permisos.filter((p) => !IA_ESCRIBE.includes(p));
   const marcados = pedidos.length ? pedidos.filter((p) => lectura.includes(p)) : ["panel:leer", "contenido:leer"];   // lo que cambia cosas nunca viene marcado: lo marca la persona
   const noPuede = !r.admite?.ok ? (L.noAdmite[r.admite?.motivo] || L.noAdmite.sin_plan) : !r.puede_cambiar ? L.lector : null;
-  s.innerHTML = `<div class="tarjeta permiso"><div class="quien"><span class="ic">🔌</span><div><h1>«${esc(r.solicitud.aplicacion)}» ${esc(L.pide)} ${esc(r.cuenta.nombre)}</h1></div></div>
+  s.innerHTML = `<div class="tarjeta permiso"><div class="quien"><span class="ic">${ico("enchufe")}</span><div><h1>«${esc(r.solicitud.aplicacion)}» ${esc(L.pide)} ${esc(r.cuenta.nombre)}</h1></div></div>
     <p class="ayuda">${esc(L.pideTx)}</p>
     ${noPuede ? `<div class="aviso info">${esc(noPuede)}</div>` : `${casillas(L, r.permisos, marcados.length ? marcados : ["panel:leer"], { pedidos })}
       <label for="pmNombre">${esc(L.como)}</label><input id="pmNombre" type="text" maxlength="80" name="cw-ia-conexion" autocomplete="off" value="${esc(r.solicitud.aplicacion)}">`}

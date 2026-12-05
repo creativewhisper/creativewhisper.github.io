@@ -30,7 +30,7 @@ test('Tus datos: borrar necesita escribir el nombre de la cuenta y no borra nada
   await page.locator('#datosBorrar').click();
   const d = page.locator('#dlg');
   await expect(d).toContainText('No se puede deshacer');
-  await expect(d).toContainText('Matías lo revisa contigo');
+  await expect(d).toContainText('el equipo lo revisa contigo');   // (Fase 9) al cliente se le habla del equipo, no de una persona
   await expect(page.locator('#datosConfirmar')).toBeDisabled();
   expect(pedidos.filter((p) => p.b?.paso === 'confirmar')).toHaveLength(0);                    // todavía no se pidió nada
   await page.locator('#datosEscrito').fill('Bataka');

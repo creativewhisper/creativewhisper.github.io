@@ -18,7 +18,7 @@
 :root{
   --g950:#021F18;--g900:#032B21;--g800:#043E2F;--g700:#0A5340;--g600:#14684F;
   --lima:#61AD30;--lima2:#7CC24B;--lima3:#A9D98A;--menta:#DCEFD0;--crema:#EFF1E3;--papel:#F7F8F0;
-  --tinta:#0E2A22;--suave:#56675F;--linea:#D9DECB;--rojo:#D6452F;--ambar:#E9A23B;--blanco:#fff;
+  --tinta:#0E2A22;--suave:#56675F;--linea:#D9DECB;--rojo:#C73C28;--ambar:#E9A23B;--blanco:#fff;
   --pos:var(--lima);--neu:#C5CDB9;--neg:var(--rojo);
   --r-lg:22px;--r-md:16px;--r-sm:12px;
   --sombra:0 1px 2px rgba(3,43,33,.06),0 8px 24px -12px rgba(3,43,33,.18);
@@ -61,13 +61,13 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .btn-claro:hover{border-color:var(--lima)}
 .btn-verde{background:var(--g800);color:#fff}
 .btn-verde:hover{background:var(--g700)}
-.btn-lima{background:var(--lima);color:#fff}.btn-lima:hover{background:var(--lima2)}
+.btn-lima{background:var(--lima);color:var(--sobre-lima,#fff)}.btn-lima:hover{background:var(--lima2)}
 .btn-rojo{background:#fff;border:1.5px solid #E7B3A9;color:#A3301E}.btn-rojo:hover{border-color:#A3301E}
 .piloto{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;background:linear-gradient(135deg,var(--g800),var(--g950));color:#fff;border-radius:18px;padding:16px 20px;margin-bottom:14px}
 .piloto.on{background:linear-gradient(135deg,var(--g600),var(--g700));box-shadow:0 0 0 2px var(--lima2) inset}
 .piloto .pt{flex:1 1 320px;min-width:0}.piloto h2{margin:0 0 4px;font-size:16px}.piloto p{margin:0;font-size:13px;color:#CFE3C4;line-height:1.45}
 .piloto .barra{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px;max-width:420px}.piloto .barra i{display:block;height:100%;background:var(--lima2)}
-.piloto .btn{background:var(--lima);color:#fff;border:0}.piloto.on .btn{background:#fff;color:var(--g800)}
+.piloto .btn{background:var(--lima);color:var(--sobre-lima,#fff);border:0}.piloto.on .btn{background:#fff;color:var(--g800)}
 .decidir{display:flex;flex-direction:column;gap:8px;background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:12px}
 .decidir h2{margin:0;font-size:14px;color:var(--g800)}.decidir input{border:1.5px solid var(--linea);border-radius:10px;padding:9px 11px;font:inherit}
 .decidir .fila{display:flex;gap:8px;flex-wrap:wrap}.decidir .fila .btn{flex:1}
@@ -281,7 +281,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .conv .bu.v{align-self:flex-start;background:#fff}
 .conv .bu.a{align-self:flex-end;background:#D9FDD3}
 .conv .bu .quien{display:block;font-size:11px;font-weight:800;color:var(--g700);margin-bottom:2px}
-.conv .bu small{display:block;font-size:10.5px;color:#667781;text-align:right;margin-top:2px}
+.conv .bu small{display:block;font-size:10.5px;color:#54656F;text-align:right;margin-top:2px}
 .conv .q{align-self:center;font-size:11.5px;color:#54656F;background:#fff;border-radius:8px;padding:3px 10px}
 .nota{width:100%;border:1.5px solid var(--linea);border-radius:12px;padding:10px 12px;min-height:64px;resize:vertical;background:var(--blanco);font-size:14px}
 .nota:focus{outline:none;border-color:var(--lima)}
@@ -330,9 +330,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .pieza .cab .tg{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
 .pieza h3{margin:0 0 6px;font-size:16px;line-height:1.3;color:var(--g800)}
 .pieza .pq{font-size:12.5px;color:var(--suave);background:var(--crema);border-radius:10px;padding:7px 10px;line-height:1.45}
-.pieza .pq::before{content:"📊 "}
 .pieza .gancho{font-weight:800;font-size:14.5px;margin:9px 0 0;color:var(--tinta)}
-.pieza .gancho::before{content:"🎬 "}
 .pieza .cuerpo{padding:4px 16px 14px;display:grid;gap:10px}
 .pieza details{border-top:1px solid var(--crema);padding-top:8px}
 .pieza summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--g700);list-style:none;display:flex;align-items:center;gap:6px}
@@ -346,7 +344,6 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .pieza .fila{display:flex;align-items:flex-start;gap:8px;font-size:13px}
 .pieza .fila b{color:var(--g800)}
 .pieza .nota-i{background:#FFF5E3;border:1px solid #F3D7A6;color:#6B4708;border-radius:12px;padding:8px 11px;font-size:12.5px}
-.pieza .nota-i::before{content:"⚠️ Antes de publicar: ";font-weight:800}
 .pieza .acc{display:flex;gap:6px;flex-wrap:wrap}
 .pieza .acc .btn{padding:7px 12px;font-size:12px}
 .tienda-c{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:9px 10px}
@@ -530,7 +527,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .guia-barra{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--g800);color:var(--lima3);font-size:12px;font-weight:700}
 .guia-barra span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .guia-barra button{background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;white-space:nowrap}
-.guia-mic{width:40px;height:40px;border-radius:50%;background:var(--lima);color:#fff;display:grid;place-items:center;flex:none;font-size:17px}
+.guia-mic{width:40px;height:40px;border-radius:50%;background:var(--lima);color:var(--sobre-lima,#fff);display:grid;place-items:center;flex:none;font-size:17px}
 .guia-mic.on{background:var(--rojo);animation:late 1.2s infinite}
 .g-b.voz{font-style:italic}
 .guia-msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
@@ -661,7 +658,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
 </style>
 <link rel="stylesheet" href="sentimiento.css?v=1">
 <link rel="stylesheet" href="aprende.css?v=1">
-<link rel="stylesheet" href="../assets/piezas.css?v=4">
+<link rel="stylesheet" href="../assets/piezas.css?v=5">
 <link rel="stylesheet" href="../assets/campana.css?v=2">
 </head>
 <body>
@@ -845,12 +842,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,
 </div></div>
 
 <script src="../assets/errores.js?v=1"></script>
-<script src="iconos.js?v=1"></script>
+<script src="iconos.js?v=2"></script>
 <script src="sentimiento.js?v=2"></script>
 <script src="aprende.js?v=2"></script>
 <script src="escalar.js?v=2"></script>
 <script src="../assets/marcas.js?v=1"></script>
-<script src="../assets/piezas.js?v=5"></script>
+<script src="../assets/piezas.js?v=6"></script>
 <script src="../assets/llevar.js?v=1"></script>
 <script src="../assets/campana.js?v=1"></script>
 <script src="../assets/equipo.js?v=2"></script>
@@ -866,8 +863,8 @@ const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 const TOKEN = ((location.hash.match(/t=([a-f0-9]+)/i) || [])[1]) || (() => { try { return sessionStorage.getItem("cw-panel-token"); } catch (e) { return null; } })();
 try { if (TOKEN) sessionStorage.setItem("cw-panel-token", TOKEN); } catch (e) {}
 
-const CANAL = { whatsapp: { n: "WhatsApp", c: "#1FA855", i: "WA" }, web: { n: "Web", c: "#0A5340", i: "W" }, voz: { n: "Voz", c: "#E9A23B", i: ico("mic") },
-  instagram: { n: "Instagram", c: "#C2477A", i: "IG" }, facebook: { n: "Facebook", c: "#3B6FB6", i: "f" }, tiktok: { n: "TikTok", c: "#27272A", i: ico("musica") }, encuesta: { n: "Encuesta", c: "#8A7F6A", i: "★" } };
+const CANAL = { whatsapp: { n: "WhatsApp", c: "#178445", i: "WA" }, web: { n: "Web", c: "#0A5340", i: "W" }, voz: { n: "Voz", c: "#A8660B", i: ico("mic") },
+  instagram: { n: "Instagram", c: "#C2477A", i: "IG" }, facebook: { n: "Facebook", c: "#3B6FB6", i: "f" }, tiktok: { n: "TikTok", c: "#27272A", i: ico("musica") }, encuesta: { n: "Encuesta", c: "#736954", i: ico("estrella") } };
 const TIPO = { queja: "Queja", consulta: "Consulta", interes: "Interés", sugerencia: "Sugerencia", felicitacion: "Felicitación", otro: "Otro" };
 const SENT = { positivo: "Positivo", neutral: "Neutral", negativo: "Negativo" };
 const SENT_C = { positivo: "var(--pos)", neutral: "var(--neu)", negativo: "var(--neg)" };
@@ -1022,7 +1019,12 @@ async function estadoAlta() {
 // de la primera cuenta, cuyo asistente se llama Bosco y conserva todo como está).
 const PALETA_NEUTRA = { "--g950": "#0A0908", "--g900": "#14120F", "--g800": "#1D1A16", "--g700": "#2A2622", "--g600": "#3A342D", "--lima": "#F5A300", "--lima2": "#F7B733", "--lima3": "#FFD7BD", "--menta": "#F3E9DC" };
 const inicialDe = (nombre, color) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="48" fill="${/^#[0-9a-f]{6}$/i.test(color || "") ? color : "#3EA398"}"/><text x="48" y="62" font-family="Arial,Helvetica,sans-serif" font-size="44" font-weight="700" text-anchor="middle" fill="#fff">${(String(nombre || "A").trim()[0] || "A").toUpperCase().replace(/[<>&"']/g, "A")}</text></svg>`);
-function aplicarMarca(cu) {
+// (Fase 9 · 5-dic) El texto sobre el color de acento se elige por contraste: blanco si se lee bien; si no, el oscuro de la
+// marca. Con la paleta neutra (naranja) los botones principales salían con letra blanca, casi ilegible (2 a 1).
+function lumDe(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim()); if (!m) return null; const n = parseInt(m[1], 16), f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); }
+function textoSobreAcento() { const cs = getComputedStyle(document.documentElement), L = lumDe(cs.getPropertyValue("--lima")); if (L != null && 1.05 / (L + 0.05) < 4.5) document.documentElement.style.setProperty("--sobre-lima", cs.getPropertyValue("--g950").trim() || "#0A0908"); }
+function aplicarMarca(cu) { pintarMarca(cu); if (cu && cu.asistente !== "Bosco") textoSobreAcento(); }   // (la primera cuenta conserva todo como está)
+function pintarMarca(cu) {
   const m = cu?.marca;
   if (cu && cu.asistente !== "Bosco") {
     if (!m?.colores) for (const [k, v] of Object.entries(PALETA_NEUTRA)) document.documentElement.style.setProperty(k, v);
@@ -1833,7 +1835,7 @@ function piezaHTML(p, i) {
   const tiendas = (p.tiendas || []).map((t) => `<div class="tienda-c">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : `<span class="ini">${esc((t.nombre || "?")[0])}</span>`}<div><b>${esc(t.nombre)}</b><small>${esc([t.planta, t.local ? "local " + t.local : "", t.categoria].filter(Boolean).join(" · "))}</small>${t.como_llegar ? `<small>${ico("pin")} ${esc(t.como_llegar)}</small>` : ""}<small>${t.ruta ? `<a href="${esc(t.ruta)}" target="_blank" rel="noopener">Ver la ruta en el mapa →</a>` : ""}${t.telefono ? ` · ${ico("telefono")} ${esc(t.telefono)}` : ""}</small></div></div>`).join("");
   return `<article class="pieza" data-i="${i}">
     <div class="fv"><div class="foto">${foto}<span class="fmt">${esc(p.formato)} · ${esc(p.red)}</span></div>
-      <div class="cab"><div class="tg">${tg}</div><h3>${esc(p.titulo)}</h3><div class="pq">${esc(cierre(p.por_que))}</div>${p.gancho ? `<div class="gancho">“${esc(p.gancho)}”</div>` : ""}</div></div>
+      <div class="cab"><div class="tg">${tg}</div><h3>${esc(p.titulo)}</h3><div class="pq">${ico("grafica")} ${esc(cierre(p.por_que))}</div>${p.gancho ? `<div class="gancho">${ico("video")} “${esc(p.gancho)}”</div>` : ""}</div></div>
     <div class="cuerpo">
       ${p.guion?.length ? `<details open><summary>${p.formato === "Carrusel" ? "Láminas" : "Guion"} (${p.guion.length})</summary><ol>${p.guion.map((g) => `<li>${esc(g)}</li>`).join("")}</ol></details>` : ""}
       <details open><summary>Texto para publicar</summary><div class="txt">${esc(p.texto)}</div>${p.hashtags?.length ? `<div class="hs">${p.hashtags.map((h) => `<span>${esc(h)}</span>`).join("")}</div>` : ""}</details>
@@ -1841,7 +1843,7 @@ function piezaHTML(p, i) {
       ${p.cuando ? `<div class="fila">${ico("calendario")} <span><b>Cuándo:</b> ${esc(p.cuando)}</span></div>` : ""}
       ${f ? `<div class="fila">${ico("camara")} <span><b>Foto base:</b> ${esc(f.codigo)} · ${esc(f.titulo || "")}${f.url ? ` · <a href="${esc(f.url)}" target="_blank" rel="noopener" style="color:var(--g700);font-weight:800">abrir</a>` : ""}</span></div>` : ""}
       ${tiendas}
-      ${p.nota_interna ? `<div class="nota-i">${esc(cierre(p.nota_interna))}</div>` : ""}
+      ${p.nota_interna ? `<div class="nota-i">${ico("aviso")} <b>Antes de publicar:</b> ${esc(cierre(p.nota_interna))}</div>` : ""}
       <div class="acc"><button class="btn btn-verde" data-copiar="${i}">Copiar texto y hashtags</button><button class="btn btn-claro" data-copiar-todo="${i}">Copiar la pieza completa</button></div>
     </div></article>`;
 }
@@ -2180,7 +2182,7 @@ function filaPost(p) {
     : p.estado === "ajuste" ? `<div class="cs-aj">${ico("editar")} Pediste: «${esc(p.comentario || "")}»<span>Lo tiene nuestro equipo · en corrección${p.slides.length > 1 ? ` (lámina ${(p.ajuste_slide ?? 0) + 1})` : ""}.</span></div>` : "";
   const v2 = p.version > 1 && p.estado === "por_revisar" ? `<div class="cs-v2">${ico("repetir")} Versión ${p.version}: ${esc(p.respuesta_cw || "ajustado según tu comentario")}${p.comentario ? ` <span>Pediste: «${esc(p.comentario)}»</span>` : ""}</div>` : "";
   return `<div class="cs-fila ${cl}${CS.abierto === p.id ? " ver" : ""}" data-post="${p.id}">
-    ${puede ? `<label class="cs-chk"><input type="checkbox" data-sel="${p.id}" ${sel ? "checked" : ""}></label>` : `<span class="cs-chk ok">✓</span>`}
+    ${puede ? `<label class="cs-chk"><input type="checkbox" data-sel="${p.id}" ${sel ? "checked" : ""} aria-label="${esc("Elegir: " + (p.titulo || "pieza"))}"></label>` : `<span class="cs-chk ok">✓</span>`}
     <img class="cs-min ${esHist(p) ? "h" : ""}" src="${esc(p.slides[0] || "")}" alt="${CS.modo === "lista" ? "" : "Abrir grande"}" loading="lazy" data-cs="${CS.modo === "lista" ? "ver" : "abrir"}" data-id="${p.id}">
     <div class="cs-info">
       <div class="cs-t">${Piezas.etiqueta(p)}${typeof Marcas !== "undefined" ? Marcas.etiqueta(p.marca) : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}</div>
@@ -2230,7 +2232,7 @@ function pintarTel() {
     <div class="ig-perfil">${av}<div><b>${esc(S.cuenta?.nombre || "")}</b><small>${igBio()}</small></div></div>
     <div class="ig-pill">Vista previa · ${vis.length ? "tanda de esta semana" : "sin posts nuevos"}</div>
     <div class="ig-dest">${hist.map((p) => `<button data-tel="hist" data-id="${p.id}"><span style="background-image:url('${esc(p.slides[0] || "")}')"></span>${esc(((t) => (t.length > 12 ? t.split(" ")[0] : t))(p.titulo.split(":")[0]))}</button>`).join("") || `<button disabled><span class="vac"></span>Historias</button>`}</div>
-    <div class="ig-tabs"><span class="on">▦</span><span>▶</span><span>${ico("persona")}</span></div>
+    <div class="ig-tabs"><span class="on">▦</span><span>${ico("video")}</span><span>${ico("persona")}</span></div>
     <div class="ig-grid" id="igGrid">${feed.map((p, i) => `<button class="ig-cel ${p.estado}" data-tel="post" data-id="${p.id}" style="--d:${i * 0.06}s"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy">${p.slides.length > 1 ? `<i class="ig-car">❐</i>` : ""}${p.estado === "aprobado" ? `<i class="ig-ok">✓</i>` : p.estado === "ajuste" ? `<i class="ig-aj">✎</i>` : ""}</button>`).join("") || `<div class="ig-vacio"><div class="cara" style="background-image:url('${esc(cara)}')"></div>Aún no hay posts de esta semana</div>`}</div>`;
 }
 function verPost(id) { CS.abierto = Number(id); CS.slide = 0; CS.vista = "post"; pintarTel(); $$(".cs-fila").forEach((f) => f.classList.toggle("ver", Number(f.dataset.post) === CS.abierto)); if (window.innerWidth < 980) $(".tel-col").scrollIntoView({ behavior: "smooth", block: "start" }); }
