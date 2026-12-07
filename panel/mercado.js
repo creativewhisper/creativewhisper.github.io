@@ -7,7 +7,10 @@
    (7-dic-2026) Marca y alcance: el filtro «Marca» es la misma tira de marcas de la Fase 6 (Marcas, arriba en Studio) y
    «Alcance» (Todo, Ecuador o Global) vive aquí. Los dos filtran el ranking, el «por qué funcionó» y el cruce, y
    «Investigar» se pide para ese filtro (sugiere cuentas comprobadas para agregar). Cada cuenta y cada hashtag de la lista
-   lleva su marca (o «General») y su alcance, y se cambian ahí mismo. Sirve para cualquier cuenta con varias marcas. */
+   lleva su marca (o «General») y su alcance, y se cambian ahí mismo. Sirve para cualquier cuenta con varias marcas.
+   (7-dic-2026) «Recrear como video»: en cada reel del ranking, para los planes Completo y Empresas y las cuentas «sin tope»
+   (los demás ven «Disponible en el plan Completo»). Antes de pedir se ve el costo y lo que queda del mes; después, cada paso,
+   el video grande, «Descargar» y «Mandar a Aprobar». Si no pasa el control de calidad no se cobra: «Usarla igual» o «Descartar». */
 "use strict";
 const Mercado = (() => {
   const API_M = () => SUPABASE_URL + "/functions/v1/mercado-cliente";   // app.js se carga después: se lee al usarlo
@@ -26,6 +29,7 @@ const Mercado = (() => {
   const nombreFiltro = (f = { marca: marcaSel(), alcance }) => [f.marca, f.alcance ? ALC()[f.alcance] : ""].filter(Boolean).join(" · ") || t("Todo", "All");
   const etiquetaDe = (x) => `${x.marca ? esc(x.marca) : t("General", "General")} · ${esc(ALC()[x.alcance === "ecuador" ? "ecuador" : "global"])}`;
   const CON_FILTRO = ["estado", "ranking", "lista", "investigar", "cruce"];
+  let REELS = [], RINFO = null, reelFoco = null;   // (7-dic) reels en video: los de la cuenta y lo que permite su plan este mes
   async function m(cuerpo, otra = true) {
     if (cuerpo.accion === "recreadas" && verTodas) cuerpo = { ...cuerpo, todas: true };
     if (CON_FILTRO.includes(cuerpo.accion)) cuerpo = { ...filtro(), ...cuerpo, ver_marca: marcaSel(), ver_alcance: alcance };
@@ -41,6 +45,7 @@ const Mercado = (() => {
   async function cargar() {
     if (cargando) return; cargando = true;
     try { const [e, r, c] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias }), m({ accion: "recreadas" })]); E = e; R = r; ponRecreadas(c); window.ponerCreditos?.(E.creditos);
+      await cargarReels();
       if (E.ideas) { try { const i = await m({ accion: "ideas", solo_leer: true }); IDEAS = (i.ideas || []).length ? i : { ...i, ideas: [], motivo: i.motivo || ideasMotivo }; } catch (x) { IDEAS = IDEAS || { ideas: [] }; } } else IDEAS = null;
     } finally { cargando = false; }
     vigilar();
@@ -55,11 +60,17 @@ const Mercado = (() => {
     catch (x) { if (x.status === 402 || x.json?.limite) { ideasError = msj(CWError.texto(x)); sinCreditos(t("Las ideas del día", "Today's ideas"), costoIdeas(), alcanza(0).restantes); } else { IDEAS = { ideas: [], motivo: "mas_tarde" }; ideasMotivo = "mas_tarde"; } }
     ideando = false; if (enMercado()) { guardaBorrador(); pintar(); }
   }
+  async function cargarReels() {
+    RINFO = E?.reel_video || null;
+    if (!RINFO?.encendido) { REELS = []; return; }
+    try { const v = await m({ accion: "reel_ver" }); REELS = v.reels || []; RINFO = v.info || RINFO; } catch (x) { /* se queda con lo que había */ }
+  }
   const enMercado = () => (location.hash || "").indexOf("#/mercado") === 0;
   // Lo que la persona lleva escrito en el formulario se guarda antes de cada repintado (la pantalla se vuelve a dibujar entera).
   const guardaBorrador = () => { if (refAbierta && $("#mkRefEnlace")) refBorrador = { enlace: $("#mkRefEnlace").value, texto: $("#mkRefTexto").value, producto: $("#mkRefProd")?.value || "" }; };
   const corriendo = () => E?.ultima?.estado === "corriendo";
-  const armando = () => REC.some((x) => ["pendiente", "compuesta", "lista"].includes(x.estado)) || REFS.some((x) => ["procesando", "en_imagen"].includes(x.estado));
+  const REEL_ACTIVO = ["cuadros", "pidiendo", "uniendo", "control"];
+  const armando = () => REC.some((x) => ["pendiente", "compuesta", "lista"].includes(x.estado)) || REFS.some((x) => ["procesando", "en_imagen"].includes(x.estado)) || REELS.some((x) => REEL_ACTIVO.includes(x.estado));
   // Mientras algo se arma, se vuelve a preguntar cada 5 segundos. Si la persona está escribiendo en el formulario, no se repinta.
   const escribiendo = () => refAbierta && !!document.activeElement && !!document.activeElement.closest && !!document.activeElement.closest("#mkRef");
   function vigilar() { clearTimeout(reloj); if (!(corriendo() || armando()) || PANTALLA !== "mercado" && !enMercado()) return; reloj = setTimeout(async () => { try { await cargar(); if (enMercado() && !escribiendo()) { guardaBorrador(); pintar(); } } catch (x) { /* se reintenta al volver */ } }, 5000); }
@@ -98,7 +109,45 @@ const Mercado = (() => {
       ${a ? `<div class="chips mk-ch"><span>${esc(t(...(FMT[a.formato] || [a.formato, a.formato])))}</span><span>${esc(a.tema)}</span><span>${t("Gancho", "Hook")}: ${esc(a.gancho)}</span></div>
         <p class="mk-pq"><b>${t("Por qué funcionó", "Why it worked")}:</b> ${esc(a.por_que)}</p><p class="ayuda">${t("Qué se ve", "What you see")}: ${esc(a.escena)}</p>` : `<p class="ayuda">${p.cuenta && E?.imagenes ? t("Sin explicación todavía: si la recreas, primero la analizamos.", "No explanation yet: if you recreate it, we analyse it first.") : t("Sin explicación todavía: sale en la próxima investigación.", "No explanation yet: it comes with the next research.")}</p>`}
       <div class="mk-b"><button class="btn chico" type="button" data-ver="${enlaceIG(p.enlace)}">${t("Ver aquí", "View here")}</button><a class="btn chico fantasma" href="${enlaceIG(p.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver en Instagram", "View on Instagram")} ${Piezas.ico("abrir")}</a>
+        ${p.cuenta && esReel(p) && RINFO?.encendido && puede() ? botonReel(p) : ""}
         ${p.cuenta && E?.imagenes && puede() ? (alcanza(costoRecrear()).ok ? `<button class="btn chico pri" type="button" data-recrear="${Number(p.id)}">${t("Recrear con mi marca", "Recreate with my brand")}${costoRecrear() ? ` · ${Number(p.laminas) > 1 ? t("hasta ", "up to ") : ""}${creditos(costoRecrearN(Number(p.laminas) || 1))}` : ""}</button>` : `<a class="btn chico pri" href="${PLAN}" title="${t("No te alcanzan los créditos de este mes", "Not enough credits this month")}">${Piezas.ico("subir")} ${t("Mejorar plan para recrear", "Upgrade to recreate")}</a>`) : ""}</div></div></article>`;
+  }
+  // ---------- Recrear como video (7-dic-2026) ----------
+  const esReel = (p) => p.tipo === "VIDEO" || p.producto_tipo === "REELS" || ["reel", "video"].includes(p.analisis?.formato);
+  const costoReel = () => Number(RINFO?.creditos || 63);
+  const quedanReels = (I) => (!I ? "" : I.sin_tope ? t("Sin tope de reels en video este mes.", "No cap on video reels this month.") : I.tope != null ? t(`Te quedan ${Number(I.quedan)} de ${Number(I.tope)} reels en video este mes.`, `You have ${Number(I.quedan)} of ${Number(I.tope)} video reels left this month.`) : "");
+  function botonReel(p) {
+    const I = RINFO, rot = `${Piezas.ico("play")} ${t("Recrear como video", "Recreate as video")}`;
+    if (!I.permitido) return `<a class="btn chico mk-rvb" href="${PLAN}" data-reel-plan title="${t("Recrear un reel como video es de los planes Completo y Empresas", "Recreating a reel as video is part of the Complete and Business plans")}">${rot} · ${t("Disponible en el plan Completo", "Available on the Complete plan")}</a>`;
+    if (I.motivo) return `<button class="btn chico mk-rvb" type="button" disabled>${rot} · ${I.motivo === "tope_mes" ? t(`Ya usaste tus ${Number(I.tope)} de este mes`, `You used your ${Number(I.tope)} this month`) : t("Vuelve el próximo mes", "Back next month")}</button>`;
+    if (!alcanza(costoReel()).ok) return `<a class="btn chico mk-rvb" href="${PLAN}" title="${t("No te alcanzan los créditos de este mes", "Not enough credits this month")}">${Piezas.ico("subir")} ${t("Mejorar plan para recrear como video", "Upgrade to recreate as video")}</a>`;
+    return `<button class="btn chico osc mk-rvb" type="button" data-reel-video="${Number(p.id)}">${rot} · ${creditos(costoReel())}</button><span class="ayuda mk-rvq">${esc(quedanReels(I))}</span>`;
+  }
+  const PASOS_REEL = () => [t("Fotos con tu producto", "Photos with your product"), t("Video de cada toma", "Video for each shot"), t("Uniendo, tu frase y el cierre", "Joining, your line and closing"), t("Control de calidad", "Quality check")];
+  function vReel(x) {
+    const activo = REEL_ACTIVO.includes(x.estado), c = x.control || {};
+    const pasos = activo ? `<ol class="mk-rvp" aria-label="${t("Cómo va", "Progress")}">${PASOS_REEL().map((p, i) => `<li class="${i + 1 < x.paso ? "hecho" : i + 1 === x.paso ? "ahora" : ""}"${i + 1 === x.paso ? ' aria-current="step"' : ""}>${i + 1 === x.paso ? '<span class="cargando"></span>' : i + 1 < x.paso ? Piezas.ico("check") : ""}${esc(p)}</li>`).join("")}</ol><p class="ayuda">${t("Puede tardar unos minutos. Puedes seguir en otra pantalla: te avisamos en la campana cuando esté.", "It can take a few minutes. You can keep working elsewhere: we'll let you know in the notifications when it's ready.")}</p>` : "";
+    const video = x.video ? `<video class="mk-rvv" src="${esc(x.video)}" ${x.portada ? `poster="${esc(x.portada)}"` : ""} controls playsinline preload="metadata" aria-label="${t("Tu reel en video", "Your video reel")}"></video>` : "";
+    const estado = { cuadros: t("Haciendo las fotos con tu producto…", "Making the photos with your product…"), pidiendo: t("Haciendo el video de cada toma…", "Making the video for each shot…"), uniendo: t("Uniendo las tomas con tu frase y tu cierre…", "Joining the shots with your line and closing…"), control: t("Revisando la calidad…", "Checking quality…"),
+      listo: t("Listo", "Ready"), en_cola: t("Por aprobar", "Awaiting approval"), descartado: c.revisada === "descartada" ? t("Descartado", "Discarded") : t("No pasó el control", "Did not pass the check"), error: t("No se pudo", "Failed") }[x.estado] || x.estado;
+    const descargar = x.descarga ? `<a class="btn chico" href="${esc(x.descarga)}" download="reel-${Number(x.id)}.mp4">${Piezas.ico("bajar")} ${t("Descargar", "Download")}</a>` : "";
+    const rev = x.revisable ? `<div class="mk-rev"><b>${t("Lo que vio el control de calidad", "What the quality check saw")}</b><span class="ayuda">${esc(msj(c.motivo || ""))}</span>
+      ${(c.cuadros || []).some((q) => !q.pasa && q.url) ? `<div class="mk-rvc">${c.cuadros.filter((q) => !q.pasa && q.url).slice(0, 3).map((q) => `<figure><img src="${esc(q.url)}" alt="${esc(t(`Cuadro de la toma ${q.toma}`, `Frame from shot ${q.toma}`))}" loading="lazy" decoding="async"><figcaption class="ayuda">${t("Toma", "Shot")} ${Number(q.toma)}${q.motivo ? `: ${esc(q.motivo)}` : ""}</figcaption></figure>`).join("")}</div>` : ""}
+      <span class="ayuda">${t("No se cobró.", "You were not charged.")}</span>${puede() ? `<span class="mk-rev-b"><button class="btn chico pri" type="button" data-reel-usar="${Number(x.id)}">${t("Usarla igual", "Use it anyway")} · ${creditos(x.creditos_reel || costoReel())}</button><button class="btn chico" type="button" data-reel-quitar="${Number(x.id)}">${t("Descartar", "Discard")}</button></span>` : ""}</div>` : "";
+    const botones = x.estado === "listo" ? `<span class="mk-rev-b">${puede() ? `<button class="btn chico pri" type="button" data-reel-aprobar="${Number(x.id)}">${t("Mandar a Aprobar", "Send to Approve")}</button>` : ""}${descargar}</span>`
+      : x.estado === "en_cola" ? `<span class="mk-rev-b">${Number(x.post) > 0 ? `<button class="btn chico pri" type="button" data-abrir-post="${Number(x.post)}">${t("Abrir en Aprobar", "Open in Approve")}</button>` : ""}${descargar}</span>`
+      : x.revisable ? `<span class="mk-rev-b">${descargar}</span>` : "";
+    return `<article class="tarjeta mk-rv ${activo ? "armando" : ""}" id="reel-${Number(x.id)}" aria-busy="${activo}">${video}<div class="mk-rvt">
+      <span class="pill ${x.estado === "listo" ? "ok" : x.estado === "en_cola" ? "pend" : ["error", "descartado"].includes(x.estado) ? "mal" : ""}">${esc(estado)}</span>
+      <b>${esc(x.titulo || t("Reel en video", "Video reel"))}</b>${x.segundos ? `<span class="mono">${t(`${Number(x.tomas?.length || 0)} tomas y cierre · ${String(x.segundos).replace(".", ",")} s`, `${Number(x.tomas?.length || 0)} shots and closing · ${x.segundos} s`)}${x.una_toma ? ` · ${t("una sola toma", "a single shot")}` : ""}</span>` : ""}
+      ${x.estado === "listo" || x.estado === "en_cola" ? `<span class="ayuda">${x.creditos ? t(`Usó ${creditos(x.creditos)}.`, `Used ${creditos(x.creditos)}.`) : ""} ${t("Nada se publica sin tu aprobación.", "Nothing is published without your approval.")}</span>` : ""}
+      ${x.estado === "error" ? `<span class="ayuda">${esc(msj(x.motivo || ""))} ${t("No se cobró.", "You were not charged.")}</span>` : ""}${x.estado === "descartado" && c.revisada === "descartada" ? `<span class="ayuda">${t("No se cobró.", "You were not charged.")}</span>` : ""}
+      ${pasos}${rev}${botones}${x.texto && !activo ? `<details class="mk-an"><summary>${t("Texto de la publicación", "Post caption")}</summary><p class="ayuda" style="white-space:pre-wrap">${esc(x.texto)}</p></details>` : ""}</div></article>`;
+  }
+  function vReels() {
+    if (!REELS.length) return "";
+    return `<section class="mk-s" id="mkReels" aria-labelledby="mkReelsT"><h2 id="mkReelsT">${t("Reels en video", "Video reels")}</h2><p class="ayuda">${t("Hechos con la foto real de tu producto. Se cobran solo si pasan el control de calidad. Nada se publica sin tu aprobación.", "Made with the real photo of your product. Charged only if they pass the quality check. Nothing is published without your approval.")} ${esc(quedanReels(RINFO))}</p>
+      <div class="mk-rvs">${REELS.map(vReel).join("")}</div></section>`;
   }
   function vUltima() {
     const u = E?.ultima; if (!u) return `<div class="aviso info" role="status">${t("Todavía no has investigado tu mercado. Toca el botón: tarda cerca de un minuto.", "You have not researched your market yet. Tap the button: it takes about a minute.")}</div>`;
@@ -171,7 +220,14 @@ const Mercado = (() => {
     "Ese enlace no se puede usar. Pega el enlace público de la publicación o de la página.": "That link cannot be used. Paste the public link of the post or page.",
     "No se pudo leer la imagen. Súbela como JPG o PNG de hasta 3 MB.": "The image could not be read. Upload it as a JPG or PNG up to 3 MB.",
     "Tu plan llegó a los créditos de este mes.": "Your plan has reached this month's credits.", "Tu plan llegó a su límite de uso de este mes.": "Your plan has reached its usage limit for this month.",
-    "Tu prueba gratuita terminó. Elige un plan para seguir.": "Your free trial has ended. Choose a plan to continue.", "Tu plan no lo permite.": "Your plan does not allow it." };
+    "Tu prueba gratuita terminó. Elige un plan para seguir.": "Your free trial has ended. Choose a plan to continue.", "Tu plan no lo permite.": "Your plan does not allow it.",
+    "Disponible en el plan Completo.": "Available on the Complete plan.", "Recrear reels como video todavía no está encendido.": "Recreating reels as video is not turned on yet.",
+    "Por ahora se llegó al tope de gasto de video. Inténtalo más tarde.": "The video spending cap was reached for now. Try again later.", "Por ahora se llegó al tope de gasto de video.": "The video spending cap was reached for now.",
+    "No salió bien la foto con tu producto para una de las tomas.": "The photo with your product did not come out well for one of the shots.", "El proveedor de video no pudo hacer una toma.": "The video provider could not make one of the shots.",
+    "El proveedor de video no aceptó una toma.": "The video provider did not accept one of the shots.", "No se pudo bajar una toma del proveedor.": "A shot could not be downloaded from the provider.", "No se pudo armar el video.": "The video could not be put together.",
+    "No se pudo terminar a tiempo.": "It could not be finished in time.", "No se pudo revisar el video.": "The video could not be checked.", "No se pudieron leer los cuadros del video para revisarlo.": "The video frames could not be read to check it.",
+    "Para recrear un reel como video, primero permite usar la foto de tu producto (Studio → Tu marca).": "To recreate a reel as video, first allow using your product photo (Studio → Your brand).",
+    "Los reels en video no están disponibles ahora. Inténtalo más tarde.": "Video reels are not available right now. Try again later.", "Ese reel todavía no está listo.": "That reel is not ready yet.", "Ese reel ya no se puede revisar.": "That reel can no longer be reviewed." };
   const RED_EN = { instagram: "Instagram", tiktok: "TikTok", red: "that social network" };
   const msj = (s, j) => (!EN() ? s : j?.falta_captura ? `We don't read ${RED_EN[j.red] || "social network"} pages: we only use what you upload. Take a screenshot of the post, upload it here and, if you like, paste its text too.` : EN_MSG[s] || s);
   const esRed = (u) => { try { const x = String(u || "").trim(), h = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(x) ? x : "https://" + x).hostname.toLowerCase(); return /(^|\.)(instagram\.com|instagr\.am|tiktok\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|threads\.net|threads\.com|youtube\.com|youtu\.be|linkedin\.com|pin\.it|pinterest\.[a-z.]+)$/.test(h); } catch (x) { return false; } };
@@ -284,7 +340,7 @@ const Mercado = (() => {
       <section class="mk-s"><h2>${t("Ranking", "Ranking")}</h2><p class="ayuda">${t("Ordenado por interacciones por cada 1.000 seguidores: así una cuenta chica compite con una grande.", "Sorted by interactions per 1,000 followers, so a small account can compete with a big one.")}</p>
         ${lista.length ? lista.map(tarjeta).join("") : `<div class="vacio">${hayFiltro() ? t(`Sin publicaciones de ${nombreFiltro()} en este periodo. Investiga este filtro o elige más días.`, `No ${nombreFiltro()} posts in this period. Research this filter or choose more days.`) : t("Sin publicaciones en este periodo. Investiga el mercado o elige más días.", "No posts in this period. Research the market or choose more days.")}</div>`}</section>
       ${hs.length ? `<section class="mk-s"><h2>${t("Por hashtag", "By hashtag")}</h2><p class="ayuda">${t("Aquí no se conoce el tamaño de la cuenta: se ordena por interacciones.", "Account size is unknown here: sorted by interactions.")}</p>${hs.map(tarjeta).join("")}</section>` : ""}
-      ${vCruce()}${vRecreadas()}${vLista()}${vChat()}
+      ${vCruce()}${vReels()}${vRecreadas()}${vLista()}${vChat()}
       <p class="ayuda mk-pie">${Piezas.ico("candado")} ${t("De otras cuentas guardamos solo números y su enlace público, con fecha. De una referencia que subes guardamos solo el enlace y nuestro análisis: la captura se borra al terminar. Se recrea la idea, nunca la pieza. Nada se publica sin tu aprobación.", "From other accounts we keep only numbers and their public link, with the date. From a reference you upload we keep only the link and our analysis: the screenshot is deleted when we finish. We recreate the idea, never the piece. Nothing is published without your approval.")}</p>`);
   }
   function enlazar() {
@@ -330,6 +386,43 @@ const Mercado = (() => {
       window.refrescarCreditos?.();
       if (r.copia) toast(r.error); else toast(Number(r.laminas) > 1 ? t(`Se está armando un carrusel de ${Number(r.laminas)} láminas con tu producto: tarda unos minutos. Lo verás abajo.`, `Building a ${Number(r.laminas)}-slide carousel with your product: it takes a few minutes. You'll see it below.`) : t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); }); }));
     $$("[data-detalle]").forEach((b) => (b.onclick = () => verDetalle(Number(b.dataset.detalle))));
+    // --- Recrear como video (7-dic): primero el guion (sin gasto) y el costo; nada se pide hasta confirmar ---
+    $$("[data-reel-video]").forEach((b) => (b.onclick = async () => {
+      if (E?.permiso_fotos === false && !(await pedirPermiso())) return;
+      const post = Number(b.dataset.reelVideo), costo = costoReel(), a = alcanza(costo);
+      if (!a.ok) return void sinCreditos(t("Recrear como video", "Recreating as video"), costo, a.restantes);
+      let r; const fin = ocupado(b, t("Armando el guion…", "Writing the script…"));
+      try { r = await m({ accion: "reel_plan", post, quien: quien() }); }
+      catch (x) { fin(); if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) b.click(); return; } if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Recrear como video", "Recreating as video"), costo, alcanza(0).restantes); if (x.json?.cupo) RINFO = { ...RINFO, ...x.json.cupo }; toast(msj(CWError.texto(x))); return pintar(); }
+      fin();
+      if (r.copia) return void toast(msj(r.error));
+      const I = { ...RINFO, ...(r.cupo || {}) };
+      const v = await window.preguntar({ titulo: t("Recrear como video", "Recreate as video"),
+        cuerpo: `<p>${t("Hacemos un reel nuevo con la foto real de tu producto, con el ritmo del que funcionó:", "We make a new reel with the real photo of your product, with the pace of the one that worked:")}</p>
+          <ol class="mk-tomas">${(r.plan?.tomas || []).map((x) => `<li>${t("Toma", "Shot")} ${Number(x.n)} · 5 s${x.frase ? ` · «${esc(x.frase)}»` : ""}</li>`).join("")}<li>${t("Cierre de tu marca", "Your brand's closing")}${r.plan?.cierre ? ` · «${esc(r.plan.cierre)}»` : ""}</li></ol>
+          <p class="ayuda"><b>${t(`Recrear como video · ${creditos(costo)}`, `Recreate as video · ${creditos(costo)}`)}</b>. ${t("Solo se cobra si pasa el control de calidad.", "Charged only if it passes the quality check.")} ${esc(quedanReels(I))}${a.restantes != null ? " " + t(`Te quedan ${a.restantes} créditos.`, `You have ${a.restantes} credits left.`) : ""}</p>
+          <p class="ayuda">${t("Tarda unos minutos. Te avisamos en la campana cuando esté. Nada se publica sin tu aprobación.", "It takes a few minutes. We'll let you know in the notifications. Nothing is published without your approval.")}</p>`,
+        botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t(`Hacer el video · ${creditos(costo)}`, `Make the video · ${creditos(costo)}`), valor: "si", pri: true }] });
+      if (v !== "si") return;
+      await hacer(b, t("Empezando…", "Starting…"), async () => {
+        try { await m({ accion: "reel_empezar", id: r.id, quien: quien() }); }
+        catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Recrear como video", "Recreating as video"), costo, alcanza(0).restantes); throw Object.assign(new Error(msj(x.message)), { status: x.status, json: x.json }); }
+        toast(t("Estamos haciendo tu reel en video. Tarda unos minutos: te avisamos en la campana.", "We're making your video reel. It takes a few minutes: we'll let you know in the notifications."));
+        await cargarReels(); reelFoco = r.id; vigilar(); });
+    }));
+    $$("[data-reel-aprobar]").forEach((b) => (b.onclick = () => hacer(b, t("Pasándolo…", "Moving it…"), async () => {
+      const r = await m({ accion: "reel_aprobar", id: Number(b.dataset.reelAprobar) }); D.posts = null;
+      toast(t("Listo: está en «Aprobar» como reel.", "Done: it's under Approve as a reel.")); await cargarReels(); if (Number(r.post) > 0) reelFoco = Number(b.dataset.reelAprobar); })));
+    $$("[data-reel-usar]").forEach((b) => (b.onclick = async () => {
+      const costo = costoReel(), a = alcanza(costo); if (!a.ok) return void sinCreditos(t("Usar este reel", "Using this reel"), costo, a.restantes);
+      const si = await window.preguntar({ titulo: t("¿Usarlo igual?", "Use it anyway?"), cuerpo: `<p>${t("Queda listo tal como lo ves, para descargarlo o mandarlo a «Aprobar».", "It is ready exactly as you see it, to download or send to Approve.")}</p><p class="ayuda">${t(`Usa ${creditos(costo)} y cuenta en tus reels del mes.`, `Uses ${creditos(costo)} and counts toward this month's reels.`)}</p>`,
+        botones: [{ valor: "cancelar", texto: t("Cancelar", "Cancel") }, { valor: "si", texto: t("Usarlo", "Use it"), pri: true }] });
+      if (si !== "si") return;
+      hacer(b, t("Guardando…", "Saving…"), async () => { let r; try { r = await m({ accion: "reel_decidir", id: Number(b.dataset.reelUsar), decision: "usar" }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Usar este reel", "Using this reel"), costo, alcanza(0).restantes); throw Object.assign(new Error(msj(x.message)), { status: x.status, json: x.json }); }
+        window.ponerCreditos?.(r.creditos); await cargarReels(); });
+    }));
+    $$("[data-reel-quitar]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { await m({ accion: "reel_decidir", id: Number(b.dataset.reelQuitar), decision: "descartar" }); await cargarReels(); })));
+    if (reelFoco) { const k = document.getElementById("reel-" + reelFoco); reelFoco = null; if (k) k.scrollIntoView({ block: "nearest" }); }
     $$("[data-abrir-post]").forEach((a) => (a.onclick = () => { pzSel = Number(a.dataset.abrirPost); D.posts = null; location.hash = "#/aprobar"; }));
     const bTodas = $("[data-todas]"); if (bTodas) bTodas.onclick = () => hacer(bTodas, "", async () => { verTodas = !verTodas; ponRecreadas(await m({ accion: "recreadas" })); });
     $$("[data-rev-usar]").forEach((b) => (b.onclick = async () => {
@@ -388,5 +481,7 @@ const Mercado = (() => {
       return { b64, vista: URL.createObjectURL(blob) };
     } finally { URL.revokeObjectURL(url); }
   }
-  return { sondear, cargar, vista, enlazar };
+  // La campana lleva al reel (destino { v: "mercado", reel }).
+  const irReel = (id) => { reelFoco = Number(id) || null; };
+  return { sondear, cargar, vista, enlazar, irReel };
 })();
