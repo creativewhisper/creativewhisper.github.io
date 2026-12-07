@@ -26,7 +26,7 @@ const fechaHora = (ts) => new Date(ts).toLocaleDateString("es-EC", { timeZone: "
 const fechaDia = (ts) => new Date(ts).toLocaleDateString("es-EC", { timeZone: "America/Guayaquil", day: "numeric", month: "short" });
 const plural = (n, uno, varios) => `${fmt(n)} ${n === 1 ? uno : varios}`;
 const SUB = { comentario: "comentario", dm: "mensaje directo" };
-const canalTxt = (x) => `${CANAL[x.c]?.n ?? x.c}${SUB[x.sc] ? " · " + SUB[x.sc] : ""}`;
+const canalTxt = (x) => `${CANAL[x.c]?.n ?? x.c}${SUB[x.sc] ? " · " + SUB[x.sc] : ""}${x.po ? ` en «${x.po}»` : ""}`;
 
 // Los días (u horas, si el periodo es «Hoy») del periodo, para dibujar cómo cambia cada familia.
 function clavesPeriodo(r) {
@@ -102,6 +102,7 @@ async function verHilo(id, destino) {
 }
 function pintarHoja() {
   if (HOJA.tipo === "familia") pintarHojaFamilia();
+  else if (HOJA.tipo === "post") pintarHojaPost();
 }
 function abrirFamilia(k) { if (!FAM[k]) return; HOJA.tipo = "familia"; HOJA.k = k; HOJA.ver = 30; HOJA.hilos = new Map(); pintarHojaFamilia(true); }
 function pintarHojaFamilia(arriba) {
@@ -190,6 +191,7 @@ function resultadoTxt(x) {
 }
 function pintarRedes() {
   const caja = $("#redesBox"); if (!caja) return;
+  if (redesDemo()) return pintarRedesDemo(caja);
   const redes = S.sent?.redes || [];
   if (!S.sent?.redes_ok) { caja.innerHTML = ""; return; }
   const fila = (k) => { const x = redes.find((y) => y.canal === k), d = RED[k], msg = S.traer?.[k];
@@ -203,6 +205,78 @@ function pintarRedes() {
     return `<div class="red" data-red="${k}"><div class="cn" style="background:${d.c}">${d.i}</div><div class="r-tx"><div class="r-nom">${esc(d.n)}${x?.nombre ? ` <small>${esc(x.nombre)}</small>` : ""} ${etq}</div><p>${estado}</p>${msg ? `<p class="r-res">${ico("check")} ${esc(msg)}</p>` : ""}</div>${boton}</div>`; };
   caja.innerHTML = `<div class="caja" style="margin-top:14px"><h2><span class="ic">${ico("redes")}</span>Comentarios de tus redes <span class="d">historial de 60 días</span></h2>${fila("instagram")}${fila("facebook")}</div>`;
 }
+// ---------- (6-dic-2026) Demo: el análisis de los comentarios de tus redes ----------
+// En una cuenta en modo demo, con el histórico de ejemplo encendido, «Comentarios de tus redes» muestra lo que hace el
+// servicio con los comentarios de Instagram y Facebook: cuántos llegan y cómo se sienten por red, qué publicaciones
+// comentan más y qué se repite en cada una, y las piezas que salen de ahí. Los comentarios de ejemplo traen su
+// publicación («po»); los reales todavía no. Con el histórico apagado, o en una cuenta real, se ve el estado de siempre.
+const REDES_C = ["instagram", "facebook", "tiktok"];
+const redesDemo = () => !!(S.cuenta?.modo_demo && S.demo && [...S.msgs.values()].some((m) => m.d && m.po));
+const colInd = (i) => (i == null ? "var(--suave)" : i >= 62 ? "var(--pos)" : i <= 45 ? "var(--neg)" : "var(--ambar)");
+function barraFam(ms) {
+  const n = ms.length || 1, c = {}; for (const m of ms) { const f = famDe(m); if (f) c[f] = (c[f] || 0) + 1; }
+  return `<div class="rd-fam" role="img" aria-label="${esc(Object.keys(FAM).filter((k) => c[k]).map((k) => `${FAM[k].n}: ${Math.round(c[k] / n * 100)} %`).join(", "))}">${Object.keys(FAM).filter((k) => c[k]).map((k) => `<i style="width:${c[k] / n * 100}%;background:${FAM[k].c}" data-tip="${esc(`${FAM[k].n} · ${c[k]} (${Math.round(c[k] / n * 100)} %)`)}"></i>`).join("")}</div>`;
+}
+// Lo que más se repite en un grupo de comentarios: la pregunta (con su número de personas).
+function preguntaTop(ms) { const [g] = agrupar(ms, (m) => m.q); return g && personasDe(g[1]) >= 2 ? { q: g[0], ms: g[1], p: personasDe(g[1]) } : null; }
+function postsDe(ms) {
+  return agrupar(ms.filter((m) => m.po), (m) => m.po).map(([t, l]) => ({ t, ms: l, n: l.length, ind: indiceDe(l), c: l[0].c, b: l[0].b, top: preguntaTop(l), quejas: l.filter((m) => famDe(m) === "queja").length }));
+}
+// Las piezas que salen SOLO de los comentarios: las dos preguntas que más se repiten, lo que felicitan y la queja repetida.
+function ideasDeRedes(ms) {
+  const out = [], dePost = (l) => { const [g] = agrupar(l, (m) => m.po); return g ? g[0] : null; };
+  for (const [q, l] of agrupar(ms.filter((m) => ["interes", "compra"].includes(famDe(m))), (m) => m.q).filter((x) => personasDe(x[1]) >= 2).slice(0, 2)) out.push({ ...ideaDe("pregunta", l, { pregunta: q }), po: dePost(l) });
+  const elogios = ms.filter((m) => m.k === "felicitacion" && (m.x || "").length > 12).sort((a, b) => b._ts - a._ts);
+  if (elogios.length >= 2) { const [g] = agrupar(elogios, (m) => m.po); const l = g && g[1].length >= 2 ? g[1] : elogios; out.push({ ...ideaDe("elogio", l.slice(0, 8)), po: dePost(l) }); }
+  for (const [t, l] of agrupar(ms.filter((m) => famDe(m) === "queja"), (m) => (m.m && m.m !== "saludo u otro" ? m.m : null)).filter((x) => personasDe(x[1]) >= 2).slice(0, 1)) out.push({ ...ideaDe("queja", l, { tema: t }), po: dePost(l) });
+  return out;
+}
+function pintarRedesDemo(caja) {
+  const r = rangos(), es = (m) => REDES_C.includes(m.c) && m.k;
+  const ms = msgsF(null, r).filter(es), prev = msgsF(null, r, true).filter(es), costo = S.sent?.pieza?.creditos ?? 3;
+  const redes = REDES_C.map((c) => ({ c, ms: ms.filter((m) => m.c === c), prev: prev.filter((m) => m.c === c) })).filter((x) => x.ms.length || x.prev.length);
+  const posts = postsDe(ms).slice(0, 6), ideas = ideasDeRedes(ms), antes = S.dias === 1 ? "ayer" : "periodo anterior";
+  const tarjeta = (x) => { const d = CANAL[x.c] || { n: x.c, c: "#888", i: "•" }, i = indiceDe(x.ms), ip = indiceDe(x.prev), dv = i != null && ip != null ? i - ip : null, top = preguntaTop(x.ms);
+    return `<div class="rd-red" style="--c:${d.c}"><div class="rd-top"><span class="cn" style="background:${d.c}">${d.i}</span><b>${esc(d.n)}</b><span class="tag ejemplo">ejemplo</span></div>
+      <div class="rd-cifras"><div><b class="num">${fmt(x.ms.length)}</b><small>comentarios</small></div><div><b class="num" style="color:${colInd(i)}">${i ?? "—"}</b><small>índice /100${dv ? ` · <em class="${dv > 0 ? "sube" : "baja"}">${dv > 0 ? "▲" : "▼"} ${Math.abs(dv)}</em>` : ""}</small></div></div>
+      ${x.ms.length ? barraFam(x.ms) : ""}
+      ${top ? `<p class="rd-q">${ico("pregunta")} <span>Lo que más preguntan: <b>«${esc(top.q)}»</b> · ${plural(top.p, "persona", "personas")}</span></p>` : ""}</div>`; };
+  const fila = (p) => { const d = CANAL[p.c] || { n: p.c, c: "#888", i: "•" };
+    return `<button class="rd-post" data-post="${esc(p.t)}" aria-label="${esc(`${p.t}: ${p.n} comentarios. Ver los comentarios`)}"><span class="cn" style="background:${d.c}">${d.i}</span>
+      <span class="rd-tx"><b>${esc(p.t)}</b><small>${esc(d.n)}${p.b ? ` · ${esc(p.b)}` : ""} · ${plural(p.n, "comentario", "comentarios")}${p.quejas ? ` · ${plural(p.quejas, "queja", "quejas")}` : ""}${p.top ? ` · lo que más preguntan: «${esc(p.top.q)}»` : ""}</small>${barraFam(p.ms)}</span>
+      <span class="rd-ind" style="color:${colInd(p.ind)}"><b class="num">${p.ind ?? "—"}</b><small>/100</small></span></button>`; };
+  caja.innerHTML = `<div class="caja rd-caja" style="margin-top:14px"><h2><span class="ic">${ico("redes")}</span>Comentarios de tus redes <span class="d">Instagram y Facebook · ejemplo</span></h2>
+    <p class="f-ayuda">Cada comentario de tus publicaciones se lee, se le pone una nota de 0 a 100 y cae en una familia. Lo que más se repite se vuelve contenido.</p>
+    ${!ms.length ? `<div class="vacio">No hay comentarios con el periodo y los filtros de ahora.</div>` : `
+    <div class="rd-redes">${redes.map(tarjeta).join("")}</div>
+    <div class="rd-dos">
+      <div><h3 class="rd-sub">${ico("estrella")} Publicaciones con más comentarios</h3><div class="rd-posts">${posts.map(fila).join("") || `<div class="vacio">Sin publicaciones en este periodo.</div>`}</div></div>
+      <div><h3 class="rd-sub">${ico("chispa")} De tus comentarios a contenido <span>nada se publica sin tu aprobación</span></h3>
+        ${ideas.length ? ideas.map((x) => `<div class="idea" data-tipo="${x.tipo}"><span class="ic">${ico(TIPO_PIEZA[x.tipo].i)}</span><div><b>${esc(x.titulo)}</b><small>${esc(TIPO_PIEZA[x.tipo].n)}${x.po ? ` · sale de «${esc(x.po)}»` : ""} · ${esc(x.porque)}</small></div>
+          <button class="btn btn-claro" data-pieza="${guardarAcc({ idea: x })}">${ico("chispa")} Preparar pieza · ${fmt(costo)} créditos</button></div>`).join("")
+          : `<div class="vacio">Cuando una pregunta se repita en tus comentarios, o te feliciten, aquí aparece la pieza lista para preparar.</div>`}</div>
+    </div>`}
+    <p class="c-nota">${ico("info")} Ejemplo: así se ve con Instagram y Facebook conectados. Al conectarlos traemos los comentarios de los últimos 60 días y los nuevos llegan cada 2 minutos.${prev.length && ms.length ? ` Comparado con el ${antes}: ${plural(prev.length, "comentario", "comentarios")}.` : ""}</p></div>`;
+}
+// Una publicación: sus comentarios exactos, cómo se sienten y las piezas que salen de ella.
+function abrirPost(t) { HOJA.tipo = "post"; HOJA.k = t; HOJA.ver = 40; HOJA.hilos = new Map(); pintarHojaPost(true); }
+function pintarHojaPost(arriba) {
+  const t = HOJA.k, r = rangos(), ms = msgsF(null, r).filter((m) => REDES_C.includes(m.c) && m.k && m.po === t).sort((a, b) => b._ts - a._ts);
+  if (!ms.length) { cerrarHoja(); return; }
+  const sc = hoja().scrollTop;
+  const d = CANAL[ms[0].c] || { n: ms[0].c, c: "#888" }, i = indiceDe(ms), ideas = ideasDeRedes(ms).slice(0, 2), top = preguntaTop(ms);
+  const fam = Object.keys(FAM).map((k) => [k, ms.filter((m) => famDe(m) === k).length]).filter((x) => x[1]);
+  abrirHoja(`${cabHoja(`${esc(d.n)} · publicación de ejemplo`, esc(t), `${plural(ms.length, "comentario", "comentarios")} · ${plural(personasDe(ms), "persona", "personas")} · índice <b style="color:${colInd(i)}">${i ?? "—"}</b>/100`, d.c)}
+    <div class="lat-cuerpo">
+      <div class="h-bloque"><h4>Cómo se sienten</h4>${barraFam(ms)}<div class="rd-ley">${fam.map(([k, n]) => `<span><i style="background:${FAM[k].c}"></i>${esc(FAM[k].n)} · ${fmt(n)}</span>`).join("")}</div>
+        ${top ? `<p class="h-que" style="margin-top:10px">${ico("pregunta")} Lo que más preguntan: <b>«${esc(top.q)}»</b> (${plural(top.p, "persona", "personas")}).</p>` : ""}</div>
+      ${ideas.length ? `<div class="h-acc">${ideas.map((x) => `<button class="btn btn-verde" data-pieza="${guardarAcc({ idea: x })}">${ico(TIPO_PIEZA[x.tipo].i)} ${esc(x.titulo)}</button>`).join("")}</div>` : ""}
+      <div class="h-bloque"><h4>Los comentarios <span>${fmt(ms.length)}</span></h4>${ms.slice(0, HOJA.ver).map(filaHoja).join("")}
+        ${ms.length > HOJA.ver ? `<button class="btn btn-claro mas" data-hoja-mas>Ver más</button>` : ""}</div>
+    </div>`);
+  if (!arriba) hoja().scrollTop = sc;
+}
+
 async function traerComentarios(red) {
   if (S.trayendo) return;
   S.trayendo = red; S.traer = { ...(S.traer || {}), [red]: null }; pintarRedes();
@@ -227,6 +301,7 @@ document.addEventListener("click", (e) => {
   const ff = t.closest("[data-fam-filtro]"); if (ff) { const k = ff.dataset.famFiltro; F.fam.has(k) ? F.fam.delete(k) : F.fam.add(k); pintar(); pintarHoja(); return; }
   const hm = t.closest("[data-hoja-mas]"); if (hm) { HOJA.ver += 40; pintarHoja(); return; }
   const he = t.closest("[data-hilo-en]"); if (he) { verHilo(Number(he.dataset.hiloEn), true); return; }
+  const po = t.closest("[data-post]"); if (po) { abrirPost(po.dataset.post); return; }
   const fa = t.closest("[data-fam]"); if (fa) { abrirFamilia(fa.dataset.fam); return; }
   const hi = t.closest("[data-hilo]"); if (hi && !t.closest("[data-caso]")) { abrirHilo(hi.dataset.hilo); return; }
 }, true);
