@@ -66,3 +66,8 @@
   .idea{grid-template-columns:36px minmax(0,1fr)}.idea .btn{grid-column:1/-1;width:100%}
   .noav-acc .btn{flex:1 1 100%}
 }
+/* (7-dic) «Que decida qué se genera»: el modo automático de contenido, arriba de las propuestas. */
+.auto-cont{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;margin:6px 0 4px;border-radius:14px;border:1.5px dashed var(--crema);background:#fff}
+.auto-cont.on{border-style:solid;border-color:var(--g700);background:var(--menta)}.auto-cont b{display:block;font-size:14.5px;color:var(--g800)}.auto-cont small{display:block;font-size:12.5px;color:var(--suave);margin-top:2px}
+.auto-max{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--suave)}.auto-max select{min-height:36px;border-radius:10px;border:1.5px solid var(--crema);padding:0 8px;background:#fff;font:inherit;color:var(--g800)}
+@media (max-width:640px){.auto-cont{grid-template-columns:1fr}.auto-cont .btn,.auto-max select{min-height:44px}.auto-cont .btn{width:100%}}
