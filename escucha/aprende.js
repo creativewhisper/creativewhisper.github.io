@@ -43,9 +43,27 @@ function pintarIdeas() {
   const caja = $("#ideasBox"); if (!caja || tab !== "resumen") return;
   const ideas = (IDEAS = ideasDeContenido(rangos())), costo = S.sent?.pieza?.creditos ?? 3;
   caja.innerHTML = `<div class="caja" style="margin-top:14px"><h2><span class="ic">${ico("chispa")}</span>De lo que dicen a contenido <span class="d">nada se publica sin tu aprobación</span></h2>
+    ${autoHtml()}
     ${ideas.length ? `<p class="f-ayuda">Piezas que puedes preparar ahora mismo. Cada una dice por qué.</p>${ideas.map((x) => `<div class="idea" data-tipo="${x.tipo}"><span class="ic">${ico(TIPO_PIEZA[x.tipo].i)}</span><div><b>${esc(x.titulo)}</b><small>${esc(TIPO_PIEZA[x.tipo].n)} · ${esc(x.porque)}</small></div>
       <button class="btn btn-claro" data-idea="${ideas.indexOf(x)}">${ico("chispa")} Preparar pieza · ${fmt(costo)} créditos</button></div>`).join("")}`
     : `<div class="vacio">Cuando una pregunta o una queja se repita, o alguien te felicite, aquí aparece la pieza lista para preparar.</div>`}</div>`;
+}
+// (7-dic) «Que decida qué se genera»: el modo automático. Encendido, cada hora (de 8:00 a 20:00) arma solo la mejor de estas
+// propuestas que todavía no tiene pieza, hasta el máximo por día, y la deja en Aprobar con su porqué. Encenderlo pide un
+// segundo toque. Quien solo lee lo ve, pero no lo cambia (el servidor también lo impide).
+function autoHtml() {
+  const a = S.sent?.auto; if (!a) return "";
+  const n = Number(a.max_dia) || 3, hoy = Number(a.hoy) || 0;
+  return `<div class="auto-cont${a.activo ? " on" : ""}" id="autoCont"><div><b>Que decida qué se genera</b>
+      <small>${a.activo ? `Encendido: arma solo hasta ${fmt(n)} ${n === 1 ? "pieza" : "piezas"} al día con lo que más se repite (preguntas, elogios y quejas que piden aclaración) y las deja en Aprobar con su porqué. Hoy: ${fmt(hoy)} de ${fmt(n)}.` : "Apagado: tú eliges qué preparar. Encendido, arma solo las mejores propuestas de aquí abajo, con su porqué, y las deja en Aprobar."} Nada se publica sin tu aprobación.</small></div>
+    <label class="auto-max">Por día <select id="autoMax" aria-label="Máximo de piezas por día">${[1, 2, 3, 4, 5, 6].map((x) => `<option value="${x}" ${x === n ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+    <button class="btn ${a.activo ? "btn-claro" : "btn-verde"}" id="autoBtn" type="button" aria-pressed="${a.activo}">${a.activo ? "Apagar" : "Encender"}</button></div>`;
+}
+async function cambiarAuto(b, cuerpo) {
+  if (cuerpo.activo === true && !b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "¿Encender? Toca otra vez"; return; }
+  b.disabled = true;
+  try { const r = await llamar({ accion: "contenido_auto", ...cuerpo, quien: typeof quienAprueba === "function" ? quienAprueba(false) : "" }); if (S.sent) S.sent.auto = r.auto; toastTxt(r.auto?.activo ? "Modo automático encendido" : "Modo automático apagado"); pintarIdeas(); }
+  catch (e) { toastTxt(CWError.texto(e, "No se pudo cambiar. Inténtalo otra vez.")); b.disabled = false; }
 }
 // Los dos botones con que termina cada familia (los pide la hoja de la familia, en sentimiento.js).
 function accionesFamilia(k, f) {
@@ -251,6 +269,7 @@ document.addEventListener("click", (e) => {
   const pz = t.closest("[data-pieza]"); if (pz && ACC.has(Number(pz.dataset.pieza))) { e.stopPropagation(); abrirPieza(ACC.get(Number(pz.dataset.pieza))); return; }
   const en = t.closest("[data-ensenar]"); if (en && ACC.has(Number(en.dataset.ensenar))) { e.stopPropagation(); abrirLeccion(ACC.get(Number(en.dataset.ensenar))); return; }
   if (t.closest("#pzOk")) { prepararPieza(); return; }
+  const ab = t.closest("#autoBtn"); if (ab) { cambiarAuto(ab, { activo: !S.sent?.auto?.activo, max_dia: Number($("#autoMax")?.value) || 3 }); return; }
   if (t.closest("#lecSugerir")) { sugerirLeccion(); return; }
   if (t.closest("[data-ir-contenido]")) { cerrarHoja(); irA("contenido"); return; }
   if (t.closest("[data-ir-aprende]")) { cerrarHoja(); irA("aprende"); return; }
@@ -258,3 +277,4 @@ document.addEventListener("click", (e) => {
   const q = t.closest("[data-lec-quitar]"); if (q) { quitarLeccion(Number(q.dataset.lecQuitar), q); return; }
 }, true);
 document.addEventListener("submit", (e) => { if (e.target.id === "lecForm") { e.preventDefault(); guardarLeccion(); } }, true);
+document.addEventListener("change", (e) => { if (e.target.id === "autoMax" && S.sent?.auto) cambiarAuto(e.target, { max_dia: Number(e.target.value) || 3 }); }, true);

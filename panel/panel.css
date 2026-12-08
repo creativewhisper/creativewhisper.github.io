@@ -374,3 +374,15 @@ h3 .pz-i,h2 .pz-i{width:.82em;height:.82em;vertical-align:-.06em;margin-right:.1
 @media (max-width:640px){.ad{grid-template-columns:1fr}.ad-img{width:100%;max-height:260px;aspect-ratio:auto}}
 /* (Fase 9) En el celular, lo que se toca en Ads mide al menos 44 px. */
 @media (max-width:860px){.ad-tope .campo,.ad-ed .campo,.cr-ad .campo{min-height:44px}}
+/* (7-dic) Mercado por marca y alcance: los filtros, la etiqueta «BMW · Ecuador» de cada cuenta, hashtag y publicación, y el
+   formulario para cambiarla. */
+.mk-fil{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}.mk-fil .chips button{min-height:36px}
+.mk-tg{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:6px;border:0;background:var(--negro);color:#fff;font:600 11px/1 var(--f-m);letter-spacing:.02em;white-space:nowrap;font-style:normal;cursor:pointer}
+em.mk-tg{cursor:default}.chips span .mk-tg,.chips span button.mk-tg{min-width:0;padding:0 8px;background:var(--negro);color:#fff;border-radius:6px}.chips span button.mk-tg:hover{background:var(--naranja-o)}.mk-l2 .mk-tg{margin-left:6px;cursor:default;vertical-align:middle}
+.mk-h3{font:700 15px/1.2 var(--f-m);margin:18px 0 6px}
+.mk-f select{min-height:40px;border:1.5px solid var(--linea);border-radius:12px;padding:0 10px;background:#fff;font:inherit;max-width:100%}
+.mk-ed{padding:10px 12px;border:1.5px dashed var(--linea);border-radius:12px}
+@media (max-width:860px){.mk-f select,.mk-fil .chips button,.mk-tg{min-height:44px}}
+/* (7-dic) En la computadora, lo que se toca en la lista del Mercado mide 32 px o más. */
+.mk-cu span button,.mk-hs span button{min-width:32px;min-height:32px}.chips span button.mk-tg{min-height:32px}
+@media (max-width:860px){.mk-cu span button,.mk-hs span button,.chips span button.mk-tg{min-height:44px}.mk-cu span button:not(.mk-tg),.mk-hs span button:not(.mk-tg){min-width:44px}}
