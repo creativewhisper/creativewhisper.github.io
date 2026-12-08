@@ -28,16 +28,19 @@ const Crear = (() => {
     return j;
   }
   async function cargar() { try { const pd = sessionStorage.getItem("cw-crear-pedido"); if (pd) { sessionStorage.removeItem("cw-crear-pedido"); prellenar(pd); } } catch (x) { /* sin almacenamiento: (Fase 4) el pedido que deja «Reels con alcance» de Mi cuenta */ }
-    try { OP = await mc({ accion: "crear_opciones" }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: CWError.texto(x) }; }
+    try { OP = await mc({ accion: "crear_opciones", marca: marcaEl() || null }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: CWError.texto(x) }; }
     const hay = new Set((OP.productos || []).map((p) => Number(p.id))); prods = prods.filter((id) => hay.has(id)); if (!prods.length && OP.productos?.[0]) prods = [Number(OP.productos[0].id)]; }
   const conEscena = () => OP?.ruta === "escena";
   // Una foto de producto nueva, ahí mismo: un PNG sin fondo entra tal cual; a una foto con fondo se le quita y se muestra antes de guardarla.
+  // (8-dic) Con la ruta «escena» la foto entra tal cual (un auto, un perfume en su ambiente): la IA la usa de referencia y no
+  // hace falta quitarle el fondo.
   async function subirProducto(f) {
     if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) return toast(t("Sube una foto JPG, PNG o WebP de tu producto.", "Upload a JPG, PNG or WebP photo of your product."));
     subiendoProd = true; guarda(); pintar(); let nuevo = null;
     try {
       const a = await CWImagenes.archivo(f);
       if (a.tipo === "recorte") nuevo = (await api("archivo_subir", { nombre: f.name, datos: a.datos, tipo: "recorte" })).id;
+      else if (conEscena()) nuevo = (await api("archivo_subir", { nombre: f.name, datos: a.datos, tipo: "foto" })).id;
       else {
         const sub = await api("archivo_subir", { nombre: f.name, datos: a.datos, tipo: "foto" }), r = await api("quitar_fondo", { id: sub.id });
         const v = await window.preguntar({ titulo: t("Así queda tu producto sin fondo", "Your product without the background"), cuerpo: `<p style="text-align:center"><img src="${esc(r.vista)}" alt="" style="max-height:240px;max-width:100%" decoding="async"></p><p class="ayuda">${t("Si se ve bien recortado, úsala. Si no, sube otra foto con fondo liso y buena luz.", "If the cut-out looks right, use it. If not, upload another photo with a plain background and good light.")}</p>`,
@@ -53,7 +56,7 @@ const Crear = (() => {
     guarda();
     if (desc.replace(/\s/g, "").length < 8) { aviso = { ok: false, texto: t("Primero cuéntanos qué quieres publicar.", "First tell us what you want to post.") }; return pintar(); }
     aviso = null; escenaCarga = true; pintar();
-    try { const r = await mc({ accion: "crear_escena", descripcion: desc, medios: sel.filter((x) => !x.video).map((x) => x.id), productos: prods, formato, ...(escena ? { escena } : {}) }); escena = r.escena || null; }
+    try { const r = await mc({ accion: "crear_escena", descripcion: desc, medios: sel.filter((x) => !x.video).map((x) => x.id), productos: prods, formato, marca: marcaEl() || null, ...(escena ? { escena } : {}) }); escena = r.escena || null; }
     catch (x) { aviso = { ok: false, texto: CWError.texto(x) }; }
     escenaCarga = false; pintar();
   }
@@ -146,7 +149,7 @@ const Crear = (() => {
   // (4-dic) La galería «Foto de producto de referencia»: miniaturas que se tocan, hasta 2 (dos ángulos, mismo precio) y subir otra ahí mismo.
   function vGaleria() {
     const ps = OP.productos || [], max = OP.max_refs || 2;
-    return `<div class="cr-tit"><b>${t("Foto de producto de referencia", "Product reference photo")}</b><span class="ayuda">${ps.length ? (conEscena() ? t(`Toca la que va en la imagen. Puedes elegir ${max} ángulos del mismo producto: cuesta lo mismo.`, `Tap the one for the image. You can pick ${max} angles of the same product: same cost.`) : t("Toca la que va en la imagen.", "Tap the one for the image.")) : t("Sube una foto de tu producto para empezar.", "Upload a photo of your product to start.")}</span></div>
+    return `<div class="cr-tit"><b>${t("Foto de producto de referencia", "Product reference photo")}</b><span class="ayuda">${ps.length ? (conEscena() ? t(`Toca la que va en la imagen. Puedes elegir ${max} ángulos del mismo producto: cuesta lo mismo.`, `Tap the one for the image. You can pick ${max} angles of the same product: same cost.`) : t("Toca la que va en la imagen.", "Tap the one for the image.")) : (conEscena() ? t("Sube una foto de tu producto (sirve una foto normal, con su fondo) para empezar.", "Upload a photo of your product (a normal photo with its background works) to start.") : t("Sube una foto de tu producto para empezar.", "Upload a photo of your product to start."))}</span></div>
       <div class="cr-gal" role="group" aria-label="${t("Foto de producto de referencia", "Product reference photo")}">${ps.map((p) => { const i = prods.indexOf(Number(p.id)); return `<button type="button" class="cr-p ${i >= 0 ? "on" : ""}" data-prod="${Number(p.id)}" aria-pressed="${i >= 0}" title="${esc(p.nombre || "")}">${p.url ? `<img src="${esc(p.url)}" alt="" loading="lazy" decoding="async">` : `<span class="cr-p-sin" aria-hidden="true"></span>`}<span class="cr-p-n">${esc(p.nombre || t("Producto", "Product"))}</span>${i >= 0 && prods.length > 1 ? `<i aria-hidden="true">${i + 1}</i>` : ""}</button>`; }).join("")}
         <button type="button" class="cr-p mas" id="crProdMas" ${subiendoProd || armando ? "disabled" : ""}>${subiendoProd ? `<span class="cargando"></span>` : `<span class="cr-p-mas" aria-hidden="true">＋</span>`}<span class="cr-p-n">${subiendoProd ? t("Subiendo…", "Uploading…") : t("Subir otra foto", "Upload another")}</span></button></div>
       <input type="file" id="crProdArch" accept="image/png,image/webp,image/jpeg" hidden>`;
@@ -219,7 +222,8 @@ const Crear = (() => {
     const pm = $("#crProdMas"); if (pm) pm.onclick = () => $("#crProdArch").click();
     const pa = $("#crProdArch"); if (pa) pa.onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) subirProducto(f); };
     $$("[data-fmt]").forEach((bf) => (bf.onclick = () => { guarda(); formato = bf.dataset.fmt; pintar(); }));
-    $$("[data-crmarca]").forEach((bm) => (bm.onclick = () => { guarda(); marcaCr = bm.dataset.crmarca; if (uso === "ad") verAdInfo(); else pintar(); }));
+    // (8-dic) Al cambiar de marca, la galería muestra las fotos de esa marca (se vuelven a pedir las opciones).
+    $$("[data-crmarca]").forEach((bm) => (bm.onclick = async () => { guarda(); const antes = marcaEl(); marcaCr = bm.dataset.crmarca; if (marcaEl() !== antes) { escena = null; pintar(); await cargar(); } if (uso === "ad") verAdInfo(); else pintar(); }));
     $$("[data-uso]").forEach((bu) => (bu.onclick = () => { guarda(); uso = bu.dataset.uso; if (uso === "ad") verAdInfo(); else pintar(); }));
     $$("[data-nop]").forEach((bo) => (bo.onclick = () => { guarda(); nOp = Number(bo.dataset.nop) || 1; pintar(); }));
     const ve = $("#crVerEsc"); if (ve) ve.onclick = verEscena;
@@ -245,7 +249,7 @@ const Crear = (() => {
       const fin = ocupado($("#crCrear"), modo === "ia" ? t("Empezando…", "Starting…") : t("Escribiendo el texto…", "Writing the caption…"));
       try {
         marcaPend = marcaEl();
-        const r = await mc({ accion: "crear_post", descripcion: desc, modo, medios, producto: prods[0] ?? null, productos: prods, formato, ...(modo === "ia" && escena && conEscena() ? { escena } : {}), ...(modo === "ia" && nOp > 1 ? { opciones: nOp } : {}) });
+        const r = await mc({ accion: "crear_post", descripcion: desc, modo, medios, producto: prods[0] ?? null, productos: prods, formato, marca: marcaPend || null, ...(modo === "ia" && escena && conEscena() ? { escena } : {}), ...(modo === "ia" && nOp > 1 ? { opciones: nOp } : {}) });
         if (r.imagen) { sel = []; desc = ""; escena = null; window.refrescarCreditos?.(); if (r.aviso) toast(r.aviso); else if ((r.imagenes || []).length > 1) toast(t(`Armando ${r.imagenes.length} opciones. Te llegan a «Aprobar».`, `Building ${r.imagenes.length} options. They arrive in “Approve”.`)); nOp = 1; esperar(r.imagen); return; }
         if (adPend) await window.marcarNueva?.(r.post, marcaPend); else window.marcarNueva?.(r.post, marcaPend); const comoAdOk = await comoAd(r.post);
         sel = []; desc = ""; escena = null; D.posts = null; pzSel = r.post || null; if (comoAdOk !== false) toast(comoAdOk ? t("Listo: tu post quedó en «Aprobar» y su ad, por aprobar en «Ads». No se gastó nada.", "Done: your post is in “Approve” and its ad awaits approval in “Ads”. Nothing was spent.") : t("Listo: tu post quedó en «Aprobar».", "Done: your post is in “Approve”.")); ir("#/aprobar");

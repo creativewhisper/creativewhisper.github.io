@@ -35,21 +35,22 @@ test('Tu marca: los archivos se eligen con casillas y se borran juntos, con una 
   const arch = [{ id: 1, tipo: 'recorte', titulo: 'lata-pina-frente', nombre: 'Lata piña · frente', en_uso: 2, url: IMG + '1.png' }, { id: 2, tipo: 'recorte', titulo: 'IMG_2231', nombre: 'Producto 2', en_uso: 0, url: IMG + '2.png' }, { id: 3, tipo: 'fondo', titulo: 'fondo-azul', nombre: 'Fondo azul', en_uso: 0, url: IMG + '3.png' }];
   const marca = { puede_cambiar: true, marca: {}, fuentes: {}, recortes: arch.slice(0, 2).map((a) => ({ id: a.id, titulo: a.titulo, url: a.url, transparente: true })), fondos: [{ id: 3, titulo: 'fondo-azul', url: IMG + '3.png' }], fotos: 0, estilo: null, colores: {} };
   await studio(page, { hash: '#/marca', pedidos, cuenta: { marca, archivos: { archivos: arch }, conexiones: { conexiones: [] }, marca_vista: { imagen: IMG + 'v.png' }, archivo_borrar: { ok: true, borrados: 2 } } });
+  // (8-dic) Los productos recortados van en una línea compacta (sin casillas ni «quitar fondo»); el lote queda para los fondos.
+  // El borrado en lote de todo tipo de archivo sigue en Mi cuenta → Archivos (prueba de abajo).
   const lote = page.locator('#mkLote');
   await expect(lote).toBeVisible();
-  await expect(page.locator('.act-l').first()).toContainText('Lata piña · frente');           // nombre humano, no el del archivo
-  await expect(page.locator('.act-l').first()).not.toContainText('IMG_2231');
+  await expect(page.locator('#recLinea [data-rec="1"]')).toHaveAttribute('title', 'Lata piña · frente');   // nombre humano, no el del archivo
+  await expect(page.locator('#recLinea')).not.toContainText('IMG_2231');
   await expect(page.locator('#mkBorrar')).toBeDisabled();
   await page.locator('#mkTodo').check();
-  await expect(page.locator('#mkN')).toHaveText('3 elegidos');
+  await expect(page.locator('#mkN')).toHaveText(/^1 elegido/);
   await foto(page, 'marca-lote', info);
   await page.locator('#mkBorrar').click();
   const d = page.locator('#stDialogo');
-  await expect(d).toContainText('¿Borrar 3 archivos?');
-  await expect(d.locator('#loteUso')).toContainText('1 está en una pieza que todavía no se publica');
+  await expect(d).toContainText('¿Borrar 1 archivo?');
   expect(pedidos.filter((x) => x.a === 'cuenta:archivo_borrar')).toHaveLength(0);            // todavía no se borró nada
-  await d.locator('button[value="libres"]').click();
-  await expect.poll(() => pedidos.find((x) => x.a === 'cuenta:archivo_borrar')?.b).toMatchObject({ ids: [1, 2, 3], solo_libres: true });
+  await d.locator('button[value="todo"]').click();
+  await expect.poll(() => pedidos.find((x) => x.a === 'cuenta:archivo_borrar')?.b).toMatchObject({ ids: [3] });
   expect(pedidos.filter((x) => x.a === 'cuenta:archivo_borrar')).toHaveLength(1);            // una sola llamada para todos
 });
 
