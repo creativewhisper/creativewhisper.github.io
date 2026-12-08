@@ -65,7 +65,13 @@
     "costo_resultado_usd": 9.6,
     "nota": "Terminó el 7-dic. Dejó 29 personas con nombre y teléfono para la prueba de manejo.",
     "terminado_en": "2026-12-07"
-   }
+   },
+   "pieza": {
+    "id": 142,
+    "titulo": "BMW iX3 · El primero de una nueva era",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2002,
@@ -119,7 +125,13 @@
     "resultado": "mensajes",
     "cantidad": 56,
     "costo_resultado_usd": 3.1
-   }
+   },
+   "pieza": {
+    "id": 147,
+    "titulo": "¿Hay iX3 disponible? Así lo confirma",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2003,
@@ -173,7 +185,13 @@
     "resultado": "leads",
     "cantidad": 9,
     "costo_resultado_usd": 11.02
-   }
+   },
+   "pieza": {
+    "id": 155,
+    "titulo": "Cómo agendar su prueba de manejo",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2004,
@@ -229,7 +247,13 @@
     "costo_resultado_usd": 14.86,
     "nota": "Pausado el 5-dic: cada lead costaba US$ 14,86, más que los del iX3 (US$ 9,60). Lo que queda se puede pasar a otro ad.",
     "pausado_en": "2026-12-05"
-   }
+   },
+   "pieza": {
+    "id": 151,
+    "titulo": "Cómo cotizar el BMW X1",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2005,
@@ -270,7 +294,13 @@
    "gastado_usd": null,
    "resultados": null,
    "demo": true,
-   "ejemplo": null
+   "ejemplo": null,
+   "pieza": {
+    "id": 150,
+    "titulo": "¿Dónde se carga el iX3?",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2006,
@@ -311,7 +341,13 @@
    "gastado_usd": null,
    "resultados": null,
    "demo": true,
-   "ejemplo": null
+   "ejemplo": null,
+   "pieza": {
+    "id": 156,
+    "titulo": "Prueba social iX3",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2008,
@@ -367,7 +403,13 @@
     "costo_resultado_usd": 2.45,
     "nota": "Terminó el 7-dic con 71 conversaciones por WhatsApp.",
     "terminado_en": "2026-12-07"
-   }
+   },
+   "pieza": {
+    "id": 145,
+    "titulo": "Colores del MINI Countryman",
+    "estado": "descartado"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2009,
@@ -421,7 +463,13 @@
     "resultado": "leads",
     "cantidad": 13,
     "costo_resultado_usd": 8.26
-   }
+   },
+   "pieza": {
+    "id": 148,
+    "titulo": "Precio MINI Cooper eléctrico",
+    "estado": "descartado"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2010,
@@ -462,7 +510,9 @@
    "gastado_usd": null,
    "resultados": null,
    "demo": true,
-   "ejemplo": null
+   "ejemplo": null,
+   "pieza": null,
+   "foto_archivos": true
   },
   {
    "id": 2011,
@@ -516,7 +566,13 @@
     "resultado": "mensajes",
     "cantidad": 60,
     "costo_resultado_usd": 2.65
-   }
+   },
+   "pieza": {
+    "id": 143,
+    "titulo": "Miss Dior · Un perfume que huele a amor",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2012,
@@ -572,7 +628,13 @@
     "costo_resultado_usd": 3.19,
     "nota": "Pausado el 4-dic por la boutique: antes de seguir hay que confirmar los envíos a Guayaquil (costo y tiempo).",
     "pausado_en": "2026-12-04"
-   }
+   },
+   "pieza": {
+    "id": 152,
+    "titulo": "Envíos DIOR a otras ciudades",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   },
   {
    "id": 2013,
@@ -613,7 +675,9 @@
    "gastado_usd": null,
    "resultados": null,
    "demo": true,
-   "ejemplo": null
+   "ejemplo": null,
+   "pieza": null,
+   "foto_archivos": true
   },
   {
    "id": 2014,
@@ -623,7 +687,7 @@
    "origen": "sentimiento",
    "estado": "lanzado",
    "titulo": "BMW Motorrad · Prueba de manejo",
-   "por_que": "Las preguntas por motos (modelos y prueba de manejo) llegan por Instagram y WhatsApp. El formulario deja los datos listos para el asesor de Motorrad.",
+   "por_que": "Las preguntas por motos (modelos y prueba de manejo) llegan por Instagram y WhatsApp. El formulario deja los datos listos para el asesor de Motorrad. Va casi todo el mes, a US$ 32 al día.",
    "publico": {
     "edad": "25 a 55",
     "lugar": "Quito y Cumbayá (+20 km)",
@@ -637,10 +701,10 @@
    "texto": "¿Listo para su próxima ruta? 🏍️\n\nAgende su prueba de manejo en BMW Motorrad: un asesor le confirma los modelos disponibles para probar, el día y la hora. Déjenos sus datos y le contactamos.",
    "confirmar": [],
    "avisos": [],
-   "presupuesto_usd": 500,
+   "presupuesto_usd": 800,
    "dias": 25,
    "mes": "2026-12-01",
-   "diario_usd": 20,
+   "diario_usd": 32,
    "objetivo": "clientes_potenciales",
    "destino": "formulario",
    "inicio": "2026-12-02",
@@ -657,61 +721,22 @@
    "ejemplo": {
     "al": "2026-12-08",
     "dias_corridos": 7,
-    "gasto_usd": 139.3,
-    "impresiones": 31659,
-    "alcance": 18623,
+    "gasto_usd": 222.4,
+    "impresiones": 50545,
+    "alcance": 29732,
     "frecuencia": 1.7,
-    "clics": 412,
+    "clics": 657,
     "ctr_pct": 1.3,
     "cpm_usd": 4.4,
     "resultado": "leads",
-    "cantidad": 14,
-    "costo_resultado_usd": 9.95
-   }
+    "cantidad": 22,
+    "costo_resultado_usd": 10.11
+   },
+   "pieza": null,
+   "foto_archivos": true
   },
   {
    "id": 2015,
-   "marca": "BMW Motorrad",
-   "post_id": null,
-   "medio_id": 446,
-   "origen": "sentimiento",
-   "estado": "por_aprobar",
-   "titulo": "BMW Motorrad · Fin de año en ruta",
-   "por_que": "Las vacaciones de fin de año son temporada de viajes en moto. Usa lo que queda del mes de BMW Motorrad.",
-   "publico": {
-    "edad": "25 a 55",
-    "lugar": "Quito y Cumbayá (+20 km)",
-    "intereses": [
-     "motos de aventura",
-     "BMW Motorrad",
-     "viajes en moto"
-    ],
-    "texto": "Personas de 25 a 55 años en Quito y Cumbayá interesadas en motos, viajes y BMW Motorrad."
-   },
-   "texto": "Cierre el año en ruta. 🏍️\n\nConozca la línea BMW Motorrad en Quito: escríbale a Concierge por WhatsApp y un asesor le cuenta qué modelos puede probar y las opciones de financiamiento.",
-   "confirmar": [],
-   "avisos": [],
-   "presupuesto_usd": 300,
-   "dias": 12,
-   "mes": "2026-12-01",
-   "diario_usd": 25,
-   "objetivo": "mensajes",
-   "destino": "whatsapp",
-   "inicio": "2026-12-20",
-   "fin": "2026-12-31",
-   "propuesto_por": "Creative Whisper (ejemplo)",
-   "aprobado_por": null,
-   "aprobado_en": null,
-   "descartado_por": null,
-   "descarte_motivo": null,
-   "imagen": null,
-   "gastado_usd": null,
-   "resultados": null,
-   "demo": true,
-   "ejemplo": null
-  },
-  {
-   "id": 2016,
    "marca": "Marketplace",
    "post_id": 153,
    "medio_id": null,
@@ -763,7 +788,13 @@
     "resultado": "mensajes",
     "cantidad": 55,
     "costo_resultado_usd": 1.45
-   }
+   },
+   "pieza": {
+    "id": 153,
+    "titulo": "Cómo cotizar repuestos originales",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   }
  ],
  "descartados": [
@@ -806,7 +837,13 @@
    "gastado_usd": null,
    "resultados": null,
    "demo": true,
-   "ejemplo": null
+   "ejemplo": null,
+   "pieza": {
+    "id": 154,
+    "titulo": "Precio del iX3: cómo consultarlo",
+    "estado": "por_revisar"
+   },
+   "foto_archivos": false
   }
  ]
 }

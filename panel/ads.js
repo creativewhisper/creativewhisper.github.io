@@ -124,6 +124,13 @@ const Ads = (() => {
       ${r.nota ? `<p class="ad-res-n">${esc(r.nota)}</p>` : ""}</div>`;
   }
 
+  // (8-dic) La pieza de referencia del ad (un post de la cuenta): su título lleva a la pieza en Aprobar. Si todavía no tiene
+  // pieza, se dice que la imagen es una foto de Archivos de la marca.
+  function vPieza(a) {
+    const p = a.pieza;
+    if (p) return `<p class="ad-pz">${Piezas.ico("imagen")} <span>${t("Pieza de referencia", "Reference piece")}: ${p.estado && p.estado !== "descartado" ? `<a href="#/aprobar?pz=${Number(p.id)}">«${esc(p.titulo || a.titulo)}»</a>` : `«${esc(p.titulo || a.titulo)}»`}</span></p>`;
+    return a.foto_archivos ? `<p class="ad-pz sin-pz">${Piezas.ico("imagen")} <span>${tt("Foto de Archivos de la marca: este ad todavía no tiene su pieza.", "Foto de Archivos de la marca: este ad todavía no tiene su pieza.", "Brand photo from Files: this ad doesn't have its piece yet.")}</span></p>` : "";
+  }
   const marcarConf = (tx) => esc(tx || "").replace(/\[confirmar[^\]]*\]/gi, (m) => `<mark class="conf">${m}</mark>`);
   function vAd(a) {
     const [on, ok] = ORIGEN()[a.origen] || ["", "marca"], ed = abierto === a.id, puedeEd = A.puedo?.editar && ["por_aprobar", "listo"].includes(a.estado);
@@ -135,6 +142,7 @@ const Ads = (() => {
       ${a.imagen ? `<img class="ad-img" src="${esc(a.imagen)}" alt="" loading="lazy">` : `<div class="ad-img sin" aria-hidden="true">${Piezas.ico("megafono")}</div>`}
       <div class="ad-c"><div class="ad-tags"><span class="pz-or pz-or-${ok}">${Piezas.ico(ok)}${esc(on)}</span>${typeof Marcas !== "undefined" ? Marcas.etiqueta(a.marca) : ""}<span class="pill ${clEt} ad-et">${esc(nomEt)}</span>${a.demo ? EJ() : ""}</div>
         <h3>${esc(a.titulo)}</h3>
+        ${vPieza(a)}
         ${ed ? vEditar(a) : `${vMeta(a)}
         ${corre ? vRes(a) : ""}
         ${a.por_que ? `<p class="ad-pq"><b>${t("Por qué", "Why")}:</b> ${esc(a.por_que)}</p>` : ""}
@@ -149,7 +157,7 @@ const Ads = (() => {
   function vDesc(a) {
     return `<article class="ad-desc" id="ad-${a.id}" data-ad-desc="${a.id}">${a.imagen ? `<img class="ad-img" src="${esc(a.imagen)}" alt="" loading="lazy">` : `<div class="ad-img sin" aria-hidden="true">${Piezas.ico("megafono")}</div>`}
       <div class="ad-c"><div class="ad-tags">${typeof Marcas !== "undefined" ? Marcas.etiqueta(a.marca) : ""}<span class="pill mal ad-et">${t("Descartado", "Discarded")}</span>${a.demo ? EJ() : ""}</div>
-        <h3>${esc(a.titulo)}</h3>
+        <h3>${esc(a.titulo)}</h3>${vPieza(a)}
         <p><b>${t("Motivo", "Reason")}:</b> ${a.descarte_motivo ? esc(a.descarte_motivo) : `<span class="ayuda">${t("Sin motivo escrito.", "No reason written.")}</span>`}</p>
         <p class="ayuda">${a.descartado_por ? `${t("Lo descartó", "Discarded by")} ${esc(a.descartado_por)} · ` : ""}${t("Iba a ser", "It would have been")} ${usd(a.presupuesto_usd)}${a.inicio ? ` ${esc(rango(a.inicio, a.fin))}` : ""}</p></div></article>`;
   }

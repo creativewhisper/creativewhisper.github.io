@@ -3,7 +3,8 @@
 // objetivo, a dónde llega la persona, sus fechas y su presupuesto diario × días. En modo demo, los ads de EJEMPLO traen
 // resultados inventados marcados «ejemplo» y lo usado cuenta en la barra del mes («Usado X de Y»); una cuenta real sigue con
 // «Sin conectar». La nota del presupuesto (Google Ads) se ve. Textos de usted con config.trato = 'usted'. Lanzar sigue apagado.
-// Los datos son los mismos 16 ads de supabase-funciones/fase11/ads-demo-8dic/datos (ads-demo-8dic-datos.json).
+// Cada ad muestra su pieza de referencia (un post de la cuenta, con enlace a Aprobar) o dice que todavía usa una foto de Archivos.
+// Los datos son los mismos 14 ads (y 1 descartado) de supabase-funciones/fase11/ads-demo-8dic/datos (ads-demo-8dic-datos.json).
 // Las respuestas del servidor se simulan: no se envía nada ni se gasta nada.
 import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
@@ -76,7 +77,7 @@ test('Ads de ejemplo · el ciclo completo, de usted, con resultados marcados «e
   await expect(page.locator('.ad-demo')).toContainText('no cuentan como gasto real');
   // El ciclo: cuántos hay en cada etapa.
   const paso = (st) => page.locator(`.ad-ciclo [data-ads-ir="${st}"] b`);
-  await expect(paso('por_aprobar')).toHaveText('3'); await expect(paso('listo')).toHaveText('2'); await expect(paso('lanzado')).toHaveText('6');
+  await expect(paso('por_aprobar')).toHaveText('2'); await expect(paso('listo')).toHaveText('2'); await expect(paso('lanzado')).toHaveText('6');
   await expect(paso('pausado')).toHaveText('2'); await expect(paso('terminado')).toHaveText('2'); await expect(paso('descartado')).toHaveText('1');
   // El presupuesto del mes: total, por marca, usado de ejemplo y la nota de Google Ads.
   await expect(page.locator('.ad-total')).toContainText(/4\.?650/);
@@ -91,7 +92,7 @@ test('Ads de ejemplo · el ciclo completo, de usted, con resultados marcados «e
   await expect(marca(page, 'MINI').locator('.ad-nota')).toContainText('Google Ads');
   await expect(marca(page, 'DIOR').locator('.ad-nota')).toHaveCount(0);
   // Cada etapa en su sección; los que corrieron traen resultados de ejemplo.
-  for (const [sec, n] of [['por_aprobar', 3], ['listo', 2], ['lanzado', 6], ['pausado', 2], ['terminado', 2]]) await expect(page.locator(`[data-ads-sec="${sec}"] .ad`)).toHaveCount(n);
+  for (const [sec, n] of [['por_aprobar', 2], ['listo', 2], ['lanzado', 6], ['pausado', 2], ['terminado', 2]]) await expect(page.locator(`[data-ads-sec="${sec}"] .ad`)).toHaveCount(n);
   await expect(page.locator('[data-ads-sec="lanzado"] .ad .ad-res')).toHaveCount(6);
   await expect(page.locator('[data-ads-sec="por_aprobar"] .ad .ad-res, [data-ads-sec="listo"] .ad .ad-res')).toHaveCount(0);
   const vivo = ad(page, 2002);   // ¿Hay iX3 disponible? · en circulación
@@ -108,6 +109,15 @@ test('Ads de ejemplo · el ciclo completo, de usted, con resultados marcados «e
   await expect(ad(page, 2001).locator('.ad-meta')).toContainText('Clientes potenciales · formulario de Meta');
   await expect(ad(page, 2004).locator('.ad-res-n')).toContainText('Pausado el 5-dic');
   await expect(ad(page, 2006).locator('.ad-et')).toHaveText('Por aprobar');
+  // La pieza de referencia de cada ad: el título lleva a la pieza en Aprobar; la descartada va sin enlace; sin pieza, se dice.
+  await expect(vivo.locator('.ad-pz a')).toHaveText('«¿Hay iX3 disponible? Así lo confirma»');
+  await expect(vivo.locator('.ad-pz a')).toHaveAttribute('href', '#/aprobar?pz=147');
+  await expect(ad(page, 2009).locator('.ad-pz')).toContainText('Pieza de referencia: «Precio MINI Cooper eléctrico»');
+  await expect(ad(page, 2009).locator('.ad-pz a')).toHaveCount(0);
+  await expect(ad(page, 2010).locator('.ad-pz.sin-pz')).toContainText('todavía no tiene su pieza');
+  const conPieza = DATOS.ads.filter((a) => a.pieza).length;
+  await expect(page.locator('.ad .ad-pz:not(.sin-pz)')).toHaveCount(conPieza);
+  await expect(page.locator('.ad .ad-pz')).toHaveCount(DATOS.ads.length);
   await expect(ad(page, 2006).getByRole('button', { name: 'Aprobar' })).toBeVisible();
   // Lanzar: apagado (y un ad de ejemplo no se lanza).
   await expect(ad(page, 2005).getByRole('button', { name: 'Lanzar', exact: true })).toBeDisabled();
@@ -126,7 +136,7 @@ test('Ads de ejemplo · el ciclo completo, de usted, con resultados marcados «e
 
 test('Ads de ejemplo · el filtro de marca muestra solo esa marca, con su ciclo y su presupuesto', async ({ page }) => {
   await studio(page);
-  for (const [m, n, us] of [['MINI', 3, /281,50/], ['DIOR', 3, /203,90/], ['BMW Motorrad', 2, /139,30/], ['Marketplace', 1, /79,60/], ['BMW', 6, /625,50/]]) {
+  for (const [m, n, us] of [['MINI', 3, /281,50/], ['DIOR', 3, /203,90/], ['BMW Motorrad', 1, /222,40/], ['Marketplace', 1, /79,60/], ['BMW', 6, /625,50/]]) {
     await page.locator('#marcaHost').getByRole('button', { name: m, exact: true }).click();
     await expect(page.locator('[data-ads-marca]')).toHaveCount(1);
     await expect(marca(page, m).locator('.ad-usado')).toContainText(us);
