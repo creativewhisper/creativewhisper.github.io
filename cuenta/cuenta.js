@@ -571,7 +571,7 @@ async function vConexiones() {
     : c.canal === "drive" ? (c.modo === "no_disponible" ? "" : c.estado === "conectado" ? `<button class="btn chico pri" data-con="drive-elegir">Elegir fotos, videos o una carpeta</button> ${/carpeta «/.test(c.detalle || "") ? `<button class="btn chico" data-con="drive-sinc">Traer lo nuevo de la carpeta</button> ` : ""}<button class="btn chico" data-con="drive-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="drive">Conectar</button>`)
     : c.canal === "facebook" ? (c.accion === "quitar" ? `<button class="btn chico" data-con="facebook-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="facebook">Conectar con Facebook</button>`)
     // 9-dic-2026: la cuenta de anuncios de Meta (otra ventana de Meta, con los permisos de ads).
-    : c.canal === "anuncios" ? (c.accion === "quitar" ? `<a class="btn chico" href="/panel/#/ads">Ir a Ads</a> <button class="btn chico" data-con="anuncios-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="anuncios">Conectar mi cuenta de anuncios</button>`)
+    : c.canal === "anuncios" ? (c.accion === "quitar" ? `<a class="btn chico" href="/panel/#/ads">Ir a Ads</a> ${(c.opciones?.cuentas || []).length > 1 || (c.opciones?.paginas || []).length > 1 ? `<button class="btn chico" data-con="anuncios-elegir">Cambiar cuenta o página</button> ` : ""}<button class="btn chico" data-con="anuncios-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="anuncios">Conectar mi cuenta de anuncios</button>`)
     : `<button class="btn chico pri" data-con="${esc(c.canal)}">${c.estado === "pendiente" ? "Ver cómo va" : "Conectar"}</button>`;
   s.innerHTML = `<div class="tarjeta"><h2>Tus canales</h2><p class="ayuda">Aquí conectas por dónde responde tu asistente y de dónde salen tus fotos. No necesitas saber de Meta.</p>
     ${cx.map((c) => `<div class="canal" data-canal="${esc(c.canal)}"><div class="ic">${icoCanal(c.canal)}</div><div class="tx"><b>${esc(c.nombre)}</b><span class="pastilla ${esc(c.estado)}">${ESTADO[c.estado] || esc(c.estado)}</span>
@@ -731,6 +731,19 @@ async function conectar(que, b) {
   }
   // 9-dic-2026: la cuenta de anuncios. Meta muestra los permisos de ads; la persona elige su cuenta de anuncios y su página.
   if (que === "anuncios") { const fin = ocupado(b, "Abriendo Facebook…"); try { const r = await api("anuncios_iniciar"); location.href = r.url; } catch (x) { fin(); err(x); } return; }
+  // Cambiar la cuenta de anuncios o la página que firma, entre las que se dieron en la ventana de Meta.
+  if (que === "anuncios-elegir") {
+    const o = (D.conexiones || []).find((x) => x.canal === "anuncios")?.opciones || {};
+    const opc = (l, sel) => (l || []).map((x) => `<option value="${esc(x.id)}" ${x.id === sel ? "selected" : ""}>${esc(x.nombre)}${x.moneda ? ` · ${esc(x.moneda)}` : ""} (${esc(x.id)})</option>`).join("");
+    dialogo(`<h2>Cuenta de anuncios y página</h2><p class="ayuda">Elige en qué cuenta de anuncios se crean tus ads y qué página los firma. Solo aparecen las que diste en la ventana de Meta y en las que puedes anunciar.</p>
+      <label for="faCuenta">Cuenta de anuncios</label><select id="faCuenta">${opc(o.cuentas, o.cuenta)}</select>
+      <label for="faPagina">Página que firma los anuncios</label><select id="faPagina">${opc(o.paginas, o.pagina)}</select>
+      <div class="aviso mal" id="faErr" hidden></div><div class="acciones"><button class="btn pri" id="faUsar" type="button">Usar estas</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>`);
+    $("#faUsar").onclick = async () => { const fin = ocupado($("#faUsar"), "Guardando…");
+      try { const r = await api("anuncios_elegir", { cuenta: $("#faCuenta").value, pagina: $("#faPagina").value || undefined }); cerrar(); await vConexiones(); $("#conDetalle").innerHTML = `<div class="aviso ok">Listo: ${esc(r.cuenta || "")}${r.pagina ? ` · firma ${esc(r.pagina)}` : ""}.${r.falta ? ` Falta ${esc(r.falta)}.` : ""}</div>`; }
+      catch (x) { fin(); $("#faErr").textContent = CWError.texto(x); $("#faErr").hidden = false; } };
+    return;
+  }
   if (que === "anuncios-quitar") {
     dialogo(`<h2>Desconectar tu cuenta de anuncios</h2><p>Digital Whisper deja de crear ads en tu cuenta de anuncios y de leer lo gastado, y borra el acceso guardado. Los ads que ya se crearon siguen en Ads Manager: ahí se pausan o se borran.</p><div class="acciones"><button class="btn peligro" id="faSi" type="button">Desconectar</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>`);
     $("#faSi").onclick = async () => { try { const r = await api("anuncios_desconectar"); cerrar(); await vConexiones(); $("#conDetalle").innerHTML = `<div class="aviso ok">Desconectada. ${esc(r.nota || "")}</div>`; } catch (x) { cerrar(); err(x); } };

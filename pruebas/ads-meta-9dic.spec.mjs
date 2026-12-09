@@ -100,3 +100,23 @@ test('Ads · en inglés: «Launch paused» y «Refresh from Meta»', async ({ pa
   await expect(page.getByRole('button', { name: 'Refresh from Meta' })).toBeVisible();
   await expect(page.locator('.ad-con')).toContainText('turned off');
 });
+
+test('Conexiones · «Cambiar cuenta o página» elige entre las que se dieron en Meta', async ({ page }) => {
+  const pedidos = [], elegidos = [];
+  const conectada = { ...CX_ANUNCIOS, estado: 'conectado', accion: 'quitar', detalle: 'Matías Toro · USD · firma Torote Gym Wear',
+    opciones: { cuentas: [{ id: '2601572120340089', nombre: 'Matías Toro', moneda: 'USD' }, { id: '1607932954681290', nombre: '1607932954681290', moneda: 'USD' }], cuenta: '2601572120340089',
+      paginas: [{ id: '1485372274649693', nombre: 'Torote Gym Wear' }, { id: '1342793165594690', nombre: 'Üinky Jabones Artesanales' }], pagina: '1485372274649693' } };
+  await montar(page, { pedidos, cambios: { cuenta: {
+    conexiones: (_b, base) => ({ ...base, conexiones: [...base.conexiones, conectada] }),
+    anuncios_elegir: (b) => { elegidos.push(b); return { ok: true, cuenta: '1607932954681290', pagina: 'Üinky Jabones Artesanales', falta: null }; },
+  } } });
+  await page.goto('/cuenta/?lang=es#conexiones');
+  const tarjeta = page.locator('[data-canal="anuncios"]');
+  await tarjeta.getByRole('button', { name: 'Cambiar cuenta o página' }).click();
+  await expect(page.locator('#faCuenta option')).toHaveCount(2);
+  await page.locator('#faCuenta').selectOption('1607932954681290');
+  await page.locator('#faPagina').selectOption('1342793165594690');
+  await page.getByRole('button', { name: 'Usar estas' }).click();
+  await expect(page.locator('#conDetalle')).toContainText('firma Üinky Jabones Artesanales');
+  expect(elegidos).toEqual([{ cuenta: '1607932954681290', pagina: '1342793165594690' }].map((x) => expect.objectContaining(x)));
+});
