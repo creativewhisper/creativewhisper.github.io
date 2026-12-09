@@ -29,6 +29,8 @@ const Mercado = (() => {
   const nombreFiltro = (f = { marca: marcaSel(), alcance }) => [f.marca, f.alcance ? ALC()[f.alcance] : ""].filter(Boolean).join(" · ") || t("Todo", "All");
   const etiquetaDe = (x) => `${x.marca ? esc(x.marca) : t("General", "General")} · ${esc(ALC()[x.alcance === "ecuador" ? "ecuador" : "global"])}`;
   const CON_FILTRO = ["estado", "ranking", "lista", "investigar", "cruce"];
+  // (9-dic, N16) «Estilo de referencia»: la guía de estilo de cada marca (de las publicaciones de sus cuentas oficiales).
+  let EST = null, estMarca = "", estCorre = false, estAviso = "";
   let REELS = [], RINFO = null, reelFoco = null;   // (7-dic) reels en video: los de la cuenta y lo que permite su plan este mes
   async function m(cuerpo, otra = true) {
     if (cuerpo.accion === "recreadas" && verTodas) cuerpo = { ...cuerpo, todas: true };
@@ -46,6 +48,7 @@ const Mercado = (() => {
     if (cargando) return; cargando = true;
     try { const [e, r, c] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias }), m({ accion: "recreadas" })]); E = e; R = r; ponRecreadas(c); window.ponerCreditos?.(E.creditos);
       await cargarReels();
+      if (varias()) { try { EST = await m({ accion: "estilo_ver" }); } catch (x) { EST = EST || null; } } else EST = null;
       if (E.ideas) { try { const i = await m({ accion: "ideas", solo_leer: true }); IDEAS = (i.ideas || []).length ? i : { ...i, ideas: [], motivo: i.motivo || ideasMotivo }; } catch (x) { IDEAS = IDEAS || { ideas: [] }; } } else IDEAS = null;
     } finally { cargando = false; }
     vigilar();
@@ -333,6 +336,30 @@ const Mercado = (() => {
     return `<section class="mk-s"><h2>${t("Pregúntale a tu asistente", "Ask your assistant")}</h2><div id="mkCharla" class="mk-ch2" aria-live="polite">${charla.map((c) => `<p class="${c.role === "user" ? "yo" : "el"}">${esc(c.content)}</p>`).join("")}</div>
       <form id="mkPreguntar" class="mk-f"><label for="mkPregunta" class="mono">${t("Tu pregunta", "Your question")}</label><input id="mkPregunta" type="text" maxlength="300" placeholder="${t("¿Qué me conviene recrear esta semana?", "What should I recreate this week?")}" autocomplete="off"><button class="btn chico osc" type="submit">${t("Preguntar", "Ask")}</button></form></section>`;
   }
+  // (9-dic, N16) Estilo de referencia: una sola sección, con la marca en un menú. Lo que viene del servidor (la guía y las
+  // publicaciones de ejemplo) se escribe escapado; los enlaces solo van a Instagram y las portadas solo salen de sus servidores.
+  function vEstilo() {
+    const ms = (EST && EST.marcas) || []; if (!ms.length) return "";
+    const sel = ms.find((x) => x.marca === estMarca) || ms.find((x) => x.marca === marcaSel()) || ms.find((x) => !x.sin_guia) || ms[0];
+    estMarca = sel.marca;
+    const g = sel.guia || {}, im = g.imagen || {}, pie = g.pie || {}, tx = g.texto || {};
+    const cuentas = (sel.cuentas || []).filter((c) => c.alcance !== "ecuador"), deQuien = (cuentas.length ? cuentas : sel.cuentas || []).map((c) => "@" + esc(c.usuario)).join(" · ");
+    const de = sel.sin_guia ? t("Todavía sin investigar: vale la regla general.", "Not researched yet: the general rule applies.")
+      : sel.fuente === "web" ? t("Guía tomada de la investigación en la web (Instagram no dejó leer la cuenta).", "Guide taken from web research (Instagram did not let us read the account).")
+      : `${t("Investigado el", "Researched on")} ${esc(fecha(sel.analizado))}${deQuien ? ` · ${deQuien}` : ""}`;
+    const fila = (k, v) => (v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "");
+    const ejemplos = (sel.ejemplos || []).slice(0, 6).map((x, i) => `<a class="mk-est-ej${portadaOk(x.portada) ? "" : " sin"}" href="${enlaceIG(x.enlace)}" target="_blank" rel="noopener noreferrer" title="${t("Abrir en Instagram", "Open in Instagram")}">${portadaOk(x.portada) ? `<img src="${esc(x.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">` : ""}<span>@${esc(x.cuenta)} · ${i + 1}</span></a>`).join("");
+    const espera = Number(sel.espera_min) || 0;
+    return `<section class="mk-s mk-est" id="mkEstilo" aria-labelledby="mkEstiloT"><h2 id="mkEstiloT">${t("Estilo de referencia", "Reference style")}</h2>
+      <p class="ayuda">${EST.activo ? t("Así publican las cuentas oficiales de cada marca. Las piezas nuevas parten de esta guía: el producto como protagonista, casi sin texto en la imagen y la información en el pie.", "This is how each brand's official accounts post. New pieces start from this guide: the product as the hero, almost no text on the image and the information in the caption.") : t("Así publican las cuentas oficiales de cada marca.", "This is how each brand's official accounts post.")}</p>
+      <div class="fsel-fila mk-est-cab">${Filtro.html({ etiqueta: t("Marca", "Brand"), opciones: ms.map((x) => [x.marca, x.marca]), valor: sel.marca, attrs: "data-estilo-marca", act: false, clase: "fsel-fijo" })}<span class="ayuda">${de}</span>
+        ${puede() ? `<span class="sp"></span><button class="btn chico" type="button" id="mkEstInvestigar" ${estCorre || espera ? "disabled" : ""} ${espera ? `title="${esc(t(`Se puede repetir en ${espera} min`, `It can be repeated in ${espera} min`))}"` : ""}>${estCorre ? `<span class="cargando"></span>${t("Investigando…", "Researching…")}` : `${Piezas.ico("lupa")} ${sel.sin_guia ? t("Investigar el estilo", "Research the style") : t("Volver a investigar", "Research again")}`}</button>` : ""}</div>
+      ${estAviso ? `<p class="ayuda mk-est-av" role="status">${esc(estAviso)}</p>` : ""}
+      <p class="mk-est-res">${esc(g.resumen || "")}</p>
+      <dl class="mk-est-g">${fila(t("Imagen", "Image"), [im.luz, im.encuadre].filter(Boolean).join(" "))}${fila(t("Texto en la imagen", "Text on the image"), `${tx.regla || ""}${tx.con_texto != null ? ` ${t(`(${Number(tx.con_texto)} % de lo que se miró lleva texto)`, `(${Number(tx.con_texto)}% of what was reviewed has text)`)}` : ""}`)}${fila(t("Pie de la publicación", "Caption"), [pie.voz, pie.largo ? `${t("Largo", "Length")}: ${pie.largo}.` : ""].filter(Boolean).join(" "))}${fila(t("Hashtags", "Hashtags"), (g.hashtags || []).join(" "))}</dl>
+      <details class="mk-est-mas"><summary>${t("Ver la guía completa", "See the full guide")}</summary><dl class="mk-est-g">${fila(t("Paleta", "Palette"), im.paleta)}${fila(t("Escenarios", "Settings"), im.escenarios)}${fila(t("Qué mostrar", "What to show"), im.mostrar)}${fila(t("Qué evitar", "What to avoid"), im.evitar)}${fila(t("Letra, si hay texto", "Lettering, if any"), g.tipografia)}${fila(t("Cierre del pie", "Caption ending"), pie.cierre)}</dl></details>
+      ${ejemplos ? `<h3 class="mk-h3">${t("Publicaciones que se miraron", "Posts that were reviewed")}</h3><div class="mk-est-ejs">${ejemplos}</div>` : ""}</section>`;
+  }
   function vista() {
     guardaBorrador();
     const lista = R?.cuentas || [], hs = R?.hashtags || [];
@@ -342,11 +369,21 @@ const Mercado = (() => {
       <section class="mk-s"><h2>${t("Ranking", "Ranking")}</h2><p class="ayuda">${t("Ordenado por interacciones por cada 1.000 seguidores: así una cuenta chica compite con una grande.", "Sorted by interactions per 1,000 followers, so a small account can compete with a big one.")}</p>
         ${lista.length ? lista.map(tarjeta).join("") : `<div class="vacio">${hayFiltro() ? t(`Sin publicaciones de ${nombreFiltro()} en este periodo. Investiga este filtro o elige más días.`, `No ${nombreFiltro()} posts in this period. Research this filter or choose more days.`) : t("Sin publicaciones en este periodo. Investiga el mercado o elige más días.", "No posts in this period. Research the market or choose more days.")}</div>`}</section>
       ${hs.length ? `<section class="mk-s"><h2>${t("Por hashtag", "By hashtag")}</h2><p class="ayuda">${t("Aquí no se conoce el tamaño de la cuenta: se ordena por interacciones.", "Account size is unknown here: sorted by interactions.")}</p>${hs.map(tarjeta).join("")}</section>` : ""}
-      ${vCruce()}${vReels()}${vRecreadas()}${vLista()}${vChat()}
+      ${vCruce()}${vReels()}${vRecreadas()}${vEstilo()}${vLista()}${vChat()}
       <p class="ayuda mk-pie">${Piezas.ico("candado")} ${t("De otras cuentas guardamos solo números y su enlace público, con fecha. De una referencia que subes guardamos solo el enlace y nuestro análisis: la captura se borra al terminar. Se recrea la idea, nunca la pieza. Nada se publica sin tu aprobación.", "From other accounts we keep only numbers and their public link, with the date. From a reference you upload we keep only the link and our analysis: the screenshot is deleted when we finish. We recreate the idea, never the piece. Nothing is published without your approval.")}</p>`);
   }
   function enlazar() {
     const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(CWError.texto(x)); } finally { fin(); guardaBorrador(); pintar(); } };
+    // (9-dic, N16) Estilo de referencia: elegir la marca y «Volver a investigar» (tarda cerca de un minuto; no cobra créditos).
+    const sm = $("select[data-estilo-marca]"); if (sm) sm.onchange = () => { estMarca = sm.value; estAviso = ""; guardaBorrador(); pintar(); };
+    const be = $("#mkEstInvestigar"); if (be) be.onclick = async () => {
+      if (estCorre) return; const marca = estMarca; estCorre = true; estAviso = ""; guardaBorrador(); pintar();
+      try { const r = await m({ accion: "estilo_investigar", marca, quien: quien() });
+        if (r.estilo && EST) EST.marcas = EST.marcas.map((x) => (x.marca === r.estilo.marca ? r.estilo : x));
+        estAviso = r.respaldo ? t("Instagram no dejó leer la cuenta: quedó la guía de la investigación en la web.", "Instagram did not let us read the account: the web research guide was kept.") : t(`Listo: se miraron ${Number(r.publicaciones) || 0} publicaciones recientes.`, `Done: ${Number(r.publicaciones) || 0} recent posts were reviewed.`); }
+      catch (x) { estAviso = msj(CWError.texto(x)); }
+      finally { estCorre = false; guardaBorrador(); pintar(); }
+    };
     const bi = $("#mkInvestigar"); if (bi) bi.onclick = () => hacer(bi, t("Empezando…", "Starting…"), async () => {
       try { await m({ accion: "investigar" }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Investigar el mercado", "Researching the market"), Number(E?.tarifa?.investigacion || 0), alcanza(0).restantes); throw x; }
       E = await m({ accion: "estado" }); window.ponerCreditos?.(E.creditos); toast(hayFiltro() ? t(`Investigando ${nombreFiltro()}. Te aviso aquí cuando termine.`, `Researching ${nombreFiltro()}. I'll show it here when done.`) : t("Investigando. Te aviso aquí cuando termine.", "Researching. I'll show it here when done.")); vigilar(); });
