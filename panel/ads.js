@@ -2,6 +2,8 @@
    aprobado, lo que queda, lo usado y los resultados. Los ads por aprobar salen de lo que dice la gente y del Mercado, con su
    porqué, su público, el texto revisado y un monto dentro del tope. Aprobar NO lanza nada: deja el ad «listo para lanzar».
    Lanzar está apagado y dice qué falta. Lo gastado y los resultados dicen «Sin conectar» hasta que Meta apruebe: no se inventan.
+   (9-dic) Con la cuenta de anuncios conectada (Mi cuenta → Conexiones), «Lanzar en pausa» crea el ad en Meta APAGADO (la persona
+   lo enciende en Ads Manager) y lo gastado y los resultados se leen de Meta, solo de lo que creó la app («Actualizar desde Meta»).
    (8-dic) El ciclo completo de un ad: por aprobar → listo para lanzar → en circulación → pausado → terminado (y descartado, con
    su motivo). Cada ad dice su objetivo, a dónde llega la persona, sus fechas y su presupuesto diario × días. En una cuenta en
    modo demo, los ads de EJEMPLO muestran resultados inventados marcados «ejemplo» (nunca son gasto real) y lo usado cuenta en
@@ -38,7 +40,15 @@ const Ads = (() => {
   const deMarca = (lista, k = (x) => x.marca) => { const m = marcaAct(); return m ? lista.filter((x) => (k(x) || "") === m) : lista; };
   const nombreMarca = (m) => (m ? m : (typeof Marcas !== "undefined" && Marcas.varias() ? t("Toda la empresa", "Whole company") : tt("Tu cuenta", "Su cuenta", "Your account")));
 
-  async function cargar() { try { A = await panel({ accion: "ads_ver" }); } catch (x) { A = { error: CWError.texto(x) }; } }
+  async function cargar() { try { A = await panel({ accion: "ads_ver" }); } catch (x) { A = { error: CWError.texto(x) }; } leerSolo(); }
+  // (9-dic) Si hay ads creados en Meta, se trae lo gastado en segundo plano (el servidor lee como mucho cada 15 min por ad).
+  let leyendo = false;
+  function leerSolo(forzar = false, b = null) {
+    if (leyendo || !A?.conexion?.conectado || !(A.ads || []).some((a) => a.meta?.completo)) return Promise.resolve(null);
+    leyendo = true; const fin = b ? ocupado(b, "") : () => {};
+    return panel({ accion: "ads_leer", ...(forzar ? { forzar: true } : {}) }).then(async (r) => { leyendo = false; fin(); if (r?.leidos) { A = await panel({ accion: "ads_ver" }).catch(() => A); repintar(); } else if (forzar) repintar(); if (forzar) toast(r?.error ? r.error : r?.leidos ? t("Listo: datos de Meta al día.", "Done: Meta data is up to date.") : t("Meta no tiene datos nuevos.", "Meta has no new data.")); return r; })
+      .catch((x) => { leyendo = false; fin(); if (forzar) toast(CWError.texto(x)); return null; });
+  }
   // Lo que «Crear un post» necesita saber: cuánto queda del mes en una marca.
   async function restante(marca) { if (!A) await cargar(); const fs = A?.por_marca || [], f = fs.find((x) => x.marca === (marca || "")) || (fs.length === 1 ? fs[0] : null); return A?.listo_db ? { tope: f?.tope ?? null, restante: f?.restante ?? null } : { tope: null, restante: null, todavia: true }; }
 
@@ -89,16 +99,17 @@ const Ads = (() => {
           ${f.tope ? `<div class="ad-barra ${alto ? "alto" : ""} ${f.usado_usd != null ? "con-uso" : ""}" role="progressbar" aria-label="${t("Aprobado del presupuesto", "Approved of the budget")}" aria-valuenow="${ap}" aria-valuemin="0" aria-valuemax="100"><i style="width:${ap}%"></i>${f.usado_usd != null ? `<i class="us" style="width:${us}%"></i>` : ""}</div>
           ${f.usado_usd != null ? `<p class="ad-num ad-usado"><span class="ad-ley us" aria-hidden="true"></span>${t("Usado", "Used")} <b>${usd(f.usado_usd)}</b> ${t("de", "of")} <b>${usd(f.tope)}</b>${ej ? " " + EJ() : ""}</p>` : ""}
           <p class="ad-num">${f.usado_usd != null ? `<span class="ad-ley ap" aria-hidden="true"></span>` : ""}${t("Aprobado", "Approved")} <b>${usd(f.comprometido)}</b> · ${t("Queda", "Left")} <b>${usd(f.restante)}</b>${alto ? ` · <span class="ad-alto">${tt(`vas en el ${ap} %`, `va en el ${ap} %`, `you're at ${ap}%`)}</span>` : ""}</p>` : ""}
-          <dl class="ad-kpi"><div><dt>${t("Gastado", "Spent")}</dt><dd>${f.gastado_usd != null ? usd(f.gastado_usd) : ej ? `${usd(ej.gasto_usd)} ${EJ()}` : `<span class="sin">${t("Sin conectar", "Not connected")}</span>`}</dd></div>
+          <dl class="ad-kpi"><div><dt>${t("Gastado", "Spent")}</dt><dd>${f.gastado_usd != null ? usd(f.gastado_usd) : ej ? `${usd(ej.gasto_usd)} ${EJ()}` : A.conexion?.conectado ? `<span class="sin">${t("Sin datos todavía", "No data yet")}</span>` : `<span class="sin">${t("Sin conectar", "Not connected")}</span>`}</dd></div>
             <div><dt>${t("En circulación", "Running")}</dt><dd>${f.activos}</dd></div><div><dt>${t("Por aprobar", "To approve")}</dt><dd>${f.por_aprobar}</dd></div>
-            <div><dt>${t("Resultados", "Results")}</dt><dd>${res != null ? `${esc(res)} ${EJ()}` : f.resultados ? esc(f.resultados) : `<span class="sin">${t("Sin conectar", "Not connected")}</span>`}</dd></div></dl>
+            <div><dt>${t("Resultados", "Results")}</dt><dd>${res != null ? `${esc(res)} ${EJ()}` : f.resultados ? `${num(f.resultados.alcance)} ${t("de alcance", "reach")} · ${num(f.resultados.clics_enlace || f.resultados.interacciones)} ${f.resultados.clics_enlace ? t("clics", "clicks") : t("interacciones", "engagements")}` : A.conexion?.conectado ? `<span class="sin">${t("Sin datos todavía", "No data yet")}</span>` : `<span class="sin">${t("Sin conectar", "Not connected")}</span>`}</dd></div></dl>
           ${f.nota ? `<p class="ad-nota">${Piezas.ico("enlace")} <span>${esc(f.nota)}</span></p>` : ""}</div>`; }).join("") || `<div class="vacio">${t("No hay marcas que mostrar.", "No brands to show.")}</div>`}</div>
-      <p class="ayuda ad-con">${Piezas.ico("enchufe")} ${esc(A.conexion?.motivo || "")} ${t("Lo gastado y los resultados reales aparecen cuando se conecte. No inventamos números.", "Real spend and results show up once connected. We don't make up numbers.")}</p></div>`;
+      ${A.conexion?.conectado ? `<p class="ayuda ad-con">${Piezas.ico("enchufe")} <span>${t("Cuenta de anuncios", "Ad account")}: <b>${esc(A.conexion.cuenta || "")}</b>${A.conexion.pagina ? ` · ${t("firma", "signed by")} ${esc(A.conexion.pagina)}` : ""}. ${tt("Los ads se crean en Meta apagados: tú los enciendes en Ads Manager. Lo gastado viene de Meta.", "Los ads se crean en Meta apagados: usted los enciende en Ads Manager. Lo gastado viene de Meta.", "Ads are created in Meta turned off: you turn them on in Ads Manager. Spend comes from Meta.")}</span>${(A.ads || []).some((a) => a.meta?.completo) ? ` <button class="btn chico" type="button" id="adsLeer">${t("Actualizar desde Meta", "Refresh from Meta")}</button>` : ""}</p>`
+        : `<p class="ayuda ad-con">${Piezas.ico("enchufe")} <span>${esc(A.conexion?.motivo || "")} ${t("No inventamos números.", "We don't make up numbers.")} <a href="/cuenta/#conexiones">${t("Ir a Conexiones", "Go to Connections")}</a></span></p>`}</div>`;
   }
 
   function vLanzar() {
     const f = A.lanzar?.falta || [];
-    return f.length ? `<div class="aviso info ad-falta"><b>${t("Lanzar está apagado. Falta:", "Launching is off. Still needed:")}</b><ul>${f.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+    return f.length ? `<div class="aviso info ad-falta"><b>${t("Para crear tus ads en Meta (apagados) falta:", "To create your ads in Meta (turned off), still needed:")}</b><ul>${f.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
   }
 
   // Objetivo · a dónde llega · fechas · diario × días = total.
@@ -114,6 +125,8 @@ const Ads = (() => {
   // Resultados del ad: reales (cuando haya lectura de Meta) o de ejemplo (solo modo demo, marcados).
   function vRes(a) {
     const r = a.ejemplo;
+    // (9-dic) Lo que dice Meta del ad que creó la app: su estado, el enlace a Ads Manager y, si ya hay entrega, lo gastado.
+    if (!r && a.meta) return vReal(a);
     if (!r) return `<p class="ad-res-sin">${Piezas.ico("enchufe")} ${t("Gastado y resultados", "Spend and results")}: <span class="sin">${t("Sin conectar", "Not connected")}</span></p>`;
     const g = Number(r.gasto_usd) || 0, p = Math.min(100, Math.round((100 * g) / (Number(a.presupuesto_usd) || 1)));
     const leads = r.resultado === "leads", cant = Number(r.cantidad) || 0;
@@ -131,6 +144,20 @@ const Ads = (() => {
       ${r.nota ? `<p class="ad-res-n">${esc(r.nota)}</p>` : ""}</div>`;
   }
 
+  function vReal(a) {
+    const m = a.meta || {}, rs = a.resultados, g = a.gastado_usd;
+    const enlace = m.enlace ? `<a class="btn chico" href="${esc(m.enlace)}" target="_blank" rel="noopener">${Piezas.ico("enlace")} ${t("Abrir en Ads Manager", "Open in Ads Manager")}</a>` : "";
+    const estado = m.estado_txt ? `<span class="pill ${m.estado === "ACTIVE" ? "vivo" : "pend"}">${esc(m.estado_txt)}</span>` : "";
+    const p = g != null ? Math.min(100, Math.round((100 * g) / (Number(a.presupuesto_usd) || 1))) : 0;
+    return `<div class="ad-res"><div class="ad-res-t"><b>${t("En Meta", "In Meta")}</b> ${estado} <span class="ayuda">${m.leido ? t(`leído ${new Date(m.leido).toLocaleString(loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`, `read ${new Date(m.leido).toLocaleString(loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`) : ""}</span></div>
+      ${m.error ? `<p class="aviso mal">${esc(m.error)}</p>` : ""}
+      ${g != null ? `<p class="ad-num">${t("Gastado", "Spent")} <b>${usd(g)}</b> ${t("de", "of")} ${usd(a.presupuesto_usd)}</p>
+      <div class="ad-barra fina" role="progressbar" aria-label="${t("Gastado del ad", "Spent of the ad")}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i class="us" style="width:${p}%"></i></div>` : `<p class="ayuda">${m.estado === "ACTIVE" ? t("Encendido: los números llegan cuando Meta empiece a mostrarlo.", "On: numbers arrive once Meta starts showing it.") : tt("Creado apagado. No gasta nada hasta que lo enciendas en Ads Manager.", "Creado apagado. No gasta nada hasta que lo encienda en Ads Manager.", "Created turned off. It spends nothing until you turn it on in Ads Manager.")}</p>`}
+      ${rs ? `<dl class="ad-res-g"><div><dt>${t("Alcance", "Reach")}</dt><dd>${num(rs.alcance)}</dd></div><div><dt>${t("Impresiones", "Impressions")}</dt><dd>${num(rs.impresiones)}</dd></div>
+        <div><dt>${t("Clics al enlace", "Link clicks")}</dt><dd>${num(rs.clics_enlace)}</dd></div><div><dt>${t("Interacciones", "Engagements")}</dt><dd>${num(rs.interacciones)}</dd></div></dl>` : ""}
+      ${enlace ? `<div class="ad-b">${enlace}</div>` : ""}</div>`;
+  }
+
   // (8-dic) La pieza de referencia del ad (un post de la cuenta): su título lleva a la pieza en Aprobar. Si todavía no tiene
   // pieza, se dice que la imagen es una foto de Archivos de la marca.
   function vPieza(a) {
@@ -143,8 +170,8 @@ const Ads = (() => {
     const [on, ok] = ORIGEN()[a.origen] || ["", "marca"], ed = abierto === a.id, puedeEd = A.puedo?.editar && ["por_aprobar", "listo"].includes(a.estado);
     const p = a.publico || {}, [, nomEt, clEt] = etapa(a.estado), corre = ["lanzado", "pausado", "terminado"].includes(a.estado);
     const botones = a.estado === "por_aprobar" ? `${A.puedo?.aprobar ? `<button class="btn chico pri" type="button" data-ad-aprobar="${a.id}">${Piezas.ico("check")} ${t("Aprobar", "Approve")}</button>` : `<span class="ayuda">${t("Lo aprueba la persona dueña de la cuenta.", "The account owner approves it.")}</span>`}`
-      : a.estado === "listo" ? `<button class="btn chico pri" type="button" data-ad-lanzar="${a.id}" ${(A.lanzar?.falta || []).length || a.demo ? `disabled aria-disabled="true" title="${esc(a.demo ? t("Es un ad de ejemplo: no se lanza.", "It's a sample ad: it doesn't launch.") : tt("Lanzar está apagado: mira qué falta arriba.", "Lanzar está apagado: mire qué falta arriba.", "Launching is off: see what's missing above."))}"` : ""}>${Piezas.ico("megafono")} ${t("Lanzar", "Launch")}</button>` : "";
-    const texto = `<div class="ad-tx">${marcarConf(a.texto)}</div>`;
+      : a.estado === "listo" ? `<button class="btn chico pri" type="button" data-ad-lanzar="${a.id}" ${(A.lanzar?.falta || []).length || a.demo ? `disabled aria-disabled="true" title="${esc(a.demo ? t("Es un ad de ejemplo: no se lanza.", "It's a sample ad: it doesn't launch.") : tt("Lanzar está apagado: mira qué falta arriba.", "Lanzar está apagado: mire qué falta arriba.", "Launching is off: see what's missing above."))}"` : ""}>${Piezas.ico("megafono")} ${t("Lanzar en pausa", "Launch paused")}</button>` : "";
+    const texto = `<div class="ad-tx">${marcarConf(a.texto)}</div>${a.estado === "listo" && a.meta?.error ? `<p class="aviso mal">${esc(a.meta.error)} ${t("Al tocar otra vez «Lanzar en pausa» se sigue desde ahí.", "Tapping “Launch paused” again picks up from there.")}</p>` : ""}`;
     return `<article class="tarjeta ad ad-${esc(a.estado)} ${resaltar === a.id ? "dw-aqui" : ""}" id="ad-${a.id}" data-ad="${a.id}" data-estado="${esc(a.estado)}">
       ${a.imagen ? `<img class="ad-img" src="${esc(a.imagen)}" alt="" loading="lazy">` : `<div class="ad-img sin" aria-hidden="true">${Piezas.ico("megafono")}</div>`}
       <div class="ad-c"><div class="ad-tags"><span class="pz-or pz-or-${ok}">${Piezas.ico(ok)}${esc(on)}</span>${typeof Marcas !== "undefined" ? Marcas.etiqueta(a.marca) : ""}<span class="pill ${clEt} ad-et">${esc(nomEt)}</span>${a.demo ? EJ() : ""}</div>
@@ -331,11 +358,20 @@ const Ads = (() => {
       if (ob !== (a.objetivo || "")) c.objetivo = ob; if (de !== (a.destino || "")) c.destino = de; if (ini !== (a.inicio || "")) c.inicio = ini;
       if (Object.keys(c).length === 2) { abierto = null; return repintar(); }
       hacer(f.querySelector("button[type=submit]"), c, (r) => (r.volvio ? t("Guardado. Volvió a «Por aprobar».", "Saved. It went back to “To approve”.") : t("Guardado.", "Saved."))); }));
-    // Lanzar: aunque el botón se habilite algún día, pide escribir el monto en ese momento. Hoy el servidor responde qué falta.
+    // (9-dic) Lanzar EN PAUSA: pide escribir el monto en ese momento. Se crea en Meta apagado; se enciende en Ads Manager.
     $$("[data-ad-lanzar]").forEach((b) => (b.onclick = async () => { const a = (A.ads || []).find((x) => x.id === Number(b.dataset.adLanzar)); if (!a) return;
-      const v = await window.preguntar({ titulo: t("Lanzar este ad", "Launch this ad"), cuerpo: `<p>${t(`Se gastarán hasta ${usd(a.presupuesto_usd)} en ${a.dias} días.`, `Up to ${usd(a.presupuesto_usd)} will be spent over ${a.dias} days.`)}</p><label>${tt("Escribe el monto para confirmar", "Escriba el monto para confirmar", "Type the amount to confirm")}<input class="campo" id="adConfirmo" type="number" inputmode="decimal"></label>`,
-        botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t("Lanzar", "Launch"), valor: "si", pri: true }] });
-      if (v !== "si") return; try { await panel({ accion: "ad_lanzar", id: a.id, confirmo: $("#adConfirmo")?.value }); } catch (x) { toast(CWError.texto(x)); } }));
+      const v = await window.preguntar({ titulo: t("Lanzar en pausa", "Launch paused"), cuerpo: `<p>${tt(`Se crea en tu cuenta de anuncios de Meta (${esc(A.conexion?.cuenta || "")}), <b>apagado</b>. No gasta nada hasta que lo enciendas en Ads Manager.`, `Se crea en su cuenta de anuncios de Meta (${esc(A.conexion?.cuenta || "")}), <b>apagado</b>. No gasta nada hasta que lo encienda en Ads Manager.`, `It's created in your Meta ad account (${esc(A.conexion?.cuenta || "")}), <b>turned off</b>. It spends nothing until you turn it on in Ads Manager.`)}</p>
+        <p>${t(`Encendido, gasta como máximo ${usd(a.presupuesto_usd)} en ${a.dias} días.`, `Once on, it spends at most ${usd(a.presupuesto_usd)} over ${a.dias} days.`)}</p><label>${tt("Escribe el monto para confirmar", "Escriba el monto para confirmar", "Type the amount to confirm")}<input class="campo" id="adConfirmo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="${esc(String(a.presupuesto_usd))}"></label>`,
+        botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t("Crear en Meta, apagado", "Create in Meta, turned off"), valor: "si", pri: true }] });
+      if (v !== "si") return;
+      const fin = ocupado(b, t("Creando en Meta…", "Creating in Meta…"));
+      try { const r = await panel({ accion: "ad_lanzar", id: a.id, confirmo: $("#adConfirmo")?.value }); await cargar(); repintar();
+        await window.preguntar({ titulo: t("Creado en Meta, apagado", "Created in Meta, turned off"), cuerpo: `<p>${esc(r.mensaje || "")}</p>${r.enlace ? `<p><a class="btn pri" href="${esc(r.enlace)}" target="_blank" rel="noopener">${t("Abrir en Ads Manager", "Open in Ads Manager")}</a></p>` : ""}`, botones: [{ texto: t("Listo", "Done"), valor: "ok", pri: true }] });
+      } catch (x) { fin(); const fl = x?.datos?.falta || [];
+        if (fl.length) await window.preguntar({ titulo: t("Todavía no se puede crear", "It can't be created yet"), cuerpo: `<p>${esc(CWError.texto(x))}</p><ul>${fl.map((y) => `<li>${esc(y)}</li>`).join("")}</ul>`, botones: [{ texto: t("Entendido", "Got it"), valor: "ok", pri: true }] });
+        else toast(CWError.texto(x));
+        await cargar(); repintar(); } }));
+    const lr = $("#adsLeer"); if (lr) lr.onclick = () => leerSolo(true, lr);
   }
   // Un aviso de la campana trae el ad: se resalta al llegar.
   const ir = (id) => { resaltar = Number(id) || null; if (resaltar && !(A?.ads || []).some((x) => x.id === resaltar)) A = null; };

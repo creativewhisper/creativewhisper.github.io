@@ -120,7 +120,7 @@ test('Ads de ejemplo · el ciclo completo, de usted, con resultados marcados «e
   await expect(page.locator('.ad .ad-pz')).toHaveCount(DATOS.ads.length);
   await expect(ad(page, 2006).getByRole('button', { name: 'Aprobar' })).toBeVisible();
   // Lanzar: apagado (y un ad de ejemplo no se lanza).
-  await expect(ad(page, 2005).getByRole('button', { name: 'Lanzar', exact: true })).toBeDisabled();
+  await expect(ad(page, 2005).getByRole('button', { name: 'Lanzar en pausa', exact: true })).toBeDisabled();
   await expect(page.locator('.ad-falta li')).toHaveText(FALTA_UD);
   // Descartado: plegado, con su motivo.
   const des = page.locator('[data-ads-sec="descartado"]');

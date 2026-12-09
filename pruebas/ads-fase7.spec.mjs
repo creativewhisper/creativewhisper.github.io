@@ -75,7 +75,7 @@ test('Ads · por marca: presupuesto, aprobado, lo que queda y «Sin conectar» e
   await expect(marca(page, 'BMW')).toContainText('Queda US$ 100');
   await expect(marca(page, 'MINI')).toContainText('Sin presupuesto');
   await expect(marca(page, 'BMW').locator('.ad-kpi .sin')).toHaveText(['Sin conectar', 'Sin conectar']);   // gastado y resultados: nada inventado
-  await expect(page.locator('.ad-falta')).toContainText('Lanzar está apagado');
+  await expect(page.locator('.ad-falta')).toContainText('Para crear tus ads en Meta (apagados) falta');
   await expect(page.locator('.ad-falta li')).toHaveCount(3);
   await expect(page.locator('.lado a[href="#/ads"], .movil-nav a[href="#/ads"]').first()).toBeAttached();
   if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/ads-${page.viewportSize().width}.png`, fullPage: true });

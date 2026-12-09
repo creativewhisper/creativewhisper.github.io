@@ -40,7 +40,8 @@ async function panel(cuerpo, otra = true) {
   if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
   const r = await fetch(API_PANEL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: panelTok, v: 3, ...cuerpo }) }); const j = await r.json().catch(() => ({}));
   if (r.status === 401 && otra) { panelTok = null; return panel(cuerpo, false); }
-  if (!r.ok || j.error) throw new Error(j.error || t("No se pudo completar.", "It could not be completed."));
+  // (9-dic) El error lleva lo que respondió el servidor (p. ej. «falta» de Ads) para mostrarlo completo.
+  if (!r.ok || j.error) throw Object.assign(new Error(j.error || t("No se pudo completar.", "It could not be completed.")), { datos: j, status: r.status });
   return j;
 }
 const toast = (m) => { $$(".toast").forEach((x) => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); };

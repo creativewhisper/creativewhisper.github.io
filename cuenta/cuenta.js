@@ -547,7 +547,7 @@ $('section[data-v="escalar"]').addEventListener("click", async (e) => {
 
 // ---------- Conexiones ----------
 // (Fase 9 · 5-dic) Íconos propios (escucha/iconos.js): antes eran emojis, que se ven distinto en cada teléfono.
-const ICONO = { whatsapp: "chat", instagram: "instagram", facebook: "facebook", web: "globo", drive: "carpeta" }, icoCanal = (c) => ico(ICONO[c] || "enchufe");
+const ICONO = { whatsapp: "chat", instagram: "instagram", facebook: "facebook", anuncios: "facebook", web: "globo", drive: "carpeta" }, icoCanal = (c) => ico(ICONO[c] || "enchufe");
 const ESTADO = { conectado: "Conectado", pendiente: "En camino", error: "Revisar", sin_conectar: "Sin conectar", no_disponible: "Pronto", demo: "Demostración" };   // (N15) demo: cuenta de demostración
 // DropAgent (servicio 20 de Creative Whisper): vende, cobra y entrega por WhatsApp. Se activa con el equipo: el botón abre
 // WhatsApp con el pedido escrito. Si algún día cuenta-cliente lo devuelve como canal propio («dropagent»), esta tarjeta no se muestra.
@@ -570,6 +570,8 @@ async function vConexiones() {
   const boton = (c) => !puedeCambiar() || !c.accion ? "" : c.canal === "web" ? `<button class="btn chico" data-con="web">${c.estado === "conectado" ? "Ver el código" : "Poner el chat en mi web"}</button>`
     : c.canal === "drive" ? (c.modo === "no_disponible" ? "" : c.estado === "conectado" ? `<button class="btn chico pri" data-con="drive-elegir">Elegir fotos, videos o una carpeta</button> ${/carpeta «/.test(c.detalle || "") ? `<button class="btn chico" data-con="drive-sinc">Traer lo nuevo de la carpeta</button> ` : ""}<button class="btn chico" data-con="drive-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="drive">Conectar</button>`)
     : c.canal === "facebook" ? (c.accion === "quitar" ? `<button class="btn chico" data-con="facebook-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="facebook">Conectar con Facebook</button>`)
+    // 9-dic-2026: la cuenta de anuncios de Meta (otra ventana de Meta, con los permisos de ads).
+    : c.canal === "anuncios" ? (c.accion === "quitar" ? `<a class="btn chico" href="/panel/#/ads">Ir a Ads</a> <button class="btn chico" data-con="anuncios-quitar">Desconectar</button>` : `<button class="btn chico pri" data-con="anuncios">Conectar mi cuenta de anuncios</button>`)
     : `<button class="btn chico pri" data-con="${esc(c.canal)}">${c.estado === "pendiente" ? "Ver cómo va" : "Conectar"}</button>`;
   s.innerHTML = `<div class="tarjeta"><h2>Tus canales</h2><p class="ayuda">Aquí conectas por dónde responde tu asistente y de dónde salen tus fotos. No necesitas saber de Meta.</p>
     ${cx.map((c) => `<div class="canal" data-canal="${esc(c.canal)}"><div class="ic">${icoCanal(c.canal)}</div><div class="tx"><b>${esc(c.nombre)}</b><span class="pastilla ${esc(c.estado)}">${ESTADO[c.estado] || esc(c.estado)}</span>
@@ -727,6 +729,13 @@ async function conectar(que, b) {
     $("#fbSi").onclick = async () => { try { const r = await api("facebook_desconectar"); cerrar(); await vConexiones(); $("#conDetalle").innerHTML = `<div class="aviso ok">Desconectada. ${esc(r.nota || "")}</div>`; } catch (x) { cerrar(); err(x); } };
     return;
   }
+  // 9-dic-2026: la cuenta de anuncios. Meta muestra los permisos de ads; la persona elige su cuenta de anuncios y su página.
+  if (que === "anuncios") { const fin = ocupado(b, "Abriendo Facebook…"); try { const r = await api("anuncios_iniciar"); location.href = r.url; } catch (x) { fin(); err(x); } return; }
+  if (que === "anuncios-quitar") {
+    dialogo(`<h2>Desconectar tu cuenta de anuncios</h2><p>Digital Whisper deja de crear ads en tu cuenta de anuncios y de leer lo gastado, y borra el acceso guardado. Los ads que ya se crearon siguen en Ads Manager: ahí se pausan o se borran.</p><div class="acciones"><button class="btn peligro" id="faSi" type="button">Desconectar</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>`);
+    $("#faSi").onclick = async () => { try { const r = await api("anuncios_desconectar"); cerrar(); await vConexiones(); $("#conDetalle").innerHTML = `<div class="aviso ok">Desconectada. ${esc(r.nota || "")}</div>`; } catch (x) { cerrar(); err(x); } };
+    return;
+  }
   if (que === "drive") { const fin = ocupado(b, "Abriendo Google…"); try { const r = await api("drive_iniciar"); location.href = r.url; } catch (x) { fin(); err(x); } return; }
   if (que === "drive-elegir") return elegirEnDrive(b);
   if (que === "drive-sinc") { const det = $("#conDetalle"), fin = ocupado(b, "Revisando tu carpeta…"); try { const r = await api("drive_sincronizar"); det.innerHTML = `<div class="aviso ${r.aviso ? "info" : "ok"}">${esc(r.aviso || `Listo: ${r.fotos} foto${r.fotos === 1 ? "" : "s"} y ${r.videos} video${r.videos === 1 ? "" : "s"} nuevos.${r.repetidos ? ` ${r.repetidos} ya estaban.` : ""}`)}</div>`; } catch (x) { det.innerHTML = `<div class="aviso mal">${esc(CWError.texto(x))}</div>`; } finally { fin(); } return; }
@@ -773,6 +782,7 @@ async function despuesDeVolver() {
   try {
     if (state.startsWith("ig.")) await api("instagram_conectar", { codigo: code, estado: state });
     else if (state.startsWith("fb.")) { const r = await api("facebook_conectar", { codigo: code, estado: state }); setTimeout(() => dialogo(`<h2>Página conectada</h2><p>${esc(r.pagina || "")}${r.instagram ? ` · @${esc(r.instagram)}` : ""}</p><p class="ayuda">${r.sin_instagram ? "Esta página no tiene una cuenta de Instagram de empresa enlazada. Enlázala en Meta y vuelve a conectar." : "Ya puedes investigar tu mercado en tu panel."}</p><div class="acciones"><button class="btn pri" data-cerrar>Seguir</button></div>`), 50); }
+    else if (state.startsWith("fa.")) { const r = await api("anuncios_conectar", { codigo: code, estado: state }); setTimeout(() => dialogo(`<h2>Cuenta de anuncios conectada</h2><p><b>${esc(r.cuenta || "")}</b>${r.moneda ? ` · ${esc(r.moneda)}` : ""}${r.pagina ? ` · firma ${esc(r.pagina)}` : ""}</p><p class="ayuda">${r.falta ? `Falta ${esc(r.falta)}.` : "Ya puedes crear en Meta, apagados, los ads que apruebes en Studio → Ads. Tú los enciendes en Ads Manager."}</p><div class="acciones"><a class="btn pri" href="/panel/#/ads">Ir a Ads</a><button class="btn" data-cerrar>Cerrar</button></div>`), 50); }
     else if (state.startsWith("gd.")) { await api("drive_conectar", { codigo: code, estado: state }); setTimeout(() => elegirEnDrive(null), 400); }
     D = await api("inicio");
   } catch (x) { setTimeout(() => dialogo(`<h2>No se completó la conexión</h2><p>${esc(CWError.texto(x))}</p><div class="acciones"><button class="btn" data-cerrar>Cerrar</button></div>`), 50); }
