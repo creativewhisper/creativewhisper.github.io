@@ -90,18 +90,39 @@ function abrirPieza(a) {
         <details class="p-ms"><summary>Ver ${x.n === 1 ? "el mensaje" : `los ${fmt(x.n)} mensajes`} de donde sale</summary>${x.ms.slice(0, 8).map((m) => `<div class="p-m"><b>${esc(canalTxt(m))} · ${esc(fechaHora(m._ts))}</b>${esc(m.x)}</div>`).join("")}</details></div>
       <div class="h-bloque"><h4>Qué vamos a hacer</h4><p class="p-pq">${esc(t.d)}</p>
         ${x.tipo === "elogio" ? `<label class="p-chk"><input type="checkbox" id="pzPermiso"><span><b>Tengo permiso de quien lo escribió</b> para usar su comentario.<small>Sin marcarlo, la pieza queda con un aviso y no se puede aprobar hasta que lo confirmes.</small></span></label>` : ""}
-        <div class="p-fmt" role="group" aria-label="Formato"><h4>Formato</h4><div class="p-fmt-ops">${[["", "Sugerido"], ["post", "Post"], ["carrusel", "Carrusel"], ["historia", "Historia"]].map(([k, n]) => `<button type="button" class="p-fmt-b" data-pzfmt="${k}" aria-pressed="${k === "" ? "true" : "false"}">${n}</button>`).join("")}</div><small id="pzFmtNota">Se elige post o carrusel, el que mejor lo cuente.</small></div>
+        <div class="p-fmt" role="group" aria-label="Formato"><h4>Formato</h4><div class="p-fmt-ops">${[["", "Sugerido"], ["post", "Post"], ["carrusel", "Carrusel"], ["historia", "Historia"]].map(([k, n]) => `<button type="button" class="p-fmt-b" data-pzfmt="${k}" aria-pressed="${k === "" ? "true" : "false"}">${n}</button>`).join("")}<button type="button" class="p-fmt-b oculto" data-pzfmt="reel_video" aria-pressed="false">Reel en video</button></div><small id="pzFmtNota">Se elige post o carrusel, el que mejor lo cuente.</small></div>
         <ul class="p-lista"><li>${ico("check")} <span>Pasa por la revisión de texto: no inventa precios ni promesas y escribe bien tu marca.</span></li><li>${ico("check")} <span>Va a <b>Contenido → por aprobar</b>. Nada se publica sin tu aprobación.</span></li><li>${ico("check")} <span>La imagen se arma con tu plantilla en uno o dos minutos.</span></li></ul></div>
-      <div class="p-costo${sinSaldo ? " no" : ""}">${ico("info")} <span>Cuesta <b>${fmt(costo)} créditos</b>.${rest != null ? ` Te quedan ${fmt(rest)} este mes.` : ""}${sinSaldo ? " No te alcanzan: mejora tu plan en Mi cuenta." : ""}</span></div>
+      <div class="p-costo${sinSaldo ? " no" : ""}">${ico("info")} <span>Cuesta <b id="pzCosto">${fmt(costo)} créditos</b>.${rest != null ? ` Te quedan ${fmt(rest)} este mes.` : ""}${sinSaldo ? " No te alcanzan: mejora tu plan en Mi cuenta." : ""}</span></div>
       <div class="p-err oculto" id="pzErr"></div>
       <div class="h-acc"><button class="btn btn-verde" id="pzOk"${sinSaldo ? " disabled" : ""}>${ico("chispa")} Preparar la pieza</button><button class="btn btn-claro" data-cerrar-hoja>Ahora no</button></div>
     </div>`);
+  reelInfo().then((ri) => { if (ri && HOJA.tipo === "pieza") document.querySelector('[data-pzfmt="reel_video"]')?.classList.remove("oculto"); });
+}
+// «Reel en video»: solo si la cuenta lo tiene encendido, su plan lo permite y dio permiso para usar sus fotos.
+let REEL_INFO;
+async function reelInfo() {
+  if (REEL_INFO === undefined) { try { const r = await llamar({ accion: "reel_video_info" }); REEL_INFO = r && r.encendido && r.permitido && r.permiso_fotos ? r : null; } catch (e) { REEL_INFO = null; } }
+  return REEL_INFO;
+}
+const NOTA_FMT = { post: "Una sola imagen para el feed.", carrusel: "Portada y 3 o 4 láminas, cada una con su imagen.", historia: "Vertical (9:16), solo para Historias de Instagram." };
+function elegirFormato(pf) {
+  HOJA.fmt = pf.dataset.pzfmt; document.querySelectorAll("[data-pzfmt]").forEach((b) => b.setAttribute("aria-pressed", String(b === pf)));
+  const reel = HOJA.fmt === "reel_video", n = $("#pzFmtNota"), c = $("#pzCosto");
+  if (n) n.textContent = reel ? "Un video vertical de 2 o 3 tomas con el producto real y el cierre de la marca. Solo se cobra si pasa el control de calidad. Tarda unos minutos: se sigue en Studio → Crear un post y avisamos en la campana." : NOTA_FMT[HOJA.fmt] || "Se elige post o carrusel, el que mejor lo cuente.";
+  if (c) c.textContent = `${fmt(reel ? (REEL_INFO?.creditos ?? 0) : (S.sent?.pieza?.creditos ?? 3))} créditos`;
 }
 async function prepararPieza() {
   const a = HOJA.acc, x = a?.idea, b = $("#pzOk"); if (!x || !b || b.disabled) return;
   b.disabled = true; b.innerHTML = `${ico("actualizar", "gira")} Escribiendo la pieza…`; $("#pzErr").classList.add("oculto");
   try {
     const r = await llamar({ accion: "contenido_desde", tipo: x.tipo, ids: x.ids, pregunta: x.pregunta, tema: x.tema, permiso: !!$("#pzPermiso")?.checked, ...(HOJA.fmt ? { formato: HOJA.fmt } : {}), desde: "panel", quien: typeof quienAprueba === "function" ? quienAprueba(false) : "" });
+    if (r.reel_video) {
+      HOJA.tipo = "pieza-lista";
+      abrirHoja(`${cabHoja(`${ico("check")} En marcha`, "El reel se está armando", esc(x.titulo))}
+        <div class="lat-cuerpo"><p class="c-nota">Tarda unos minutos. Se sigue en Studio → Crear un post y avisamos en la campana cuando esté. Solo se cobra si pasa el control de calidad. Nada se publica sin aprobación.</p>
+          <div class="h-acc"><button class="btn btn-claro" data-cerrar-hoja>Seguir aquí</button></div></div>`);
+      return;
+    }
     HOJA.tipo = "pieza-lista";
     abrirHoja(`${cabHoja(`${ico("check")} Lista`, "Tu pieza está por aprobar", esc(r.titulo || x.titulo))}
       <div class="lat-cuerpo"><div class="h-bloque"><h4>Por qué</h4><p class="p-pq">${esc(r.por_que || x.porque)}</p></div>
@@ -269,7 +290,7 @@ document.addEventListener("click", (e) => {
   const id = t.closest("[data-idea]"); if (id && IDEAS[id.dataset.idea]) { e.stopPropagation(); abrirPieza({ idea: IDEAS[id.dataset.idea] }); return; }
   const pz = t.closest("[data-pieza]"); if (pz && ACC.has(Number(pz.dataset.pieza))) { e.stopPropagation(); abrirPieza(ACC.get(Number(pz.dataset.pieza))); return; }
   const en = t.closest("[data-ensenar]"); if (en && ACC.has(Number(en.dataset.ensenar))) { e.stopPropagation(); abrirLeccion(ACC.get(Number(en.dataset.ensenar))); return; }
-  const pf = t.closest("[data-pzfmt]"); if (pf && HOJA.tipo === "pieza") { HOJA.fmt = pf.dataset.pzfmt; document.querySelectorAll("[data-pzfmt]").forEach((b) => b.setAttribute("aria-pressed", String(b === pf))); const n = $("#pzFmtNota"); if (n) n.textContent = { post: "Una sola imagen para el feed.", carrusel: "Portada y 3 o 4 láminas, cada una con su imagen.", historia: "Vertical (9:16), solo para Historias de Instagram." }[HOJA.fmt] || "Se elige post o carrusel, el que mejor lo cuente."; return; }
+  const pf = t.closest("[data-pzfmt]"); if (pf && HOJA.tipo === "pieza") { elegirFormato(pf); return; }
   if (t.closest("#pzOk")) { prepararPieza(); return; }
   const ab = t.closest("#autoBtn"); if (ab) { cambiarAuto(ab, { activo: !S.sent?.auto?.activo, max_dia: Number($("#autoMax")?.value) || 3 }); return; }
   if (t.closest("#lecSugerir")) { sugerirLeccion(); return; }

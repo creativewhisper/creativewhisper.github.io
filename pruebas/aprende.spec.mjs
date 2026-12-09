@@ -78,6 +78,29 @@ test('Sin créditos no se prepara nada y se explica', async ({ page }) => {
   await expect(page.locator('#pzOk')).toBeEnabled();
 });
 
+test('Reel en video: la opción no aparece si la cuenta no lo tiene', async ({ page }) => {
+  // Sin reels en video en la cuenta: la opción no se ve.
+  await abrir(page);
+  await page.locator('#ideasBox .idea').first().locator('button').click();
+  await expect(page.locator('#hoja [data-pzfmt="historia"]')).toBeVisible();
+  await expect(page.locator('#hoja [data-pzfmt="reel_video"]')).toBeHidden();
+});
+
+test('Reel en video: con la cuenta habilitada dice el costo antes y avisa que se está armando', async ({ page }) => {
+  const s = await abrir(page, { reelVideo: true });
+  await page.locator('#ideasBox .idea').first().locator('button').click();
+  const hoja = page.locator('#hoja');
+  await hoja.locator('[data-pzfmt="reel_video"]').click();
+  await expect(hoja.locator('#pzCosto')).toHaveText('60 créditos');
+  await expect(hoja).toContainText('Solo se cobra si pasa el control de calidad');
+  await hoja.locator('[data-pzfmt="post"]').click();
+  await expect(hoja.locator('#pzCosto')).toHaveText('3 créditos');
+  await hoja.locator('[data-pzfmt="reel_video"]').click();
+  await hoja.locator('#pzOk').click();
+  await expect(hoja.locator('h3')).toHaveText('El reel se está armando');
+  expect(s.pedidos.filter((x) => x.accion === 'contenido_desde').pop().formato).toBe('reel_video');
+});
+
 test('Cada familia termina en «Hacer contenido con esto» o «Enseñarle esto»', async ({ page }) => {
   await abrir(page);
   const acc = page.locator('#hojaAcc');
