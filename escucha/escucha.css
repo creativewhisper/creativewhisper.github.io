@@ -97,10 +97,15 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .filtros-in #marcaHost.oculto{display:none}
 .fb .fv{font-weight:800}
 .fb-mas{display:contents}.fb-mas-b{display:none}
+/* (8-dic · N7) En el celular, el botón flotante del asistente tapaba una esquina de «Aprobar» (en «Para atender» y en los casos)
+   y de otros botones al bajar. Ahí el asistente se abre desde «Ayuda», en la fila de filtros pegada arriba; nada flota encima. */
+.fb-guia{display:none}
+body.en-cuenta .fb-guia{display:none!important}
 @media (max-width:760px){
   .filtros-in{flex-wrap:wrap;overflow:visible;row-gap:8px}
   .fb-mas-b{display:inline-flex}.fb-mas{display:none}
   .filtros.mas-abiertos .fb-mas{display:contents}
+  .fb-guia{display:inline-flex}.guia-btn{display:none!important}
   .filtros .buscar{flex:1 1 100%;max-width:none}
 }
 .activos:empty{display:none}

@@ -1816,6 +1816,8 @@ $("#guiaVisitante").addEventListener("click", probarVisitante);
 window.addEventListener("pagehide", () => { try { VOZ.conv?.endSession(); } catch {} });
 function cerrarGuia() { if (VOZ.conv || VOZ.conectando) { VOZ.conectando = false; try { VOZ.conv?.endSession(); } catch {} finVoz(); } $("#guia").classList.add("oculto"); $("#guiaBtn").classList.remove("oculto"); avisarCuenta(false); }
 $("#guiaBtn").addEventListener("click", abrirGuia);
+// (8-dic · N7) En el celular el asistente vive en la fila de filtros (pegada arriba): el botón flotante tapaba «Aprobar» y otros botones.
+$("#fbGuia")?.addEventListener("click", abrirGuia);
 $("#guiaX").addEventListener("click", cerrarGuia);
 $("#guiaForm").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#guiaTxt").value; $("#guiaTxt").value = ""; if (VOZ.conv) { burbujaVoz("user", t.trim()); try { VOZ.conv.sendUserMessage(t.trim()); } catch {} return; } preguntarGuia(t); });
 $("#guiaSug").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) preguntarGuia(b.textContent); });

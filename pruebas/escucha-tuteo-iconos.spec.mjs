@@ -52,10 +52,18 @@ test('Íconos propios: la navegación, los títulos y los botones no usan emojis
   for (const b of await tarjeta.locator('button').all()) await expect(b.locator('svg.i')).toHaveCount(1);
 });
 
-test('Un solo asistente: suelto, el panel muestra su botón; dentro de Mi cuenta, no', async ({ page }) => {
+test('Un solo asistente: suelto, el panel muestra su botón; dentro de Mi cuenta, no', async ({ page }, info) => {
   await abrir(page);
-  await expect(page.locator('#guiaBtn')).toBeVisible();
-  await expect(page.locator('#guiaBtn')).toContainText(/¿Te ayudo con el panel\?|^$/);
+  if (info.project.name === 'cel') {
+    // (8-dic) En el celular no flota (tapaba «Aprobar»): se abre desde «Ayuda», en la fila de filtros pegada arriba.
+    await expect(page.locator('#guiaBtn')).toBeHidden();
+    await page.locator('#fbGuia').click();
+    await expect(page.locator('#guia')).toBeVisible();
+    await page.locator('#guiaX').click();
+  } else {
+    await expect(page.locator('#guiaBtn')).toBeVisible();
+    await expect(page.locator('#guiaBtn')).toContainText(/¿Te ayudo con el panel\?|^$/);
+  }
   // Dentro de un marco (como en Mi cuenta): sin botón flotante, y al abrir la guía se le avisa a la página de afuera.
   const s = servidor();
   await page.route('**/functions/v1/**', s.responder);

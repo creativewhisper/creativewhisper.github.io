@@ -89,9 +89,11 @@ test('Panel de escucha · su guía también lleva: a una pestaña del panel y a 
   await montar(page, { pedidos, escucha });
   await page.goto(`/escucha/#t=${T}`);
   await page.waitForSelector('#famBox .fam');
-  await expect(page.locator('#guiaBtn')).toBeVisible();
+  // (8-dic) En el celular la guía se abre desde «Ayuda» en la fila de filtros (no flota sobre los botones).
+  const abrirGuia = page.locator('#guiaBtn:visible, #fbGuia:visible').first();
+  await expect(abrirGuia).toBeVisible();
   await expect(page.locator('.ae-b')).toHaveCount(0);   // un solo asistente: aquí, la guía del panel
-  await page.locator('#guiaBtn').click();
+  await abrirGuia.click();
   await page.locator('#guiaTxt').fill('¿Qué aprendió?');
   await page.locator('#guiaTxt').press('Enter');
   const botones = page.locator('#guiaMsgs [data-g="llevar"]');
@@ -101,7 +103,7 @@ test('Panel de escucha · su guía también lleva: a una pestaña del panel y a 
   await expect(page.locator('#tabs button.on')).toContainText('Aprende');
   await expect(page.locator('[data-llevar="es_aprende"]')).toHaveClass(/dw-aqui/);
   // Y a otra pantalla: Mi cuenta → Plan y consumo.
-  if (await page.locator('#guia').isHidden()) await page.locator('#guiaBtn').click();
+  if (await page.locator('#guia').isHidden()) await page.locator('#guiaBtn:visible, #fbGuia:visible').first().click();
   await page.locator('#guiaMsgs [data-g="llevar"]').nth(1).click();
   await expect(page).toHaveURL(/\/cuenta\/.*#plan/);
   await expect(page.locator('#tabs button.on')).toHaveAttribute('data-v', 'plan');   // (sin ?lang, el navegador de la prueba la abre en inglés)
