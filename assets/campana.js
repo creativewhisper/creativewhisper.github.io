@@ -21,9 +21,9 @@ const Campana = (() => {
     msg: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", usuario: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0", tarjeta: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20",
     enchufe: "M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4", imagen: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 7.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM21 15l-5-5L5 21",
     enviar: "m22 2-7 20-4-9-9-4zM22 2 11 13", lapiz: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", movil: "M9 2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2",
-    megafono: "M3 10v4h4l6 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" };
+    megafono: "M3 10v4h4l6 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12", play: "M7 4.5v15l12-7.5z" };
   const ico = (k, c = "") => `<svg class="cp-i ${c}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${D[k] || D.campana}"/></svg>`;
-  const ICONO = { por_aprobar: "check", control: "imagen", cambio_hecho: "lapiz", caso: "msg", creditos: "tarjeta", canal: "enchufe", publicada: "enviar", publicacion_fallida: "alerta", pago: "tarjeta", comentario: "msg", propuesta: "usuario", decision: "check", ads: "megafono" };
+  const ICONO = { por_aprobar: "check", control: "imagen", cambio_hecho: "lapiz", caso: "msg", creditos: "tarjeta", canal: "enchufe", publicada: "enviar", publicacion_fallida: "alerta", pago: "tarjeta", comentario: "msg", propuesta: "usuario", decision: "check", ads: "megafono", reel: "play" };
   const cuando = (iso, L) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 1 ? L.ahora : m < 60 ? L.min(m) : m < 1440 ? L.h(Math.round(m / 60)) : m < 2880 ? L.ayer : L.d(Math.round(m / 1440)); };
 
   // «Instalar la app»: el navegador avisa una sola vez; se guarda para cuando se abra la campana.
