@@ -262,7 +262,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .paso.ok{color:var(--g800)}
 .paso.ok i{background:var(--lima);border-color:var(--lima)}
 .paso small{font-weight:600;font-size:12px}
-.conv{background:#EFEAE2;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto}
+.conv{background:#EFEAE2;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;max-height:none;overflow:visible}   /* (8-dic · N7) sin barra propia: se lee con la hoja */
 .conv .bu{max-width:85%;padding:7px 10px;border-radius:10px;font-size:13.5px;box-shadow:0 1px .5px rgba(11,20,26,.13);overflow-wrap:anywhere;white-space:pre-wrap}
 .conv .bu.v{align-self:flex-start;background:#fff}
 .conv .bu.a{align-self:flex-end;background:#D9FDD3}
@@ -629,6 +629,43 @@ body.en-cuenta .pie-pag{display:none}
 body.en-cuenta[data-modo="contenido"] .top,body.en-cuenta[data-modo="contenido"] .filtros,body.en-cuenta[data-modo="contenido"] #tabs,body.en-cuenta[data-modo="contenido"] .cs-pasos{display:none}
 /* (8-dic) La barra «Seleccionar todos» se pegaba a 62 px del borde por la cabecera de filtros que ya no está en este modo: queda pegada arriba. */
 body.en-cuenta[data-modo="contenido"] .cs-barra{top:0}
+/* (8-dic · N7, pedido de Matías: un solo desplazamiento por pantalla) Dentro de Mi cuenta el panel crece con la página y no tiene
+   su propia barra (Mi cuenta le pone el alto: html.alto-auto). Mi cuenta avisa qué parte del panel está a la vista (--vt: desde
+   dónde; --vh: cuánto): lo que se queda pegado arriba y lo que flota (hojas, ventanas, avisos, la guía) se ubica ahí. */
+html.alto-auto{overflow:hidden}
+html.alto-auto body.en-cuenta .filtros,html.alto-auto body.en-cuenta[data-modo="contenido"] .cs-barra{top:var(--vt,0px)}
+html.alto-auto body.en-cuenta .cont-lado>.lado,html.alto-auto body.en-cuenta .tel-col{top:calc(var(--vt,0px) + 16px)}
+html.alto-auto body.en-cuenta .velo,html.alto-auto body.en-cuenta .modal-velo{top:var(--vt,0px);bottom:auto;height:var(--vh,100vh)}
+html.alto-auto body.en-cuenta #toasts{top:calc(var(--vt,0px) + 12px)}
+html.alto-auto body.en-cuenta .guia{top:calc(var(--vt,0px) + max(12px,var(--vh,100vh) - 598px));bottom:auto;height:min(580px,calc(var(--vh,100vh) - 24px))}
+html.alto-auto body.en-cuenta dialog[open]{top:calc(var(--vt,0px) + 12px);bottom:auto;margin-top:0;max-height:calc(var(--vh,100vh) - 24px)}
+/* (8-dic · N7) Acento de marca muy claro (body.acento-claro, ver acentoClaro en escucha.js): sobre lo claro, lo que marcaba con el
+   acento usa el oscuro de la marca; lo que es «bien» o «listo», el verde de lo positivo. Sobre lo oscuro sigue el acento. */
+body.acento-claro{--menta:color-mix(in srgb,var(--g700) 9%,#fff)}
+body.acento-claro .tabs button.on{border-color:var(--g800)}
+body.acento-claro .sw input:checked+.p{background:var(--g700)}
+body.acento-claro .fb .n{background:var(--g800);color:#fff}
+body.acento-claro .fb:hover,body.acento-claro .kpi.click:hover,body.acento-claro .btn-claro:hover,body.acento-claro .historial button:hover,body.acento-claro .guia-sug button:hover,body.acento-claro .toast.ok{border-color:var(--g600)}
+body.acento-claro .nota:focus,body.acento-claro .cs-form input:focus,body.acento-claro .cs-form select:focus,body.acento-claro .cs-form textarea:focus,body.acento-claro .cs-form-aj textarea:focus,body.acento-claro .guia-in input:focus,body.acento-claro .lec input:focus,body.acento-claro .lec textarea:focus{border-color:var(--g700)}
+body.acento-claro .pregs li.on,body.acento-claro .fam:focus-visible,body.acento-claro .banco a.sub{outline-color:var(--g700)}
+body.acento-claro .cita{border-left-color:var(--pos)}
+body.acento-claro .lectura{border-left-color:var(--g700)}
+body.acento-claro .historial button.on{box-shadow:inset 3px 0 0 var(--g700)}
+body.acento-claro .cs-fila.ver{border-color:var(--g700)}
+body.acento-claro .conv .bu.este{box-shadow:0 0 0 2px var(--g700)}
+body.acento-claro .cs-chk.ok{color:var(--pos)}
+body.acento-claro .paso.ok i,body.acento-claro .cs-gen li.ok::before{background:var(--pos);border-color:var(--pos)}
+body.acento-claro .cs-gen li.act::before{border-color:var(--g700);border-top-color:transparent}
+body.acento-claro .auto-pct .bb i,body.acento-claro.en-cuenta .vivo i{background:var(--pos)}
+body.acento-claro{--resuelto:color-mix(in srgb,var(--pos) 45%,#fff);--resuelto-p:var(--pos)}
+body.acento-claro .medidor{background:linear-gradient(90deg,var(--rojo),var(--ambar) 45%,var(--pos) 75%)}
+body.acento-claro .btn-lima,body.acento-claro .guia-in button,body.acento-claro .guia-mic{background:var(--g800);color:#fff}
+body.acento-claro .btn-lima:hover{background:var(--g700)}
+body.acento-claro:not(.en-cuenta) .top .btn-lima,body.acento-claro .cs-cab .btn-lima,body.acento-claro .gen-cab .btn-lima{background:var(--lima);color:var(--sobre-lima,#0A0908)}
+body.acento-claro:not(.en-cuenta) .top .btn-lima:hover,body.acento-claro .cs-cab .btn-lima:hover,body.acento-claro .gen-cab .btn-lima:hover{background:var(--lima2)}
+/* Lo que flota tiene su propio desplazamiento solo mientras está abierto, y no arrastra a la página de atrás. */
+html:has(.velo.on),html:has(.modal-velo:not(.oculto)),html:has(dialog[open]){overflow:hidden}
+.lateral,.guia-msgs,.pop,.modal,dialog{overscroll-behavior:contain}
 body.en-cuenta[data-modo="contenido"] .cs-cab p{display:none}
 body.en-cuenta[data-modo="contenido"] .envoltura{padding-top:16px}
 body.en-cuenta[data-modo="panel"] #tabs [data-tab="contenido"]{display:none}

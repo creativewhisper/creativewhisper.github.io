@@ -15,7 +15,7 @@
 <!-- (Fase 9) El servidor de la cuenta: la conexión se abre mientras baja la página, para que el primer pedido no la espere. -->
 <link rel="preconnect" href="https://jlyrymgbykhpktabvlkl.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="escucha.css?v=4">
+<link rel="stylesheet" href="escucha.css?v=5">
 <link rel="stylesheet" href="sentimiento.css?v=2">
 <link rel="stylesheet" href="aprende.css?v=2">
 <link rel="stylesheet" href="../assets/piezas.css?v=6">
@@ -89,7 +89,7 @@
       <div id="redesBox"></div>
       <div class="rejilla c33" style="margin-top:14px">
         <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-etiqueta"/></svg></span>Temas más mencionados</h2><div id="temas"></div></div>
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Quejas por área</h2><div id="areas"></div><div class="ley"><span><i style="background:var(--rojo)"></i>Abiertas</span><span><i style="background:var(--ambar)"></i>En proceso</span><span><i style="background:var(--lima3)"></i>Resueltas</span></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Quejas por área</h2><div id="areas"></div><div class="ley"><span><i style="background:var(--rojo)"></i>Abiertas</span><span><i style="background:var(--ambar)"></i>En proceso</span><span><i style="background:var(--resuelto,var(--lima3))"></i>Resueltas</span></div></div>
         <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-reloj"/></svg></span>¿Cuándo escriben? <span class="modo" id="modoCalor"><button data-m="todo" class="on">Todo</button><button data-m="queja">Quejas</button></span></h2><div class="calor" id="calor"></div></div>
       </div>
       <div class="rejilla c33" style="margin-top:14px">
@@ -212,6 +212,6 @@
 <script src="../assets/campana.js?v=3"></script>
 <script src="../assets/equipo.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
-<script src="escucha.js?v=2"></script>
+<script src="escucha.js?v=4"></script>
 </body>
 </html>

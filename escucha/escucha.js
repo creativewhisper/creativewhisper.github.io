@@ -170,7 +170,12 @@ const inicialDe = (nombre, color) => "data:image/svg+xml;utf8," + encodeURICompo
 // marca. Con la paleta neutra (naranja) los botones principales salían con letra blanca, casi ilegible (2 a 1).
 function lumDe(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim()); if (!m) return null; const n = parseInt(m[1], 16), f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); }
 function textoSobreAcento() { const cs = getComputedStyle(document.documentElement), L = lumDe(cs.getPropertyValue("--lima")); if (L != null && 1.05 / (L + 0.05) < 4.5) document.documentElement.style.setProperty("--sobre-lima", cs.getPropertyValue("--g950").trim() || "#0A0908"); }
-function aplicarMarca(cu) { pintarMarca(cu); if (cu && cu.asistente !== "Bosco") textoSobreAcento(); }   // (la primera cuenta conserva todo como está)
+// (8-dic · N7) Un acento de marca muy claro (Álvarez Barba: blanco) no se ve sobre el fondo claro del panel: la tarjeta «Promotor»,
+// la pestaña elegida, los interruptores, los botones de aprobar, las franjas y el fondo de lo elegido quedaban blanco sobre blanco.
+// Con un acento así (contraste con el blanco menor a 1,6 : 1) el panel marca «acento-claro» y, sobre lo claro, usa el oscuro de
+// la marca (o el verde de lo positivo); sobre lo oscuro (cabecera, «Contenido de la semana», el piloto) sigue el acento.
+function acentoClaro() { const L = lumDe(getComputedStyle(document.documentElement).getPropertyValue("--lima")); document.body.classList.toggle("acento-claro", L != null && 1.05 / (L + 0.05) < 1.6); }
+function aplicarMarca(cu) { pintarMarca(cu); if (cu && cu.asistente !== "Bosco") { textoSobreAcento(); acentoClaro(); } }   // (la primera cuenta conserva todo como está)
 function pintarMarca(cu) {
   const m = cu?.marca;
   if (cu && cu.asistente !== "Bosco") {
@@ -242,7 +247,7 @@ function marcas(r) {
     const i = prom(l), ip = prom(prev[k] || []), dv = i != null && ip != null ? Math.round(i - ip) : null;
     const pos = l.filter((x) => x.s === "positivo").length, neg = l.filter((x) => x.s === "negativo").length, n = l.length;
     const on = F.marca.has(k), apag = F.marca.size && !on;
-    const col = i == null ? "var(--suave)" : i >= 62 ? "var(--pos)" : i <= 45 ? "var(--neg)" : "var(--ambar)";
+    const col = i == null ? "var(--suave)" : i >= 62 ? "var(--pos)" : i <= 45 ? "var(--neg)" : "#A35F00";   // (8-dic · N7) el ámbar como texto no se leía sobre blanco (2,2 : 1); este, 5 : 1
     return `<div class="fila-m${on ? " on" : ""}${apag ? " apagada" : ""}" data-dim="marca" data-v="${esc(k)}" data-tip="${esc(`${k}: ${pos} positivos · ${neg} negativos · ${l.filter((x) => x.ic).length} con intención de compra`)}">
       <b>${esc(k)}</b>
       <span class="ind num" style="color:${col}">${i != null ? Math.round(i) : "—"}<small>/100</small>${dv ? `<em class="${dv > 0 ? "sube" : "baja"}">${dv > 0 ? "▲" : "▼"} ${Math.abs(dv)}</em>` : ""}</span>
@@ -541,7 +546,7 @@ function areas(r) {
   for (const k of Object.keys(AREA)) a[k] = { abierto: 0, en_proceso: 0, resuelto: 0, n: 0 };
   for (const c of cs) { const x = a[c.area] ??= { abierto: 0, en_proceso: 0, resuelto: 0, n: 0 }; x[c.estado]++; x.n++; }
   const lista = Object.entries(a).sort((x, y) => y[1].n - x[1].n).map(([k, v]) => ({ k, nom: AREA[k]?.n ?? k, ico: `<span>${AREA[k]?.i || "•"}</span>`, ...v, tip: `${AREA[k]?.n ?? k}: ${v.abierto} abiertas · ${v.en_proceso} en proceso · ${v.resuelto} resueltas` }));
-  $("#areas").innerHTML = cs.length ? filas(lista, "area", 0, (x, max) => `<i style="width:${x.abierto / max * 100}%;background:var(--rojo)"></i><i style="width:${x.en_proceso / max * 100}%;background:var(--ambar)"></i><i style="width:${x.resuelto / max * 100}%;background:var(--lima3)"></i>`) : `<div class="vacio">Sin quejas con estos filtros</div>`;
+  $("#areas").innerHTML = cs.length ? filas(lista, "area", 0, (x, max) => `<i style="width:${x.abierto / max * 100}%;background:var(--rojo)"></i><i style="width:${x.en_proceso / max * 100}%;background:var(--ambar)"></i><i style="width:${x.resuelto / max * 100}%;background:var(--resuelto,var(--lima3))"></i>`) : `<div class="vacio">Sin quejas con estos filtros</div>`;
 }
 function calor(r) {
   const m = msgsF("hora", r).filter((x) => modoCalor === "todo" || x.k === "queja");
@@ -622,7 +627,7 @@ function tablero(r) {
     ["Prioridad alta sin cerrar", fmt(altas)], ["Tiempo de resolución", res.length ? durTxt(res[Math.floor(res.length / 2)]) : "—"],
   ].map(([e, v]) => `<div class="caja"><div class="et">${e}</div><div class="v num">${v}</div></div>`).join("");
   const orden = { alta: 0, media: 1, baja: 2 };
-  const cols = [["abierto", "Abiertos", "var(--rojo)"], ["en_proceso", "En proceso", "var(--ambar)"], ["resuelto", "Resueltos", "var(--lima)"]];
+  const cols = [["abierto", "Abiertos", "var(--rojo)"], ["en_proceso", "En proceso", "var(--ambar)"], ["resuelto", "Resueltos", "var(--resuelto-p,var(--lima))"]];
   $("#kanban").innerHTML = cols.map(([e, nom, col]) => {
     let l = cs.filter((c) => c.estado === e);
     l = e === "resuelto" ? l.sort((a, b) => Date.parse(b.resuelto_en || 0) - Date.parse(a.resuelto_en || 0)) : l.sort((a, b) => orden[a.prioridad] - orden[b.prioridad] || b._ts - a._ts);
