@@ -8,11 +8,17 @@
    (4-dic-2026, revisión de Matías) La imagen nueva sale por la ruta «escena» si la cuenta dio permiso para usar la foto de
    su producto: una galería para elegir la foto de referencia (hasta 2 ángulos, con nombres para personas, y subir otra ahí
    mismo), y el paso opcional «Ver cómo la vamos a pedir» para leer y ajustar la escena antes de gastar. También puede ir
-   como historia. Sin permiso sigue la ruta de antes y una línea dice qué se gana al permitirlo. */
+   como historia. Sin permiso sigue la ruta de antes y una línea dice qué se gana al permitirlo.
+   (8-dic-2026, N3) «Crear con lo archivado»: además de subir, se eligen fotos y videos que ya están en Archivos (de la marca
+   elegida). Lo elegido de Archivos nunca se borra al quitarlo de aquí. Una sola foto, o un video (su portada), puede llevar el
+   texto de la marca encima (la plantilla «foto completa»): la pieza se arma en unos segundos y queda en «Aprobar». Un video va
+   como reel tal cual; el video con IA lo enciende la fase de reels (OP.video.ia.disponible). */
 "use strict";
 const Crear = (() => {
   const API_C = () => SUPABASE_URL + "/functions/v1/mercado-cliente";
   let OP = null, sel = [], desc = "", modo = "propio", prods = [], formato = "post", nOp = 1, escena = null, escenaCarga = false, subiendoProd = false, subiendo = false, armando = null, aviso = null;
+  // (N3) El selector de Archivos (abierto o no) y si la foto o la portada del video lleva el texto de la marca encima.
+  let archAbierto = false, conTexto = true, archCarga = null;
   // (Fase 6) La marca del post nuevo: por defecto, la del filtro de arriba. null = todavía no la tocó en esta pantalla.
   let marcaCr = null, marcaPend = "";
   // (Fase 7) ¿Ad u orgánico? Si es ad, el monto y los días, dentro de lo que queda del mes de la marca (el servidor lo vuelve a revisar).
@@ -75,6 +81,26 @@ const Crear = (() => {
       setTimeout(() => fin(new Error(t("El video tardó demasiado en abrir.", "The video took too long to open."))), 20000);
     });
   }
+  // (N3) La portada de un video que ya está en Archivos: se baja el video (con su enlace firmado) y se le saca el cuadro aquí.
+  async function portadaDeUrl(url) { const r = await fetch(url); if (!r.ok) throw new Error(t("No se pudo leer el video.", "The video could not be read.")); return portadaDe(await r.blob()); }
+  // Elegir (o quitar) algo de Archivos. Las mismas reglas que al subir: fotos (hasta 10) o un solo video.
+  async function elegirArchivo(id) {
+    const a = (OP?.archivos || []).find((x) => Number(x.id) === Number(id)); if (!a || subiendo || archCarga) return;
+    guarda();
+    const ya = sel.findIndex((x) => x.archivo && Number(x.id) === Number(a.id));
+    if (ya >= 0) { const x = sel.splice(ya, 1)[0]; if (x.portada && !x.portadaArchivo) api("archivo_borrar", { id: x.portada }).catch(() => {}); return pintar(); }
+    if (a.tipo === "video") {
+      if (sel.length) return toast(t("Un post lleva fotos o un solo video. Quita lo que tienes para usar un video.", "A post has photos or a single video. Remove what you have to use a video."));
+      if (a.portada?.id) { sel.push({ id: Number(a.id), video: true, archivo: true, portada: Number(a.portada.id), portadaArchivo: true, vista: a.portada.url, nombre: a.nombre }); archAbierto = false; return pintar(); }
+      archCarga = Number(a.id); pintar();
+      try { const por = await subirFoto(await portadaDeUrl(a.url)); sel.push({ id: Number(a.id), video: true, archivo: true, portada: por.id, vista: por.vista, nombre: a.nombre }); archAbierto = false; }
+      catch (x) { toast(CWError.texto(x, t("No se pudo preparar el video.", "The video could not be prepared."))); }
+      archCarga = null; return pintar();
+    }
+    if (hayVideo()) return toast(t("Ya tienes un video: quítalo para usar fotos.", "You already have a video: remove it to use photos."));
+    const max = OP?.max_fotos || 10; if (sel.length + 1 > max) return toast(t(`Hasta ${max} fotos por post.`, `Up to ${max} photos per post.`));
+    sel.push({ id: Number(a.id), archivo: true, vista: a.url, nombre: a.nombre }); pintar();
+  }
   async function subirFoto(f) { const a = await CWImagenes.archivo(f); const r = await api("archivo_subir", { nombre: f.name, datos: a.datos, tipo: "foto" }); return { id: r.id, vista: a.datos }; }
   async function subirVideo(f) {
     const u = await api("archivo_url", { nombre: f.name, mime: f.type, bytes: f.size });
@@ -98,7 +124,7 @@ const Crear = (() => {
     } catch (x) { toast(x.json?.limite ? CWError.texto(x) : CWError.texto(x, t("No se pudo subir.", "Upload failed."))); }
     subiendo = false; pintar();
   }
-  const guarda = () => { if ($("#crAdMonto")) adMonto = $("#crAdMonto").value; if ($("#crAdDias")) adDias = Number($("#crAdDias").value) || 7; if ($("#crDesc")) desc = $("#crDesc").value; const m = $('input[name="crModo"]:checked'); if (m) modo = m.value; if (escena) $$("[data-esc]").forEach((i) => { escena[i.dataset.esc] = i.value; }); };
+  const guarda = () => { if ($("#crAdMonto")) adMonto = $("#crAdMonto").value; if ($("#crAdDias")) adDias = Number($("#crAdDias").value) || 7; if ($("#crDesc")) desc = $("#crDesc").value; if ($("#crConTexto")) conTexto = $("#crConTexto").checked; const m = $('input[name="crModo"]:checked'); if (m) modo = m.value; if (escena) $$("[data-esc]").forEach((i) => { escena[i.dataset.esc] = i.value; }); };
 
   function vista() {
     if (!puede()) return marco("crear", `<div class="cab"><div><h1>${t("Crear un post", "Create a post")}</h1></div></div><div class="vacio">${t("Tu acceso es solo de lectura. Pídele a quien administra la cuenta que cree el post.", "Your access is read-only. Ask whoever manages the account to create the post.")}</div>`);
@@ -108,19 +134,22 @@ const Crear = (() => {
     // Créditos (2-dic): la imagen nueva dice su costo y, si no alcanza, el botón lleva a «Mejorar plan».
     const al = window.alcanza ? window.alcanza(credIA) : { ok: true, restantes: null }, iaSinCred = ia && !al.ok;
     const fichas = sel.map((x, i) => `<figure class="cr-f">${x.vista ? `<img src="${esc(x.vista)}" alt="" decoding="async">` : ""}${x.video ? `<span class="cr-v" aria-hidden="true">${Piezas.ico("play")}</span>` : ""}<button type="button" data-quitar="${i}" aria-label="${t("Quitar", "Remove")}">×</button></figure>`).join("");
-    const armandoTx = armando ? `<div class="aviso info"><span class="cargando"></span>${t("Armando tu imagen con tu producto. Puede tardar un par de minutos; puedes seguir en otra pantalla, la verás en «Aprobar».", "Building your image with your product. It can take a couple of minutes; you can keep working elsewhere, you'll see it in “Approve”.")}</div>` : "";
+    const armandoTx = armando && String(armando).startsWith("p") ? `<div class="aviso info"><span class="cargando"></span>${t("Armando tu pieza con el texto de la marca. Son unos segundos.", "Building your piece with the brand's text. Just a few seconds.")}</div>` : armando ? `<div class="aviso info"><span class="cargando"></span>${t("Armando tu imagen con tu producto. Puede tardar un par de minutos; puedes seguir en otra pantalla, la verás en «Aprobar».", "Building your image with your product. It can take a couple of minutes; you can keep working elsewhere, you'll see it in “Approve”.")}</div>` : "";
     return marco("crear", `<div class="cab"><div><span class="mono">${t("Tú dices qué, nosotros lo armamos", "You say what, we build it")}</span><h1>${t("Crear un post", "Create a post")}</h1></div></div>
       ${armandoTx}${aviso ? `<div class="aviso ${aviso.ok ? "ok" : "mal"}">${esc(aviso.texto)}${aviso.revision ? vRevisionCr(aviso) : ""}</div>` : ""}
       <div class="tarjeta cr">
         <label for="crDesc"><b>${t("¿Qué quieres publicar?", "What do you want to post?")}</b></label>
         <textarea id="crDesc" rows="4" maxlength="1200" placeholder="${t("Ej.: Este viernes lanzamos el sabor maracuyá. Algo fresco, que invite a probarlo.", "E.g.: This Friday we launch the passion fruit flavour. Something fresh that invites people to try it.")}">${esc(desc)}</textarea>
         <div class="cr-tit"><b>${t("Tus fotos o tu video", "Your photos or video")}</b><span class="ayuda">${t("Hasta 10 fotos, o un video.", "Up to 10 photos, or one video.")}</span></div>
-        <div class="cr-medios">${fichas}<button type="button" class="cr-mas" id="crElegir" ${subiendo || armando ? "disabled" : ""}>${subiendo ? `<span class="cargando"></span>${t("Subiendo…", "Uploading…")}` : `＋ ${t("Fotos o video", "Photos or video")}`}</button></div>
+        <div class="cr-medios">${fichas}<button type="button" class="cr-mas" id="crElegir" ${subiendo || armando ? "disabled" : ""}>${subiendo ? `<span class="cargando"></span>${t("Subiendo…", "Uploading…")}` : `＋ ${t("Subir fotos o video", "Upload photos or video")}`}</button>${(OP?.archivos || []).length ? `<button type="button" class="cr-mas cr-arch-b ${archAbierto ? "on" : ""}" id="crArch" aria-expanded="${archAbierto}" ${subiendo || armando ? "disabled" : ""}>${Piezas.ico("imagen")}${t("Elegir de Archivos", "Choose from Files")}</button>` : ""}</div>
+        ${vArchivos()}
         <input type="file" id="crArchivos" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple hidden>
         <fieldset class="cr-modo"><legend><b>${t("¿Cómo lo armamos?", "How should we build it?")}</b></legend>
-          <label class="${modo === "propio" ? "on" : ""}"><input type="radio" name="crModo" value="propio" ${modo === "propio" ? "checked" : ""}><span><b>${t("Con mi material tal cual", "With my own material as is")}</b><small>${t("Tu foto, tus fotos en carrusel o tu video como reel, con el texto en el tono de tu marca.", "Your photo, your photos as a carousel or your video as a reel, with the caption in your brand's tone.")}</small></span></label>
+          <label class="${modo === "propio" ? "on" : ""}"><input type="radio" name="crModo" value="propio" ${modo === "propio" ? "checked" : ""}><span><b>${t("Con mi material tal cual", "With my own material as is")}</b><small>${t("Tu foto, tus fotos en carrusel o tu video como reel (súbelos o elígelos de Archivos), con el texto en el tono de tu marca.", "Your photo, your photos as a carousel or your video as a reel (upload them or pick them from Files), with the caption in your brand's tone.")}</small></span></label>
           <label class="${modo === "ia" ? "on" : ""} ${ia ? "" : "no"}"><input type="radio" name="crModo" value="ia" ${modo === "ia" ? "checked" : ""} ${ia ? "" : "disabled"}><span><b>${t("Imagen nueva con mi producto", "New image with my product")}</b><small>${ia ? t(`Hacemos una imagen nueva con tu producto real; tus fotos solo guían el estilo. Usa ${credUna} créditos por opción${al.restantes != null ? ` (te quedan ${al.restantes})` : ""}.`, `We make a new image with your real product; your photos only guide the style. Uses ${credUna} credits per option${al.restantes != null ? ` (${al.restantes} left)` : ""}.`) : t("Tu plan todavía no incluye imágenes nuevas con tu producto.", "Your plan does not include new images with your product yet.")}</small></span></label>
         </fieldset>
+        ${modo === "propio" && (sel.length === 1 || hayVideo()) ? `<label class="cr-texto"><input type="checkbox" id="crConTexto" ${conTexto ? "checked" : ""}><span><b>${t("Con el texto de la marca encima", "With the brand's text on top")}</b><small>${hayVideo() ? t("El video va tal cual, como reel; su portada lleva el titular con las letras de la marca.", "The video goes as is, as a reel; its cover carries the headline in the brand's type.") : t("La foto completa y, encima, el titular con las letras de la marca. Sin marcar, la foto va tal cual.", "The full photo with the headline on top in the brand's type. Unticked, the photo goes as is.")}</small></span></label>` : ""}
+        ${modo === "propio" && hayVideo() && OP?.video?.ia?.disponible ? `<p class="ayuda" id="crVideoIa">${t("También puedes pedir un video nuevo con IA a partir de este desde «Mercado».", "You can also request a new AI video from this one in “Market”.")}</p>` : ""}
         ${modo === "ia" && ia ? vGaleria() + vPermiso() + vEscena() + vOpciones(credUna, maxOp) : ""}
         ${modo === "ia" && ia ? `<p class="ayuda">${t(`Si una imagen no pasa el control de calidad, la pedimos otra vez: cada intento extra que tampoco pase usa ${Number(tar.imagen_ia || 2)} créditos. Lo que falla por el proveedor no se cobra.`, `If an image doesn't pass the quality check, we request it again: each extra attempt that also fails uses ${Number(tar.imagen_ia || 2)} credits. Provider failures are not charged.`)}</p>` : ""}
         ${window.Marcas && Marcas.varias() ? `<div class="cr-tit"><b>${t("¿De qué marca es?", "Which brand is it for?")}</b></div>
@@ -134,6 +163,14 @@ const Crear = (() => {
         <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">${Piezas.ico("subir")} ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${modo === "ia" && formato === "reel_video" ? `${t("Hacer el reel en video", "Make the video reel")} · ${Number(OP?.reel_video?.creditos || 63)} ${t("créditos", "credits")}` : `${modo === "ia" && ia && nOp > 1 ? t(`Crear ${nOp} opciones`, `Create ${nOp} options`) : t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}`}</button>`}</div>
         <p class="ayuda">${t("Queda en «Aprobar»: nada se publica sin que lo apruebes.", "It goes to “Approve”: nothing is published until you approve it.")}</p>
       </div>${vPorRevisar()}`);
+  }
+  // (N3) Lo que ya está en Archivos (de la marca elegida): fotos y videos que se tocan para sumarlos al post.
+  function vArchivos() {
+    const as = OP?.archivos || []; if (!archAbierto || !as.length) return "";
+    const m = marcaEl();
+    return `<div class="cr-arch" id="crArchivos2" role="group" aria-label="${t("Tus Archivos", "Your Files")}"><div class="cr-arch-t"><b>${t("Tus Archivos", "Your Files")}${m ? ` · ${esc(m)}` : ""}</b><span class="ayuda">${t("Toca para sumar o quitar. Lo de Archivos no se borra.", "Tap to add or remove. Nothing in Files is deleted.")}</span><button type="button" class="btn chico" id="crArchCerrar">${t("Listo", "Done")}</button></div>
+      <div class="cr-gal">${as.map((a) => { const i = sel.findIndex((x) => x.archivo && Number(x.id) === Number(a.id)), v = a.tipo === "video", img = v ? a.portada?.url : a.url, carga = archCarga === Number(a.id);
+        return `<button type="button" class="cr-p cr-a ${i >= 0 ? "on" : ""}" data-arch="${Number(a.id)}" aria-pressed="${i >= 0}" title="${esc(a.nombre || "")}" ${archCarga && !carga ? "disabled" : ""}>${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<span class="cr-p-sin cr-a-v" aria-hidden="true"></span>`}${v ? `<span class="cr-a-play" aria-hidden="true">${carga ? `<span class="cargando"></span>` : Piezas.ico("play")}</span>` : ""}<span class="cr-p-n">${v ? `${t("Video", "Video")} · ` : ""}${esc(a.nombre || "")}</span>${i >= 0 ? `<i aria-hidden="true">${v ? "✓" : i + 1}</i>` : ""}</button>`; }).join("")}</div></div>`;
   }
   // (Fase 7 · punto 21) «¿Para qué es?»: orgánico (se publica en tus redes) o ad (se paga para llegar a más gente).
   function vUso() {
@@ -210,6 +247,15 @@ const Crear = (() => {
     }
     if (armando === id) { armando = null; aviso = { ok: true, texto: t("Sigue armándose. La verás en «Aprobar» cuando esté lista.", "Still building. You'll see it in “Approve” when it's ready.") }; pintar(); }
   }
+  // (N3) La pieza con el texto de la marca encima se arma en unos segundos: se espera aquí y se abre en «Aprobar».
+  async function esperarPost(id) {
+    armando = "p" + id; pintar(); let estado = "armando";
+    for (let i = 0; i < 24 && armando === "p" + id && estado === "armando"; i++) {
+      await new Promise((ok) => setTimeout(ok, 2500));
+      try { estado = (await mc({ accion: "crear_estado", post: id })).estado || "armando"; } catch (x) { /* se vuelve a preguntar */ }
+    }
+    if (armando !== "p" + id) return estado; armando = null; return estado;
+  }
   // (8-dic noche, N9) «Reel en video» con IA: guion (sin gasto), costo antes y, al confirmar, el mismo camino que «Recrear como
   // video» (cuadros con tu producto → video → unir → control). La tarjeta del reel y sus botones son los de Mercado.
   async function crearReel() {
@@ -234,6 +280,10 @@ const Crear = (() => {
     if (!$("#crCrear")) return;
     $("#crDesc").oninput = () => { desc = $("#crDesc").value; };
     $("#crElegir").onclick = () => $("#crArchivos").click();
+    const ba = $("#crArch"); if (ba) ba.onclick = () => { guarda(); archAbierto = !archAbierto; pintar(); };
+    const bc = $("#crArchCerrar"); if (bc) bc.onclick = () => { guarda(); archAbierto = false; pintar(); };
+    $$("[data-arch]").forEach((b) => (b.onclick = () => elegirArchivo(Number(b.dataset.arch))));
+    const ct = $("#crConTexto"); if (ct) ct.onchange = () => { conTexto = ct.checked; };
     $("#crArchivos").onchange = (e) => { const fs = e.target.files; agregar(fs).finally(() => { e.target.value = ""; }); };
     $$('input[name="crModo"]').forEach((r) => (r.onchange = () => { guarda(); aviso = null; pintar(); }));
     $$("[data-prod]").forEach((bp) => (bp.onclick = () => { guarda(); const id = Number(bp.dataset.prod), i = prods.indexOf(id), max = conEscena() ? OP.max_refs || 2 : 1;
@@ -254,11 +304,11 @@ const Crear = (() => {
       if (v !== "si") return;
       try { await api("fotos_permiso", { permitir: true }); await cargar(); toast(t("Listo: tus imágenes nuevas salen como fotos reales.", "Done: your new images come out like real photos.")); } catch (x) { aviso = { ok: false, texto: CWError.texto(x) }; }
       pintar(); };
-    $$("[data-quitar]").forEach((b) => (b.onclick = () => { guarda(); const x = sel.splice(Number(b.dataset.quitar), 1)[0]; if (x) { api("archivo_borrar", { id: x.id }).catch(() => {}); if (x.portada) api("archivo_borrar", { id: x.portada }).catch(() => {}); } pintar(); }));
+    $$("[data-quitar]").forEach((b) => (b.onclick = () => { guarda(); const x = sel.splice(Number(b.dataset.quitar), 1)[0]; if (x) { if (!x.archivo) api("archivo_borrar", { id: x.id }).catch(() => {}); if (x.portada && !x.portadaArchivo) api("archivo_borrar", { id: x.portada }).catch(() => {}); } pintar(); }));
     $("#crCrear").onclick = async () => {
       guarda(); aviso = null;
       if (desc.replace(/\s/g, "").length < 8) { aviso = { ok: false, texto: t("Cuéntanos un poco más de lo que quieres publicar.", "Tell us a bit more about what you want to post.") }; return pintar(); }
-      if (modo === "propio" && !sel.length) { aviso = { ok: false, texto: t("Sube al menos una foto o un video, o elige «Imagen nueva con mi producto».", "Upload at least one photo or a video, or choose “New image with my product”.") }; return pintar(); }
+      if (modo === "propio" && !sel.length) { aviso = { ok: false, texto: (OP?.archivos || []).length ? t("Sube o elige de Archivos al menos una foto o un video, o elige «Imagen nueva con mi producto».", "Upload or pick from Files at least one photo or a video, or choose “New image with my product”.") : t("Sube al menos una foto o un video, o elige «Imagen nueva con mi producto».", "Upload at least one photo or a video, or choose “New image with my product”.") }; return pintar(); }
       if (modo === "ia" && !prods.length) { aviso = { ok: false, texto: t("Elige o sube la foto de tu producto.", "Choose or upload your product photo.") }; return pintar(); }
       if (uso === "ad") { const i = adInfo || {}, mo = Number(String(adMonto).replace(",", "."));
         if (i.todavia) { aviso = { ok: false, texto: t("Ads todavía no está listo en tu cuenta. Créalo como orgánico por ahora.", "Ads isn't ready on your account yet. Create it as organic for now.") }; return pintar(); }
@@ -270,14 +320,17 @@ const Crear = (() => {
       const fin = ocupado($("#crCrear"), modo === "ia" ? t("Empezando…", "Starting…") : t("Escribiendo el texto…", "Writing the caption…"));
       try {
         marcaPend = marcaEl();
-        const r = await mc({ accion: "crear_post", descripcion: desc, modo, medios, producto: prods[0] ?? null, productos: prods, formato, marca: marcaPend || null, ...(modo === "ia" && escena && conEscena() ? { escena } : {}), ...(modo === "ia" && nOp > 1 ? { opciones: nOp } : {}) });
+        const r = await mc({ accion: "crear_post", descripcion: desc, modo, medios, producto: prods[0] ?? null, productos: prods, formato, marca: marcaPend || null, ...(modo === "propio" ? { plantilla: conTexto } : {}), ...(modo === "ia" && escena && conEscena() ? { escena } : {}), ...(modo === "ia" && nOp > 1 ? { opciones: nOp } : {}) });
         if (r.imagen) { sel = []; desc = ""; escena = null; window.refrescarCreditos?.(); if (r.aviso) toast(r.aviso); else if ((r.imagenes || []).length > 1) toast(t(`Armando ${r.imagenes.length} opciones. Te llegan a «Aprobar».`, `Building ${r.imagenes.length} options. They arrive in “Approve”.`)); nOp = 1; esperar(r.imagen); return; }
+        // (N3) Con el texto de la marca encima, la pieza termina de armarse en unos segundos.
+        let lenta = false; if (r.estado === "preparando") { const e2 = await esperarPost(r.post); lenta = e2 !== "en_cola"; }
         if (adPend) await window.marcarNueva?.(r.post, marcaPend); else window.marcarNueva?.(r.post, marcaPend); const comoAdOk = await comoAd(r.post);
-        sel = []; desc = ""; escena = null; D.posts = null; pzSel = r.post || null; if (comoAdOk !== false) toast(comoAdOk ? t("Listo: tu post quedó en «Aprobar» y su ad, por aprobar en «Ads». No se gastó nada.", "Done: your post is in “Approve” and its ad awaits approval in “Ads”. Nothing was spent.") : t("Listo: tu post quedó en «Aprobar».", "Done: your post is in “Approve”.")); ir("#/aprobar");
+        if (lenta) { sel = []; desc = ""; escena = null; archAbierto = false; D.posts = null; aviso = { ok: true, texto: t("Tu post se está terminando de armar. Lo verás en «Aprobar» en un momento.", "Your post is still being built. You'll see it in “Approve” shortly.") }; return pintar(); }
+        sel = []; desc = ""; escena = null; archAbierto = false; D.posts = null; pzSel = r.post || null; if (comoAdOk !== false) toast(comoAdOk ? t("Listo: tu post quedó en «Aprobar» y su ad, por aprobar en «Ads». No se gastó nada.", "Done: your post is in “Approve” and its ad awaits approval in “Ads”. Nothing was spent.") : t("Listo: tu post quedó en «Aprobar».", "Done: your post is in “Approve”.")); ir("#/aprobar");
       } catch (x) { fin(); aviso = { ok: false, texto: CWError.texto(x) }; pintar(); }
     };
   }
   // Mejora 4 (4-dic · Fase 2): «Haz más de esto» en el Inicio deja escrito el pedido.
   const prellenar = (texto) => { desc = String(texto || "").slice(0, 1200); escena = null; };
-  return { cargar, vista, enlazar, mc, prellenar };
+  return { cargar, vista, enlazar, mc, prellenar, esperarPost };
 })();
