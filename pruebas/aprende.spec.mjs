@@ -41,6 +41,7 @@ test('De lo que dicen a contenido: cada pieza dice por qué y cuánto cuesta, y 
   expect(p.tipo).toBe('pregunta');
   expect(p.ids.sort()).toEqual([1, 2, 3]);
   expect(p.pregunta).toBe('¿hacen envíos a domicilio?');
+  expect(p.formato).toBeUndefined();   // sin elegir, decide el modelo
   await hoja.locator('[data-ir-contenido]').click();
   await expect(page.locator('#tContenido')).toBeVisible();
 });
@@ -58,9 +59,15 @@ test('Elogio → prueba social: pide el permiso; sin marcarlo, la pieza queda po
   await hoja.locator('[data-cerrar-hoja]').last().click();
   await page.locator('#ideasBox .idea[data-tipo="elogio"] button').click();
   await hoja.locator('#pzPermiso').check();
+  // El formato se puede elegir (Sugerido · Post · Carrusel · Historia) y viaja en el pedido.
+  await expect(hoja.locator('[data-pzfmt=""]')).toHaveAttribute('aria-pressed', 'true');
+  await hoja.locator('[data-pzfmt="historia"]').click();
+  await expect(hoja.locator('[data-pzfmt="historia"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(hoja).toContainText('Vertical (9:16)');
   await hoja.locator('#pzOk').click();
   await expect(hoja.locator('h3')).toHaveText('Tu pieza está por aprobar');
   expect(s.pedidos.filter((x) => x.accion === 'contenido_desde').pop().permiso).toBe(true);
+  expect(s.pedidos.filter((x) => x.accion === 'contenido_desde').pop().formato).toBe('historia');
 });
 
 test('Sin créditos no se prepara nada y se explica', async ({ page }) => {
