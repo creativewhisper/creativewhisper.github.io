@@ -94,8 +94,10 @@
   var LETRA = new RegExp("[" + LET + "]");
   var RE = new RegExp("([^" + LET + "])?(" + claves.map(function (k) { return esc(k) + (LETRA.test(k.charAt(k.length - 1)) ? "(?![" + LET + "])" : ""); }).join("|") + ")", "g");
   // Una sola pasada: lo que ya se cambió no se vuelve a cambiar («eliges» → «elige» no pasa después a «elija»).
+  // Solo textos: una lista u otro valor (p. ej. los nombres de los días que pasan por `t`) vuelve tal cual.
   function de(texto) {
-    return String(texto).replace(RE, function (m, antes, k, pos, s) {
+    if (typeof texto !== "string") return texto;
+    return texto.replace(RE, function (m, antes, k, pos, s) {
       if (antes === undefined && pos > 0 && LETRA.test(k.charAt(0)) && LETRA.test(s.charAt(pos - 1))) return m;   // a mitad de una palabra
       return (antes || "") + M[k];
     });
