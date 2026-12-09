@@ -110,3 +110,33 @@ test('Crear un post: se sube una foto de producto nueva ahí mismo y queda elegi
   await expect(page.locator('.cr-gal')).not.toContainText('IMG_2231');
 });
 
+
+// N9 (8-dic noche): «Reel en video» en «Crear un post», solo con imagen nueva y si la cuenta lo tiene encendido.
+test('Crear un post: «Reel en video» arma el guion, dice el costo antes y empieza solo al confirmar', async ({ page }) => {
+  const pedidos = [];
+  const rv = { encendido: true, permitido: true, sin_tope: true, creditos: 40, tope: null, quedan: null };
+  await studio(page, { pedidos, opciones: { reel_video: rv }, mercado: { reel_plan: { ok: true, id: 55, plan: { cierre: 'Visítenos', con_texto: false, tomas: [{ n: 1, frase: '' }, { n: 2, frase: '' }] }, costo: { creditos: 63 } }, reel_empezar: { ok: true, id: 55, estado: 'cuadros' }, reel_ver: { reels: [], info: rv } } });
+  await page.locator('input[name="crModo"][value="ia"]').check();
+  await expect(page.locator('.cr')).toContainText('cada intento extra que tampoco pase usa 2 créditos');
+  await page.locator('[data-fmt="reel_video"]').click();
+  await expect(page.locator('.cr')).toContainText('Un reel de 2 o 3 tomas con tu producto real');
+  await expect(page.locator('.cr')).toContainText('Sin tope de reels en video este mes');
+  await page.locator('#crDesc').fill('Un reel del lanzamiento del nuevo modelo este sábado en el showroom');
+  await page.locator('.cr-galeria button, [data-prod]').first().click().catch(() => {});
+  await page.locator('#crCrear').click();
+  const d = page.locator('dialog#stDialogo');
+  await expect(page.locator('#crCrear')).toContainText('Hacer el reel en video · 40 créditos');
+  await expect(d).toContainText('Reel en video · 40 créditos');
+  await d.locator('button[value="cancelar"]').click();
+  expect(pedidos.filter((p) => p.a === 'reel_empezar')).toHaveLength(0);
+  expect(pedidos.find((p) => p.a === 'reel_plan').b.descripcion).toContain('lanzamiento');
+  await page.locator('#crCrear').click();
+  await page.locator('dialog#stDialogo button[value="si"]').click();
+  await expect.poll(() => pedidos.find((p) => p.a === 'reel_empezar')?.b?.id).toBe(55);
+});
+test('Crear un post: sin video encendido no aparece «Reel en video»', async ({ page }) => {
+  await studio(page, { opciones: { reel_video: { encendido: false } } });
+  await page.locator('input[name="crModo"][value="ia"]').check();
+  await expect(page.locator('[data-fmt="historia"]')).toBeVisible();
+  await expect(page.locator('[data-fmt="reel_video"]')).toHaveCount(0);
+});

@@ -39,7 +39,7 @@ const Piezas = (() => {
     chispa: "M12 3v6M12 15v6M3 12h6M15 12h6", casa: "M3 11l9-7 9 7M5 10v10h14V10", mas: "M12 5v14M5 12h14", lupa: "M11 18a7 7 0 110-14 7 7 0 010 14zM16 16l5 5",
     calendario: "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4", paleta: "M12 3a9 9 0 100 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2.5-1.5H18a3 3 0 003-3c0-5-4-9-9-9zM7.5 11h.01M10 7h.01M15 7h.01",
     enchufe: "M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", senal: "M4 20v-3M9 20v-7M14 20V9M19 20V4",
-    basura: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", escudo: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", candado: "M6 11h12v10H6zM8 11V7a4 4 0 018 0v4", rayo: "M13 3L5 14h6l-1 7 8-11h-6z", subir: "M12 19V5M5 12l7-7 7 7", play: "M8 5v14l11-7z", enlace: "M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1", check: "M5 12l5 5L20 7",
+    basura: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", escudo: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", candado: "M6 11h12v10H6zM8 11V7a4 4 0 018 0v4", rayo: "M13 3L5 14h6l-1 7 8-11h-6z", bajar: "M12 4v11M7 10.5l5 5 5-5M5 20h14", subir: "M12 19V5M5 12l7-7 7 7", play: "M8 5v14l11-7z", enlace: "M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1", check: "M5 12l5 5L20 7",
     megafono: "M3 10v4h4l6 4V6L7 10zM16 9a4 4 0 010 6M19 6a8 8 0 010 12",
   };
   const ico = (k, cls = "") => `<svg class="pz-i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k] || P.chispa}"/></svg>`;

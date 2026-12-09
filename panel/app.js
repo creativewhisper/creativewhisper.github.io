@@ -46,7 +46,7 @@ const ir = (h) => { if (location.hash === h) pintar(); else location.hash = h; }
 function abrirAviso(a) {
   const d = a?.destino || {}, v = d.v;
   if (v === "aprobar") { if (d.post) pzSel = Number(d.post); ir("#/aprobar"); }
-  else if (["crear", "mercado", "canales"].includes(v)) ir("#/" + v);
+  else if (["crear", "mercado", "canales"].includes(v)) { if (v === "mercado" && d.reel && typeof Mercado !== "undefined") Mercado.irReel(d.reel); ir("#/" + v); }
   else if (v === "ads") { if (typeof Ads !== "undefined") Ads.ir(d.ad); if (d.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(d.marca); ir("#/ads"); }
   else if (v === "plan") location.href = "../cuenta/#plan";
   else if (v === "casos") location.href = "../cuenta/#panel" + (d.caso ? "?caso=" + Number(d.caso) : "");
