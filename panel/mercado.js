@@ -286,6 +286,9 @@ const Mercado = (() => {
   const ESTADO_REF = () => ({ procesando: t("Analizando tu referencia…", "Analyzing your reference…"), en_imagen: t("Armando la imagen…", "Building the image…"), descartada: t("No se propuso", "Not proposed"), error: t("No se pudo", "Failed"), en_cola: t("Por aprobar", "Awaiting approval") });
   function vIdeas() {
     if (!E?.ideas || !IDEAS) return "";
+    // (9-dic, N12) Cuenta de demostración sin Instagram propio: las ideas salen de las publicaciones de la cuenta, así que no hay
+    // nada que mostrar; pedirle «conecta tu Instagram» a una cuenta cuyos canales dicen «Demostración» confunde. No se pinta.
+    if (IDEAS.motivo === "sin_conexion" && D.inicio?.cuenta?.modo_demo === true) return "";
     const xs = (IDEAS.ideas || []).filter((i) => i.estado !== "descartada");
     const boton = !ideando && !IDEAS.motivo && !(IDEAS.ideas || []).length && puede() ? `<div class="mk-b"><button class="btn pri" type="button" id="mkIdear">${Piezas.ico("idea")} ${t("Ideas del día", "Ideas of the day")}${costoIdeas() ? ` · ${creditos(costoIdeas())}` : ""}</button></div>
       <p class="ayuda">${t("Se arman una vez al día con tus publicaciones. Volver a verlas no se cobra; si no salen, tampoco.", "They are built once a day from your posts. Viewing them again is free; if none come out, you are not charged.")}</p>` : "";
