@@ -45,6 +45,7 @@
     ["Léela y corrígela", "Léala y corríjala"], ["Léela y", "Léala y"], ["Reemplázalo por", "Reemplácelo por"], ["Conéctala en Mi cuenta", "Conéctela en Mi cuenta"], ["Vuelve a conectar la página", "Vuelva a conectar la página"],
     ["No pongas nombres", "No ponga nombres"], ["toca Compartir", "toque Compartir"], ["Después activa los avisos", "Después active los avisos"], ["toca el micrófono", "toque el micrófono"], ["o no envías a nadie", "o no envía a nadie"],
     ["como si fueras un cliente", "como si fuera un cliente"], ["Prueba a ", "Pruebe a "],
+    ["Retomaste el control", "Retomó el control"],   // (D1 · 10-dic) el aviso del piloto automático al retomar el control desde el panel
   ];
   function frases(t) { for (var i = 0; i < FRASES.length; i++) if (t.indexOf(FRASES[i][0]) >= 0) t = t.split(FRASES[i][0]).join(FRASES[i][1]); return t; }
   var dePanel = function (t) { return typeof t === "string" && window.Usted ? Usted.de(frases(t)) : t; };
