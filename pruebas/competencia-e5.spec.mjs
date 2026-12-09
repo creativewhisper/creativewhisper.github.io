@@ -111,6 +111,22 @@ test('Studio · MINI todavía sin competidores: «Falta decidir a quién mirar»
   await captura(page, '04-studio-competencia-dior-por-definir');
 });
 
+test('Studio · índice v2: «110 anuncios activos en Meta (aprox.), 1 revisado en detalle» y la cantidad usa ese total', async ({ page }) => {
+  // Anuncio REAL de Audi cargado el 10-dic desde la revisión de R1 (Biblioteca de Meta, id 1471208815038029).
+  const AD = { id: 40, competidor_id: 2, fuente: 'meta', enlace: 'https://www.facebook.com/ads/library/?id=1471208815038029', formato: 'otro', lugares: [], versiones: null, activo_desde: '2026-07-03', visto_primero: '2026-12-10', visto_ultimo: '2026-12-10', terminado: null, dias: 160, nuevo: true, estado: 'activo', titular: 'Audi Q8', mensaje: 'Invita a cotizar el Q8 y nombra sus 4 showrooms.', oferta: '', llamado: 'Cotizar', ejemplo: false };
+  const orig = D.competidores[1];
+  D.competidores[1] = { ...orig, revisado: { cuando: '2026-12-10', por: 'Matías', sin_anuncios: false }, total_activos: 110, total_aprox: true, anuncios: [AD], activos: 1, nuevos: 1, mas_antiguo: 160, versiones: 1,
+    indice: { valor: 60, nivel: 'media', version: 2, partes: { cantidad: { puntos: 40, n: 110, total: true, detalle: 1 }, constancia: { puntos: 35, mediana: 160 }, despliegue: { puntos: 0.75, versiones: 1, lugares: 0 } } } };
+  try {
+    await studio(page);
+    await elegirMarca(page, 'BMW');
+    const audi = page.locator('.cx-comp', { hasText: 'Compite con BMW' }).filter({ hasText: '@audi' });
+    await expect(audi.locator('.cx-total')).toHaveText('110 anuncios activos en Meta (aprox.), 1 revisados en detalle.');
+    await expect(audi.locator('.cx-kv b').nth(3)).toHaveText('~110');
+    await expect(page.locator('.cx-partes')).toContainText('110 anuncios activos en la biblioteca');
+  } finally { D.competidores[1] = orig; }
+});
+
 test('Studio · una propuesta: «Crear este post» lleva el pedido a Crear y «No me sirve» la quita', async ({ page }) => {
   const st = await studio(page, { propuestas: [PROPUESTA, { ...PROPUESTA, ref: 'comp:2026-12:bmw:2', titulo: 'Otra de prueba' }] });
   page.on('dialog', (d) => d.accept('no aplica'));
@@ -190,7 +206,14 @@ test('Oficina · Biblioteca → Competencia: competidores por marca, leer la cap
   expect(JSON.stringify(g)).not.toContain('base64');   // la captura no viaja al guardar
   await captura(page, '07-oficina-competidor-audi');
   // Marcar los cuatro: Audi revisado, los otros «sin anuncios»; se puede probar el cierre (sin guardar nada).
+  // (v2) «Revisado» pide el total de anuncios activos que muestra la biblioteca.
+  page.once('dialog', (d) => d.accept());
   await page.locator('[data-co-marcar="revisado"]').click();
+  expect(st.pedidos.filter((p) => p.accion === 'competencia_marcar').length).toBe(0);
+  await page.locator('#coTotal').fill('110');
+  await page.locator('[data-co-marcar="revisado"]').click();
+  await expect.poll(() => st.pedidos.filter((p) => p.accion === 'competencia_marcar').length).toBe(1);
+  expect(st.pedidos.find((p) => p.accion === 'competencia_marcar')).toMatchObject({ competidor_id: 2, estado: 'revisado', total_activos: 110, total_aprox: true });
   for (const id of [1, 3, 4]) { await page.locator(`[data-co-sel="${id}"]`).click(); await page.locator('[data-co-marcar="sin_anuncios"]').click(); }
   await expect(page.locator('[data-co-raiz]')).toContainText('4 de 4 competidores revisados');
   await expect(page.locator('[data-co-cerrar]')).toBeEnabled();
