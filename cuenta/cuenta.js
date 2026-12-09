@@ -599,7 +599,11 @@ const TCN = {
     botonT: "Connect with a button", botonTx: "You opened the secure link requested by “{c}”. Tap the channel you want to connect and follow Meta's steps. No key is needed.", botonWa: "Connect WhatsApp", botonIg: "Connect Instagram",
     mal: { usado: "This link was already used. Ask your AI for another one.", vencido: "This link expired (they last 15 minutes). Ask your AI for another one.", otra_cuenta: "This link belongs to another account. Sign in to the account it was requested for.", no_existe: "This link is not valid. Ask your AI for another one.", cerrado: "This window already closed. Ask your AI for another secure link.", sesion: "To open a secure link, sign in with your email (not with a link)." }, malT: "The secure link could not be opened" },
 };
-const LC = () => TCN[CWIdioma.idioma === "en" ? "en" : "es"];
+// (9-dic · N17) Estas tarjetas no pasan por el diccionario (data-nt): de usted aquí mismo si la cuenta lo pide.
+let TCN_UD = null;
+const udTodo = (o) => typeof o === "string" ? Usted.de(o.replace("Escanea", "Escanee").replace("Pídele otro", "Pídale otro").replace("Pídele otra", "Pídale otra").replace("toca «Usar este texto»", "toque «Usar este texto»").replace("Vuelve a tu IA y dile que revise", "Vuelva a su IA y dígale que revise").replace("Toca el canal que quieres", "Toque el canal que quiere").replace("Abriste", "Abrió").replace("ni se las des a nadie", "ni se las dé a nadie").replace("y sigue los pasos", "y siga los pasos").replace("elige cuál", "elija cuál").replace("entra con tu correo", "entre con su correo").replace("Entra con la cuenta", "Entre con la cuenta"))
+  : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, udTodo(v)])) : o;
+const LC = () => CWIdioma.idioma === "en" ? TCN.en : window.Usted?.activo ? (TCN_UD ||= udTodo(TCN.es)) : TCN.es;
 function tarjetaLectura(l) {
   if (!l) return ""; const L = LC();
   return `<div class="tarjeta" id="lecturaWeb" data-nt style="margin-top:16px"><h2>${ico("globo")} ${esc(L.lwT)}</h2><p class="ayuda">${esc(L.lwTx.replace("{c}", l.pedida_por).replace("{u}", l.url.replace(/^https?:\/\//, "").replace(/\/$/, "")).replace("{n}", l.paginas ?? "?"))}</p>

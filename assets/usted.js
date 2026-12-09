@@ -103,24 +103,26 @@
     });
   }
 
-  var activo = false, vigila = null, conoce = null, obs = null;
+  var activo = false, vigila = null, conoce = null, obs = null, convertir = de;
   // Nunca se toca lo que no es la interfaz: el texto, los títulos y los hashtags de las piezas (lo que se publica tiene la voz de la
   // marca, no el usted de la cuenta), los mensajes del chat, lo que se escribe y las muestras. Además, solo se convierte lo que el
   // diccionario de la interfaz conoce (CWIdioma.conoce).
   var CONTENIDO = "script,style,code,textarea,[data-nt],[data-contenido],[data-pz],.pz-t-tit,.pz-t-m,.pz-redes,.pz-r-caja,.pz-r-cap,.pz-msgs,.pz-insp,.pz-reel,.mu,.cap,.grid3,#pzTexto,.ae-m";
   var fuera = function (el) { return !el || !!(el.closest && el.closest(CONTENIDO)); };
+  // (9-dic · N17) Una página puede sumar sus propios contenedores de contenido (el panel de escucha: mensajes, casos, piezas).
+  var excluir = function (sel) { if (sel) CONTENIDO += "," + sel; };
   var ATR = ["placeholder", "aria-label", "title", "alt"];
   var norm = function (x) { return String(x).replace(/\s+/g, " ").trim(); };
   function nodo(n) {
     var o = n.nodeValue; if (!o || !/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(o) || n.__ud === o || fuera(n.parentElement)) return;
     if (!conoce(norm(o))) return;
-    var v = de(o); if (v === o) return;
+    var v = convertir(o); if (v === o) return;
     n.__tu = o; n.__ud = v; n.nodeValue = v;
   }
   function atributos(el) {
     if (fuera(el)) return;
     for (var i = 0; i < ATR.length; i++) { var a = ATR[i], o = el.getAttribute && el.getAttribute(a); if (!o) continue; el.__udA = el.__udA || {};
-      if (el.__udA[a] && el.__udA[a].ud === o) continue; if (!conoce(norm(o))) continue; var v = de(o); if (v === o) continue; el.__udA[a] = { tu: o, ud: v }; el.setAttribute(a, v); }
+      if (el.__udA[a] && el.__udA[a].ud === o) continue; if (!conoce(norm(o))) continue; var v = convertir(o); if (v === o) continue; el.__udA[a] = { tu: o, ud: v }; el.setAttribute(a, v); }
   }
   function recorrer(raiz) {
     if (!activo || !conoce || !raiz) return;
@@ -151,11 +153,13 @@
   }
   var api = {
     de: de,
+    excluir: excluir,
     get activo() { return activo; },
     // trato: «usted» o cualquier otra cosa (tú). Devuelve true si cambió.
     poner: function (trato) { var a = trato === "usted"; if (a === activo) return false; activo = a; aplicarDom(); return true; },
     // Mi cuenta: convierte en la página los textos que conoce el diccionario de la interfaz.
-    vigilar: function (fn) { conoce = fn; aplicarDom(); if (window.CWIdioma && CWIdioma.alCambiar && !vigila) { vigila = true; CWIdioma.alCambiar(function () { aplicarDom(); }); } },
+    // (9-dic · N17) El panel de escucha pasa su propio convertidor (protege lo que llegó como dato: mensajes, casos, piezas).
+    vigilar: function (fn, conv) { conoce = fn; if (typeof conv === "function") convertir = conv; aplicarDom(); if (window.CWIdioma && CWIdioma.alCambiar && !vigila) { vigila = true; CWIdioma.alCambiar(function () { aplicarDom(); }); } },
     // Los textos fijos del asistente (el campo y la nota); sus mensajes no se tocan.
     asistente: function () { if (!activo || !es()) return; var p = document.querySelector(".ae-f input"); if (p && p.placeholder) p.placeholder = de(p.placeholder);
       var n = document.querySelector(".ae-n"); if (n) n.textContent = de(n.textContent); var e = document.querySelector(".ae-f input[aria-label]"); if (e) e.setAttribute("aria-label", de(e.getAttribute("aria-label"))); },
