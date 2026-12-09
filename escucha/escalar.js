@@ -61,7 +61,7 @@ document.addEventListener("click", async (e) => {
   if (a === "abrir-como" && c) { ESC.form = c.id; escPintar(c); document.getElementById("escComo")?.focus(); return; }
   if (a === "tomar" && c) {
     b.disabled = true;
-    try { const r = await llamar({ accion: "caso_atender", caso: c.id }); c.atiende = r.atiende; if (ESC.caso === c.id && ESC.datos) ESC.datos.nombre = r.atiende.nombre; toastTxt(`Listo: lo atiende ${r.atiende.nombre}.`); pintar(); escPintar(c); }
+    try { const r = await llamar({ accion: "caso_atender", caso: c.id }); c.atiende = r.atiende; if (c.tipo === "traspaso" && c.estado === "abierto") { c.estado = "en_proceso"; c.en_proceso_en = new Date().toISOString(); } if (ESC.caso === c.id && ESC.datos) ESC.datos.nombre = r.atiende.nombre; toastTxt(`Listo: lo atiende ${r.atiende.nombre}.`); pintar(); escPintar(c); }
     catch (x) { b.disabled = false; toastTxt(CWError.texto(x, "No se pudo guardar.")); }
     return;
   }

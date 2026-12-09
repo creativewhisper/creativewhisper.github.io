@@ -42,7 +42,7 @@ test.describe('computadora de 1920 px', () => {
     const marco = page.frames().find((x) => x.url().includes('/escucha/'));
     const m = await marco.evaluate(() => { const b = document.querySelector('#barra'), k = document.querySelector('#kpis');
       return { cols: getComputedStyle(k).gridTemplateColumns.split(' ').length, n: k.children.length, barra: b.scrollWidth - b.clientWidth, doc: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-    expect(m.cols).toBe(m.n === 7 ? 4 : 6);
+    expect(m.cols).toBe(m.n >= 7 ? 4 : 6);   // 8-dic: con «Para atender» son 7 u 8 indicadores, de 4 en 4
     expect(m.barra).toBeLessThanOrEqual(1);   // la barra de filtros cabe (o pasa a dos líneas), no se corta
     expect(m.doc).toBeLessThanOrEqual(1);
   });

@@ -39,7 +39,7 @@ function tarjetaTr(c) {
     <div class="ar"><span class="tag para">${ico("persona")} ${esc(textoPara())}</span><span class="cod">${esc(c.codigo)}</span></div>
     <div class="r">${esc(c.resumen || "(sin resumen)")}</div>
     ${det ? `<div class="det">${esc(det)}</div>` : ""}
-    <div class="m"><span class="tag tr-fam" style="--c:${f.c}">${ico(f.i)} ${esc(f.n)}</span>${(MZ.size || c.marca) && marcaCaso(c) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaCaso(c))}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${c.at?.nombre ? `<span class="tag atiende">${ico("persona")} ${esc(c.at.nombre)}</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
+    <div class="m"><span class="tag tr-fam" style="--c:${f.c}">${ico(f.i)} ${esc(f.n)}</span>${(MZ.size || c.marca) && marcaCaso(c) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaCaso(c))}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${(c.atiende || c.at)?.nombre ? `<span class="tag atiende">${ico("persona")} ${esc((c.atiende || c.at).nombre)}</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
     ${acc ? `<div class="acc">${acc}</div>` : ""}</div>`;
 }
 
