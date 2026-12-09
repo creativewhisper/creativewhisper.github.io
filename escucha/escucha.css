@@ -5,7 +5,7 @@
   --g950:#021F18;--g900:#032B21;--g800:#043E2F;--g700:#0A5340;--g600:#14684F;
   --lima:#61AD30;--lima2:#7CC24B;--lima3:#A9D98A;--menta:#DCEFD0;--crema:#EFF1E3;--papel:#F7F8F0;
   --tinta:#0E2A22;--suave:#56675F;--linea:#D9DECB;--rojo:#C73C28;--ambar:#E9A23B;--blanco:#fff;
-  --pos:var(--lima);--neu:#C5CDB9;--neg:var(--rojo);
+  --pos:#26804A;--neu:#C5CDB9;--neg:var(--rojo);
   --r-lg:22px;--r-md:16px;--r-sm:12px;
   --sombra:0 1px 2px rgba(3,43,33,.06),0 8px 24px -12px rgba(3,43,33,.18);
   --fuente:'Hanken Grotesk','Helvetica Neue',Arial,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -627,6 +627,8 @@ body.en-cuenta .filtros-in{padding-left:16px;padding-right:16px}body.en-cuenta .
 body.en-cuenta .envoltura{padding:12px 16px 60px}
 body.en-cuenta .pie-pag{display:none}
 body.en-cuenta[data-modo="contenido"] .top,body.en-cuenta[data-modo="contenido"] .filtros,body.en-cuenta[data-modo="contenido"] #tabs,body.en-cuenta[data-modo="contenido"] .cs-pasos{display:none}
+/* (8-dic) La barra «Seleccionar todos» se pegaba a 62 px del borde por la cabecera de filtros que ya no está en este modo: queda pegada arriba. */
+body.en-cuenta[data-modo="contenido"] .cs-barra{top:0}
 body.en-cuenta[data-modo="contenido"] .cs-cab p{display:none}
 body.en-cuenta[data-modo="contenido"] .envoltura{padding-top:16px}
 body.en-cuenta[data-modo="panel"] #tabs [data-tab="contenido"]{display:none}
