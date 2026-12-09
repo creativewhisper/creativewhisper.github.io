@@ -131,10 +131,10 @@ const jwt = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'u-prueba', role:
 const usuario = { id: 'u-prueba', aud: 'authenticated', role: 'authenticated', email: 'admin@ejemplo.invalid', factors: [], app_metadata: {}, user_metadata: { full_name: 'Persona de prueba' }, created_at: '2026-01-01T00:00:00Z' };
 const sesion = { access_token: jwt, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: usuario };
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-function adminVer(rev = {}) {
+function adminVer(rev = {}, trabajo = null) {
   const cs = D.competidores.map((c) => (rev[c.id] ? { ...c, revisado: { cuando: '2026-12-11', por: 'Persona de prueba', sin_anuncios: rev[c.id] === 'sin' } } : c));
   const faltan = cs.filter((c) => !c.ejemplo && !c.revisado).map((c) => `${c.nombre}: falta revisarlo o marcar «sin anuncios».`);
-  return { ok: true, empresa: { id: 'e-ab', nombre: 'Álvarez Barba', slug: 'alvarez-barba' }, activo: true, mes: D.mes, revision: null, marcas: D.marcas, competidores: cs, propias: D.propias, revisiones: [], cuentas_mercado: 10, tope_cuentas: 24, puede_cerrar: !faltan.length, faltan };
+  return { ok: true, empresa: { id: 'e-ab', nombre: 'Álvarez Barba', slug: 'alvarez-barba' }, activo: true, mes: D.mes, revision: null, marcas: D.marcas, competidores: cs, propias: D.propias, revisiones: [], cuentas_mercado: 10, tope_cuentas: 24, puede_cerrar: !faltan.length, faltan, trabajo };
 }
 async function oficina(page) {
   const st = { pedidos: [], rev: {} };
@@ -144,11 +144,12 @@ async function oficina(page) {
   await page.route('**/rest/v1/rpc/es_admin', (r) => r.fulfill({ json: true }));
   await page.route('**/functions/v1/panel-cliente', async (r) => { const b = r.request().postDataJSON() || {}; st.pedidos.push(b);
     if (b.accion === 'cuentas') return r.fulfill({ json: { cuentas: [{ id: 'e-ab', nombre: 'Álvarez Barba', slug: 'alvarez-barba' }, { id: 'e-bt', nombre: 'Bataká', slug: 'bataka' }] } });
-    if (b.accion === 'competencia_admin_ver') return r.fulfill({ json: b.empresa_id === 'e-ab' ? adminVer(st.rev) : { ok: true, activo: false, mes: D.mes, marcas: [], competidores: [], propias: [], faltan: [], cuentas_mercado: 0, tope_cuentas: 24 } });
+    if (b.accion === 'competencia_admin_ver') return r.fulfill({ json: b.empresa_id === 'e-ab' ? adminVer(st.rev, st.trabajo) : { ok: true, activo: false, mes: D.mes, marcas: [], competidores: [], propias: [], faltan: [], cuentas_mercado: 0, tope_cuentas: 24 } });
     if (b.accion === 'competencia_leer') return r.fulfill({ json: { ok: true, lectura: { anunciante: 'Audi', coincide: true, titular: 'Titular leído', mensaje: 'Mensaje con nuestras palabras.', oferta: 'Ninguna', llamado: 'Más información', producto: '', formato: 'carrusel', lugares: ['instagram'], activo_desde: '2026-11-20', versiones: null, dudas: ['versiones'] } } });
     if (b.accion === 'competencia_anuncio_guardar') return r.fulfill({ json: { ok: true, id: 10 } });
     if (b.accion === 'competencia_marcar') { st.rev[b.competidor_id] = b.estado === 'sin_anuncios' ? 'sin' : 'si'; return r.fulfill({ json: { ok: true } }); }
-    if (b.accion === 'competencia_cerrar') return r.fulfill({ json: { ok: true, prueba: true, faltan: [], propuestas: [PROPUESTA], no_pasaron: { n: 1, lista: [{ motivo: 'Nombraba a un competidor.' }] } } });
+    // El cierre corre en segundo plano: la respuesta dice «en curso» y el resultado llega en competencia_admin_ver (trabajo).
+    if (b.accion === 'competencia_cerrar') { st.trabajo = { tipo: 'prueba', estado: 'lista', inicio: '2026-12-11T15:00:00Z', fin: '2026-12-11T15:01:10Z', resultado: { ok: true, prueba: true, faltan: [], propuestas: [PROPUESTA], no_pasaron: { n: 1, lista: [{ motivo: 'Nombraba a un competidor.' }] } } }; return r.fulfill({ json: { ok: true, en_curso: true, trabajo: { tipo: 'prueba', estado: 'corriendo' } } }); }
     return r.fulfill({ json: {} });
   });
   await page.route('**/functions/v1/!(panel-cliente)', (r) => r.fulfill({ json: {} }));

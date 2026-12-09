@@ -139,7 +139,9 @@ const Competencia = (() => {
     const d = S.d, cs = d.competidores, cerrada = d.revision?.estado === "cerrada";
     const pres = (c) => (c.indice ? `<b>${c.indice.valor}</b> · ${c.indice.nivel}` : "—");
     const ej = cs.find((c) => c.ejemplo && c.indice);
-    const P = S.prueba;
+    // El cierre (y su prueba) corre en el servidor en segundo plano: aquí se ve su estado (d.trabajo) y se sigue hasta que termine.
+    const T = d.trabajo, corriendo = T?.estado === "corriendo";
+    const P = T?.tipo === "prueba" && T.estado === "lista" ? T.resultado : T?.estado === "error" ? { error: T.error } : null;
     return `<p class="co-paso" style="margin-top:20px"><i>4</i> Cerrar el mes</p>
       <div class="card" style="--color:var(--cw-2)">
         <div class="dw-scroll"><table class="dw-tabla"><thead><tr><th>Competidor</th><th class="n">Activos</th><th class="n">Nuevos</th><th class="n">Ya no están</th><th class="n">Presión <span class="co-est">estimación</span></th></tr></thead><tbody>
@@ -147,10 +149,11 @@ const Competencia = (() => {
         ${ej ? `<div class="co-nota">Presión del ejemplo: cantidad ${nf(ej.indice.partes.cantidad.puntos, 1)} de 40 (${ej.indice.partes.cantidad.n} anuncios) + constancia ${nf(ej.indice.partes.constancia.puntos, 1)} de 35 (mediana de ${ej.indice.partes.constancia.mediana} días) + despliegue ${nf(ej.indice.partes.despliegue.puntos, 1)} de 25 (${ej.indice.partes.despliegue.versiones} versiones, ${ej.indice.partes.despliegue.lugares} lugares).</div>` : ""}
         ${cerrada ? `<div class="co-chk si"><i>✓</i><span>Mes cerrado el ${corto(d.revision.cerrada_en)}${d.revision.cerrada_por ? ` por ${esc(d.revision.cerrada_por)}` : ""}. La pestaña «Competencia» del cliente ya muestra esta revisión.</span></div>`
           : d.faltan.length ? d.faltan.map((x) => `<div class="co-chk no"><i></i><span>${esc(x)}</span></div>`).join("") : `<div class="co-chk si"><i>✓</i><span>Todos los competidores están revisados.</span></div>`}
-        ${P ? `<div class="co-prueba">${P.error ? `<div class="co-chk no"><i></i><span>${esc(P.error)}</span></div>` : `<div class="co-chk ${P.propuestas.length ? "si" : "no"}"><i>${P.propuestas.length ? "✓" : ""}</i><span>Propuestas para el cliente: ${P.propuestas.length} pasaron la revisión de coherencia y ${P.no_pasaron.n} no${P.no_pasaron.n ? ` (${P.no_pasaron.lista.map((x) => esc(x.motivo || "")).filter(Boolean).slice(0, 2).join("; ")})` : ""}. Es una prueba: no se guardó nada.</span></div>
+        ${corriendo ? `<div class="co-chk"><i class="co-gira"></i><span>${T.tipo === "prueba" ? "Armando las propuestas de prueba" : "Cerrando el mes"}: se redactan y pasan por la revisión de coherencia. Tarda uno o dos minutos; puedes seguir aquí.</span></div>` : ""}
+        ${P ? `<div class="co-prueba">${P.error ? `<div class="co-chk no"><i></i><span>${esc(P.error)}</span></div>` : `<div class="co-chk ${P.propuestas.length ? "si" : "no"}"><i>${P.propuestas.length ? "✓" : ""}</i><span>Propuestas para el cliente: ${P.propuestas.length} pasaron la revisión de coherencia y ${P.no_pasaron.n} no${P.no_pasaron.n ? ` (${P.no_pasaron.lista.map((x) => esc(x.motivo || "")).filter(Boolean).slice(0, 2).join("; ")})` : ""}. Es una prueba (${corto(T.fin)}): no se guardó nada.</span></div>
           ${P.propuestas.map((p) => `<div class="co-sigue"><div class="t">${esc(p.marca)} · ${esc(p.formato)} · prioridad ${esc(p.prioridad || "—")}: <b>${esc(p.titulo)}</b><span>${esc(p.texto)}</span><span>Por qué: ${esc(p.por_que || p.senal?.resumen || "")}</span></div></div>`).join("")}`}</div>` : ""}
         <div class="co-acc">${cerrada ? `<button type="button" class="btn" data-co-reabrir>Reabrir el mes</button>`
-          : `<button type="button" class="btn" data-co-prueba ${S.ocupado ? "disabled" : ""}>Ver las propuestas antes (sin guardar)</button><button type="button" class="btn pri" data-co-cerrar ${d.puede_cerrar && !S.ocupado ? "" : "disabled"}>Cerrar y publicar en Studio</button>`}</div>
+          : `<button type="button" class="btn" data-co-prueba ${corriendo ? "disabled" : ""}>Ver las propuestas antes (sin guardar)</button><button type="button" class="btn pri" data-co-cerrar ${d.puede_cerrar && !corriendo ? "" : "disabled"}>Cerrar y publicar en Studio</button>`}</div>
         <div class="co-nota">Al cerrar se guarda la foto del mes, se arman las propuestas (pasan por la revisión de coherencia) y el reporte, y la pestaña «Competencia» del cliente se pone al día. No se envía nada fuera de la app. Lo marcado como ejemplo no entra al reporte.</div>
       </div>`;
   }
@@ -170,11 +173,21 @@ const Competencia = (() => {
   function pintar() { const el = $("#cuerpo"); if (!el || !el.querySelector("[data-co-raiz]")) return; const y = el.scrollTop; el.innerHTML = `<div data-co-raiz>${html()}</div>`; el.scrollTop = y; }
   async function mostrar() {
     $("#cuerpo").innerHTML = `<div data-co-raiz>${html()}</div>`;
-    await cargar(); pintar();
+    await cargar(); pintar(); if (S.d?.trabajo?.estado === "corriendo") seguir();
   }
   function soltarCaptura() { if (S.capUrl) URL.revokeObjectURL(S.capUrl); S.capUrl = null; S.cap = null; S.lectura = null; S.anuncio = null; }
   async function hacer(cuerpo, ok) {
     try { const r = await api(cuerpo); if (ok) ok(r); await cargar(); pintar(); return r; } catch (x) { alert(x.message); return null; }
+  }
+  // Mientras el cierre corre en el servidor, se vuelve a preguntar cada 5 s (como mucho 6 minutos).
+  let siguiendo = 0;
+  function seguir() {
+    if (siguiendo) return; const fin = Date.now() + 6 * 60_000;
+    siguiendo = setInterval(async () => {
+      if (!$("#cuerpo [data-co-raiz]") || Date.now() > fin) { clearInterval(siguiendo); siguiendo = 0; return; }
+      await cargar(); pintar();
+      if (S.d?.trabajo?.estado !== "corriendo") { clearInterval(siguiendo); siguiendo = 0; }
+    }, 5000);
   }
   function leerFormAd() {
     const f = $("#coFormAd"); if (!f) return;
@@ -219,8 +232,8 @@ const Competencia = (() => {
     }
     if ((b = t("[data-co-sigue]"))) { await hacer({ accion: "competencia_anuncio_sigue", id: Number(b.dataset.coSigue), sigue: b.dataset.v === "1" }); return; }
     if ((b = t("[data-co-marcar]"))) { await hacer({ accion: "competencia_marcar", competidor_id: S.sel, estado: b.dataset.coMarcar }); return; }
-    if (t("[data-co-prueba]")) { S.ocupado = true; pintar(); try { S.prueba = await api({ accion: "competencia_cerrar", prueba: true }); } catch (x) { S.prueba = { error: x.message }; } S.ocupado = false; pintar(); return; }
-    if (t("[data-co-cerrar]")) { if (!confirm("¿Cerrar la revisión del mes y publicarla en Studio? Se arman las propuestas y el reporte (tarda un minuto).")) return; S.ocupado = true; pintar(); await hacer({ accion: "competencia_cerrar" }, (r) => { S.prueba = null; alert(`Mes cerrado: ${r.propuestas} propuestas pasaron la revisión${r.reporte?.formal ? ` · reporte ${r.reporte.numero}` : ""}.`); }); S.ocupado = false; pintar(); return; }
+    if (t("[data-co-prueba]")) { await hacer({ accion: "competencia_cerrar", prueba: true }); seguir(); return; }
+    if (t("[data-co-cerrar]")) { if (!confirm("¿Cerrar la revisión del mes y publicarla en Studio? Se arman las propuestas y el reporte (tarda uno o dos minutos).")) return; await hacer({ accion: "competencia_cerrar" }); seguir(); return; }
     if (t("[data-co-reabrir]")) { if (!confirm("¿Reabrir el mes? El reporte de este mes se quita hasta volver a cerrarlo.")) return; await hacer({ accion: "competencia_reabrir" }); return; }
   });
   return { mostrar };
