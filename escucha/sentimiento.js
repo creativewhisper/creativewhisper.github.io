@@ -52,7 +52,7 @@ function pintarFamilias(r) {
   const sinLeer = msgsF("fam", r).length - total;
   caja.innerHTML = `<div class="caja fam-caja"><h2><span class="ic">${ico("personas")}</span>Qué siente tu gente <span class="d"><button class="lnk" data-calculo>${ico("info")} ¿Cómo se calcula?</button></span></h2>
     <p class="f-ayuda">Cada mensaje cae en una de cinco familias. Toca una para ver los mensajes exactos, con su canal y su fecha.</p>
-    <div class="fams">${Object.entries(FAM).map(([k, d]) => { const f = o[k], pct = total ? Math.round(f.n / total * 100) : 0, dv = f.n - f.prev, on = F.fam.has(k);
+    <div class="fams">${["queja", "compra", "interes", "promotor", "neutra"].map((k) => [k, FAM[k]]).map(([k, d]) => {   /* (N14) lo que pide acción primero */ const f = o[k], pct = total ? Math.round(f.n / total * 100) : 0, dv = f.n - f.prev, on = F.fam.has(k);
       return `<button class="fam${on ? " on" : ""}${F.fam.size && !on ? " apagada" : ""}" data-fam="${k}" style="--c:${d.c}" aria-label="${esc(`${d.n}: ${f.n} mensajes. Ver los mensajes`)}">
         <span class="f-nom">${ico(d.i)} ${esc(d.n)}</span>
         <span class="f-n num">${fmt(f.n)}<small>${total ? ` · ${pct} %` : ""}</small></span>

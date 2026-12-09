@@ -68,7 +68,7 @@ test('La conversación exacta: la respuesta de la propia cuenta se ve como conte
 
 test('«¿Cómo se calcula?» en simple: el promedio, con cuántos mensajes, el aviso de muestra chica y las familias', async ({ page }) => {
   await abrir(page);
-  await expect(page.locator('#kpis .kpi').first()).toContainText('promedio de 20 mensajes');
+  await expect(page.locator('#kpis .kpi', { hasText: 'Índice de sentimiento' })).toContainText('promedio de 20 mensajes');   // (N14) las cifras que piden acción van primero
   await page.locator('#kpis [data-calculo]').click();
   const hoja = page.locator('#hoja');
   await expect(hoja.locator('h3')).toHaveText('¿Cómo se calcula?');

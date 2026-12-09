@@ -46,7 +46,7 @@ const ir = (h) => { if (location.hash === h) pintar(); else location.hash = h; }
 function abrirAviso(a) {
   const d = a?.destino || {}, v = d.v;
   if (v === "aprobar") { if (d.post) pzSel = Number(d.post); ir("#/aprobar"); }
-  else if (["crear", "mercado", "canales"].includes(v)) { if (v === "mercado" && d.reel && typeof Mercado !== "undefined") Mercado.irReel(d.reel); ir("#/" + v); }
+  else if (["crear", "mercado", "canales", "produccion"].includes(v)) { if (v === "mercado" && d.reel && typeof Mercado !== "undefined") Mercado.irReel(d.reel); ir("#/" + v); }
   else if (v === "ads") { if (typeof Ads !== "undefined") Ads.ir(d.ad); if (d.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(d.marca); ir("#/ads"); }
   else if (v === "plan") location.href = "../cuenta/#plan";
   else if (v === "casos") location.href = "../cuenta/#panel" + (d.caso ? "?caso=" + Number(d.caso) : "");
@@ -141,7 +141,11 @@ const clase = (p) => (OKP(p) ? "ok" : p.estado === "ajuste" ? "aj" : p.estado ==
 
 // ============================== Marco ==============================
 // (4-dic · Fase 4) Íconos propios (SVG) en la navegación: se ven igual en Windows. Los emojis quedan en el contenido.
-const NAV = () => [["inicio", Piezas.ico("casa"), t("Inicio", "Home")], ["aprobar", Piezas.ico("check"), t("Aprobar", "Approve")], ...(puede() && typeof Crear !== "undefined" ? [["crear", Piezas.ico("mas"), t("Crear un post", "Create a post")]] : []), ...(D.merc?.activo ? [["mercado", Piezas.ico("lupa"), t("Mercado", "Market")]] : []), ...(typeof Ads !== "undefined" ? [["ads", Piezas.ico("megafono"), "Ads"]] : []), ["semana", Piezas.ico("calendario"), t("Tu semana", "Your week")], ["marca", Piezas.ico("paleta"), t("Tu marca", "Your brand")], ["canales", Piezas.ico("enchufe"), t("Canales", "Channels")], ["flujo", Piezas.ico("lista"), t("Trae tu flujo", "Bring your workflow")], ["estado", Piezas.ico("senal"), t("Estado", "Status")]];
+// (N14 · 8-dic) El menú: lo de todas las semanas a la vista (máximo 6) y lo que se configura una vez dentro de «Más» (cuarto dato en true).
+// «Trae tu flujo» ya no es una entrada: se llega con el botón «Traer mi rutina actual» de «Tu semana» (la dirección #/flujo sigue).
+const NAV = () => [["inicio", Piezas.ico("casa"), t("Inicio", "Home")], ["aprobar", Piezas.ico("check"), t("Aprobar", "Approve")], ...(puede() && typeof Crear !== "undefined" ? [["crear", Piezas.ico("mas"), t("Crear un post", "Create a post")]] : []), ...(D.merc?.activo ? [["mercado", Piezas.ico("lupa"), t("Mercado", "Market")]] : []), ...(typeof Ads !== "undefined" ? [["ads", Piezas.ico("megafono"), "Ads"]] : []), ...(typeof Produccion !== "undefined" ? [["produccion", Piezas.ico("play"), t("Producción", "Production")]] : []),
+  ["semana", Piezas.ico("calendario"), t("Tu semana", "Your week"), true], ["marca", Piezas.ico("paleta"), t("Tu marca", "Your brand"), true], ["canales", Piezas.ico("enchufe"), t("Canales", "Channels"), true], ["estado", Piezas.ico("senal"), t("Estado", "Status"), true]];
+const NAV_MAS = { flujo: "semana" };   // pantallas sin entrada propia: en el menú se marca la que las contiene
 // (Fase 9 · 5-dic) El ícono de cada canal, propio y en SVG: antes eran emojis, que se ven distinto en cada sistema.
 const canalIco = (c) => Piezas.ico({ whatsapp: "chat", instagram: "instagram", facebook: "facebook", tiktok: "musica", web: "globo", drive: "carpeta" }[c] || "enchufe");
 // ============================== Créditos a la vista (2-dic-2026) ==============================
@@ -173,7 +177,7 @@ function credLado() {
     : `<div class="credito-n"><b>${nCred(c.restantes)}</b><small>${t(`de ${nCred(c.total)} te quedan`, `of ${nCred(c.total)} left`)}</small></div><div class="credito-barra" role="progressbar" aria-valuenow="${Math.round(Number(c.pct) || 0)}" aria-valuemin="0" aria-valuemax="100" aria-label="${t("Créditos usados", "Credits used")}"><i style="width:${Math.min(100, Number(c.pct) || 0)}%"></i></div>
       <small class="credito-t">${n === "agotado" ? t("Se acabaron los de este mes. ", "This month's are used up. ") : n === "cerca" ? t("Ya usaste más del 80 %. ", "You've used over 80%. ") : ""}${fecha ? t(`Se reinician el ${fecha}.`, `They reset on ${fecha}.`) : ""}</small>${n !== "agotado" && ritmoTx(c) ? `<small class="credito-r ${alcanzaHasta(c)?.fecha ? "corto" : ""}" data-ritmo>${esc(ritmoTx(c))}</small>` : ""}`;
   const corto = n !== "sin" && !!alcanzaHasta(c)?.fecha;
-  return `<div class="credito ${n}"><span class="mono">${t("Créditos del mes", "Credits this month")}</span>${cuerpo}${usoMarcaTx()}<a class="btn chico ${n === "agotado" || n === "cerca" || corto ? "pri" : ""}" href="${PLAN_URL}">${Piezas.ico("subir")} ${t("Mejorar plan", "Upgrade plan")}</a></div>`;
+  return `<div class="credito ${n}"><span class="mono">${t("Créditos del mes", "Credits this month")}</span>${cuerpo}${usoMarcaTx()}${D.inicio?.plan?.plan === "empresas" ? "" : `<a class="btn chico ${n === "agotado" || n === "cerca" || corto ? "pri" : ""}" href="${PLAN_URL}">${Piezas.ico("subir")} ${t("Mejorar plan", "Upgrade plan")}</a>`}</div>`;   // (N14) el plan Empresas no tiene a qué mejorar
 }
 // (Fase 6) Los créditos son de toda la empresa. Con una marca elegida se dice cuántas piezas lleva esa marca este mes.
 function usoMarcaTx() {
@@ -205,7 +209,8 @@ window.preguntar = ({ titulo, cuerpo, botones }) => new Promise((ok) => {
 function marco(v, cu) {
   const n = (D.posts || []).filter(PEND).length, c = D.inicio?.cuenta || {};
   return `<div class="app"><aside class="lado"><div class="marca"><i>${esc((c.nombre || "·").slice(0, 1).toUpperCase())}</i><div><b>${esc(c.nombre || "")}</b><div class="mono" style="font-size:10px">${esc(planNombre())}</div></div></div>
-    ${NAV().map((x) => `<a href="#/${x[0]}" class="${v === x[0] ? "on" : ""}"><span>${x[1]}</span>${x[2]}${x[0] === "aprobar" && n ? `<span class="cnt">${n}</span>` : ""}</a>`).join("")}
+    ${(() => { const N = NAV(), va = NAV_MAS[v] || v, a = (x) => `<a href="#/${x[0]}" class="${va === x[0] ? "on" : ""}" ${va === x[0] ? 'aria-current="page"' : ""}><span>${x[1]}</span>${x[2]}${x[0] === "aprobar" && n ? `<span class="cnt">${n}</span>` : ""}</a>`, mas = N.filter((x) => x[3]), abierto = MAS_ABIERTO || mas.some((x) => x[0] === va);
+      return N.filter((x) => !x[3]).map(a).join("") + `<details class="lado-mas" id="ladoMas" ${abierto ? "open" : ""}><summary><span>${Piezas.ico("mas3")}</span>${t("Más", "More")}</summary>${mas.map(a).join("")}</details>`; })()}
     <div class="abajo"><div id="credLado">${credLado()}</div><span class="pill ok">${Piezas.ico("check")} ${t("Nada sale sin tu aprobación", "Nothing goes out unapproved")}</span><span class="pill">${Piezas.ico("candado")} ${t("Claves cifradas", "Encrypted keys")}</span></div></aside>
     <main class="cont" id="cont">${cu}</main>
     ${movilNav(v, n)}</div>`;
@@ -214,8 +219,10 @@ function marco(v, cu) {
 // (antes un botón flotante que tapaba el texto) y «Más», que abre las demás secciones, Mi cuenta y el idioma. Antes solo se
 // veían 5 de las 9 secciones y a las otras no se llegaba desde el celular.
 const NAV_CORTA = { crear: () => t("Crear", "Create") };
+let MAS_ABIERTO = false;   // «Más» del menú de la computadora: se queda como la persona lo dejó mientras navega
+document.addEventListener("toggle", (e) => { if (e.target.id === "ladoMas") MAS_ABIERTO = e.target.open; }, true);
 function movilNav(v, n) {
-  const N = NAV(), pri = N.slice(0, 3), resto = N.slice(3), enMas = resto.some((x) => x[0] === v);
+  const N = NAV(), pri = N.slice(0, 3), resto = N.slice(3); v = NAV_MAS[v] || v; const enMas = resto.some((x) => x[0] === v);
   return `<nav class="movil-nav" aria-label="${t("Secciones", "Sections")}">${pri.map((x) => `<a href="#/${x[0]}" class="${v === x[0] ? "on" : ""}" ${v === x[0] ? 'aria-current="page"' : ""}><em>${x[1]}${x[0] === "aprobar" && n ? `<i class="cnt">${n}</i>` : ""}</em>${NAV_CORTA[x[0]] ? NAV_CORTA[x[0]]() : x[2]}</a>`).join("")}
     <button type="button" id="navAyuda"><em>${Piezas.ico("ayuda")}</em>${t("Ayuda", "Help")}</button>
     <button type="button" id="navMas" class="${enMas ? "on" : ""}" aria-haspopup="dialog"><em>${Piezas.ico("mas3")}</em>${enMas ? esc(resto.find((x) => x[0] === v)[2]) : t("Más", "More")}</button></nav>`;
@@ -224,7 +231,7 @@ function abrirMas() {
   let d = $("#navHoja");
   if (!d) { d = document.createElement("dialog"); d.id = "navHoja"; d.className = "nav-hoja"; document.body.appendChild(d);
     d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("a, [data-cerrar]")) d.close(); }); }
-  const v = PANTALLA, resto = NAV().slice(3);
+  const v = NAV_MAS[PANTALLA] || PANTALLA, resto = NAV().slice(3);
   d.setAttribute("aria-label", t("Más secciones", "More sections"));
   d.innerHTML = `<div class="nav-hoja-cab"><b>${t("Más secciones", "More sections")}</b><button type="button" class="pz-cerrar" data-cerrar aria-label="${t("Cerrar", "Close")}">✕</button></div>
     <div class="nav-hoja-l">${resto.map((x) => `<a href="#/${x[0]}" class="${v === x[0] ? "on" : ""}" ${v === x[0] ? 'aria-current="page"' : ""}><span>${x[1]}</span>${x[2]}</a>`).join("")}</div>
@@ -670,9 +677,10 @@ function vEstado() {
   return marco("estado", `<div class="cab"><div><span class="mono">${t("Siempre sabes qué pasa", "You always know what is happening")}</span><h1>${t("Estado", "Status")}</h1></div></div>
     <div class="cifras"><div class="cifra"><b style="color:${e.publica ? "var(--verde-o)" : "var(--rojo)"}">${e.publica ? "✓" : "!"}</b><span>${e.publica ? t("Publicando con normalidad", "Publishing normally") : t("No se está publicando", "Not publishing")}</span></div><div class="cifra"><b>${e.proximas.length}</b><span>${t("listas para salir", "ready to go out")}</span></div><div class="cifra"><b>${e.reservas}</b><span>${t("reservas guardadas", "backups saved")}</span></div><div class="cifra"><b>${e.no_salieron.length}</b><span>${t("no salieron", "did not go out")}</span></div></div>
     ${e.por_que_no ? `<div class="aviso info" style="margin-top:14px">${esc(e.por_que_no)}</div>` : ""}
-    <div class="rej2"><div class="tarjeta"><h2 style="font-size:24px">${t("Lo próximo que sale", "Going out next")}</h2>${e.proximas.length ? `<table class="tbl" style="margin-top:8px">${e.proximas.map((p) => `<tr><td><b>${esc(p.titulo)}</b></td><td style="white-space:nowrap">${esc(diaCorto(diaQ(p.cuando)))} · ${esc(horaQ(p.cuando))}</td></tr>`).join("")}</table>` : `<div class="vacio" style="margin-top:10px">${t("Todavía no hay nada aprobado. Cuando apruebes, aquí verás qué sale y cuándo.", "Nothing approved yet. Once you approve, you will see what goes out and when.")}</div>`}
-        <h2 style="font-size:24px;margin-top:18px">${t("Canales", "Channels")}</h2>${e.canales.map((c) => `<div class="fila-c"><span class="ic" aria-hidden="true">${canalIco(c.canal)}</span><div><b>${esc(c.nombre)}</b><div class="ayuda">${esc(c.detalle || "")}</div></div><span class="pill ${E[c.estado] || ""}">${esc({ conectado: t("Conectado", "Connected"), pendiente: t("En proceso", "In progress"), error: t("Revisar", "Check"), sin_conectar: t("Sin conectar", "Not connected"), no_disponible: t("Todavía no", "Not yet") }[c.estado] || c.estado)}</span></div>`).join("")}</div>
-      <div class="tarjeta"><h2 style="font-size:24px">${t("Lo que no salió", "What did not go out")}</h2>${e.no_salieron.length ? e.no_salieron.map((p) => `<div class="proa" style="box-shadow:none;margin-top:10px"><div class="ic" style="background:#FDE8EA" aria-hidden="true">!</div><div><b>${esc(p.titulo)}</b><span class="ayuda">${esc(p.por_que)}</span></div></div>`).join("") : `<div class="vacio" style="margin-top:10px"><b>${t("Nada falló", "Nothing failed")}</b><br>${t("Si algo no sale, aquí te decimos por qué y qué hacer, en palabras simples.", "If something does not go out, we tell you why and what to do, in plain words.")}</div>`}</div></div>`);
+    ${(() => { const cs = e.canales || [], ok = cs.filter((c) => c.estado === "conectado"), mal = cs.filter((c) => c.estado === "error");   // (N14) la lista de canales vive en «Canales»: aquí, una línea
+      return `<a class="estado-canales ${mal.length ? "mal" : ""}" href="#/canales"><span class="ic" aria-hidden="true">${Piezas.ico("enchufe")}</span><span><b>${mal.length ? t(`Revisa ${mal.map((c) => c.nombre).join(" y ")}`, `Check ${mal.map((c) => c.nombre).join(" and ")}`) : t(`${ok.length} de ${cs.length} canales conectados`, `${ok.length} of ${cs.length} channels connected`)}</b>${ok.length ? ` · ${esc(ok.map((c) => c.nombre).join(", "))}` : ""}</span><span class="estado-ver">${t("Ver canales", "See channels")} →</span></a>`; })()}
+    <div class="rej2"><div class="tarjeta"><h2 style="font-size:24px">${t("Lo que no salió", "What did not go out")}</h2>${e.no_salieron.length ? e.no_salieron.map((p) => `<div class="proa" style="box-shadow:none;margin-top:10px"><div class="ic" style="background:#FDE8EA" aria-hidden="true">!</div><div><b>${esc(p.titulo)}</b><span class="ayuda">${esc(p.por_que)}</span></div></div>`).join("") : `<div class="vacio" style="margin-top:10px"><b>${t("Nada falló", "Nothing failed")}</b><br>${t("Si algo no sale, aquí te decimos por qué y qué hacer, en palabras simples.", "If something does not go out, we tell you why and what to do, in plain words.")}</div>`}</div>
+<div class="tarjeta"><h2 style="font-size:24px">${t("Lo próximo que sale", "Going out next")}</h2>${e.proximas.length ? `<table class="tbl" style="margin-top:8px">${e.proximas.map((p) => `<tr><td><b>${esc(p.titulo)}</b></td><td style="white-space:nowrap">${esc(diaCorto(diaQ(p.cuando)))} · ${esc(horaQ(p.cuando))}</td></tr>`).join("")}</table>` : `<div class="vacio" style="margin-top:10px">${t("Todavía no hay nada aprobado. Cuando apruebes, aquí verás qué sale y cuándo.", "Nothing approved yet. Once you approve, you will see what goes out and when.")}</div>`}</div></div>`);
 }
 
 // ============================== Enrutador ==============================
@@ -703,7 +711,7 @@ async function pintar() {
     // (7-dic) Un segundo pintado (p. ej. al llegar las marcas) mientras se pregunta por el Mercado espera esa respuesta: antes
     // mandaba a Inicio a quien abría Studio directo en #/mercado en una cuenta con varias marcas.
     else if (D.merc === null && D.mercP && v === "mercado") await D.mercP;
-    if (!ma && !["inicio", "aprobar", "crear", "semana", "marca", "canales", "flujo", "estado", ...(typeof Ads !== "undefined" ? ["ads"] : []), ...(D.merc?.activo ? ["mercado"] : [])].includes(v)) return ir(!D.arr.terminado && puede() && !(D.arr.pasos || []).every((p) => p.hecho) ? `#/arranque/${D.arr.paso}` : "#/inicio");
+    if (!ma && !["inicio", "aprobar", "crear", "semana", "marca", "canales", "flujo", "estado", ...(typeof Ads !== "undefined" ? ["ads"] : []), ...(typeof Produccion !== "undefined" ? ["produccion"] : []), ...(D.merc?.activo ? ["mercado"] : [])].includes(v)) return ir(!D.arr.terminado && puede() && !(D.arr.pasos || []).every((p) => p.hecho) ? `#/arranque/${D.arr.paso}` : "#/inicio");
     if (ma) {
       if (!MED.inicio) { MED.inicio = Date.now(); MED.clics = 0; MED.campos = 0; }
       const n = ma[1] === "ia" ? 0 : Math.min(6, Math.max(1, Number(ma[1])));
@@ -728,12 +736,13 @@ async function pintar() {
       if (v === "mercado") await Mercado.cargar();
       if (v === "crear") await Crear.cargar();
       if (v === "ads") { if (!Ads.datos()) await unaVez("ads", Ads.cargar); else if (entra) alDia("ads", "ads", Ads.cargar, () => Ads.datos()); }
+      if (v === "produccion") { if (!Produccion.datos()) await unaVez("prod", Produccion.cargar); else if (entra) alDia("produccion", "prod", Produccion.cargar, () => Produccion.datos()); }
       // (4-dic · Fase 4) Si mientras se cargaba se cambió de pantalla, este pintado ya no vale: lo hace el de la pantalla nueva.
       if ((location.hash || "#/") !== r) return;
       const y = window.scrollY, misma = app.dataset.v === v;
-      ponerHtml(app, { inicio: vInicio, aprobar: vAprobar, crear: () => Crear.vista(), semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado, mercado: () => Mercado.vista(), ads: () => Ads.vista() }[v](), misma);
+      ponerHtml(app, { inicio: vInicio, aprobar: vAprobar, crear: () => Crear.vista(), semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado, mercado: () => Mercado.vista(), ads: () => Ads.vista(), produccion: () => Produccion.vista() }[v](), misma);
       if (misma) window.scrollTo(0, y); else window.scrollTo(0, 0);
-      if (v === "mercado") Mercado.enlazar(); else if (v === "crear") Crear.enlazar(); else if (v === "ads") Ads.enlazar(); else enlazar(v); if (v === "marca") vistaPrevia();
+      if (v === "mercado") Mercado.enlazar(); else if (v === "crear") Crear.enlazar(); else if (v === "ads") Ads.enlazar(); else if (v === "produccion") Produccion.enlazar(); else enlazar(v); if (v === "marca") vistaPrevia();
     }
     app.dataset.v = ma ? "arranque" : v; PANTALLA = ma ? "arranque" : v; pintarMedidor();
   } catch (x) {

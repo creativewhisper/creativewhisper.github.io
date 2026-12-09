@@ -20,7 +20,7 @@ test('Studio en el celular: la barra de abajo llega a todas las secciones con «
   await nav.locator('#navMas').click();
   const hoja = page.locator('dialog#navHoja');
   await expect(hoja).toBeVisible();
-  await expect(hoja.locator('.nav-hoja-l a')).toHaveText(['Mercado', 'Ads', 'Tu semana', 'Tu marca', 'Canales', 'Trae tu flujo', 'Estado']);   // las que antes no se alcanzaban
+  await expect(hoja.locator('.nav-hoja-l a')).toHaveText(['Mercado', 'Ads', 'Producción', 'Tu semana', 'Tu marca', 'Canales', 'Estado']);   // las que antes no se alcanzaban
   await expect(hoja.getByRole('link', { name: 'Ir a Mi cuenta' })).toHaveAttribute('href', '../cuenta/');
   await hoja.getByRole('link', { name: 'Estado' }).click();
   await expect(hoja).toBeHidden();

@@ -172,7 +172,7 @@ function pintarMarco() {
   const c = D.cuenta, m = c.marca || {};
   $("#cNombre").textContent = c.nombre; document.title = `${c.nombre} · ${CWIdioma.t("Mi cuenta")}`;
   // «Mejorar plan»: siempre a la vista para quien puede cambiar el plan (no en las cuentas a medida, que no tienen plan que mejorar).
-  $("#mejorar").hidden = !(D.plan && D.usuario.rol !== "lector"); $("#mejorar").textContent = D.plan?.prueba_vencida ? "Elegir un plan" : "Mejorar plan";
+  $("#mejorar").hidden = !(D.plan && D.plan.plan !== "empresas" && D.usuario.rol !== "lector");   // (N14) el plan Empresas no tiene a qué mejorar $("#mejorar").textContent = D.plan?.prueba_vencida ? "Elegir un plan" : "Mejorar plan";
   const r = document.documentElement.style;
   if (m.colores?.principal) r.setProperty("--marca", m.colores.principal);
   if (m.colores?.acento) r.setProperty("--acento", m.colores.acento);
@@ -256,7 +256,7 @@ const TXT_AVISO = { creditos_80: "Ya usaste el 80 % de tus créditos de este mes
 function vInicio() {
   // Los avisos de créditos, espacio y prueba ya salen como llamados (arriba): de la lista de avisos quedan los de cobros.
   const c = D.cuenta, r = D.resumen || {}, ll = llamados(D), av = (D.avisos || []).filter((a) => TXT_AVISO[a.clave] && !(D.plan && /^(creditos_|almacenamiento_)/.test(a.clave))).slice(0, 3);
-  const mejora = D.plan && !D.plan.prueba_vencida && D.usuario.rol !== "lector" && !ll.some((x) => /data-llamado="(creditos|espacio|canales)/.test(x));
+  const mejora = D.plan && D.plan.plan !== "empresas" && !D.plan.prueba_vencida && D.usuario.rol !== "lector" && !ll.some((x) => /data-llamado="(creditos|espacio|canales)/.test(x));
   $('section[data-v="inicio"]').innerHTML = `<div class="rejilla">
     <div class="c12"><p class="et">${esc(nombrePlan(D.plan, D.plan_etiqueta))}</p><h1>Hola${primerNombre(D.usuario.nombre) ? `, <span data-nt>${esc(primerNombre(D.usuario.nombre))}</span>` : ""}</h1></div>
     ${D.suspendida ? `<div class="c12 aviso mal">Tu cuenta está en pausa. Escríbenos y la reactivamos.</div>` : ""}

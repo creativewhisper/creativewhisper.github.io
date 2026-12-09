@@ -475,6 +475,8 @@ function kpis(r) {
     t.splice(2, 0, { et: `${ico("carrito")} Intención de compra`, v: fmt(ic.length), d: delta(ic.length, icP.length, "%"), sub: `${fmt(new Set(ic.map((x) => x.z)).size)} conversaciones` });
   }
   pintarInteresados(r);
+  // (N14 · 8-dic) Lo que pide acción va primero: «Para atender», casos sin resolver, quejas e intención de compra; después lo informativo.
+  { const pri = (x) => (/Para atender/.test(x.et) ? 0 : /Casos sin resolver/.test(x.et) ? 1 : /Quejas recibidas/.test(x.et) ? 2 : /Intención de compra/.test(x.et) ? 3 : 4); t.sort((a, b) => pri(a) - pri(b)); }
   $("#kpis").innerHTML = t.map((x) => `<div class="caja kpi${x.alerta ? " alerta" : ""}${x.ir ? " click" : ""}${x.cls ? " " + x.cls : ""}" ${x.ir ? `data-ir="${x.ir}"` : ""}>
     <div class="et">${x.et}</div><div class="v num">${esc(x.v)}${x.s ? `<small>${x.s}</small>` : ""}</div>
     ${x.med != null ? `<div class="medidor"><i style="left:${Math.max(1, Math.min(99, x.med))}%"></i></div>` : ""}
