@@ -27,7 +27,7 @@ async function studio(page, opciones = {}, hash = '#/competencia') {
   await page.route('**/functions/v1/mercado-cliente', (r) => r.fulfill({ json: { activo: false } }));
   await page.addInitScript(() => { sessionStorage.setItem('cw-cuenta-token', 'a'.repeat(32)); });
   await page.route('**/functions/v1/cuenta-cliente', async (r) => { const b = r.request().postDataJSON() || {};
-    await r.fulfill({ json: b.accion === 'inicio' ? { cuenta: { nombre: 'Álvarez Barba', etapa: 'activa', trato: 'usted', modo_demo: true }, usuario: { nombre: 'Gerencia', rol: 'dueno' }, plan: { nombre: 'Empresas' }, conexiones: [], panel: { token: 'b'.repeat(32) }, consumo: { total: 100, usados: 40, restantes: 60 } }
+    await r.fulfill({ json: b.accion === 'inicio' ? { cuenta: { nombre: 'Álvarez Barba', etapa: 'activa', trato: 'usted', modo_demo: true }, usuario: { nombre: 'Gerencia', rol: 'dueno' }, plan: { nombre: 'Empresas', plan: 'empresas' }, plan_tope: true, conexiones: [], panel: { token: 'b'.repeat(32) }, consumo: { total: null, usados: 40, restantes: null, nivel: 'sin_tope' } }
       : b.accion === 'arranque' ? { terminado: true, paso: 6, pasos: [] } : b.accion === 'panel_token' ? { token: 'b'.repeat(32) } : {} }); });
   await page.route('**/functions/v1/panel-cliente', async (r) => { const b = r.request().postDataJSON() || {}; st.pedidos.push(b);
     if (b.accion === 'posts') return r.fulfill({ json: { posts: [], yo: { rol: 'dueno', puede_editar: true, puede_aprobar: true }, horas: null, cierre: null, producciones: [] } });
@@ -55,6 +55,9 @@ test('Studio · Álvarez Barba, todas las marcas: datos reales, índice «estima
   await studio(page);
   await expect(page.locator('#cont h1')).toHaveText('Qué hace su competencia.');
   await expect(page.locator('a[href="#/competencia"]').first()).toBeAttached();
+  // (P1, 9-dic) Como la cuenta real de AB (Empresas, créditos sin tope): el menú dice «Ver mi plan», sin invitar a mejorar.
+  await expect(page.locator('#credLado')).toContainText('Ver mi plan');
+  await expect(page.locator('#credLado')).not.toContainText('Mejorar plan');
   await expect(page.locator('.cx-origen')).toContainText('Publicaciones: medidas el 8 dic.');
   await expect(page.locator('.cx-origen')).toContainText('Anuncios: falta la primera revisión.');
   await expect(page.locator('.cx-tabla')).toContainText('Porsche · 3,21');

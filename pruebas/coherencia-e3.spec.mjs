@@ -194,7 +194,11 @@ test('Oficina → Coherencia: la muestra del mes con la nota de cada punto; conf
   await expect(items.first().locator('.bloque').first()).toContainText(estado.d.items[0].evaluacion.senal.linea.slice(0, 20));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await foto(page, '06-oficina-coherencia', info);
+  // (P1, 9-dic) El resumen no llama «Descartadas» a lo que no pasó: incluye piezas viejas evaluadas en retroactivo.
+  await expect(page.locator('.rejilla')).toContainText('No pasaron');
+  await expect(page.locator('.rejilla')).not.toContainText('Descartadas');
   if (REAL) return;
+  await expect(items.first().locator('.pill.descartada')).toHaveText('Descartada');
   // Confirmar la primera.
   await items.first().locator('[data-confirmar]').click();
   await expect(items.first().locator('.pill.hecha')).toHaveText('Confirmada');
