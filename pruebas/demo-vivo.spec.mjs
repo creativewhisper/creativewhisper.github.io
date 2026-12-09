@@ -10,25 +10,33 @@ const ROLES = [
   { id: 'repuestos', nombre: 'Repuestos y Marketplace', icono: '⚙️' }, { id: 'dior', nombre: 'Boutique DIOR', icono: '💄' }, { id: 'administracion', nombre: 'Administración', icono: '🗂️' },
 ];
 const ahora = () => new Date().toISOString();
-const caso = { codigo: 'AB-0812-901', prioridad: 'alta', resumen: 'El cliente espera en el showroom BMW de Cumbayá', zona: 'Showroom Cumbayá', canal: 'whatsapp', creado: ahora(), tipo: 'queja', marca: 'BMW' };
+const casoMedia = { codigo: 'AB-0812-951', prioridad: 'media', resumen: 'El cliente pregunta si ya está listo el cambio de pastillas de su X3', zona: 'Taller Cumbayá', canal: 'whatsapp', creado: ahora(), tipo: 'queja', marca: 'BMW' };
+const casoAlta = { ...casoMedia, codigo: 'AB-0812-901', prioridad: 'alta', resumen: 'El cliente espera en el showroom BMW de Cumbayá', zona: 'Showroom Cumbayá' };
 
-// demo-vivo simulado: la tarea pasa por llamando → aceptada → hecha según lo que toca la persona.
-function demoVivo({ vigente = true, llamado = true } = {}) {
+// demo-vivo simulado: la tarea pasa por llamando → aceptada → hecha según lo que toca o escribe la persona.
+function demoVivo({ vigente = true, llamado = true, caso = casoMedia } = {}) {
   const st = { pedidos: [], tarea: null, vigente };
-  st.nueva = (extra = {}) => { st.tarea = { id: 41, area: 'ventas', instruccion: 'El cliente espera en el showroom BMW de Cumbayá. Lugar: Showroom Cumbayá', estado: 'llamando', responsable: null, eta_min: null, nota: null, mia: false, llamado,
-    creado: ahora(), actualizado: ahora(), pasos: [{ en: ahora(), tipo: 'aprobado', txt: 'Aprobado por la gerencia' }, { en: ahora(), tipo: 'llamada', txt: 'Concierge llamó a Ana · Ventas BMW de ventas de autos BMW y MINI' }], caso, ...extra }; };
+  st.nueva = (extra = {}) => { st.tarea = { id: 41, area: 'taller', instruccion: `${caso.resumen}. Lugar: ${caso.zona}`, estado: 'llamando', responsable: null, eta_min: null, nota: null, mia: false, llamado,
+    creado: ahora(), actualizado: ahora(), seguimiento: null, pasos: [{ en: ahora(), tipo: 'aprobado', txt: 'Aprobado por la gerencia' }, { en: ahora(), tipo: 'llamada', txt: 'Concierge le escribió a Ana · Taller' }], caso, ...extra }; };
+  const mover = (estado, minutos, nota) => {
+    const t = st.tarea, en = ahora();
+    if (estado === 'aceptada') Object.assign(t, { estado: 'aceptada', mia: true, responsable: 'Ana · Taller', eta_min: minutos ?? null, actualizado: en, pasos: [...t.pasos, { en, tipo: 'aceptada', txt: `Ana · Taller aceptó${minutos ? ` · llega en ~${minutos} min` : ''}` }] });
+    if (estado === 'hecha') Object.assign(t, { estado: 'hecha', actualizado: en, pasos: [...t.pasos, { en, tipo: 'hecha', txt: `Resuelto por Ana · Taller · ${nota || 'Resuelto'}` }] });
+    if (estado === 'rechazada') Object.assign(t, { estado: 'rechazada', actualizado: en, pasos: [...t.pasos, { en, tipo: 'rechazada', txt: 'Ana · Taller no puede atenderla' }] });
+  };
   st.manejar = async (r) => {
     const b = r.request().postDataJSON() || {}; st.pedidos.push(b);
     if (!st.vigente && b.accion !== 'estado') return r.fulfill({ status: 410, json: { error: 'La demostración en vivo ya terminó.', terminada: true } });
     if (b.accion === 'estado') return r.fulfill({ json: { vigente: st.vigente, hasta: '2026-12-11T04:59:00.000Z', asistente: 'Concierge', nombre: 'Álvarez Barba', roles: ROLES } });
-    if (b.accion === 'entrar') return r.fulfill({ json: { ok: true, sesion: 'x.y.z.w', id: '11111111-2222-3333-4444-555555555555', rol: { ...ROLES.find((x) => x.id === b.rol), area: 'ventas' }, nombre: b.nombre, asistente: 'Concierge', hasta: '2026-12-11T04:59:00.000Z' } });
+    if (b.accion === 'entrar') return r.fulfill({ json: { ok: true, sesion: 'x.y.z.w', id: '11111111-2222-3333-4444-555555555555', rol: { ...ROLES.find((x) => x.id === b.rol), area: 'taller' }, nombre: b.nombre, asistente: 'Concierge', hasta: '2026-12-11T04:59:00.000Z' } });
     if (b.accion === 'latido') return r.fulfill({ json: { ok: true, ahora: Date.now(), asistente: 'Concierge', tareas: st.tarea ? [st.tarea] : [] } });
-    if (b.accion === 'tarea') {
-      const t = st.tarea, en = ahora();
-      if (b.estado === 'aceptada') Object.assign(t, { estado: 'aceptada', mia: true, responsable: 'Ana · Ventas BMW', eta_min: b.minutos, actualizado: en, pasos: [...t.pasos, { en, tipo: 'aceptada', txt: `Ana · Ventas BMW aceptó · llega en ~${b.minutos} min` }] });
-      if (b.estado === 'hecha') Object.assign(t, { estado: 'hecha', actualizado: en, pasos: [...t.pasos, { en, tipo: 'hecha', txt: 'Resuelto por Ana · Ventas BMW · Resuelto' }] });
-      if (b.estado === 'rechazada') Object.assign(t, { estado: 'rechazada', actualizado: en, pasos: [...t.pasos, { en, tipo: 'rechazada', txt: 'Ana · Ventas BMW no puede atenderla' }] });
-      return r.fulfill({ json: { ok: true } });
+    if (b.accion === 'tarea') { mover(b.estado, b.minutos, b.nota); return r.fulfill({ json: { ok: true, pasada: false } }); }
+    if (b.accion === 'chat') {
+      // Como el Concierge: entiende «voy en N minutos» y «ya terminé…» (el de verdad usa el modelo del Concierge con herramientas).
+      const m = /voy en (\d+)/i.exec(b.texto || '');
+      if (m) { mover('aceptada', Number(m[1])); return r.fulfill({ json: { ok: true, respuesta: `Anotado, llega en ${m[1]} minutos. Avíseme cuando termine.`, acciones: [{ tarea: 41, estado: 'aceptada', minutos: Number(m[1]) }] } }); }
+      if (/termin/i.test(b.texto || '')) { mover('hecha', null, b.texto); return r.fulfill({ json: { ok: true, respuesta: '¡Gracias! Quedó resuelto y la gerencia ya lo ve.', acciones: [{ tarea: 41, estado: 'hecha' }] } }); }
+      return r.fulfill({ json: { ok: true, respuesta: 'Es en el Taller Cumbayá.', acciones: [] } });
     }
     if (b.accion === 'salir') return r.fulfill({ json: { ok: true } });
     return r.fulfill({ status: 400, json: { error: 'Acción desconocida' } });
@@ -40,60 +48,76 @@ async function abrirDemo(page, st) {
   await page.route('**/functions/v1/demo-vivo', st.manejar);
   await page.goto('/demo/ab/');
 }
-async function entrar(page, rol = 'Asesor de ventas BMW', nombre = 'Ana') {
+async function entrar(page, rol = 'Taller', nombre = 'Ana') {
   await expect(page.locator('#vEntrada')).toBeVisible();
   await expect(page.locator('#btnEntrar')).toBeDisabled();
   await page.locator('.rol', { hasText: rol }).click();
   await page.locator('#nombre').fill(nombre);
   await page.locator('#btnEntrar').click();
-  await expect(page.locator('#vVivo')).toBeVisible();
+  await expect(page.locator('#vChat')).toBeVisible();
 }
+const bot = (page) => page.locator('#msgs .m.bot');
 
-test('Demo en vivo · elige su área y su nombre, sin instalar nada, y queda «En vivo» esperando', async ({ page }) => {
+test('Demo en vivo · elige su área y su nombre, sin instalar nada, y queda en el chat con el Concierge', async ({ page }) => {
   const st = demoVivo(); await abrirDemo(page, st);
   await expect(page).toHaveTitle(/Concierge en vivo/);
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
   await expect(page.locator('link[rel=manifest]')).toHaveCount(0);                       // no se instala: no hay «Agregar a inicio»
   await expect(page.locator('.rol')).toHaveCount(8);                                     // las 6 áreas, con ventas BMW y MINI y taller y posventa aparte
   await entrar(page);
-  expect(st.pedidos.find((p) => p.accion === 'entrar')).toMatchObject({ rol: 'ventas_bmw', nombre: 'Ana' });
-  await expect(page.locator('#pill')).toHaveText('En vivo');
-  await expect(page.locator('#yoNom')).toContainText('Asesor de ventas BMW');
-  await expect(page.locator('#espera')).toContainText('Esperando un caso de su área');
-  // La página no se sale del ancho del celular.
+  expect(st.pedidos.find((p) => p.accion === 'entrar')).toMatchObject({ rol: 'taller', nombre: 'Ana' });
+  await expect(page.locator('#cabNom')).toHaveText('Concierge');
+  await expect(page.locator('#cabEst')).toHaveText('en línea');
+  await expect(bot(page).first()).toContainText('Hola Ana');
+  await expect(page.locator('#txt')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
-  // Al volver a abrir, sigue en vivo con su sesión (sin volver a elegir).
+  // Al volver a abrir, sigue en el chat con sus mensajes (sin volver a elegir).
   await page.reload();
-  await expect(page.locator('#vVivo')).toBeVisible();
+  await expect(page.locator('#vChat')).toBeVisible();
+  await expect(bot(page).first()).toContainText('Hola Ana');
 });
 
-test('Demo en vivo · al aprobar el caso le llama el Concierge; «Voy en 10 min» y «Listo» llegan a la gerencia', async ({ page }) => {
+test('Demo en vivo · un caso normal le llega escrito; responde con sus palabras y cierra con nota', async ({ page }) => {
   const st = demoVivo(); await abrirDemo(page, st); await entrar(page);
   st.nueva();
-  await expect(page.locator('#ll')).toBeVisible({ timeout: 6000 });
-  await expect(page.locator('#llNom')).toHaveText('Concierge');
-  await expect(page.locator('#llEst')).toContainText('le está llamando');
-  await expect(page.locator('#llMotivo')).toContainText('showroom BMW de Cumbayá');
-  await page.locator('#llNo').click();                                                    // «Ahora no»: el caso queda en su lista
-  await expect(page.locator('#ll')).toBeHidden();
-  const card = page.locator('#lista .tarea[data-id="41"]');
-  await expect(card).toContainText('AB-0812-901');
-  await expect(card).toContainText('BMW');
-  await card.locator('[data-voy="10"]').click();
-  await expect.poll(() => st.pedidos.find((p) => p.accion === 'tarea' && p.estado === 'aceptada')).toMatchObject({ id: 41, minutos: 10 });
-  await expect(card.locator('.est')).toHaveText('En camino · 10 min');
-  await card.locator('[data-listo]').click();
-  await expect.poll(() => st.pedidos.find((p) => p.accion === 'tarea' && p.estado === 'hecha')).toMatchObject({ id: 41 });
-  await expect(card.locator('.est')).toHaveText('Listo');
-  await expect(card.locator('.pasos li').last()).toContainText('Resuelto por Ana');
+  await expect(bot(page).last()).toContainText('le escribo por el caso AB-0812-951', { timeout: 6000 });
+  await expect(bot(page).last().locator('.caso')).toContainText('Taller Cumbayá');
+  await expect(page.locator('#ll')).toBeHidden();                                        // lo normal no llama
+  await expect(page.locator('#rapidas button')).toHaveText(['Voy en 5 min', 'Voy en 10 min', 'Voy en 30 min', 'No puedo']);
+  await page.locator('#txt').fill('voy en 10 minutos');
+  await page.locator('#btnEnviar').click();
+  await expect(page.locator('#msgs .m.yo').last()).toHaveText(/voy en 10 minutos/);
+  await expect(bot(page).last()).toContainText('llega en 10 minutos');
+  expect(st.pedidos.find((p) => p.accion === 'chat')).toMatchObject({ texto: 'voy en 10 minutos' });
+  await expect(page.locator('#rapidas button')).toHaveText(['Listo, ya terminé', 'Sigo en eso'], { timeout: 6000 });
+  await page.locator('#txt').fill('ya terminé, le cambié las pastillas');
+  await page.locator('#txt').press('Enter').catch(() => {});
+  if (await page.locator('#txt').inputValue()) await page.locator('#btnEnviar').click();
+  await expect(bot(page).last()).toContainText('la gerencia ya lo ve');
+  await expect.poll(() => st.tarea.estado).toBe('hecha');
+  await expect(page.locator('#rapidas button')).toHaveCount(0, { timeout: 6000 });
 });
 
-test('Demo en vivo · si el Concierge le llamó a otra persona (otra marca), no le suena', async ({ page }) => {
+test('Demo en vivo · un caso urgente le llama y queda escrito en el chat; «Voy en 10 min» llega a la gerencia', async ({ page }) => {
+  const st = demoVivo({ caso: casoAlta }); await abrirDemo(page, st); await entrar(page);
+  st.nueva();
+  await expect(page.locator('#ll')).toBeVisible({ timeout: 6000 });
+  await expect(page.locator('#llMotivo')).toContainText('urgente');
+  await page.locator('#llNo').click();
+  await expect(page.locator('#ll')).toBeHidden();
+  await expect(bot(page).last()).toContainText('caso urgente');
+  await expect(page.locator('#msgs .sis').last()).toContainText('Llamada rechazada');
+  await page.locator('#rapidas [data-r="voy"][data-m="10"]').click();
+  await expect.poll(() => st.pedidos.find((p) => p.accion === 'tarea' && p.estado === 'aceptada')).toMatchObject({ id: 41, minutos: 10 });
+  await expect(bot(page).last()).toContainText('va en 10 minutos');
+});
+
+test('Demo en vivo · si el Concierge le escribió a otra persona (otra marca), no le llega', async ({ page }) => {
   const st = demoVivo({ llamado: false }); await abrirDemo(page, st); await entrar(page);
   st.nueva();
-  await expect(page.locator('#lista .tarea[data-id="41"]')).toBeVisible({ timeout: 6000 });
-  await page.waitForTimeout(3000);
-  await expect(page.locator('#ll')).toBeHidden();
+  await page.waitForTimeout(3500);
+  await expect(page.locator('#msgs')).not.toContainText('AB-0812-951');
+  await expect(page.locator('#rapidas button')).toHaveCount(0);
 });
 
 test('Demo en vivo · después del 10-dic dice que terminó', async ({ page }) => {
