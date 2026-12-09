@@ -29,7 +29,8 @@ test('Panel de usted: los errores de app-cliente al aprobar y resolver, y el pil
   await expect(toasts(page)).toContainText('Inténtelo otra vez');
   await expect(toasts(page)).not.toContainText('Inténtalo');
   await page.evaluate(() => toastTxt('Retomaste el control'));
-  await expect(toasts(page)).toContainText('Retomó el control');
+  await expect(toasts(page)).toContainText('Retomó el control');  await page.evaluate(() => irA('aprende'));
+  await expect(page.locator('#vPanel')).not.toContainText('recomendándote');
 });
 
 test('Panel de tú: sigue igual', async ({ page }) => {
