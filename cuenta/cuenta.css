@@ -207,7 +207,13 @@ dialog .in{padding:22px}
 dialog h2{font:900 32px/1 var(--fd);text-transform:uppercase;margin-bottom:8px}
 /* Un solo asistente por pantalla: con la guía del panel abierta (y el panel a la vista), el de la cuenta se esconde. */
 body.guia-panel:has(section[data-v="panel"]:not([hidden])) .ae-b,body.guia-panel:has(section[data-v="panel"]:not([hidden])) .ae-p{display:none!important}
-iframe.panel{width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px solid var(--linea);border-radius:var(--r);background:#fff}
+iframe.panel{display:block;width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px solid var(--linea);border-radius:var(--r);background:#fff}
+/* (8-dic · N7, pedido de Matías) Un solo desplazamiento: el panel crece con la página (Mi cuenta le pone el alto de lo que tiene). */
+iframe.panel.alto-auto{min-height:360px}
+/* Mientras algo flota abierto (una ventana de Mi cuenta, o una hoja o ventana del panel: html.panel-hoja), la página de atrás no
+   se mueve: un solo desplazamiento a la vez. El hueco de la barra queda reservado para que nada salte al abrir y cerrar. */
+html{scrollbar-gutter:stable}
+html:has(dialog[open]),html.panel-hoja:has(section[data-v="panel"]:not([hidden])){overflow:hidden}
 /* Contraseña (2-dic-2026) */
 .clave-caja{position:relative}.clave-caja input{padding-right:84px}
 .ver-clave{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--suave);font:inherit;font-size:13.5px;font-weight:600;padding:6px 8px;border-radius:8px;cursor:pointer}
