@@ -166,8 +166,10 @@ test('Panel de escucha → Resumen: lo que pide acción va primero', async ({ pa
   await montar(page);
   await page.goto(`/escucha/#t=${'b'.repeat(32)}`);
   await page.locator('#famBox .fam').first().waitFor();
-  await expect(page.locator('#kpis .kpi').nth(0)).toContainText('Casos sin resolver');
-  await expect(page.locator('#kpis .kpi').nth(1)).toContainText('Quejas recibidas');
+  const cifras = await page.locator('#kpis .kpi .et').allInnerTexts(), pos = (t) => cifras.findIndex((x) => x.includes(t));
+  expect(pos('Casos sin resolver')).toBeGreaterThanOrEqual(0);
+  expect(pos('Casos sin resolver')).toBeLessThan(pos('Quejas recibidas')); expect(pos('Quejas recibidas')).toBeLessThan(pos('Índice de sentimiento')); expect(pos('Índice de sentimiento')).toBeLessThan(pos('Conversaciones'));
+  if (pos('Para atender') >= 0) expect(pos('Para atender')).toBe(0);                          // lo que el asistente pasó a una persona, antes que todo
   expect(await page.locator('#famBox .fam').evaluateAll((fs) => fs.map((f) => f.dataset.fam))).toEqual(['queja', 'compra', 'interes', 'promotor', 'neutra']);
   // Orden de los bloques: familias → quejas por área, temas y lo que dicen ahora → intención y contenido → gráficos.
   const y = async (sel) => (await page.locator(sel).first().boundingBox()).y;
