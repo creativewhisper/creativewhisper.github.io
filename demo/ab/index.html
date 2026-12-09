@@ -224,7 +224,7 @@ async function latir() {
   if (r.sesion_invalida) { clearInterval(S.timer); ls.del(LLAVE); S.ses = null; toast("Su sesión terminó. Vuelva a entrar."); return ver("#vEntrada"); }
   if (!r.ok) return;
   const antes = new Map(S.tareas.map((t) => [t.id, t.estado]));
-  S.tareas = r.tareas; S.asis = r.asistente || S.asis; S.off = r.ahora - Date.now();
+  S.tareas = r.tareas.map(optimista); S.asis = r.asistente || S.asis; S.off = r.ahora - Date.now();
   pintar();
   for (const t of S.tareas) {
     const reciente = r.ahora - new Date(t.actualizado).getTime() < 100000;
@@ -268,18 +268,22 @@ function pintar() {
     a.querySelector("[data-ll]")?.addEventListener("click", () => { const t = S.tareas.find((x) => x.id === id); if (t && !S.llamada) entrante(t, true); });
   }
 }
+// Lo que la persona tocó se ve enseguida (el servidor tarda unos segundos en avisar a la gerencia); si falla, vuelve atrás.
+const PEND = new Map();
+function optimista(t) {
+  const p = PEND.get(t.id);
+  if (!p || Date.now() - p.en > 20000) { PEND.delete(t.id); return t; }
+  if (p.estado === "aceptada") return { ...t, estado: "aceptada", mia: true, eta_min: p.minutos ?? t.eta_min };
+  if (p.estado === "hecha") return { ...t, estado: "hecha" };
+  return t;
+}
 async function responder(id, estado, extra, msj) {
+  if (estado === "rechazada") S.pasadas.add(id);
+  if (["aceptada", "hecha"].includes(estado)) { PEND.set(id, { estado, minutos: extra?.minutos, en: Date.now() }); S.tareas = S.tareas.map(optimista); pintar(); toast(msj); }
   const r = await api("tarea", { id, estado, ...extra });
-  if (r.error) toast(r.error);
-  else {
-    toast(msj);
-    if (estado === "rechazada") S.pasadas.add(id);
-    // Se ve enseguida; el siguiente latido trae lo que guardó el servidor.
-    const t = S.tareas.find((x) => x.id === id);
-    if (t && estado === "aceptada") Object.assign(t, { estado: "aceptada", mia: true, eta_min: extra?.minutos ?? t.eta_min });
-    if (t && estado === "hecha") t.estado = "hecha";
-    pintar();
-  }
+  PEND.delete(id);
+  if (r.error) { if (estado === "rechazada") S.pasadas.delete(id); toast(r.error); }
+  else if (!["aceptada", "hecha"].includes(estado)) toast(msj);
   latir();
 }
 
@@ -329,10 +333,10 @@ async function contestar() {
   $("#ll").classList.remove("ring"); $("#llEntra").classList.add("oculto"); $("#llCurso").classList.remove("oculto"); $("#llEst").textContent = "Conectando…";
   if (l.seg) {
     $("#llEtas").innerHTML = `<button class="btn ok" data-f="hecha" style="grid-column:span 2">Listo</button><button class="btn sec" data-f="sigo" style="grid-column:span 2">Sigo en eso</button>`;
-    document.querySelectorAll("#llEtas button").forEach((b) => (b.onclick = async () => { await (b.dataset.f === "hecha" ? responder(l.id, "hecha", { nota: "Resuelto" }, "Listo: la gerencia lo ve") : responder(l.id, "sigo", {}, "Avisé que sigue en eso")); colgar(); }));
+    document.querySelectorAll("#llEtas button").forEach((b) => (b.onclick = () => { b.dataset.f === "hecha" ? responder(l.id, "hecha", { nota: "Resuelto" }, "Listo: la gerencia lo ve") : responder(l.id, "sigo", {}, "Avisé que sigue en eso"); colgar(); }));
   } else {
     $("#llEtas").innerHTML = [5, 10, 15, 30].map((m) => `<button class="btn ok" data-m="${m}">${m} min</button>`).join("");
-    document.querySelectorAll("#llEtas button").forEach((b) => (b.onclick = async () => { await responder(l.id, "aceptada", { minutos: Number(b.dataset.m) }, `Voy en ${b.dataset.m} min`); colgar(); }));
+    document.querySelectorAll("#llEtas button").forEach((b) => (b.onclick = () => { responder(l.id, "aceptada", { minutos: Number(b.dataset.m) }, `Voy en ${b.dataset.m} min: la gerencia lo ve`); colgar(); }));
   }
   try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); }
   catch { $("#llEst").textContent = "Sin micrófono: responda con los botones"; l.fase = "sin_voz"; return; }
