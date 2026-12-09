@@ -86,9 +86,15 @@
       <div id="piloto"></div>
       <div class="rejilla k6" id="kpis"></div>
       <div id="famBox"></div>
+      <!-- (N14 · 8-dic) Lo más relevante primero: lo que pide acción (quejas por área, temas, lo que dicen ahora), luego la intención de compra y lo que se vuelve contenido, y al final lo informativo. -->
+      <div class="rejilla c33" style="margin-top:14px">
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Quejas por área</h2><div id="areas"></div><div class="ley"><span><i style="background:var(--rojo)"></i>Abiertas</span><span><i style="background:var(--ambar)"></i>En proceso</span><span><i style="background:var(--resuelto,var(--lima3))"></i>Resueltas</span></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-etiqueta"/></svg></span>Temas más mencionados</h2><div id="temas"></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pulso"/></svg></span>Lo que dicen ahora <span class="d" id="ahoraD"></span></h2><div id="ahora"></div></div>
+      </div>
+      <div id="intBox"></div>
       <div id="ideasBox"></div>
       <div id="marcasBox"></div>
-      <div id="intBox"></div>
       <div class="rejilla c3" style="margin-top:14px">
         <div class="caja graf"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-grafica"/></svg></span>Conversaciones y sentimiento <span class="d" id="serieD"></span></h2><div id="serie"></div>
           <div class="ley"><span><i style="background:var(--pos)"></i>Positivo</span><span><i style="background:var(--neu)"></i>Neutral</span><span><i style="background:var(--neg)"></i>Negativo</span><span><i style="background:var(--g900);height:3px;border-radius:2px"></i>Índice de sentimiento</span><span>· Toca una barra para filtrar ese día</span></div></div>
@@ -97,14 +103,9 @@
       </div>
       <div id="redesBox"></div>
       <div class="rejilla c33" style="margin-top:14px">
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-etiqueta"/></svg></span>Temas más mencionados</h2><div id="temas"></div></div>
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Quejas por área</h2><div id="areas"></div><div class="ley"><span><i style="background:var(--rojo)"></i>Abiertas</span><span><i style="background:var(--ambar)"></i>En proceso</span><span><i style="background:var(--resuelto,var(--lima3))"></i>Resueltas</span></div></div>
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-reloj"/></svg></span>¿Cuándo escriben? <span class="modo" id="modoCalor"><button data-m="todo" class="on">Todo</button><button data-m="queja">Quejas</button></span></h2><div class="calor" id="calor"></div></div>
-      </div>
-      <div class="rejilla c33" style="margin-top:14px">
         <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pregunta"/></svg></span>Lo que más preguntan</h2><ul class="pregs" id="preguntas"></ul></div>
         <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-estrella"/></svg></span>Comentarios destacados</h2><div id="destacados"></div></div>
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pulso"/></svg></span>Lo que dicen ahora <span class="d" id="ahoraD"></span></h2><div id="ahora"></div></div>
+        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-reloj"/></svg></span>¿Cuándo escriben? <span class="modo" id="modoCalor"><button data-m="todo" class="on">Todo</button><button data-m="queja">Quejas</button></span></h2><div class="calor" id="calor"></div></div>
       </div>
       <div class="caja" style="margin-top:14px"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-libro"/></svg></span>Lectura de la semana <span class="d"><button class="btn btn-claro" id="btnReporte" style="padding:7px 13px">Generar con IA</button></span></h2>
         <div class="reporte" id="reporte"><span style="color:var(--suave)">Un resumen escrito de los últimos 7 días: lo principal, lo que más preguntan, lo que hay que atender y una recomendación.</span></div></div>
@@ -218,7 +219,7 @@
 
 <script src="../assets/errores.js?v=1"></script>
 <script src="iconos.js?v=2"></script>
-<script src="sentimiento.js?v=6"></script>
+<script src="sentimiento.js?v=7"></script>
 <script src="aprende.js?v=5"></script>
 <script src="atender.js?v=1"></script>
 <script src="entrenar.js?v=1"></script>
