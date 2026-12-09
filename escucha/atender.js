@@ -32,14 +32,14 @@ function tarjetaTr(c) {
   const f = FAM[famDeCaso(c)] || FAM.interes, puede = typeof escPuede === "function" ? escPuede() : true;
   const area = AREA[c.area]?.n || c.area, t = c.estado === "resuelto" && c.resuelto_en ? `resuelto en ${durTxt((Date.parse(c.resuelto_en) - c._ts) / 6e4)}` : hace(c._ts);
   const acc = !puede ? "" : c.estado === "abierto"
-    ? `<button class="btn btn-verde" data-at="tomar" data-id="${c.id}">${ico("persona")} Lo atiendo yo</button><button class="btn btn-lima" data-at="aprobar" data-id="${c.id}">${ico("check")} Aprobar y que ${esc(S.cuenta?.asistente || "el asistente")} llame a ${esc(String(area).toLowerCase())}</button>`
+    ? `<button class="btn btn-verde" data-at="tomar" data-id="${c.id}">${ico("persona")} Lo atiendo yo</button><button class="btn btn-lima" data-at="aprobar" data-id="${c.id}">${ico("check")} Aprobar: ${esc(S.cuenta?.asistente || "el asistente")} llama a ${esc(area)}</button>`
     : c.estado === "en_proceso" ? `<button class="btn btn-verde" data-at="resolver" data-id="${c.id}">Marcar resuelto</button>` : `<button class="btn btn-claro" data-at="reabrir" data-id="${c.id}">Reabrir</button>`;
   const det = enmascara(String(c.detalle || "").split("\n")[0]).slice(0, 170);
   return `<div class="tarjeta tr ${c.estado}${typeof nuevosCasos !== "undefined" && nuevosCasos.has(c.id) ? " nuevo" : ""}" data-caso="${c.id}">
     <div class="ar"><span class="tag para">${ico("persona")} ${esc(textoPara())}</span><span class="cod">${esc(c.codigo)}</span></div>
     <div class="r">${esc(c.resumen || "(sin resumen)")}</div>
     ${det ? `<div class="det">${esc(det)}</div>` : ""}
-    <div class="m"><span class="tag fam" style="--c:${f.c}">${ico(f.i)} ${esc(f.n)}</span>${(MZ.size || c.marca) && marcaCaso(c) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaCaso(c))}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${c.at?.nombre ? `<span class="tag atiende">${ico("persona")} ${esc(c.at.nombre)}</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
+    <div class="m"><span class="tag tr-fam" style="--c:${f.c}">${ico(f.i)} ${esc(f.n)}</span>${(MZ.size || c.marca) && marcaCaso(c) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaCaso(c))}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${c.at?.nombre ? `<span class="tag atiende">${ico("persona")} ${esc(c.at.nombre)}</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
     ${acc ? `<div class="acc">${acc}</div>` : ""}</div>`;
 }
 

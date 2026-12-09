@@ -440,7 +440,7 @@ function kpis(r) {
     { et: `${ico("chat")} Conversaciones`, v: fmt(conv), d: delta(conv, convP, "%"), sub: `${fmt(m.length)} mensajes`, ir: "conv" },
     { et: `${ico("megafono")} Quejas recibidas`, v: fmt(cp.length), d: delta(cp.length, cpP.length, "%", true), ir: "casos" },
     { et: `${ico("alerta")} Casos sin resolver`, v: fmt(abiertos.length), d: { t: altas ? `${altas} de prioridad alta` : "ninguno de prioridad alta", c: altas ? "baja" : "sube" }, alerta: altas > 0, ir: "abiertos" },
-    { et: `${ico("persona")} Para atender`, v: fmt(nParaAtender(r)), d: { t: `${fmt(traspasosF(r).filter((c) => c.estado === "abierto").length)} sin tomar`, c: "" }, sub: "lo pasó el asistente · no son quejas", ir: "atender", cls: "para" },
+    { et: `${ico("persona")} Para atender`, v: fmt(nParaAtender(r)), d: { t: `${fmt(traspasosF(r).filter((c) => c.estado === "abierto").length)} sin tomar`, c: "" }, sub: `lo pasó ${S.cuenta?.asistente || "el asistente"} · no son quejas`, ir: "atender", cls: "para" },
     { et: `${ico("reloj")} Tiempo de resolución`, v: mediana != null ? durTxt(mediana) : "—", d: { t: res.length ? `mediana de ${res.length} casos resueltos` : "sin casos resueltos en el periodo", c: "" } },
     { et: `${ico("estrella")} Opinión de la visita`, v: op != null ? op.toFixed(1).replace(".", ",") : "—", s: "/5", d: delta(op != null ? op * 10 : null, opP != null ? opP * 10 : null, ""), sub: (S.cuenta?.config?.modulos && !S.cuenta.config.modulos.sorteo ? `${fmt(ops.length)} opiniones` : `${fmt(ops.length)} opiniones · ${fmt(so)} al sorteo`) + (F.marca?.size ? " · todas las marcas" : ""), est: op },
   ];

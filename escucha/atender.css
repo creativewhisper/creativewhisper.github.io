@@ -1,6 +1,7 @@
 /* «Para atender» (8-dic-2026) */
 .tag.para{background:#E6EEFB;color:#1D4E89}
-.tag.fam{background:#fff;border:1px solid var(--c,#999);color:var(--tinta)}
+.tag.tr-fam{background:#fff;border:1px solid var(--c,#999);color:var(--tinta);display:inline-flex;align-items:center;gap:4px}
+.tarjeta.tr .m{align-items:center}
 .tarjeta.tr{border-left:4px solid #3B6FB6}
 .tarjeta.tr .det{font-size:12.5px;color:var(--suave);margin:2px 0 6px;overflow-wrap:anywhere}
 .tarjeta.tr .acc{display:flex;flex-wrap:wrap;gap:6px}

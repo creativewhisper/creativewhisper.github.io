@@ -75,7 +75,6 @@ test('Lo que pasa el asistente no cuenta como queja: totales, tablero y resumen'
   await page.locator('#tabs button[data-tab="casos"]').click();
   await expect(page.locator('#kanban .tarjeta')).toHaveCount(1);
   await expect(page.locator('#tCasos')).not.toContainText('Paso al asesor');
-  await kpi('Para atender').click().catch(() => {});
 });
 
 test('Dentro de su familia: «Para atender · lo pasó Taka», con la familia del mensaje que lo originó', async ({ page }) => {
