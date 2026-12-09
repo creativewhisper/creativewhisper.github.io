@@ -1,0 +1,21 @@
+/* Entrenar al Concierge (8-dic-2026) */
+.ent-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:6px}
+.ent-form{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.ent-form h3,.ent-h{margin:0;font-size:14.5px;font-weight:800;color:var(--g800);display:flex;align-items:center;gap:7px}
+.ent-h{margin:20px 0 8px}.ent-h .d{font-weight:600;color:var(--suave);font-size:12.5px}
+.ent-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--suave)}
+.ent-form input,.ent-form textarea,.ent-envio input{font:inherit;font-size:14px;font-weight:500;color:var(--tinta);border:1px solid var(--linea);border-radius:10px;padding:9px 11px;background:#fff;min-height:40px;width:100%;box-sizing:border-box}
+.ent-form textarea{resize:vertical}
+.ent-botones{display:flex;gap:8px;flex-wrap:wrap}
+.ent-ej{display:flex;flex-wrap:wrap;gap:6px}
+.ent-ej .chip{font:inherit;font-size:12px;font-weight:700;border:1px dashed var(--lima3);background:#fff;color:var(--g800);border-radius:999px;padding:5px 10px;cursor:pointer;text-align:left}
+.ent-msg{margin:8px 0 0;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700}
+.ent-msg.bien{background:var(--menta);color:var(--g800)}.ent-msg.mal{background:#FBE3DE;color:#A2321F}
+.ent-fila{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.ent-fila p{margin:5px 0 4px;font-size:13.5px;overflow-wrap:anywhere}.ent-fila small{color:var(--suave);font-size:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ent-cuerpo{min-width:0;flex:1}.ent-acc{display:flex;gap:6px;flex-wrap:wrap}.ent-acc .btn{font-size:12.5px;padding:6px 10px;min-height:34px}
+.tag.ent-ctx{background:#E3F0FA;color:#245A86}.tag.ent-cor{background:#FFF0D6;color:#8C5A0B}.tag.ent-res{background:var(--menta);color:var(--g700)}.tag.ent-venc{background:#FBE3DE;color:#A2321F}
+.ent-prueba{border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:var(--papel)}
+.ent-chat{max-height:340px;min-height:110px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ent-envio{display:flex;gap:8px;padding:10px;border-top:1px solid var(--linea);background:#fff}.ent-envio input{flex:1}
+@media (max-width:760px){.ent-dos{grid-template-columns:1fr}.ent-fila{flex-direction:column}.ent-acc{width:100%}.ent-acc .btn{flex:1}}

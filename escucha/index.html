@@ -18,6 +18,8 @@
 <link rel="stylesheet" href="escucha.css?v=1">
 <link rel="stylesheet" href="sentimiento.css?v=2">
 <link rel="stylesheet" href="aprende.css?v=2">
+<link rel="stylesheet" href="atender.css?v=1">
+<link rel="stylesheet" href="entrenar.css?v=1">
 <link rel="stylesheet" href="../assets/piezas.css?v=6">
 <link rel="stylesheet" href="../assets/campana.css?v=2">
 </head>
@@ -68,6 +70,7 @@
     <nav class="tabs" id="tabs">
       <button data-tab="resumen" class="on">Resumen</button>
       <button data-tab="casos">Quejas y casos <span class="b" id="bCasos">0</span></button>
+      <button data-tab="atender">Para atender <span class="b cero" id="bAtender">0</span></button>
       <button data-tab="conv">Conversaciones <span class="b cero" id="bConv">0</span></button>
       <button data-tab="aprende"><svg class="i" aria-hidden="true"><use href="#i-aprende"/></svg> Aprende</button>
       <button data-tab="contenido"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg> Contenido</button>
@@ -105,6 +108,12 @@
       <div class="resumen-casos" id="resCasos"></div>
       <div class="seg colsel" id="colsel"><button data-c="abierto" class="on">Abiertos</button><button data-c="en_proceso">En proceso</button><button data-c="resuelto">Resueltos</button></div>
       <div class="kanban" id="kanban"></div>
+    </section>
+
+    <section id="tAtender" class="oculto">
+      <p class="atender-ayuda" id="atenderAyuda">Lo que el asistente no puede resolver solo y pasa a una persona: una cotización en firme, hablar con un asesor, una cita o una duda que no tenía. No son quejas: no cuentan en «Quejas y casos» ni en el índice. Tómalo con «Lo atiendo yo» o apruébalo para que el asistente llame al área.</p>
+      <div id="resAtender"></div>
+      <div id="atenderCols"></div>
     </section>
 
     <section id="tConv" class="oculto">
@@ -203,8 +212,10 @@
 
 <script src="../assets/errores.js?v=1"></script>
 <script src="iconos.js?v=2"></script>
-<script src="sentimiento.js?v=3"></script>
-<script src="aprende.js?v=3"></script>
+<script src="sentimiento.js?v=4"></script>
+<script src="aprende.js?v=4"></script>
+<script src="atender.js?v=1"></script>
+<script src="entrenar.js?v=1"></script>
 <script src="escalar.js?v=2"></script>
 <script src="../assets/marcas.js?v=1"></script>
 <script src="../assets/piezas.js?v=8"></script>
@@ -212,6 +223,6 @@
 <script src="../assets/campana.js?v=3"></script>
 <script src="../assets/equipo.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
-<script src="escucha.js?v=2"></script>
+<script src="escucha.js?v=3"></script>
 </body>
 </html>
