@@ -36,7 +36,7 @@ function pintarEntrenar() {
         <label>Vale hasta (opcional)<input type="date" name="hasta" min="${hoyISO()}" ${dis} value="${esc(ed?.tipo === "contexto" ? ed.vigente_hasta || "" : "")}"></label>
         <div class="ent-botones"><button class="btn btn-verde" type="submit" ${dis}>${ed?.tipo === "contexto" ? "Guardar cambios" : "Guardar contexto"}</button>${ed?.tipo === "contexto" ? `<button class="btn btn-claro" type="button" data-ent="cancelar">Cancelar</button>` : ""}</div></form>
       <form class="ent-form" id="entCor" data-tipo="correccion"><h3>${ico("megafono")} Corrección: qué no debe volver a hacer</h3>
-        <p class="f-ayuda">Escríbale como a una persona del equipo: «no vuelva a…» o «siempre…». La cumple en toda conversación nueva.</p>
+        <p class="f-ayuda">Escríbele como a una persona del equipo: «no vuelva a…» o «siempre…». La cumple en toda conversación nueva.</p>
         <label>Qué debe o no debe hacer<textarea name="texto" rows="4" maxlength="700" placeholder="Ej.: No ofrezca precios por el chat." ${dis}>${esc(ed?.tipo === "correccion" ? ed.texto : "")}</textarea></label>
         ${puede && !ed ? `<div class="ent-ej">${EJ_CORR.map((t) => `<button type="button" class="chip" data-ent="ejemplo" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
         <div class="ent-botones"><button class="btn btn-verde" type="submit" ${dis}>${ed?.tipo === "correccion" ? "Guardar cambios" : "Guardar corrección"}</button>${ed?.tipo === "correccion" ? `<button class="btn btn-claro" type="button" data-ent="cancelar">Cancelar</button>` : ""}</div></form>
