@@ -82,3 +82,25 @@ test('Studio · Aprobar: «Ordenar por» y «Origen» son menús en la misma fil
   await fila.locator('select[data-pzfiltro-sel]').selectOption('todo');
   await expect(page.locator('.pz-t')).toHaveCount(n);
 });
+
+// (8-dic, pedido de Matías) Studio → «Crear un post» de usted si la cuenta lo pide (config.trato = 'usted', como Álvarez Barba).
+// El trato llega en ads_ver, como en Ads. Las cuentas de tú siguen igual.
+for (const trato of ['usted', 'tu']) {
+  test(`Studio · Crear un post de ${trato === 'usted' ? 'usted' : 'tú'} según la cuenta`, async ({ page }) => {
+    await montar(page, { cambios: { panel: { ads_ver: { listo_db: false, trato, puedo: { editar: true, aprobar: true } } } } });
+    await page.goto('/panel/?lang=es#/crear');
+    await page.waitForSelector('#crDesc');
+    const app = page.locator('#cont');   // la pantalla de Crear (el menú de Studio es aparte)
+    if (trato === 'usted') {
+      await expect(app).toContainText('¿Qué quiere publicar?');
+      await expect(app).toContainText('Sus fotos o su video');
+      await expect(app).toContainText('nada se publica sin que lo apruebe');
+      await expect(app).not.toContainText('¿Qué quieres publicar?');
+      const texto = await app.innerText();
+      expect(texto).not.toMatch(/\b(tu|tus|puedes|quieres|tienes)\b/i);
+    } else {
+      await expect(app).toContainText('¿Qué quieres publicar?');
+      await expect(app).toContainText('Tus fotos o tu video');
+    }
+  });
+}
