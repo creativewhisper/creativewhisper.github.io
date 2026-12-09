@@ -30,7 +30,7 @@ const Mercado = (() => {
   const etiquetaDe = (x) => `${x.marca ? esc(x.marca) : t("General", "General")} · ${esc(ALC()[x.alcance === "ecuador" ? "ecuador" : "global"])}`;
   const CON_FILTRO = ["estado", "ranking", "lista", "investigar", "cruce"];
   // (9-dic, N16) «Estilo de referencia»: la guía de estilo de cada marca (de las publicaciones de sus cuentas oficiales).
-  let EST = null, estMarca = "", estCorre = false, estAviso = "";
+  let EST = null, estMarca = "", estCorre = false, estAviso = "", estFondo = false;
   let REELS = [], RINFO = null, reelFoco = null;   // (7-dic) reels en video: los de la cuenta y lo que permite su plan este mes
   async function m(cuerpo, otra = true) {
     if (cuerpo.accion === "recreadas" && verTodas) cuerpo = { ...cuerpo, todas: true };
@@ -350,7 +350,24 @@ const Mercado = (() => {
     const de = sel.sin_guia ? t("Todavía sin investigar: vale la regla general.", "Not researched yet: the general rule applies.")
       : sel.fuente === "web" ? t("Guía tomada de la investigación en la web (Instagram no dejó leer la cuenta).", "Guide taken from web research (Instagram did not let us read the account).")
       : `${t("Investigado el", "Researched on")} ${esc(fecha(sel.analizado))}${deQuien ? ` · ${deQuien}` : ""}`;
+    const cuantas = (n) => t(`${n} publicaciones recientes`, `${n} recent posts`);
     const fila = (k, v) => (v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "");
+    // (10-dic, E4) Guía v2: cuántas publicaciones se miraron y de qué cuentas, las señas que revisa el control de imágenes, lo
+    // que se midió imagen por imagen y lo que esta cuenta prefiere (de sus decisiones en Aprobar). Todo llega como texto.
+    const mu = sel.muestra && Number(sel.muestra.publicaciones) > 0 ? sel.muestra : null, hayGlobal = (sel.cuentas || []).some((c) => c.alcance !== "ecuador" && !c.propia), soloPie = (c) => hayGlobal && (sel.cuentas || []).some((x) => x.usuario === c && x.alcance === "ecuador"),
+      leidas = mu ? Object.entries(mu.por_cuenta || {}).map(([c, n]) => `@${esc(c)} (${Number(n) || 0}${soloPie(c) ? t(", solo los pies, para la voz en español", ", captions only, for the Spanish voice") : ""})`).join(" · ") : "";
+    const senas = (sel.senas || []).filter((x) => x && x.sena).slice(0, 8);
+    const NOMBRE_SENA = { luz: t("Luz", "Light"), fondo: t("Fondo", "Background"), encuadre: t("Encuadre", "Framing"), distancia: t("Distancia", "Distance"), paleta: t("Paleta", "Palette"), texto: t("Texto", "Text"), personas: t("Personas", "People"), acabado: t("Acabado", "Finish") };
+    const vSenas = senas.length ? `<h3 class="mk-h3">${t("Lo que revisa el control de calidad en cada imagen", "What quality control checks in every image")}</h3><p class="ayuda">${t("Cada imagen nueva recibe un puntaje de estilo de 0 a 10 según estas señas. Las marcadas como «clave» valen doble.", "Every new image gets a style score from 0 to 10 based on these signs. The ones marked “key” count double.")}</p><ul class="mk-est-senas">${senas.map((x) => `<li><b>${esc(NOMBRE_SENA[x.id] || x.id)}</b>${Number(x.peso) === 2 ? ` <span class="mk-est-clave">${t("clave", "key")}</span>` : ""}<span>${esc(x.sena)}</span></li>`).join("")}</ul>` : "";
+    const NOMBRE_DIM = { luz: t("Luz", "Light"), fondo: t("Fondo", "Background"), encuadre: t("Encuadre", "Framing"), distancia: t("Distancia", "Distance"), texto: t("Texto añadido", "Added text"), paleta: t("Paleta", "Palette"), personas: t("Personas", "People"), pieza: t("Tipo de pieza", "Kind of post") };
+    const medidas = mu && mu.medidas ? Object.keys(NOMBRE_DIM).filter((d) => mu.medidas[d] && Object.keys(mu.medidas[d]).length).map((d) => fila(NOMBRE_DIM[d], Object.entries(mu.medidas[d]).slice(0, 3).map(([k, v]) => `${k} ${Number(v) || 0} %`).join(" · "))).join("") : "";
+    const pm = mu && mu.pie && Number(mu.pie.publicaciones) > 0 ? mu.pie : null;
+    const vMedidas = medidas ? `<details class="mk-est-mas mk-est-med"><summary>${t(`Ver lo que se midió en ${Number(mu.publicaciones)} publicaciones`, `See what was measured in ${Number(mu.publicaciones)} posts`)}</summary><dl class="mk-est-g">${medidas}${pm ? fila(t("Pies de publicación", "Captions"), t(`Largo típico: ${Number(pm.caracteres) || 0} caracteres en ${Number(pm.lineas) || 0} líneas · ${Number(pm.hashtags) || 0} hashtags · con emoji: ${Number(pm.con_emoji) || 0} %`, `Typical length: ${Number(pm.caracteres) || 0} characters in ${Number(pm.lineas) || 0} lines · ${Number(pm.hashtags) || 0} hashtags · with emoji: ${Number(pm.con_emoji) || 0}%`)) : ""}</dl></details>` : "";
+    const pf = sel.prefiere && Number(sel.prefiere.basado_en) > 0 ? sel.prefiere : null, pc = pf ? pf.conteo || {} : {};
+    const lista = (v) => (v || []).map((x) => `<li>${esc(x)}</li>`).join("");
+    const vPrefiere = pf ? `<h3 class="mk-h3">${t("Lo que esta cuenta prefiere", "What this account prefers")}</h3><p class="ayuda">${t(`Aprendido de ${Number(pf.basado_en)} ${Number(pf.basado_en) === 1 ? "decisión" : "decisiones"} en Aprobar (aprobadas: ${Number(pc.aprobadas) || 0} · con cambios: ${Number(pc.cambios) || 0} · descartadas: ${Number(pc.descartadas) || 0}). Se suma a la guía de la marca al escribir las piezas nuevas.`, `Learned from ${Number(pf.basado_en)} ${Number(pf.basado_en) === 1 ? "decision" : "decisions"} in Approve (approved: ${Number(pc.aprobadas) || 0} · with changes: ${Number(pc.cambios) || 0} · discarded: ${Number(pc.descartadas) || 0}). It is added to the brand guide when new pieces are written.`)}</p>
+      <dl class="mk-est-g mk-est-pref">${(pf.le_gusta || []).length ? `<div><dt>${t("Suele aprobar", "Usually approves")}</dt><dd><ul>${lista(pf.le_gusta)}</ul></dd></div>` : ""}${(pf.evita || []).length ? `<div><dt>${t("Suele cambiar o descartar", "Usually changes or discards")}</dt><dd><ul>${lista(pf.evita)}</ul></dd></div>` : ""}${(pf.pedidos || []).length ? `<div><dt>${t("Cambios pedidos", "Requested changes")}</dt><dd><ul>${lista(pf.pedidos)}</ul></dd></div>` : ""}</dl>${!(pf.le_gusta || []).length && !(pf.evita || []).length ? `<p class="ayuda">${t("Todavía hay pocas decisiones para sacar un patrón: con 5 o más por marca aparece el resumen.", "There are still few decisions to find a pattern: the summary appears with 5 or more per brand.")}</p>` : ""}` : "";
+    if (sel.investigando && !estCorre) setTimeout(() => estEsperar(sel.marca, sel.analizado), 0);
     const ejemplos = (sel.ejemplos || []).slice(0, 6).map((x, i) => `<a class="mk-est-ej${portadaOk(x.portada) ? "" : " sin"}" href="${enlaceIG(x.enlace)}" target="_blank" rel="noopener noreferrer" title="${t("Abrir en Instagram", "Open in Instagram")}">${portadaOk(x.portada) ? `<img src="${esc(x.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">` : ""}<span>@${esc(x.cuenta)} · ${i + 1}</span></a>`).join("");
     const espera = Number(sel.espera_min) || 0;
     return `<section class="mk-s mk-est" id="mkEstilo" aria-labelledby="mkEstiloT"><h2 id="mkEstiloT">${t("Estilo de referencia", "Reference style")}</h2>
@@ -358,10 +375,28 @@ const Mercado = (() => {
       <div class="fsel-fila mk-est-cab">${Filtro.html({ etiqueta: t("Marca", "Brand"), opciones: ms.map((x) => [x.marca, x.marca]), valor: sel.marca, attrs: "data-estilo-marca", act: false, clase: "fsel-fijo" })}<span class="ayuda">${de}</span>
         ${puede() ? `<span class="sp"></span><button class="btn chico" type="button" id="mkEstInvestigar" ${estCorre || espera ? "disabled" : ""} ${espera ? `title="${esc(t(`Se puede repetir en ${espera} min`, `It can be repeated in ${espera} min`))}"` : ""}>${estCorre ? `<span class="cargando"></span>${t("Investigando…", "Researching…")}` : `${Piezas.ico("lupa")} ${sel.sin_guia ? t("Investigar el estilo", "Research the style") : t("Volver a investigar", "Research again")}`}</button>` : ""}</div>
       ${estAviso ? `<p class="ayuda mk-est-av" role="status">${esc(estAviso)}</p>` : ""}
+      ${mu ? `<p class="ayuda mk-est-mu">${cuantas(Number(mu.publicaciones))} ${t("miradas una por una", "reviewed one by one")}${leidas ? ` · ${t("leídas", "read")}: ${leidas}` : ""}${mu.desde && mu.hasta ? ` · ${t("del", "from")} ${esc(fecha(mu.desde))} ${t("al", "to")} ${esc(fecha(mu.hasta))}` : ""}</p>` : ""}
       <p class="mk-est-res">${esc(g.resumen || "")}</p>
       <dl class="mk-est-g">${fila(t("Imagen", "Image"), [im.luz, im.encuadre].filter(Boolean).join(" "))}${fila(t("Texto en la imagen", "Text on the image"), `${tx.regla || ""}${tx.con_texto != null ? ` ${t(`(${Number(tx.con_texto)} % de lo que se miró lleva texto)`, `(${Number(tx.con_texto)}% of what was reviewed has text)`)}` : ""}`)}${fila(t("Pie de la publicación", "Caption"), [pie.voz, pie.largo ? `${t("Largo", "Length")}: ${pie.largo}.` : ""].filter(Boolean).join(" "))}${fila(t("Hashtags", "Hashtags"), [(g.hashtags || []).join(" "), g.patron_hashtag ? `${t("Por modelo", "Per model")}: ${g.patron_hashtag}` : ""].filter(Boolean).join(" · "))}</dl>
       <details class="mk-est-mas"><summary>${t("Ver la guía completa", "See the full guide")}</summary><dl class="mk-est-g">${fila(t("Paleta", "Palette"), im.paleta)}${fila(t("Escenarios", "Settings"), im.escenarios)}${fila(t("Qué mostrar", "What to show"), im.mostrar)}${fila(t("Qué evitar", "What to avoid"), im.evitar)}${fila(t("Letra, si hay texto", "Lettering, if any"), g.tipografia)}${fila(t("Cierre del pie", "Caption ending"), pie.cierre)}</dl></details>
+      ${vSenas}${vMedidas}${vPrefiere}
       ${ejemplos ? `<h3 class="mk-h3">${t("Publicaciones que se miraron", "Posts that were reviewed")}</h3><div class="mk-est-ejs">${ejemplos}</div>` : ""}</section>`;
+  }
+  // (10-dic, E4) La investigación v2 corre en segundo plano (uno o dos minutos): se pregunta cada 6 segundos hasta que termina.
+  async function estEsperar(marca, antes) {
+    if (estCorre) return; estCorre = true; guardaBorrador(); pintar();
+    let fila = null;
+    try {
+      for (let i = 0; i < 50; i++) {
+        await new Promise((r) => setTimeout(r, window.__estEsperaMs || 6000));
+        const v = await m({ accion: "estilo_ver" }); EST = v; fila = (v.marcas || []).find((x) => x.marca === marca) || null;
+        if (!fila || !fila.investigando) break;
+      }
+      if (fila && !fila.investigando && fila.analizado && fila.analizado !== antes) estAviso = fila.fuente === "web" ? t("Instagram no dejó leer la cuenta: quedó la guía de la investigación en la web.", "Instagram did not let us read the account: the web research guide was kept.") : t(`Listo: se miraron ${Number(fila.muestra?.publicaciones) || 0} publicaciones recientes.`, `Done: ${Number(fila.muestra?.publicaciones) || 0} recent posts were reviewed.`);
+      else if (fila && fila.investigando) estAviso = t("Sigue en curso. La guía nueva aparecerá aquí al terminar.", "Still running. The new guide will appear here when it finishes.");
+      else estAviso = (fila && fila.error_ultimo) || t("No se pudo terminar el análisis. La guía anterior sigue vigente.", "The analysis could not be finished. The previous guide is still in use.");
+    } catch (x) { estAviso = msj(CWError.texto(x)); }
+    finally { estCorre = false; estFondo = false; guardaBorrador(); pintar(); }
   }
   function vista() {
     guardaBorrador();
@@ -381,11 +416,13 @@ const Mercado = (() => {
     const sm = $("select[data-estilo-marca]"); if (sm) sm.onchange = () => { estMarca = sm.value; estAviso = ""; guardaBorrador(); pintar(); };
     const be = $("#mkEstInvestigar"); if (be) be.onclick = async () => {
       if (estCorre) return; const marca = estMarca; estCorre = true; estAviso = ""; guardaBorrador(); pintar();
+      const antes = ((EST && EST.marcas) || []).find((x) => x.marca === marca)?.analizado || null;
       try { const r = await m({ accion: "estilo_investigar", marca, quien: quien() });
+        if (r.en_curso) { estCorre = false; estFondo = true; estAviso = t("Investigando: se miran hasta 50 publicaciones por cuenta, una por una. Tarda uno o dos minutos.", "Researching: up to 50 posts per account are reviewed one by one. It takes a minute or two."); return void estEsperar(marca, antes); }
         if (r.estilo && EST) EST.marcas = EST.marcas.map((x) => (x.marca === r.estilo.marca ? r.estilo : x));
         estAviso = r.respaldo ? t("Instagram no dejó leer la cuenta: quedó la guía de la investigación en la web.", "Instagram did not let us read the account: the web research guide was kept.") : t(`Listo: se miraron ${Number(r.publicaciones) || 0} publicaciones recientes.`, `Done: ${Number(r.publicaciones) || 0} recent posts were reviewed.`); }
       catch (x) { estAviso = msj(CWError.texto(x)); }
-      finally { estCorre = false; guardaBorrador(); pintar(); }
+      finally { if (!estFondo) estCorre = false; guardaBorrador(); pintar(); }
     };
     const bi = $("#mkInvestigar"); if (bi) bi.onclick = () => hacer(bi, t("Empezando…", "Starting…"), async () => {
       try { await m({ accion: "investigar" }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Investigar el mercado", "Researching the market"), Number(E?.tarifa?.investigacion || 0), alcanza(0).restantes); throw x; }
