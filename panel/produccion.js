@@ -18,7 +18,7 @@ const Produccion = (() => {
     hecha: [t("Hecha", "Done"), "fin", t("El material llega a Archivos.", "The footage arrives in Files.")], cancelada: [t("Cancelada", "Cancelled"), "mal", ""] });
 
   async function cargar() {
-    try { P = await panel({ accion: "producciones" }); }
+    try { P = await panel({ accion: "producciones" }); if (!P.puedo) P.puedo = { pedir: puede() }; }
     catch (x) {
       // El servidor de antes no conoce «producciones»: se lee lo que ya entregaba con las piezas (fecha, franja, idea y estado).
       try { const r = await panel({ accion: "posts" }); P = { viejo: true, producciones: (r.producciones || []).map((p) => ({ ...p, que: p.idea ?? null })), marcas: [], sedes: [], puedo: { pedir: puede() } }; }
