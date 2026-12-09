@@ -63,16 +63,16 @@ test('Aprobar (Studio): tablero con piezas grandes, de dónde salió cada una, f
   const box = await page.locator('.pz-t[data-pz="801"] .pz-t-img').boundingBox(); expect(box.width).toBeGreaterThan(150);
   await foto(page, 'aprobar-tablero', info);
   // Filtro: solo lo que salió del análisis de mercado.
-  await page.locator('[data-pzfiltro="mercado"]').click();
+  await page.locator('select[data-pzfiltro-sel]').selectOption('mercado');
   await expect(page.locator('.pz-t')).toHaveCount(1); await expect(page.locator('.pz-t[data-pz="802"]')).toBeVisible();
-  await page.locator('[data-pzfiltro="todo"]').click(); await expect(page.locator('.pz-t')).toHaveCount(5);
+  await page.locator('select[data-pzfiltro-sel]').selectOption('todo'); await expect(page.locator('.pz-t')).toHaveCount(5);
   // Por tipo y por estado.
-  await page.locator('[data-pzorden="tipo"]').click();
+  await page.locator('select[data-pzorden-sel]').selectOption('tipo');
   await expect(page.locator('.pz-g-cab h3')).toContainText(['Publicaciones', 'Historias']);
-  await page.locator('[data-pzorden="estado"]').click();
+  await page.locator('select[data-pzorden-sel]').selectOption('estado');
   await expect(page.locator('.pz-g-cab h3')).toHaveText(['Por revisar']);
   // Por día: cada día se aprueba entero.
-  await page.locator('[data-pzorden="dia"]').click();
+  await page.locator('select[data-pzorden-sel]').selectOption('dia');
   await page.locator('[data-apdia]').first().click();
   await expect.poll(() => pedidos.find((x) => x.a === 'panel:revisar_posts')?.b.aprobar_dia).toBe(dia(1));
 });
@@ -188,9 +188,9 @@ test('Contenido (Mi cuenta): tablero grande con origen y filtro; la pieza grande
   const box = await page.locator('.cs-fila[data-post="801"] .cs-min').boundingBox(); expect(box.width).toBeGreaterThan(150);
   await expect(page.locator('#csCuerpo')).toHaveClass(/ancho/);
   await foto(page, 'contenido-tablero', info);
-  await page.locator('#csHerr [data-pzfiltro="gente"]').click();
+  await page.locator('#csHerr select[data-pzfiltro-sel]').selectOption('gente');
   await expect(page.locator('.cs-tablero .cs-fila')).toHaveCount(1);
-  await page.locator('#csHerr [data-pzfiltro="todo"]').click();
+  await page.locator('#csHerr select[data-pzfiltro-sel]').selectOption('todo');
   // Abrir grande: por qué, cada red y las acciones.
   await page.locator('.cs-fila[data-post="801"] .cs-min').click();
   const v = page.locator('dialog#csVisor');

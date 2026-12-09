@@ -37,9 +37,9 @@ test('Mercado: están los dos botones, el ranking de 7, 14 y 30 días y el cruce
   await expect(page.locator('.mk-p').first()).toContainText(/por 1\.000 seguidores/i);
   await expect(page.locator('.mk-p').first()).toContainText('Por qué funcionó');
   await expect(page.locator('.mk-x')).toContainText('Preguntan por el envío');
-  for (const d of ['7', '14', '30']) await expect(page.locator(`[data-dias="${d}"]`)).toBeVisible();
-  await page.locator('[data-dias="30"]').click();
-  await expect(page.locator('[data-dias="30"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('select[data-dias-sel] option')).toHaveText(['7 días', '14 días', '30 días']);   // (8-dic) menú desplegable
+  await page.locator('select[data-dias-sel]').selectOption('30');
+  await expect(page.locator('select[data-dias-sel]')).toHaveValue('30');
   expect(pedidos.some((p) => p.a === 'ranking' && p.b.dias === 30)).toBeTruthy();
   await expect(page.locator('nav.movil-nav a[href="#/mercado"], aside.lado a[href="#/mercado"]').first()).toBeAttached();
 });

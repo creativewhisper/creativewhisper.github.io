@@ -137,7 +137,7 @@ test('Ads de ejemplo · el ciclo completo, de usted, con resultados marcados «e
 test('Ads de ejemplo · el filtro de marca muestra solo esa marca, con su ciclo y su presupuesto', async ({ page }) => {
   await studio(page);
   for (const [m, n, us] of [['MINI', 3, /281,50/], ['DIOR', 3, /203,90/], ['BMW Motorrad', 1, /222,40/], ['Marketplace', 1, /79,60/], ['BMW', 6, /625,50/]]) {
-    await page.locator('#marcaHost').getByRole('button', { name: m, exact: true }).click();
+    await page.locator('#marcaHost').locator('select').selectOption({ label: m });
     await expect(page.locator('[data-ads-marca]')).toHaveCount(1);
     await expect(marca(page, m).locator('.ad-usado')).toContainText(us);
     await expect(page.locator('.ad')).toHaveCount(n);

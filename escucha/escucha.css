@@ -88,6 +88,21 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .sw input:checked+.p{background:var(--lima)}
 .sw input:checked+.p::after{left:17px}
 .activos{max-width:1600px;margin:0 auto;padding:0 22px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+/* (8-dic · N7, pedido de Matías) Filtros resumidos en menús desplegables, en una fila: el periodo y la marca son menús
+   (filtros.js) con el mismo aspecto que los demás; cada filtro dice lo elegido. En el celular la fila se ajusta y «Filtros»
+   abre el resto (canal, tipo, sentimiento…). */
+.filtros{--fs-borde:var(--linea);--fs-fondo:var(--blanco);--fs-texto:var(--g800);--fs-acento:var(--g800);--fs-fondo-act:var(--crema);--fs-foco:var(--ambar)}
+.filtros .fsel{font-size:13px;font-weight:700}
+.filtros-in #marcaHost{display:inline-flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:none;max-width:none;flex:none}
+.filtros-in #marcaHost.oculto{display:none}
+.fb .fv{font-weight:800}
+.fb-mas{display:contents}.fb-mas-b{display:none}
+@media (max-width:760px){
+  .filtros-in{flex-wrap:wrap;overflow:visible;row-gap:8px}
+  .fb-mas-b{display:inline-flex}.fb-mas{display:none}
+  .filtros.mas-abiertos .fb-mas{display:contents}
+  .filtros .buscar{flex:1 1 100%;max-width:none}
+}
 .activos:empty{display:none}
 .chipf{display:inline-flex;align-items:center;gap:6px;background:var(--menta);color:var(--g800);border-radius:999px;padding:5px 7px 5px 11px;font-size:12.5px;font-weight:700}
 .chipf small{font-weight:600;color:var(--suave)}

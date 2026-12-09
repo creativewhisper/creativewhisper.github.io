@@ -178,7 +178,7 @@ test('Ideas del día: sin conexión de Instagram se explica y no se insiste', as
   await otra.locator('#mkIdear').click();
   await expect(otra.locator('.mk-s', { hasText: 'Ideas del día' }).locator('.vacio')).toContainText('Conecta tu Instagram');
   await expect(otra.locator('#mkIdear')).toHaveCount(0);
-  await otra.locator('[data-dias="14"]').click(); await expect(otra.locator('.mk-s', { hasText: 'Ideas del día' }).locator('.vacio')).toContainText('Conecta tu Instagram');
+  await otra.locator('select[data-dias-sel]').selectOption('14'); await expect(otra.locator('.mk-s', { hasText: 'Ideas del día' }).locator('.vacio')).toContainText('Conecta tu Instagram');
   expect(p2.filter((p) => p.a === 'ideas' && !p.b.solo_leer).length).toBe(1);                                // con un motivo no se insiste
 });
 

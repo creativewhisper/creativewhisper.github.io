@@ -294,7 +294,7 @@ async function cargarTodo() {
     S.ops = new Map(d.opiniones.map((o) => [o.i, prepT(o)]));
     S.sorteo = new Map((d.sorteo || []).map((o) => [o.i, prepT(o)]));
     S.ints = new Map((d.interesados || []).map((o) => [o.i, prepT(o)]));
-    if (d.cuenta) { S.cuenta = d.cuenta; aplicarConfig(d.cuenta); if (primera) { aplicarMarca(d.cuenta); estadoAlta(); cargarSentimiento(); iniciarMarcas(d.cuenta); } }
+    if (d.cuenta) { S.cuenta = d.cuenta; aplicarConfig(d.cuenta); if (primera) { aplicarMarca(d.cuenta); estadoAlta(); cargarSentimiento(); iniciarMarcas(d.cuenta); restaurarFiltros(); } }
     S.ultimaSync = Date.parse(d.generado) || Date.now();
     if (!primera) avisarNuevos(antes, new Set());
     S.cargado = true;
@@ -399,13 +399,32 @@ function sincMarca() {   // si se filtró desde la tabla, la tira lo refleja y l
   const v = F.marca.size === 1 ? [...F.marca][0] : "";
   if (v !== Marcas.valor() && (v === "" || Marcas.lista().includes(v))) { Marcas.elegir(v, true); CS.posts = csDeMarca(); }
 }
+// (8-dic · N7, pedido de Matías) Los filtros elegidos se recuerdan en este navegador, por cuenta (la marca la recuerda Marcas).
+const claveF = () => "escucha-f:" + (S.cuenta?.nombre || "");
+function recordarFiltros() {
+  if (typeof Filtro === "undefined" || !S.cuenta || !recordarFiltros.listo) return;
+  const o = {}; for (const k of Object.keys(DIM)) if (k !== "marca" && F[k].size) o[k] = [...F[k]];
+  Filtro.recordar(claveF(), Object.keys(o).length ? JSON.stringify(o) : null);
+}
+function restaurarFiltros() {
+  recordarFiltros.listo = true;
+  if (typeof Filtro === "undefined") return;
+  try { const o = JSON.parse(Filtro.recordar(claveF()) || "null"); if (o && typeof o === "object") for (const [k, vs] of Object.entries(o)) if (k !== "marca" && F[k] instanceof Set && Array.isArray(vs)) vs.slice(0, 30).forEach((v) => F[k].add(String(v))); } catch (e) { /* lo guardado no sirve: sin filtros */ }
+}
+// El periodo: un menú desplegable como los demás filtros; también se recuerda.
+const PERIODOS = [["1", "Hoy"], ["7", "7 días"], ["28", "28 días"]];
+function pintarPeriodo() { const h = $("#periodo"); if (h && typeof Filtro !== "undefined") h.innerHTML = Filtro.html({ etiqueta: "Periodo", opciones: PERIODOS, valor: String(S.dias), attrs: "data-periodo", act: false, clase: "fsel-fijo fsel-panel" }); }
 function pintarFiltros() {
   sincMarca();
+  // (8-dic · N7) Cada filtro dice lo elegido: «Canal: WhatsApp ▾», o cuántos si son varios («Canal: 2 ▾»).
+  let nMas = 0;
   $$(".fb[data-dim]").forEach((b) => {
-    const n = F[b.dataset.dim].size;
+    const k = b.dataset.dim, n = F[k].size; if (n && !b.classList.contains("oculto")) nMas += n;
     b.classList.toggle("act", !!n);
-    b.innerHTML = `${DIM[b.dataset.dim]}${n ? ` <span class="n">${n}</span>` : ""} <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>`;
+    b.innerHTML = `${DIM[k]}${n ? `: <b class="fv">${esc(n === 1 ? ETIQ[k]([...F[k]][0]) : String(n))}</b>` : ""} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>`;
   });
+  { const mb = $("#fbMasB"); if (mb) { mb.classList.toggle("act", !!nMas); mb.innerHTML = `Filtros${nMas ? `: <b class="fv">${nMas}</b>` : ""} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>`; } }
+  recordarFiltros();
   const ch = [];
   for (const k of Object.keys(DIM)) for (const v of F[k]) ch.push(`<span class="chipf"><small>${DIM[k]}:</small> ${esc(ETIQ[k](v))}<button data-quitar="${k}" data-v="${esc(v)}" aria-label="Quitar">✕</button></span>`);
   if (F.dia) ch.push(`<span class="chipf"><small>Día:</small> ${esc(fechaCorta(F.dia))}<button data-quitar="dia">✕</button></span>`);
@@ -807,7 +826,10 @@ function modal(tit, opciones) {
 }
 
 // ---------- Eventos ----------
-$("#periodo").addEventListener("click", (e) => { const b = e.target.closest("button[data-d]"); if (!b) return; S.dias = Number(b.dataset.d); $$("#periodo button").forEach((x) => x.classList.toggle("on", x === b)); F.dia = null; F.hora = F.dow = null; cargarTodo(); });
+$("#periodo").addEventListener("change", (e) => { if (!e.target.matches("select[data-periodo]")) return; S.dias = [1, 7, 28].includes(Number(e.target.value)) ? Number(e.target.value) : 7; if (typeof Filtro !== "undefined") Filtro.recordar("escucha-dias", S.dias === 7 ? null : S.dias); F.dia = null; F.hora = F.dow = null; cargarTodo(); });
+{ const g = typeof Filtro !== "undefined" ? Number(Filtro.recordar("escucha-dias")) : 0; if ([1, 28].includes(g)) S.dias = g; pintarPeriodo(); }
+// En el celular, «Filtros» abre y cierra el resto de los filtros (en la computadora se ven todos en la fila).
+$("#fbMasB")?.addEventListener("click", () => { const ab = !$(".filtros").classList.contains("mas-abiertos"); $(".filtros").classList.toggle("mas-abiertos", ab); $("#fbMasB").setAttribute("aria-expanded", String(ab)); });
 $("#chkDemo").addEventListener("change", (e) => { S.demo = e.target.checked; cargarTodo(); });
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) irA(b.dataset.tab); });
 function irA(t) {
@@ -1144,7 +1166,7 @@ async function cargarReporteSemanal() {
 const CS = { posts: [], cargado: false, visible: false, sel: new Set(), redes: false, producciones: [], abierto: null, slide: 0, vista: "perfil", historia: null,
   // (4-dic · Fase 4) tablero | calendario | lista (la de antes, con el teléfono); orden día | tipo | estado; filtro por origen.
   modo: "tablero", orden: "dia", filtro: "todo", horas: null, reels: undefined, visor: null, visorForm: null, visorClave: "" };
-try { const g = JSON.parse(localStorage.getItem("cw-contenido-vista") || "{}"); if (["tablero", "calendario", "lista"].includes(g.modo)) CS.modo = g.modo; if (["dia", "tipo", "estado"].includes(g.orden)) CS.orden = g.orden; } catch (x) { /* sin almacenamiento */ }
+try { const g = JSON.parse(localStorage.getItem("cw-contenido-vista") || "{}"); if (["tablero", "calendario", "lista"].includes(g.modo)) CS.modo = g.modo; if (["dia", "tipo", "estado"].includes(g.orden)) CS.orden = g.orden; if (["gente", "mercado", "tuyo", "marca"].includes(g.filtro)) CS.filtro = g.filtro; } catch (x) { /* sin almacenamiento */ }
 let csGenerado = false;
 try { csGenerado = sessionStorage.getItem("cw-cs-gen") === "1"; } catch (e) {}
 const fechaPost = (ts) => { const d = new Date(Date.parse(ts) - Q); return `${DIAS_L[d.getUTCDay()]} ${d.getUTCDate()} ${["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.getUTCMonth()]} · ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
@@ -1288,10 +1310,17 @@ function pintarVisorCS() {
   const f = d.querySelector("#csvFecha"); if (f) f.onsubmit = (e) => { e.preventDefault(); const v = d.querySelector("#csvFechaV").value; if (v) { CS.visorForm = null; revisar({ reprogramar: { id: p.id, en: new Date(v).toISOString() } }, "Listo: sale en la nueva fecha"); } };
   if (CS.visorForm === "cambio") d.querySelector("#csvTexto")?.focus();
 }
+// (8-dic · N7) Ordenar y origen, como menús desplegables (filtros.js): se recuerdan en este navegador.
+document.addEventListener("change", (e) => {
+  const s = e.target; if (!s.matches || !s.matches("#csHerr select[data-pzorden-sel], #csHerr select[data-pzfiltro-sel]")) return;
+  if (s.matches("[data-pzorden-sel]")) CS.orden = ["dia", "tipo", "estado"].includes(s.value) ? s.value : "dia"; else CS.filtro = s.value || "todo";
+  try { localStorage.setItem("cw-contenido-vista", JSON.stringify({ modo: CS.modo, orden: CS.orden, filtro: CS.filtro })); } catch (x) { /* sin almacenamiento */ }
+  CS.forzar = true; try { pintarCS(); } finally { CS.forzar = false; }
+});
 document.addEventListener("click", async (e) => {
   const h = e.target.closest("#csHerr [data-pzvista], #csHerr [data-pzorden], #csHerr [data-pzfiltro]");
   if (h) { if (h.dataset.pzvista) CS.modo = h.dataset.pzvista; if (h.dataset.pzorden) CS.orden = h.dataset.pzorden; if (h.dataset.pzfiltro) CS.filtro = h.dataset.pzfiltro;
-    try { localStorage.setItem("cw-contenido-vista", JSON.stringify({ modo: CS.modo, orden: CS.orden })); } catch (x) { /* sin almacenamiento */ }
+    try { localStorage.setItem("cw-contenido-vista", JSON.stringify({ modo: CS.modo, orden: CS.orden, filtro: CS.filtro })); } catch (x) { /* sin almacenamiento */ }
     CS.forzar = true; try { pintarCS(); } finally { CS.forzar = false; } return; }
   const r = e.target.closest("#csReels [data-pzreel], #csReels [data-pzidea]"); if (r) return hacerReelCS(r.dataset.pzreel || r.dataset.pzidea, !!r.dataset.pzidea);
   const d = $("#csVisor"); if (d && e.target === d) return cerrarVisorCS();

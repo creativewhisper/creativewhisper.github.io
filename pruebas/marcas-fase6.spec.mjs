@@ -45,32 +45,32 @@ const tira = (page) => page.locator('#marcaHost');
 test('Studio · con varias marcas aparece el filtro, filtra «Aprobar» y dice lo que queda fuera', async ({ page }) => {
   const st = servidorStudio(); await studio(page, st);
   await expect(tira(page)).toBeVisible();
-  await expect(tira(page).locator('button')).toHaveText(['Todas', 'BMW', 'MINI', 'Motos <b>R</b>']);   // el nombre raro se ve tal cual: no es HTML
+  await expect(tira(page).locator('option')).toHaveText(['Todas', 'BMW', 'MINI', 'Motos <b>R</b>']);   // el nombre raro se ve tal cual: no es HTML
   await expect(tira(page).locator('b')).toHaveCount(0);
   await expect(page.locator('.pz-t')).toHaveCount(4);
   await expect(page.locator('.pz-t .mq-tag')).toHaveText(['BMW', 'BMW', 'MINI']);   // ordenadas por día
-  await tira(page).getByRole('button', { name: 'BMW', exact: true }).click();
+  await tira(page).locator('select').selectOption({ label: 'BMW' });
   await expect(page.locator('.pz-t')).toHaveCount(2);
   await expect(page.locator('.pz-t-tit')).toHaveText(['Serie 3 en oferta', 'X1 con bono']);
-  await expect(tira(page).getByRole('button', { name: 'BMW', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tira(page).locator('select')).toHaveValue('BMW');
   await expect(page.locator('.mq-sin')).toContainText('1 pieza es de toda la empresa');
   if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/studio-marca-${page.viewportSize().width}.png` });
   // Los créditos son de la empresa: con una marca elegida se dice cuántas piezas lleva (solo en computadora se ve la columna).
   if ((page.viewportSize()?.width || 0) > 900) await expect(page.locator('#credMarca')).toContainText('BMW: 2 piezas este mes');
   await page.locator('.mq-sin button').click();
   await expect(page.locator('.pz-t')).toHaveCount(4);
-  await expect(tira(page).getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tira(page).locator('select')).toHaveValue('');
 });
 
 test('Studio · la marca elegida se recuerda por persona y una marca sin piezas lo dice claro', async ({ page }) => {
   const st = servidorStudio(); await studio(page, st);
-  await tira(page).getByRole('button', { name: 'MINI', exact: true }).click();
+  await tira(page).locator('select').selectOption({ label: 'MINI' });
   await expect(page.locator('.pz-t')).toHaveCount(1);
   expect(await page.evaluate(() => localStorage.getItem('dw-marca:u:7'))).toBe('MINI');
   await page.reload();
-  await expect(tira(page).getByRole('button', { name: 'MINI', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tira(page).locator('select')).toHaveValue('MINI');
   await expect(page.locator('.pz-t')).toHaveCount(1);
-  await tira(page).getByRole('button', { name: /Motos/ }).click();
+  await tira(page).locator('select').selectOption({ label: 'Motos <b>R</b>' });
   await expect(page.locator('#mkVacio')).toContainText('No hay piezas de Motos <b>R</b> por ahora');
   await expect(page.locator('#mkVacio b b')).toHaveCount(0);
 });
@@ -95,13 +95,13 @@ test('Studio · en la pieza abierta se cambia la marca', async ({ page }) => {
   await expect(page.locator('.toast')).toContainText('ahora es de MINI');
   expect(st.pedidos.find((x) => x.a === 'panel:post_marca').b).toMatchObject({ id: 903, marca: 'MINI' });
   await page.locator('[data-pzcerrar]').click().catch(() => {});
-  await tira(page).getByRole('button', { name: 'MINI', exact: true }).click();
+  await tira(page).locator('select').selectOption({ label: 'MINI' });
   await expect(page.locator('.pz-t-tit')).toHaveText(['Horario de diciembre', 'Cooper eléctrico']);
 });
 
 test('Studio · «Crear un post» pregunta de qué marca es y el post nace con esa marca', async ({ page }) => {
   const st = servidorStudio(); await studio(page, st, { hash: '#/aprobar' });
-  await tira(page).getByRole('button', { name: 'BMW', exact: true }).click();
+  await tira(page).locator('select').selectOption({ label: 'BMW' });
   await page.goto('/panel/?lang=es#/crear');
   const chips = page.locator('.cr-mk button');
   await expect(chips).toHaveText(['Toda la empresa', 'BMW', 'MINI', 'Motos <b>R</b>']);
@@ -143,11 +143,11 @@ async function escucha(page, opciones = {}) {
 test('Panel · por marca y en total: la tira filtra todo el panel y la tabla muestra «Toda la empresa»', async ({ page }) => {
   await escucha(page);
   await expect(tira(page)).toBeVisible();
-  await expect(tira(page).locator('button')).toHaveText(['Todas', 'BMW', 'MINI']);
+  await expect(tira(page).locator('option')).toHaveText(['Todas', 'BMW', 'MINI']);
   await expect(page.locator('#marcasTotal')).toContainText('Toda la empresa');
   await expect(page.locator('#marcasBox .fila-m:not(.total) b')).toContainText(['BMW', 'MINI']);
   const todos = Number((await page.locator('#bConv').textContent()).replace(/\D/g, ''));
-  await tira(page).getByRole('button', { name: 'MINI', exact: true }).click();
+  await tira(page).locator('select').selectOption({ label: 'MINI' });
   await expect(page.locator('#marcasBox .fila-m.on b')).toHaveText('MINI');
   if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/panel-marca-${page.viewportSize().width}.png` });
   await expect.poll(async () => Number((await page.locator('#bConv').textContent()).replace(/\D/g, ''))).toBeLessThan(todos);
@@ -159,22 +159,22 @@ test('Panel · por marca y en total: la tira filtra todo el panel y la tabla mue
   // Tocar la marca en la tabla es el mismo filtro: la tira lo refleja y lo recuerda.
   await page.locator('#tabs [data-tab="resumen"]').click();
   await page.locator('#marcasBox .fila-m.on').click();
-  await expect(tira(page).getByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tira(page).locator('select')).toHaveValue('');
   await page.locator('#marcasBox .fila-m:not(.total)', { hasText: 'BMW' }).click();
-  await expect(tira(page).getByRole('button', { name: 'BMW', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tira(page).locator('select')).toHaveValue('BMW');
   expect(await page.evaluate(() => localStorage.getItem('dw-marca:u:7'))).toBe('BMW');
 });
 
 test('Panel · lo que elegí en Studio ya está elegido aquí, y Contenido se filtra igual', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('dw-marca:u:7', 'MINI'); } catch (e) { /* nada */ } });
   await escucha(page);
-  await expect(tira(page).getByRole('button', { name: 'MINI', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tira(page).locator('select')).toHaveValue('MINI');
   await expect(page.locator('#marcasBox .fila-m.on b')).toHaveText('MINI');
   await page.locator('#tabs [data-tab="contenido"]').click();
   await expect(page.locator('#csLista .cs-fila')).toHaveCount(1);
   await expect(page.locator('#csLista .cs-fila b').first()).toHaveText('Cooper eléctrico');
   await expect(page.locator('#csHerr .mq-sin')).toContainText('1 pieza es de toda la empresa');
-  await tira(page).getByRole('button', { name: 'Todas' }).click();
+  await tira(page).locator('select').selectOption({ label: 'Todas' });
   await expect(page.locator('#csLista .cs-fila')).toHaveCount(3);
   await expect(page.locator('#csLista .cs-fila .mq-tag')).toHaveText(['BMW', 'MINI']);
   if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/contenido-marcas-${page.viewportSize().width}.png` });
