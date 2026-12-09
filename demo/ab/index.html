@@ -208,6 +208,7 @@ function entrarVivo() {
   if (audio()?.state !== "running") $("#avSon").classList.remove("oculto");
   if ("Notification" in window && Notification.permission === "default" && !/iPhone|iPad|iPod|Android/.test(navigator.userAgent)) $("#btnNotif").classList.remove("oculto");
   pantallaEncendida(); clearInterval(S.timer); latir(); S.timer = setInterval(latir, 2500);
+  import(SDK_VOZ).catch(() => {});   // la voz queda cargada: al contestar conecta más rápido
 }
 $("#btnNotif").onclick = async () => { try { const p = await Notification.requestPermission(); toast(p === "granted" ? "Listo: le avisamos aunque cambie de aplicación (con esta página abierta)." : "No se activaron los avisos."); } catch {} $("#btnNotif").classList.add("oculto"); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.ses) { pantallaEncendida(); latir(); } });
