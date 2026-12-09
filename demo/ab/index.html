@@ -467,6 +467,8 @@ async function reintentar(l, e) {
   if (S.llamada !== l || l.colgada) return;
   if (!l.reintento) { l.reintento = true; clearInterval(l.reloj); l.inicio = null; l.conv = null; $("#ll").classList.remove("hablando"); $("#llEst").textContent = "Reconectando…"; return iniciarVoz(l); }
   console.warn(e); clearInterval(l.reloj); l.inicio = null; $("#ll").classList.remove("hablando"); $("#llEst").textContent = "No pude conectar la voz"; $("#llSub").textContent = "Responda con los botones o escríbame en el chat: la gerencia lo ve igual."; l.fase = "sin_voz";
+  // Sin voz, la conversación sigue en el chat: se cierra la llamada y el Concierge lo dice por escrito.
+  setTimeout(() => { if (S.llamada === l && l.fase === "sin_voz") { cerrarLlamada(); decir("bot", `No pude conectarle la llamada. El caso ${l.cod || ""} está escrito arriba: ¿lo puede atender? Respóndame por aquí.`); } }, 4000);
 }
 async function iniciarVoz(l) {
   try {
