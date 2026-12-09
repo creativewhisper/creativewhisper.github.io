@@ -80,7 +80,7 @@
       "Tu asistente": "Your assistant", "en pausa": "paused", "atiende las 24 horas": "on duty around the clock", "Probar mi asistente": "Try my assistant", "Cambiar nombre o foto": "Change name or photo",
       "Para dejarlo listo": "To finish setting up", "Cuéntanos de tu negocio": "Tell us about your business", "Conecta tu WhatsApp o tu Instagram": "Connect your WhatsApp or Instagram",
       "Ponle nombre y foto a tu asistente": "Give your assistant a name and a photo", "Sube o conecta tus fotos y videos": "Upload or connect your photos and videos",
-      "Últimos 7 días": "Last 7 days", "mensajes recibidos": "messages received", "casos abiertos": "open cases", "quejas graves": "serious complaints",
+      "Últimos 7 días": "Last 7 days", "mensajes recibidos": "messages received", "casos abiertos": "open cases", "quejas graves": "serious complaints", "para atender": "to attend",
       "Abrir conversaciones": "Open conversations", "Instalar la app en mi celular": "Install the app on my phone",
       "¿Tu negocio necesita más?": "Does your business need more?",
       "Más respuestas al mes, más canales, contenido semanal y publicación en tus redes. Elige tu plan y el equipo te escribe hoy para activarlo.": "More replies a month, more channels, weekly content and publishing to your social accounts. Choose your plan and the team will message you today to switch it on.",

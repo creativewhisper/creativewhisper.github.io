@@ -199,7 +199,7 @@ test('Caso · lo que respondió el responsable por WhatsApp se ve escapado, con 
 
 test('Caso · si nadie lo atiende, «Yo lo atiendo» lo deja marcado y se puede ir a elegir quién atiende siempre', async ({ page }) => {
   const { s } = await panel(page);
-  if ((page.viewportSize()?.width || 0) < 760) await page.locator('#colsel [data-c="abierto"]').click().catch(() => {});
+  await page.locator('#tabs button[data-tab="atender"]').click();   // 8-dic: lo que pasa el asistente a una persona vive en «Para atender»
   await expect(page.locator('[data-caso="32"] .tag.atiende')).toHaveCount(0);
   await page.locator('[data-caso="32"] .r').click();
   await expect(page.locator('#escQuien')).toHaveText('Nadie lo atiende todavía');

@@ -238,6 +238,7 @@ function pintarAprende() {
   const e = d.embudo || {}, g = d.gustos, hayResp = (d.con_respuestas || 0) > 0;
   const flecha = (a, b, t) => `<div class="emb-f">${ico("flecha")}<b>${fmt(a)} de ${fmt(b)}</b><small>${t}${b ? ` (${pct(a, b)} %)` : ""}</small></div>`;
   el.innerHTML = `
+    <div id="entrenarBox"></div>
     <div class="caja apr-cab"><h2><span class="ic">${ico("aprende")}</span>Cómo aprende ${esc(asis)} de cada conversación <span class="d">últimos 60 días · ${fmt(d.conversaciones || 0)} conversaciones</span></h2>
       <p class="f-ayuda">La meta: que quien llega con una duda termine queriendo comprar, y que quien compra termine recomendándote. Aquí ves cuántas conversaciones avanzaron, qué se respondió en ellas y qué le falta saber.</p>
       <div class="embudo">
@@ -272,6 +273,7 @@ function pintarAprende() {
           ${S.piloto?.comparadas ? `<p class="gus si">${ico("check")} <span>Coincide contigo en <b>${fmt(S.piloto.coincide)} de ${fmt(S.piloto.comparadas)}</b> decisiones (${S.piloto.pct} %).</span></p><small class="c-nota">${fmt(S.piloto.con_motivo || 0)} llevan tu motivo. Abajo está el detalle.</small>` : `<div class="vacio">Cada vez que apruebas un caso o decides no enviar a nadie, aprende. Todavía no hay decisiones para comparar.</div>`}</div>
       </div></div>
     <div class="caja" id="modoAuto"><h2><span class="ic">${ico("robot")}</span>Modo automático para quejas y temas sensibles</h2>${modoAutoHtml()}</div>`;
+  if (typeof pintarEntrenar === "function") { pintarEntrenar(); if (!ENT.d && !ENT.cargando) cargarEntrenar(true); }
   const b = $("#btnPiloto2");
   if (b) b.onclick = async () => { const p = S.piloto, activo = !p.activo;
     if (activo && !b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = `¿Seguro? ${asis} decidirá los casos nuevos. Toca otra vez`; return; }

@@ -58,6 +58,7 @@ function pintarFamilias(r) {
         <span class="f-n num">${fmt(f.n)}<small>${total ? ` · ${pct} %` : ""}</small></span>
         ${barritas(f, claves)}
         <span class="f-dl ${dv > 0 ? "sube" : dv < 0 ? "baja" : ""}">${dv ? `${dv > 0 ? "▲" : "▼"} ${Math.abs(dv)} vs. ${S.dias === 1 ? "ayer" : "periodo anterior"}` : f.n || f.prev ? "igual que antes" : "sin mensajes"}</span>
+        ${(() => { const n = traspasosDeFamilia(k, r).filter((c) => c.estado !== "resuelto").length; return n ? `<span class="f-par">${ico("persona")} ${n} para atender</span>` : ""; })()}
         <span class="f-ver">Ver mensajes ${ico("flecha")}</span></button>`; }).join("")}</div>
     ${sinLeer > 0 ? `<p class="f-ayuda" style="margin:10px 0 0">${plural(sinLeer, "mensaje se está leyendo", "mensajes se están leyendo")} todavía.</p>` : ""}</div>`;
 }
@@ -121,6 +122,7 @@ function pintarHojaFamilia(arriba) {
         <p class="h-dl">${f.n || f.prev ? `Ahora: <b>${fmt(f.n)}</b> · ${antes}: <b>${fmt(f.prev)}</b>${dv ? ` <em class="${dv > 0 ? "sube" : "baja"}">${dv > 0 ? "▲" : "▼"} ${Math.abs(dv)}</em>` : " (igual)"}` : "Todavía no hay mensajes de esta familia."}</p></div>
       ${canales.length ? `<div class="h-bloque"><h4>Por canal</h4>${canales.map(([c, n]) => `<div class="h-canal"><span><span class="punto" style="background:${CANAL[c]?.c || "#888"}"></span>${esc(CANAL[c]?.n ?? c)}</span><div class="bb"><i style="width:${n / maxC * 100}%;background:${CANAL[c]?.c || "#888"}"></i></div><b class="num">${fmt(n)}</b></div>`).join("")}</div>` : ""}
       <div class="h-acc" id="hojaAcc">${typeof accionesFamilia === "function" ? accionesFamilia(k, f) : ""}<button class="btn btn-claro" data-fam-filtro="${k}">${F.fam.has(k) ? "Quitar el filtro de esta familia" : "Filtrar todo el panel por esta familia"}</button></div>
+      ${(() => { const tr = traspasosDeFamilia(k, r); return tr.length ? `<div class="h-par"><h4>${ico("persona")} ${esc(textoPara())} <span>${fmt(tr.length)}</span></h4>${tr.slice(0, 12).map(tarjetaTr).join("")}</div>` : ""; })()}
       <div class="h-bloque"><h4>Los mensajes exactos <span>${fmt(ms.length)}</span></h4>
         ${ms.slice(0, HOJA.ver).map(filaHoja).join("") || `<div class="vacio">No hay mensajes de esta familia con el periodo y los filtros de ahora.</div>`}
         ${ms.length > HOJA.ver ? `<button class="btn btn-claro mas" data-hoja-mas>Ver más</button>` : ""}</div>

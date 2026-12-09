@@ -10,7 +10,7 @@ const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 const TOKEN = ((location.hash.match(/t=([a-f0-9]+)/i) || [])[1]) || (() => { try { return sessionStorage.getItem("cw-panel-token"); } catch (e) { return null; } })();
 try { if (TOKEN) sessionStorage.setItem("cw-panel-token", TOKEN); } catch (e) {}
 
-const CANAL = { whatsapp: { n: "WhatsApp", c: "#178445", i: "WA" }, web: { n: "Web", c: "#0A5340", i: "W" }, voz: { n: "Voz", c: "#A8660B", i: ico("mic") },
+const CANAL = { whatsapp: { n: "WhatsApp", c: "#178445", i: "WA" }, web: { n: "Web", c: "#0A5340", i: "W" }, voz: { n: "Voz", c: "#A8660B", i: ico("mic") }, llamada: { n: "Llamada", c: "#6B4FA0", i: ico("telefono") },
   instagram: { n: "Instagram", c: "#C2477A", i: "IG" }, facebook: { n: "Facebook", c: "#3B6FB6", i: "f" }, tiktok: { n: "TikTok", c: "#27272A", i: ico("musica") }, encuesta: { n: "Encuesta", c: "#736954", i: ico("estrella") } };
 const TIPO = { queja: "Queja", consulta: "Consulta", interes: "Interés", sugerencia: "Sugerencia", felicitacion: "Felicitación", otro: "Otro" };
 const SENT = { positivo: "Positivo", neutral: "Neutral", negativo: "Negativo" };
@@ -82,9 +82,11 @@ function marcaDe(z, ts) {
   for (const [t, b] of l) { if (t <= ts + 2000) r = b; else break; }
   return r;
 }
-function prepM(m) { m._ts = Date.parse(m.t); if (m.b) anotarMarca(m.z, m._ts, m.b); m._dia = diaDe(m._ts); m._h = horaDe(m._ts); m._dow = dowDe(m._ts); m._x = norm(m.x); m.k = m.k || null; return m; }
+// 8-dic: las llamadas al asistente (canal voz, subcanal «llamada») se ven como su propio canal, «Llamada»; sus casos también.
+const Z_LLAMADA = new Set();
+function prepM(m) { if (m.c === "voz" && (m.sc === "llamada" || /^Llamada/.test(m.w || ""))) { m.c = "llamada"; Z_LLAMADA.add(m.z); } m._ts = Date.parse(m.t); if (m.b) anotarMarca(m.z, m._ts, m.b); m._dia = diaDe(m._ts); m._h = horaDe(m._ts); m._dow = dowDe(m._ts); m._x = norm(m.x); m.k = m.k || null; return m; }
 const marcaCaso = (c) => c.marca || marcaDe(c.z, c._ts);   // (Fase 6) el caso ya trae su marca; los de antes, la de su conversación
-function prepC(c) { c._ts = Date.parse(c.creado); c._dia = diaDe(c._ts); c._h = horaDe(c._ts); c._dow = dowDe(c._ts); c._tema = temaCaso(c.tema); c._x = norm([c.codigo, c.resumen, c.zona, c.nota, c.detalle, c.tema].join(" ")); return c; }
+function prepC(c) { if (c.canal === "voz" && Z_LLAMADA.has(c.z)) c.canal = "llamada"; c._ts = Date.parse(c.creado); c._dia = diaDe(c._ts); c._h = horaDe(c._ts); c._dow = dowDe(c._ts); c._tema = temaCaso(c.tema); c._x = norm([c.codigo, c.resumen, c.zona, c.nota, c.detalle, c.tema].join(" ")); return c; }
 function prepT(o) { o._ts = Date.parse(o.t); return o; }
 
 // ---------- Filtros ----------
@@ -126,7 +128,7 @@ function pasaC(c, a, b, ex, soloPeriodo) {
   return true;
 }
 const msgsF = (ex, r = rangos(), prev = false) => { const zs = ex === "area" ? null : zCasos(); const [a, b] = prev ? [r.pa, r.pb] : [r.a, r.b]; return [...S.msgs.values()].filter((m) => pasaM(m, a, b, ex, zs)); };
-const casosF = (ex, r = rangos(), soloPeriodo = false, prev = false) => { const [a, b] = prev ? [r.pa, r.pb] : [r.a, r.b]; return [...S.casos.values()].filter((c) => pasaC(c, a, b, ex, soloPeriodo)); };
+const casosF = (ex, r = rangos(), soloPeriodo = false, prev = false) => { const [a, b] = prev ? [r.pa, r.pb] : [r.a, r.b]; return [...S.casos.values()].filter((c) => !esTr(c) && pasaC(c, a, b, ex, soloPeriodo)); };   // 8-dic: lo que pasa el asistente a una persona va aparte (atender.js)
 function alternar(dim, v) { const s = F[dim]; s.has(v) ? s.delete(v) : s.add(v); pintar(); }
 function hayFiltros() { return Object.keys(DIM).some((k) => F[k].size) || F.pregunta || F.dia || F.hora != null || F.q; }
 function limpiarFiltros() { for (const k of Object.keys(DIM)) F[k].clear(); F.pregunta = F.dia = F.dow = F.hora = null; F.q = ""; $("#q").value = ""; pintar(); }
@@ -370,11 +372,13 @@ function pintar(nuevosM = new Set()) {
   $("#avisoDemo").classList.toggle("oculto", !(cu.modo_demo && S.demo));
   pintarFiltros();
   const r = rangos();
-  const abiertos = [...S.casos.values()].filter((c) => c.estado !== "resuelto" && pasaC(c, r.a, r.b, null));
+  const abiertos = [...S.casos.values()].filter((c) => !esTr(c) && c.estado !== "resuelto" && pasaC(c, r.a, r.b, null));
   $("#bCasos").textContent = abiertos.length; $("#bCasos").classList.toggle("cero", !abiertos.length);
+  const nAt = nParaAtender(r); $("#bAtender").textContent = nAt; $("#bAtender").classList.toggle("cero", !nAt);
   $("#bConv").textContent = fmt(msgsF(null, r).length);
   if (tab === "resumen") { marcas(r); kpis(r); pintarFamilias(r); pintarIdeas(); pintarRedes(); serie(r); dona(r); canales(r); temas(r); areas(r); calor(r); preguntas(r); destacados(r); ahora(r, nuevosM); }
   if (tab === "casos") tablero(r);
+  if (tab === "atender") pintarAtender(r);
   if (tab === "conv") conversaciones(r, nuevosM);
   if (tab === "contenido") $("#genBase").textContent = baseTxt();
 }
@@ -428,7 +432,6 @@ function kpis(r) {
   const esQ = (c) => (c.tipo || "queja") === "queja";
   const cp = casosF(null, r, true).filter(esQ), cpP = casosF(null, r, true, true).filter(esQ);
   const abiertos = casosF(null, r).filter((c) => c.estado !== "resuelto"), altas = abiertos.filter((c) => c.prioridad === "alta").length;
-  const conAsesor = abiertos.filter((c) => !esQ(c)).length;
   const res = casosF(null, r).filter((c) => c.resuelto_en && Date.parse(c.resuelto_en) >= r.a).map((c) => (Date.parse(c.resuelto_en) - c._ts) / 6e4).sort((a, b) => a - b);
   const mediana = res.length ? res[Math.floor(res.length / 2)] : null;
   const canalOk = (o) => !F.canal.size || F.canal.has(o.c);
@@ -441,7 +444,8 @@ function kpis(r) {
       sub: (() => { const n = m.filter((x) => x.p != null).length; return n ? `promedio de ${fmt(n)} ${n === 1 ? "mensaje" : "mensajes"}${n < 30 ? " · pocos: cambia rápido" : ""}` : ""; })() },
     { et: `${ico("chat")} Conversaciones`, v: fmt(conv), d: delta(conv, convP, "%"), sub: `${fmt(m.length)} mensajes`, ir: "conv" },
     { et: `${ico("megafono")} Quejas recibidas`, v: fmt(cp.length), d: delta(cp.length, cpP.length, "%", true), ir: "casos" },
-    { et: `${ico("alerta")} Casos sin resolver`, v: fmt(abiertos.length), d: { t: altas ? `${altas} de prioridad alta` : "ninguno de prioridad alta", c: altas ? "baja" : "sube" }, sub: conAsesor ? `${fmt(abiertos.length - conAsesor)} ${abiertos.length - conAsesor === 1 ? "queja" : "quejas"} · ${fmt(conAsesor)} con el asesor` : "", alerta: altas > 0, ir: "abiertos" },
+    { et: `${ico("alerta")} Casos sin resolver`, v: fmt(abiertos.length), d: { t: altas ? `${altas} de prioridad alta` : "ninguno de prioridad alta", c: altas ? "baja" : "sube" }, alerta: altas > 0, ir: "abiertos" },
+    { et: `${ico("persona")} Para atender`, v: fmt(nParaAtender(r)), d: { t: `${fmt(traspasosF(r).filter((c) => c.estado === "abierto").length)} sin tomar`, c: "" }, sub: `lo pasó ${S.cuenta?.asistente || "el asistente"} · no son quejas`, ir: "atender", cls: "para" },
     { et: `${ico("reloj")} Tiempo de resolución`, v: mediana != null ? durTxt(mediana) : "—", d: { t: res.length ? `mediana de ${res.length} casos resueltos` : "sin casos resueltos en el periodo", c: "" } },
     { et: `${ico("estrella")} Opinión de la visita`, v: op != null ? op.toFixed(1).replace(".", ",") : "—", s: "/5", d: delta(op != null ? op * 10 : null, opP != null ? opP * 10 : null, ""), sub: (S.cuenta?.config?.modulos && !S.cuenta.config.modulos.sorteo ? `${fmt(ops.length)} opiniones` : `${fmt(ops.length)} opiniones · ${fmt(so)} al sorteo`) + (F.marca?.size ? " · todas las marcas" : ""), est: op },
   ];
@@ -452,7 +456,7 @@ function kpis(r) {
     t.splice(2, 0, { et: `${ico("carrito")} Intención de compra`, v: fmt(ic.length), d: delta(ic.length, icP.length, "%"), sub: `${fmt(new Set(ic.map((x) => x.z)).size)} conversaciones` });
   }
   pintarInteresados(r);
-  $("#kpis").innerHTML = t.map((x) => `<div class="caja kpi${x.alerta ? " alerta" : ""}${x.ir ? " click" : ""}" ${x.ir ? `data-ir="${x.ir}"` : ""}>
+  $("#kpis").innerHTML = t.map((x) => `<div class="caja kpi${x.alerta ? " alerta" : ""}${x.ir ? " click" : ""}${x.cls ? " " + x.cls : ""}" ${x.ir ? `data-ir="${x.ir}"` : ""}>
     <div class="et">${x.et}</div><div class="v num">${esc(x.v)}${x.s ? `<small>${x.s}</small>` : ""}</div>
     ${x.med != null ? `<div class="medidor"><i style="left:${Math.max(1, Math.min(99, x.med))}%"></i></div>` : ""}
     ${x.est != null ? `<div class="estrellas">${"★".repeat(Math.round(x.est))}${"☆".repeat(5 - Math.round(x.est))}</div>` : ""}
@@ -611,7 +615,7 @@ function tarjeta(c) {
   const acc = c.estado === "abierto" ? `<button class="btn btn-lima" data-accion="aprobar" data-id="${c.id}">${ico("check")} Aprobar</button><button class="btn btn-claro" data-accion="decidir" data-id="${c.id}">${ico("cerrar")} No enviar a nadie</button>`
     : c.estado === "en_proceso" ? `<button class="btn btn-verde" data-accion="resuelto" data-id="${c.id}">Marcar resuelto</button>` : "";
   return `<div class="tarjeta ${c.prioridad}${nuevosCasos.has(c.id) ? " nuevo" : ""}" data-caso="${c.id}">
-    <div class="ar">${ar.i} ${esc(ar.n)} · <span class="tag ${c.prioridad}">${esc(PRIO[c.prioridad])}</span>${c.tipo === "traspaso" ? `<span class="tag ejemplo" style="margin-left:6px">${ico("carrito")} paso al asesor</span>` : ""}<span class="cod">${esc(c.codigo)}</span></div>
+    <div class="ar">${ar.i} ${esc(ar.n)} · <span class="tag ${c.prioridad}">${esc(PRIO[c.prioridad])}</span><span class="cod">${esc(c.codigo)}</span></div>
     <div class="r">${esc(c.resumen || "(sin resumen)")}</div>
     <div class="m">${(MZ.size || c.marca) && marcaCaso(c) !== SIN_MARCA ? `<span class="tag marca">${esc(marcaCaso(c))}</span>` : ""}${c.zona ? `<span>${ico("pin")} ${esc(c.zona)}</span>` : ""}<span>${esc(CANAL[c.canal]?.n ?? c.canal)}</span><span>${esc(t)}</span>${chipVerif(c)}${c.app?.piloto ? `<span>${ico("robot")} decidió ${esc(S.cuenta?.asistente || "el asistente")}</span>` : ""}${c.avisados ? `<span>${ico("celular")} avisado</span>` : ""}${c.atiende?.nombre ? `<span class="tag atiende">${ico("persona")} ${esc(c.atiende.nombre)}</span>` : ""}${c.demo ? `<span class="tag ejemplo">ejemplo</span>` : ""}</div>
     ${acc ? `<div class="acc">${acc}</div>` : ""}</div>`;
@@ -809,7 +813,7 @@ $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button
 function irA(t) {
   if (EN_CUENTA && (t === "contenido") !== (document.body.dataset.modo === "contenido")) { modoCuenta(t === "contenido" ? "contenido" : "panel"); try { window.parent.postMessage({ cw: "panel-ir", v: t === "contenido" ? "contenido" : "panel" }, location.origin); } catch (e) { /* sin página de afuera */ } }
   tab = t; $$("#tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === t));
-  $("#tResumen").classList.toggle("oculto", t !== "resumen"); $("#tCasos").classList.toggle("oculto", t !== "casos"); $("#tConv").classList.toggle("oculto", t !== "conv"); $("#tContenido").classList.toggle("oculto", t !== "contenido"); $("#tAprende").classList.toggle("oculto", t !== "aprende");
+  $("#tResumen").classList.toggle("oculto", t !== "resumen"); $("#tCasos").classList.toggle("oculto", t !== "casos"); $("#tAtender").classList.toggle("oculto", t !== "atender"); $("#tConv").classList.toggle("oculto", t !== "conv"); $("#tContenido").classList.toggle("oculto", t !== "contenido"); $("#tAprende").classList.toggle("oculto", t !== "aprende");
   if (t === "contenido") abrirContenido();
   if (t === "aprende") abrirAprende();
   pintar();
@@ -1685,7 +1689,7 @@ function montarCampana() {
     abrir: (a) => {
       const d = a?.destino || {}, v = d.v;
       if (v === "aprobar") { irA("contenido"); if (d.post) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("post", d.post) || ++n > 40) clearInterval(t); }, 400); } }
-      else if (v === "casos") { irA("casos"); if (d.caso) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("caso", d.caso) || ++n > 40) clearInterval(t); }, 400); } }
+      else if (v === "casos") { irA(d.bandeja === "atender" ? "atender" : "casos"); if (d.caso) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("caso", d.caso) || ++n > 40) clearInterval(t); }, 400); } }
       else if (v === "plan" || v === "canales" || v === "crear" || v === "mercado" || v === "ads") location.href = v === "plan" ? "../cuenta/#plan" : v === "canales" ? "../cuenta/#conexiones" : "../panel/#/" + v;
     },
   });
