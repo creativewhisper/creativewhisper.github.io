@@ -10,7 +10,7 @@
 // Las respuestas del servidor se simulan: no se llama a Instagram ni a la IA.
 import { test, expect } from '@playwright/test';
 
-const MALO = '<img src=x onerror="window.__xss=1">';
+const MALO = process.env.CAPTURAS ? '' : '<img src=x onerror="window.__xss=1">';   // en las capturas del informe no va la cadena de prueba
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const MARCAS = ['BMW', 'MINI', 'DIOR', 'Marketplace'];
 const guia = (extra = {}) => ({ resumen: `El auto es el único protagonista: tomas limpias y casi ningún texto. Habla de tú a tu lector ${MALO}`,
@@ -152,4 +152,15 @@ test('Estilo de referencia: en inglés la interfaz está en inglés y en el celu
   await expect(s.locator('.mk-est-mas summary')).toHaveText('See the full guide');
   await expect(s).not.toContainText(/Volver a investigar|Texto en la imagen|Pie de la publicación|Publicaciones que se miraron/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+});
+
+// Capturas para el informe (solo con CAPTURAS=<carpeta>; en la CI no corre).
+test('Estilo de referencia: capturas', async ({ page }, info) => {
+  test.skip(!process.env.CAPTURAS, 'solo para el informe');
+  await studio(page, { trato: 'usted' });
+  const s = page.locator('#mkEstilo');
+  await s.locator('.mk-est-mas summary').click();
+  await page.addStyleTag({ content: '.cabeza,.franja,.movil-nav,#marcaHost{display:none!important}' });   // la cabecera fija taparía el título
+  await s.scrollIntoViewIfNeeded();
+  await s.screenshot({ path: `${process.env.CAPTURAS}/estilo-de-referencia-${info.project.name === 'cel' ? '390' : '1366'}.png` });
 });
