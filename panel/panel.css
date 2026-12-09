@@ -418,6 +418,16 @@ em.mk-tg{cursor:default}.chips span .mk-tg,.chips span button.mk-tg{min-width:0;
 /* (7-dic) En la computadora, lo que se toca en la lista del Mercado mide 32 px o más. */
 .mk-cu span button,.mk-hs span button{min-width:32px;min-height:32px}.chips span button.mk-tg{min-height:32px}
 @media (max-width:860px){.mk-cu span button,.mk-hs span button,.chips span button.mk-tg{min-height:44px}.mk-cu span button:not(.mk-tg),.mk-hs span button:not(.mk-tg){min-width:44px}}
+/* (7-dic-2026) Recrear como video: el botón en cada reel del ranking, el reel grande y sus pasos */
+.mk-rvb{white-space:normal;text-align:left}.mk-rvq{align-self:center;font-size:13px}
+.mk-rvs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
+.mk-rv{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.mk-rvt{display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}
+.mk-rvv{width:100%;max-width:340px;max-height:70vh;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:12px;display:block;margin:0 auto}
+.mk-rvp{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mk-rvp li{display:flex;align-items:center;gap:8px;color:var(--gris)}.mk-rvp li.hecho{color:var(--tinta)}.mk-rvp li.ahora{color:var(--tinta);font-weight:600}
+.mk-rvp li svg{width:16px;height:16px}.mk-rvc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mk-rvc figure{margin:0}.mk-rvc img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;display:block}
+.mk-tomas{margin:6px 0 10px;padding-left:20px;display:grid;gap:4px}
+@media (min-width:700px){.mk-rv:has(.mk-rvv){grid-template-columns:minmax(0,280px) minmax(0,1fr);align-items:start;column-gap:18px}}
+@media (min-width:1700px){.mk-rvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* (8-dic, N3) Crear con lo archivado: elegir de Archivos y el texto de la marca encima; «Crear un ad» en Ads. */
 .cr-arch-b{display:grid;place-items:center;align-content:center;gap:6px}.cr-arch-b .pz-i{width:22px;height:22px}.cr-arch-b.on{border-style:solid;border-color:var(--negro,#0A0908)}
 .cr-arch{margin-top:12px;padding:12px;border:1.5px solid var(--linea);border-radius:14px;background:var(--papel,#F7F3EC)}

@@ -151,13 +151,16 @@ const Crear = (() => {
         ${modo === "propio" && (sel.length === 1 || hayVideo()) ? `<label class="cr-texto"><input type="checkbox" id="crConTexto" ${conTexto ? "checked" : ""}><span><b>${t("Con el texto de la marca encima", "With the brand's text on top")}</b><small>${hayVideo() ? t("El video va tal cual, como reel; su portada lleva el titular con las letras de la marca.", "The video goes as is, as a reel; its cover carries the headline in the brand's type.") : t("La foto completa y, encima, el titular con las letras de la marca. Sin marcar, la foto va tal cual.", "The full photo with the headline on top in the brand's type. Unticked, the photo goes as is.")}</small></span></label>` : ""}
         ${modo === "propio" && hayVideo() && OP?.video?.ia?.disponible ? `<p class="ayuda" id="crVideoIa">${t("También puedes pedir un video nuevo con IA a partir de este desde «Mercado».", "You can also request a new AI video from this one in “Market”.")}</p>` : ""}
         ${modo === "ia" && ia ? vGaleria() + vPermiso() + vEscena() + vOpciones(credUna, maxOp) : ""}
+        ${modo === "ia" && ia ? `<p class="ayuda">${t(`Si una imagen no pasa el control de calidad, la pedimos otra vez: cada intento extra que tampoco pase usa ${Number(tar.imagen_ia || 2)} créditos. Lo que falla por el proveedor no se cobra.`, `If an image doesn't pass the quality check, we request it again: each extra attempt that also fails uses ${Number(tar.imagen_ia || 2)} credits. Provider failures are not charged.`)}</p>` : ""}
         ${window.Marcas && Marcas.varias() ? `<div class="cr-tit"><b>${t("¿De qué marca es?", "Which brand is it for?")}</b></div>
         <div class="chips cr-mk" role="group" aria-label="${t("De qué marca es", "Which brand it is for")}">${[["", t("Toda la empresa", "Whole company")], ...Marcas.lista().map((m) => [m, m])].map(([k, n]) => `<button type="button" data-crmarca="${esc(k)}" aria-pressed="${marcaEl() === k}" class="${marcaEl() === k ? "on" : ""}">${esc(n)}</button>`).join("")}</div>` : ""}
         <div class="cr-tit"><b>${t("¿Dónde va?", "Where does it go?")}</b></div>
-        <div class="chips cr-fmt" role="group" aria-label="${t("Dónde va", "Where it goes")}">${[["post", t("Publicación", "Post")], ["historia", t("Historia", "Story")]].map(([k, n]) => `<button type="button" data-fmt="${k}" aria-pressed="${formato === k}" class="${formato === k ? "on" : ""}" ${k === "historia" && modo === "propio" && (sel.length > 1 || hayVideo()) ? "disabled" : ""}>${n}</button>`).join("")}</div>
+        <div class="chips cr-fmt" role="group" aria-label="${t("Dónde va", "Where it goes")}">${[["post", t("Publicación", "Post")], ["historia", t("Historia", "Story")], ...(modo === "ia" && OP?.reel_video?.encendido ? [["reel_video", t("Reel en video", "Video reel")]] : [])].map(([k, n]) => `<button type="button" data-fmt="${k}" aria-pressed="${formato === k}" class="${formato === k ? "on" : ""}" ${(k === "historia" && modo === "propio" && (sel.length > 1 || hayVideo())) || (k === "reel_video" && !OP.reel_video.permitido) ? "disabled" : ""}>${n}${k === "reel_video" && !OP.reel_video.permitido ? ` · ${t("Disponible en el plan Completo", "Available on the Complete plan")}` : ""}</button>`).join("")}</div>
+        ${formato === "reel_video" && modo === "ia" ? `<p class="ayuda">${t(`Un reel de 2 o 3 tomas con tu producto real y el cierre de tu marca · ${Number(OP.reel_video.creditos || 63)} créditos, solo si pasa el control de calidad. `, `A 2 or 3 shot reel with your real product and your brand's closing · ${Number(OP.reel_video.creditos || 63)} credits, only if it passes the quality check. `)}${OP.reel_video.sin_tope ? t("Sin tope de reels en video este mes.", "No cap on video reels this month.") : OP.reel_video.tope != null ? t(`Te quedan ${Number(OP.reel_video.quedan)} de ${Number(OP.reel_video.tope)} este mes.`, `${Number(OP.reel_video.quedan)} of ${Number(OP.reel_video.tope)} left this month.`) : ""}</p>` : ""}
+        <div id="crReels"></div>
         ${vUso()}
         ${formato === "historia" ? `<p class="ayuda">${modo === "ia" ? t("Sale vertical, lista para Historias.", "It comes out vertical, ready for Stories.") : t("Una sola foto, mejor si es vertical.", "A single photo, ideally vertical.")}</p>` : ""}
-        <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">${Piezas.ico("subir")} ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${modo === "ia" && ia && nOp > 1 ? t(`Crear ${nOp} opciones`, `Create ${nOp} options`) : t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}</button>`}</div>
+        <div class="acciones" style="margin-top:16px">${modo === "ia" && iaSinCred ? `<a class="btn pri" href="../cuenta/#plan">${Piezas.ico("subir")} ${t("Mejorar plan para crear con imagen nueva", "Upgrade to create with a new image")}</a><span class="ayuda">${t(`Usa ${credIA} créditos y te quedan ${al.restantes}.`, `Uses ${credIA} credits and you have ${al.restantes} left.`)}</span>` : `<button class="btn pri" id="crCrear" type="button" ${subiendo || armando ? "disabled" : ""}>${modo === "ia" && formato === "reel_video" ? `${t("Hacer el reel en video", "Make the video reel")} · ${Number(OP?.reel_video?.creditos || 63)} ${t("créditos", "credits")}` : `${modo === "ia" && ia && nOp > 1 ? t(`Crear ${nOp} opciones`, `Create ${nOp} options`) : t("Crear el post", "Create the post")}${modo === "ia" && ia ? ` · ${credIA} ${t("créditos", "credits")}` : ""}`}</button>`}</div>
         <p class="ayuda">${t("Queda en «Aprobar»: nada se publica sin que lo apruebes.", "It goes to “Approve”: nothing is published until you approve it.")}</p>
       </div>${vPorRevisar()}`);
   }
@@ -211,7 +214,7 @@ const Crear = (() => {
       <div class="cr-esc-c">${CAMPOS().map(([k, n]) => `<label>${n}<input class="campo" type="text" data-esc="${k}" maxlength="${k === "frase" ? 60 : 200}" value="${esc(escena[k] || "")}"></label>`).join("")}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn chico" id="crVerEsc" ${escenaCarga ? "disabled" : ""}>${escenaCarga ? `<span class="cargando"></span>${t("Armando…", "Building…")}` : t("Completarla con mis cambios", "Complete it with my changes")}</button><button type="button" class="btn chico" id="crEscQuitar">${t("Dejar que la armen por mí", "Let them build it for me")}</button></div></div>`;
   }
-  function pintar() { if ((location.hash || "").indexOf("#/crear") !== 0) return; const a = $("#app"); if (!a) return; if (window.ponerHtml) window.ponerHtml(a, vista(), true); else a.innerHTML = vista(); enlazar(); }
+  function pintar() { if ((location.hash || "").indexOf("#/crear") !== 0) return; setTimeout(() => { const h = $("#crReels"); if (h && OP?.reel_video?.encendido && typeof Mercado !== "undefined" && Mercado.montarReels) Mercado.montarReels(h, OP.reel_video).catch(() => {}); }, 0); const a = $("#app"); if (!a) return; if (window.ponerHtml) window.ponerHtml(a, vista(), true); else a.innerHTML = vista(); enlazar(); }
   // Lo que no pasó el control (3-dic): la imagen, por qué, qué hacer para que salga mejor, y la persona decide si va igual.
   const NOTA_CR = () => ({ forma: t("Forma", "Shape"), etiqueta: t("Etiqueta", "Label"), logo: "Logo", color: "Color", escena: t("Escena", "Scene"), integracion: t("Integración", "Blending") });
   function vRevisionCr(a) {
@@ -252,6 +255,23 @@ const Crear = (() => {
       try { estado = (await mc({ accion: "crear_estado", post: id })).estado || "armando"; } catch (x) { /* se vuelve a preguntar */ }
     }
     if (armando !== "p" + id) return estado; armando = null; return estado;
+  }
+  // (8-dic noche, N9) «Reel en video» con IA: guion (sin gasto), costo antes y, al confirmar, el mismo camino que «Recrear como
+  // video» (cuadros con tu producto → video → unir → control). La tarjeta del reel y sus botones son los de Mercado.
+  async function crearReel() {
+    const R = OP.reel_video || {}, costo = Number(R.creditos || 63), al = window.alcanza ? window.alcanza(costo) : { ok: true, restantes: null };
+    if (!al.ok) { aviso = { ok: false, texto: t(`El reel en video usa ${costo} créditos y te quedan ${al.restantes}.`, `The video reel uses ${costo} credits and you have ${al.restantes} left.`) }; return pintar(); }
+    const fin = ocupado($("#crCrear"), t("Armando el guion…", "Writing the script…"));
+    let r; try { r = await mc({ accion: "reel_plan", descripcion: desc, productos: prods, producto: prods[0] ?? null, marca: marcaEl() || null, quien: quien() }); }
+    catch (x) { fin(); aviso = { ok: false, texto: CWError.texto(x) }; return pintar(); }
+    fin();
+    const v = await window.preguntar({ titulo: t("Reel en video", "Video reel"), cuerpo: `<ol class="mk-tomas">${(r.plan?.tomas || []).map((x) => `<li>${t("Toma", "Shot")} ${Number(x.n)} · 5 s${x.frase ? ` · «${esc(x.frase)}»` : ""}</li>`).join("")}<li>${t("Cierre de tu marca", "Your brand's closing")}${r.plan?.cierre ? ` · «${esc(r.plan.cierre)}»` : ""}</li></ol>
+      <p class="ayuda"><b>${t(`Reel en video · ${costo} créditos`, `Video reel · ${costo} credits`)}</b>. ${t("Solo se cobra si pasa el control de calidad. Tarda unos minutos; te avisamos en la campana. Nada se publica sin tu aprobación.", "Charged only if it passes the quality check. It takes a few minutes; we'll let you know in the notifications. Nothing is published without your approval.")}</p>`,
+      botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t(`Hacer el video · ${costo} créditos`, `Make the video · ${costo} credits`), valor: "si", pri: true }] });
+    if (v !== "si") return;
+    try { await mc({ accion: "reel_empezar", id: r.id, quien: quien() }); } catch (x) { aviso = { ok: false, texto: CWError.texto(x) }; return pintar(); }
+    desc = ""; aviso = { ok: true, texto: t("Estamos haciendo tu reel en video. Lo ves aquí abajo; te avisamos en la campana.", "We're making your video reel. You'll see it below; we'll let you know in the notifications.") };
+    pintar();
   }
   function enlazar() {
     const fuera = (id) => { if (OP?.por_revisar) OP.por_revisar = OP.por_revisar.filter((x) => x.id !== id); if (aviso?.imagen === id) aviso = null; };
@@ -295,6 +315,7 @@ const Crear = (() => {
         if (!i.tope) { aviso = { ok: false, texto: t("Para crearlo como ad, primero pon el presupuesto del mes en «Ads». O créalo como orgánico.", "To create it as an ad, first set the monthly budget in “Ads”. Or create it as organic.") }; return pintar(); }
         if (!(mo >= 1) || mo > Number(i.restante)) { aviso = { ok: false, texto: t(`Escribe un presupuesto entre US$ 1 y US$ ${i.restante} (lo que queda del mes).`, `Enter a budget between US$ 1 and US$ ${i.restante} (what's left this month).`) }; return pintar(); }
         adPend = { presupuesto_usd: mo, dias: adDias }; } else adPend = null;
+      if (modo === "ia" && formato === "reel_video") return void crearReel();
       const medios = sel.flatMap((x) => (x.video ? [x.id, x.portada] : [x.id]));
       const fin = ocupado($("#crCrear"), modo === "ia" ? t("Empezando…", "Starting…") : t("Escribiendo el texto…", "Writing the caption…"));
       try {

@@ -96,6 +96,8 @@ export function servidor(opciones = {}) {
       estado.lecciones = [{ id: estado.lecciones.length + 1, cuando: b.cuando, respuesta: b.respuesta, familia: b.familia ?? null, tema: b.tema ?? null, n: (b.ids || []).length, creado: new Date().toISOString(), por: 'Ana' }, ...estado.lecciones];
       return route.fulfill({ json: { ok: true, id: estado.lecciones.length, en_base: true, asistente_propio: false } }); }
     if (a === 'leccion_archivar') { estado.lecciones = estado.lecciones.filter((l) => l.id !== Number(b.id)); return route.fulfill({ json: { ok: true } }); }
+    if (a === 'reel_video_info') return route.fulfill({ json: estado.reelVideo ? { encendido: true, permitido: true, permiso_fotos: true, creditos: 60 } : { encendido: false, permitido: false, permiso_fotos: false, creditos: 60 } });
+    if (a === 'contenido_desde' && b.formato === 'reel_video') return route.fulfill({ json: { ok: true, id: 77, estado: 'cuadros', costo: 60, reel_video: true } });
     if (a === 'contenido_desde') return route.fulfill(estado.sinCreditos ? { status: 402, json: { error: 'No te alcanzan los créditos de este mes para otra pieza. Puedes mejorar tu plan en tu cuenta.', motivo: 'creditos' } }
       : { json: { ok: true, post: 501, titulo: 'Sí hacemos envíos', formato: 'Post', por_que: '3 personas preguntaron sobre «disponibilidad» (3 mensajes: instagram, whatsapp, facebook) entre el 1 dic y el 4 dic. Por eso este post la responde.', creditos: 3, confirmar: b.tipo === 'elogio' && !b.permiso ? ['permiso para usar el comentario'] : [], para: new Date(Date.now() + 24 * H).toISOString() } });
     if (a === 'posts') return route.fulfill({ json: { posts: estado.posts ?? [], redes_conectadas: true, yo: estado.yo ?? undefined } });
