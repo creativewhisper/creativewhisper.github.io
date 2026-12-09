@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E1114">
+<title>Concierge en vivo · Álvarez Barba</title>
+<style>
+:root{--bg:#0E1114;--s1:#171B20;--s2:#20262D;--ln:#2C343D;--tx:#F2EEE7;--mut:#9AA3AD;--ac:#D2B26E;--ac2:#E8CF98;--ok:#59C48A;--mal:#E0705F;--aviso:#E9B44C;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body{min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto}
+.oculto{display:none!important}
+h1{font-size:1.55rem;line-height:1.15;margin:.2rem 0 .5rem;letter-spacing:-.01em}
+h2{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:1.4rem 0 .6rem;font-weight:600}
+p{margin:.3rem 0}.mut{color:var(--mut)}.peq{font-size:.86rem}
+.marca{display:flex;align-items:center;gap:10px;color:var(--ac);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.marca i{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rol{appearance:none;border:1.5px solid var(--ln);background:var(--s1);color:var(--tx);border-radius:14px;padding:14px 12px;text-align:left;font:inherit;min-height:76px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.rol b{font-size:1.4rem;line-height:1}.rol span{font-size:.95rem;font-weight:600;line-height:1.2}
+.rol[aria-pressed=true]{border-color:var(--ac);background:#221E14;box-shadow:0 0 0 1px var(--ac) inset}
+label{display:block;font-size:.86rem;color:var(--mut);margin:1.2rem 0 .4rem}
+input[type=text]{width:100%;font:inherit;font-size:1rem;color:var(--tx);background:var(--s1);border:1.5px solid var(--ln);border-radius:12px;padding:14px;min-height:50px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.btn{appearance:none;border:0;border-radius:14px;font:inherit;font-weight:700;min-height:52px;padding:0 20px;cursor:pointer;background:var(--ac);color:#1A1608;width:100%;font-size:1.02rem}
+.btn:disabled{opacity:.5}.btn.sec{background:var(--s2);color:var(--tx);border:1px solid var(--ln);font-weight:600}
+.btn.mal{background:#3A1F1B;color:#F3B7AD;border:1px solid #5A2D27}.btn.ok{background:var(--ok);color:#06210F}
+.err{color:#F3B7AD;min-height:1.3em;font-size:.9rem;margin-top:.5rem}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--ln)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600;padding:6px 11px;border-radius:99px;background:#12281D;color:var(--ok)}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:lat 1.6s infinite}
+.pill.off{background:#2A1B18;color:var(--mal)}.pill.off::before{animation:none}
+@keyframes lat{50%{opacity:.25}}
+.yo{font-weight:700}.yo small{display:block;color:var(--mut);font-weight:400;font-size:.82rem}
+.espera{border:1.5px dashed var(--ln);border-radius:var(--r);padding:26px 18px;text-align:center;margin-top:16px;color:var(--mut)}
+.espera b{display:block;color:var(--tx);font-size:1.05rem;margin-bottom:4px}
+.tarea{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:14px;margin:10px 0}
+.tarea.nueva{border-color:var(--ac)}
+.tt{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.8rem;color:var(--mut)}
+.est{font-weight:700;border-radius:99px;padding:3px 10px;font-size:.76rem;background:var(--s2);color:var(--tx)}
+.est.llamando,.est.sin_respuesta{background:#3B2D0F;color:var(--aviso)}.est.aceptada{background:#10301F;color:var(--ok)}.est.hecha{background:#10301F;color:var(--ok)}.est.rechazada,.est.cancelada{background:#3A1F1B;color:#F3B7AD}
+.tx{font-size:1.02rem;margin:.55rem 0 .25rem}
+.det{font-size:.88rem;color:var(--mut)}
+.pasos{margin:.7rem 0 0;padding:0;list-style:none;border-left:2px solid var(--ln)}
+.pasos li{padding:2px 0 2px 12px;font-size:.84rem;color:var(--mut)}.pasos li:last-child{color:var(--tx)}
+.acc{display:grid;gap:8px;margin-top:12px}
+.etas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.etas button{min-height:48px;font-size:.92rem;padding:0 4px;white-space:nowrap}
+.prio{font-weight:700}.prio.alta{color:var(--mal)}.prio.media{color:var(--aviso)}
+/* llamada */
+.ll{position:fixed;inset:0;z-index:20;background:radial-gradient(120% 80% at 50% 0%,#1F2A33 0%,#0A0D10 70%);display:flex;flex-direction:column;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
+.ll .inner{max-width:520px;margin:0 auto;width:100%;flex:1;display:flex;flex-direction:column}
+.avatar{width:104px;height:104px;border-radius:50%;margin:18px auto 12px;display:grid;place-items:center;font-size:2.4rem;background:linear-gradient(145deg,#2D2A20,#14110A);border:2px solid var(--ac);position:relative}
+.avatar::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--ac);opacity:0;animation:onda 1.8s infinite}
+.hablando .avatar::after,.ring .avatar::after{animation-play-state:running}
+.ll:not(.ring):not(.hablando) .avatar::after{animation:none}
+@keyframes onda{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.35);opacity:0}}
+.ll .nom{text-align:center;font-size:1.5rem;font-weight:700}.ll .sub{text-align:center;color:var(--mut)}
+.motivo{background:rgba(255,255,255,.06);border:1px solid var(--ln);border-radius:var(--r);padding:14px;margin:18px 0}
+.motivo b{display:block;color:var(--ac2);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.subt{min-height:3.2em;text-align:center;font-size:1.02rem;margin:8px 0}
+.fila2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto;padding-top:16px}
+.toast{position:fixed;left:16px;right:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:40;background:#EDE7DA;color:#15130D;border-radius:14px;padding:13px 16px;font-weight:600;box-shadow:0 8px 30px #0008;max-width:488px;margin:0 auto}
+.aviso-son{background:#2B2410;border:1px solid #5C4A17;color:var(--ac2);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:.92rem;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.aviso-son button{min-height:40px;width:auto;padding:0 14px;font-size:.9rem}
+.pie{margin-top:22px;text-align:center}.pie button{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;padding:10px;min-height:44px}
+</style>
+</head>
+<body>
+<main>
+  <!-- 1. Entrada -->
+  <section id="vEntrada" class="oculto" aria-labelledby="tEntrada">
+    <div class="marca"><i></i>Álvarez Barba · Demostración en vivo</div>
+    <h1 id="tEntrada">Escoja su área y reciba la llamada del Concierge</h1>
+    <p class="mut">Cuando la gerencia apruebe un caso de su área, el Concierge le llama aquí mismo, en este celular, y usted responde. No necesita instalar nada.</p>
+    <h2>¿Cuál es su área?</h2>
+    <div class="roles" id="roles" role="group" aria-label="Área"></div>
+    <label for="nombre">¿Cómo se llama?</label>
+    <input id="nombre" type="text" maxlength="30" autocomplete="given-name" placeholder="Su nombre" enterkeyhint="go">
+    <div style="margin-top:18px"><button class="btn" id="btnEntrar" disabled>Entrar y activar el sonido</button></div>
+    <p class="err" id="errEntrar" role="alert"></p>
+    <p class="mut peq">Es una demostración con datos de ejemplo. Al contestar, el navegador le pide permiso para el micrófono.</p>
+  </section>
+
+  <!-- 2. En vivo -->
+  <section id="vVivo" class="oculto" aria-labelledby="tVivo">
+    <div class="barra">
+      <div class="yo"><span id="yoNom"></span><small id="yoRol"></small></div>
+      <span class="pill" id="pill">En vivo</span>
+    </div>
+    <h1 id="tVivo" style="font-size:1.2rem;margin-top:16px">En vivo</h1>
+    <div id="avSon" class="aviso-son oculto"><span>Toque para activar el sonido de las llamadas.</span><button class="btn sec" id="btnSon">Activar</button></div>
+    <div id="espera" class="espera"><b>Esperando un caso de su área</b>Cuando la gerencia lo apruebe, el Concierge le llamará.</div>
+    <div id="lista"></div>
+    <div class="acc" style="margin-top:16px">
+      <button class="btn sec" id="btnProbar">Probar el sonido</button>
+      <button class="btn sec oculto" id="btnNotif">Avisarme aunque cambie de aplicación</button>
+    </div>
+    <div class="pie"><button id="btnSalir">Salir</button></div>
+  </section>
+
+  <section id="vFin" class="oculto"><div class="marca"><i></i>Álvarez Barba</div><h1>La demostración en vivo terminó</h1><p class="mut">Gracias por participar. Si quiere ver el Concierge en su negocio, escríbanos.</p></section>
+</main>
+
+<!-- Llamada -->
+<div class="ll oculto" id="ll" role="dialog" aria-modal="true" aria-label="Llamada del Concierge">
+  <div class="inner">
+    <div class="avatar" aria-hidden="true">🎙️</div>
+    <div class="nom" id="llNom">Concierge</div>
+    <div class="sub" id="llEst">le está llamando…</div>
+    <div class="motivo" id="llMotivo"></div>
+    <div class="subt" id="llSub" aria-live="polite"></div>
+    <div id="llEntra" class="fila2">
+      <button class="btn mal" id="llNo">Ahora no</button>
+      <button class="btn ok" id="llSi">Contestar</button>
+    </div>
+    <div id="llCurso" class="oculto" style="margin-top:auto">
+      <div class="etas" id="llEtas" aria-label="Voy en"></div>
+      <div class="fila2" style="margin-top:12px">
+        <button class="btn sec" id="llMute">Silenciar</button>
+        <button class="btn mal" id="llColgar">Colgar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast oculto" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const API = "https://jlyrymgbykhpktabvlkl.supabase.co/functions/v1/demo-vivo";
+const SDK_VOZ = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.30.0/+esm";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+const LLAVE = "ab-demo-vivo";
+const S = { ses: null, roles: [], rolSel: null, tareas: [], vistos: new Set(), descartados: new Set(), sonados: new Set(), pasadas: new Set(), llamada: null, ult: 0, off: 0, asis: "Concierge", primera: true, timer: null };
+
+async function api(accion, extra = {}) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accion, ...(S.ses ? { sesion: S.ses.sesion } : {}), ...extra }), signal: c.signal });
+    const j = await r.json().catch(() => ({}));
+    return { ...j, _s: r.status };
+  } catch { return { error: "Sin conexión", _red: true }; } finally { clearTimeout(t); }
+}
+let tt = null;
+function toast(m, ms = 3800) { const e = $("#toast"); e.textContent = m; e.classList.remove("oculto"); clearTimeout(tt); tt = setTimeout(() => e.classList.add("oculto"), ms); }
+function ver(id) { for (const v of ["#vEntrada", "#vVivo", "#vFin"]) $(v).classList.toggle("oculto", v !== id); window.scrollTo(0, 0); }
+
+// ---------- Sonido ----------
+let actx = null;
+function audio() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } if (actx?.state === "suspended") actx.resume().catch(() => {}); return actx; }
+document.addEventListener("pointerdown", () => { audio(); $("#avSon").classList.add("oculto"); }, { passive: true });
+let ringT = null;
+// iPhone: con el interruptor de silencio, el sonido de la página no se oye; «playback» lo deja sonar mientras timbra.
+function sesionAudio(tipo) { try { if (navigator.audioSession && navigator.audioSession.type !== tipo) navigator.audioSession.type = tipo; } catch {} }
+function sonar() {
+  const tocar = () => {
+    const c = audio();
+    if (c && c.state === "running") {
+      const t0 = c.currentTime + 0.03;
+      for (const [f, d] of [[659.25, 0], [783.99, 0.16], [987.77, 0.32], [783.99, 0.48], [987.77, 0.64]]) {
+        const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.32, t0 + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.45);
+        o.connect(g).connect(c.destination); o.start(t0 + d); o.stop(t0 + d + 0.5);
+      }
+    } else $("#avSon").classList.remove("oculto");
+    if (navigator.vibrate) navigator.vibrate([700, 250, 700]);
+  };
+  callar(); sesionAudio("playback"); tocar(); ringT = setInterval(tocar, 2800);
+}
+function callar() { clearInterval(ringT); ringT = null; if (navigator.vibrate) navigator.vibrate(0); sesionAudio("auto"); }
+let wake = null;
+async function pantallaEncendida() { try { if (navigator.wakeLock && !document.hidden) wake = await navigator.wakeLock.request("screen"); } catch {} }
+
+// ---------- Entrada ----------
+function pintarRoles() {
+  $("#roles").innerHTML = S.roles.map((r) => `<button type="button" class="rol" data-r="${esc(r.id)}" aria-pressed="false"><b aria-hidden="true">${r.icono}</b><span>${esc(r.nombre)}</span></button>`).join("");
+  for (const b of document.querySelectorAll(".rol")) b.onclick = () => { S.rolSel = b.dataset.r; for (const x of document.querySelectorAll(".rol")) x.setAttribute("aria-pressed", String(x === b)); validar(); };
+}
+const validar = () => { $("#btnEntrar").disabled = !(S.rolSel && $("#nombre").value.trim().length >= 2); };
+$("#nombre").addEventListener("input", validar);
+$("#nombre").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("#btnEntrar").disabled) $("#btnEntrar").click(); });
+$("#btnEntrar").onclick = async () => {
+  audio(); const b = $("#btnEntrar"); b.disabled = true; b.textContent = "Entrando…"; $("#errEntrar").textContent = "";
+  const r = await api("entrar", { rol: S.rolSel, nombre: $("#nombre").value.trim() });
+  b.textContent = "Entrar y activar el sonido";
+  if (r.terminada) return ver("#vFin");
+  if (!r.ok) { $("#errEntrar").textContent = r.error || "No pude entrar. Inténtelo de nuevo."; return validar(); }
+  S.ses = { sesion: r.sesion, id: r.id, rol: r.rol, nombre: r.nombre };
+  ls.set(LLAVE, JSON.stringify(S.ses)); S.asis = r.asistente || S.asis;
+  // Un tono corto confirma que el sonido quedó activo.
+  tono(); entrarVivo();
+};
+function tono() { sesionAudio("playback"); const c = audio(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.2, c.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.4); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.45); }
+$("#btnProbar").onclick = () => { audio(); tono(); if (navigator.vibrate) navigator.vibrate(200); toast("Si escuchó el tono, el sonido está activo."); };
+$("#btnSon").onclick = () => { audio(); tono(); $("#avSon").classList.add("oculto"); };
+$("#btnSalir").onclick = async () => { clearInterval(S.timer); await api("salir"); ls.del(LLAVE); S.ses = null; S.tareas = []; S.vistos.clear(); location.reload(); };
+
+// ---------- En vivo ----------
+function entrarVivo() {
+  $("#yoNom").innerHTML = `${esc(S.ses.nombre)}<small>${S.ses.rol.icono} ${esc(S.ses.rol.nombre)}</small>`;
+  $("#tVivo").textContent = `${S.asis} le llama aquí cuando haya un caso`;
+  ver("#vVivo"); S.primera = true; S.vistos.clear(); S.descartados.clear(); S.sonados.clear();
+  if (audio()?.state !== "running") $("#avSon").classList.remove("oculto");
+  if ("Notification" in window && Notification.permission === "default" && !/iPhone|iPad|iPod|Android/.test(navigator.userAgent)) $("#btnNotif").classList.remove("oculto");
+  pantallaEncendida(); clearInterval(S.timer); latir(); S.timer = setInterval(latir, 2500);
+  import(SDK_VOZ).catch(() => {});   // la voz queda cargada: al contestar conecta más rápido
+}
+$("#btnNotif").onclick = async () => { try { const p = await Notification.requestPermission(); toast(p === "granted" ? "Listo: le avisamos aunque cambie de aplicación (con esta página abierta)." : "No se activaron los avisos."); } catch {} $("#btnNotif").classList.add("oculto"); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.ses) { pantallaEncendida(); latir(); } });
+
+let latiendo = false, otraVez = false;
+async function latir() {
+  if (!S.ses) return;
+  if (latiendo) { otraVez = true; return; }
+  latiendo = true;
+  const r = await api("latido"); latiendo = false;
+  if (otraVez) { otraVez = false; setTimeout(latir, 0); }
+  $("#pill").classList.toggle("off", !!r._red); $("#pill").textContent = r._red ? "Sin conexión" : "En vivo";
+  if (r.terminada) { clearInterval(S.timer); return ver("#vFin"); }
+  if (r.sesion_invalida) { clearInterval(S.timer); ls.del(LLAVE); S.ses = null; toast("Su sesión terminó. Vuelva a entrar."); return ver("#vEntrada"); }
+  if (!r.ok) return;
+  const antes = new Map(S.tareas.map((t) => [t.id, t.estado]));
+  S.tareas = r.tareas.map(optimista); S.asis = r.asistente || S.asis; S.off = r.ahora - Date.now();
+  pintar();
+  for (const t of S.tareas) {
+    const reciente = r.ahora - new Date(t.actualizado).getTime() < 100000;
+    if (t.estado === "llamando" && t.llamado !== false && reciente && !S.sonados.has(t.id) && !S.descartados.has(t.id) && !S.llamada) { S.sonados.add(t.id); entrante(t); }
+    // Seguimiento: con la tarea aceptada, el Concierge llama cada 10 min para saber cómo va.
+    const seg = t.estado === "aceptada" && t.mia ? [...(t.pasos || [])].reverse().find((p) => p.tipo === "seguimiento" && /llamó/.test(p.txt || "")) : null;
+    const claveSeg = seg ? `seg-${t.id}-${seg.en}` : "";
+    if (seg && r.ahora - new Date(seg.en).getTime() < 90000 && !S.sonados.has(claveSeg) && !S.llamada) { S.sonados.add(claveSeg); entrante(t, false, true); }
+    if (S.llamada && S.llamada.id === t.id && S.llamada.fase === "entrante" && !S.llamada.seg && t.estado !== "llamando") { cerrarLlamada(); toast(t.mia ? "Tarea aceptada" : `${t.responsable || "Otra persona"} ya la tomó.`); }
+    const previo = antes.get(t.id);
+    if (previo === "llamando" && t.estado === "sin_respuesta" && !S.llamada) toast(`${S.asis}: le dejé un mensaje con el caso. Puede aceptarlo abajo.`, 6000);
+  }
+  S.primera = false;
+}
+
+const EST = { llamando: "Llamando", sin_respuesta: "Pendiente", aceptada: "En camino", hecha: "Listo", rechazada: "No disponible", cancelada: "Cancelada" };
+const CANAL = { whatsapp: "WhatsApp", web: "la web", voz: "la voz de la web", instagram: "Instagram", facebook: "Facebook", encuesta: "la encuesta" };
+const hora = (t) => new Date(t).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" });
+function pintar() {
+  const ts = S.tareas;
+  $("#espera").classList.toggle("oculto", ts.length > 0);
+  $("#lista").innerHTML = ts.map((t) => {
+    const pase = S.pasadas.has(t.id) && t.estado === "llamando";
+    const abierta = ["llamando", "sin_respuesta"].includes(t.estado) && !pase, mia = t.estado === "aceptada" && t.mia, c = t.caso;
+    return `<article class="tarea ${abierta ? "nueva" : ""}" data-id="${t.id}">
+      <div class="tt"><span>${c ? esc(c.codigo) : "Caso"} · ${hora(t.creado)}${c?.tipo === "traspaso" ? " · lo pasó el Concierge" : ""}</span><span class="est ${esc(t.estado)}">${EST[t.estado] || esc(t.estado)}${t.estado === "aceptada" && t.eta_min ? ` · ${t.eta_min} min` : ""}</span></div>
+      <div class="tx">${esc(t.instruccion)}</div>
+      ${c ? `<div class="det"><span class="prio ${esc(c.prioridad)}">${c.prioridad === "alta" ? "Prioridad alta" : c.prioridad === "media" ? "Prioridad media" : "Prioridad baja"}</span>${c.marca ? ` · ${esc(c.marca)}` : ""}${c.zona && !String(t.instruccion || "").includes(c.zona) ? ` · ${esc(c.zona)}` : ""} · por ${esc(CANAL[c.canal] || c.canal)}</div>` : ""}
+      ${t.estado === "aceptada" && !t.mia && t.responsable ? `<div class="det">Lo atiende ${esc(t.responsable)}</div>` : ""}
+      ${pase ? `<div class="det">Usted no puede: ${esc(S.asis)} se lo pasó a su equipo.</div>` : ""}
+      ${t.pasos?.length ? `<ul class="pasos">${t.pasos.map((p) => `<li>${esc(p.txt)}</li>`).join("")}</ul>` : ""}
+      ${abierta ? `<div class="acc"><div class="det">Voy, y llego en:</div><div class="etas">${[5, 10, 15, 30].map((m) => `<button class="btn ok" data-voy="${m}">${m} min</button>`).join("")}</div><button class="btn sec" data-ll="1">📞 Hablar con ${esc(S.asis)}</button><button class="btn mal" data-no="1">No puedo</button></div>` : ""}
+      ${mia ? `<div class="acc"><button class="btn ok" data-listo="1">Listo, ya lo resolví</button></div>` : ""}
+    </article>`;
+  }).join("");
+  for (const a of document.querySelectorAll("#lista .tarea")) {
+    const id = Number(a.dataset.id);
+    a.querySelectorAll("[data-voy]").forEach((b) => (b.onclick = () => responder(id, "aceptada", { minutos: Number(b.dataset.voy) }, `Voy en ${b.dataset.voy} min: la gerencia lo ve`)));
+    a.querySelector("[data-no]")?.addEventListener("click", () => responder(id, "rechazada", { motivo: "No puedo atenderlo ahora" }, "Avisé a la gerencia"));
+    a.querySelector("[data-listo]")?.addEventListener("click", () => responder(id, "hecha", { nota: "Resuelto" }, "Listo: la gerencia lo ve"));
+    a.querySelector("[data-ll]")?.addEventListener("click", () => { const t = S.tareas.find((x) => x.id === id); if (t && !S.llamada) entrante(t, true); });
+  }
+}
+// Lo que la persona tocó se ve enseguida (el servidor tarda unos segundos en avisar a la gerencia); si falla, vuelve atrás.
+const PEND = new Map();
+function optimista(t) {
+  const p = PEND.get(t.id);
+  if (!p || Date.now() - p.en > 20000) { PEND.delete(t.id); return t; }
+  if (p.estado === "aceptada") return { ...t, estado: "aceptada", mia: true, eta_min: p.minutos ?? t.eta_min };
+  if (p.estado === "hecha") return { ...t, estado: "hecha" };
+  return t;
+}
+async function responder(id, estado, extra, msj) {
+  if (estado === "rechazada") S.pasadas.add(id);
+  if (["aceptada", "hecha"].includes(estado)) { PEND.set(id, { estado, minutos: extra?.minutos, en: Date.now() }); S.tareas = S.tareas.map(optimista); pintar(); toast(msj); }
+  const r = await api("tarea", { id, estado, ...extra });
+  PEND.delete(id);
+  if (r.error) { if (estado === "rechazada") S.pasadas.delete(id); toast(r.error); }
+  else if (!["aceptada", "hecha"].includes(estado)) toast(r.pasada ? `${S.asis} se lo pasó a su equipo` : msj);
+  latir();
+}
+
+// ---------- Llamada ----------
+function notificar(t) {
+  try { if (document.hidden && "Notification" in window && Notification.permission === "granted") new Notification(`📞 ${S.asis} le está llamando`, { body: t.instruccion, tag: `t-${t.id}`, requireInteraction: true }); } catch {}
+}
+function entrante(t, directo, seg) {
+  if (S.llamada) return;
+  const c = t.caso;
+  S.llamada = { id: t.id, fase: "entrante", log: [], seg: !!seg };
+  $("#llNom").textContent = S.asis; $("#llEst").textContent = directo ? "Toque contestar para hablar" : seg ? "le llama para saber cómo va…" : "le está llamando…";
+  $("#llMotivo").innerHTML = `<b>${S.ses.rol.icono} ${seg ? "¿Cómo va la tarea?" : `Tarea de ${esc(S.ses.rol.nombre)}${c ? ` · ${c.prioridad === "alta" ? "urgente" : "prioridad " + esc(c.prioridad)}` : ""}`}</b>${esc(t.instruccion)}${c?.zona && !String(t.instruccion || "").includes(c.zona) ? `<br><span class="mut peq">${esc(c.zona)}</span>` : ""}`;
+  $("#llSub").textContent = ""; $("#llEntra").classList.remove("oculto"); $("#llCurso").classList.add("oculto");
+  $("#ll").classList.remove("oculto", "hablando"); $("#ll").classList.add("ring");
+  document.body.style.overflow = "hidden";
+  if (!directo) { sonar(); notificar(t); S.llamada.timer = setTimeout(() => { if (S.llamada?.fase === "entrante") { S.descartados.add(t.id); cerrarLlamada(); toast(`Llamada perdida de ${S.asis}. El caso está en su lista.`, 5000); } }, 45000); }
+}
+function cerrarLlamada() {
+  callar(); const l = S.llamada; if (l) { clearTimeout(l.timer); clearInterval(l.reloj); }
+  S.llamada = null; $("#ll").classList.add("oculto"); $("#ll").classList.remove("ring", "hablando"); document.body.style.overflow = ""; latir();
+}
+$("#llNo").onclick = () => { if (S.llamada) S.descartados.add(S.llamada.id); cerrarLlamada(); };
+$("#llSi").onclick = contestar;
+$("#llColgar").onclick = colgar;
+$("#llMute").onclick = () => { const l = S.llamada; if (!l?.conv) return; l.mudo = !l.mudo; try { l.conv.setMicMuted(l.mudo); } catch {} $("#llMute").textContent = l.mudo ? "Activar micrófono" : "Silenciar"; };
+async function colgar() { const l = S.llamada; if (!l) return; if (l.conv) { try { await l.conv.endSession(); } catch {} } cerrarLlamada(); }
+window.addEventListener("pagehide", () => { try { S.llamada?.conv?.endSession(); } catch {} });
+
+async function conectarVoz(mod, cred, op) {
+  if (cred.token) {
+    let abandonada = false;
+    const envuelta = Object.fromEntries(Object.entries(op).map(([k, v]) => [k, typeof v === "function" && k.startsWith("on") ? (...a) => { if (!abandonada) return v(...a); } : v]));
+    const intento = mod.Conversation.startSession({ conversationToken: cred.token, connectionType: "webrtc", ...envuelta });
+    const r = await Promise.race([intento.then((c) => ({ c }), (e) => ({ e })), new Promise((ok) => setTimeout(() => ok({ tarde: true }), 10000))]);
+    if (r.c) return r.c;
+    abandonada = true;
+    if (r.tarde) intento.then((c) => { try { c.endSession(); } catch {} }, () => {});
+    if (!cred.signed_url) throw r.e || new Error("La voz no conectó");
+  }
+  return mod.Conversation.startSession({ signedUrl: cred.signed_url, connectionType: "websocket", ...op });
+}
+
+async function contestar() {
+  const l = S.llamada; if (!l || l.fase !== "entrante") return;
+  callar(); clearTimeout(l.timer); l.fase = "conectando"; audio();
+  $("#ll").classList.remove("ring"); $("#llEntra").classList.add("oculto"); $("#llCurso").classList.remove("oculto"); $("#llEst").textContent = "Conectando…";
+  if (l.seg) {
+    $("#llEtas").innerHTML = `<button class="btn ok" data-f="hecha" style="grid-column:span 2">Listo</button><button class="btn sec" data-f="sigo" style="grid-column:span 2">Sigo en eso</button>`;
+    document.querySelectorAll("#llEtas button").forEach((b) => (b.onclick = () => { b.dataset.f === "hecha" ? responder(l.id, "hecha", { nota: "Resuelto" }, "Listo: la gerencia lo ve") : responder(l.id, "sigo", {}, "Avisé que sigue en eso"); colgar(); }));
+  } else {
+    $("#llEtas").innerHTML = [5, 10, 15, 30].map((m) => `<button class="btn ok" data-m="${m}">${m} min</button>`).join("");
+    document.querySelectorAll("#llEtas button").forEach((b) => (b.onclick = () => { responder(l.id, "aceptada", { minutos: Number(b.dataset.m) }, `Voy en ${b.dataset.m} min: la gerencia lo ve`); colgar(); }));
+  }
+  try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); }
+  catch { $("#llEst").textContent = "Sin micrófono: responda con los botones"; l.fase = "sin_voz"; return; }
+  try {
+    const [cred, mod] = await Promise.all([api("llamada", l.seg ? { seguimiento: l.id } : { tarea: l.id }), import(SDK_VOZ)]);
+    if (S.llamada !== l) return;
+    if (cred.error || (!cred.token && !cred.signed_url)) throw new Error(cred.error || "sin voz");
+    const herr = {
+      aceptar_tarea: async (p) => { const r = await api("tarea", { id: l.id, estado: "aceptada", minutos: p?.minutos, nota: p?.nota }); if (!r.error) toast("Tarea aceptada: la gerencia lo ve"); latir(); return "ok"; },
+      tarea_lista: async (p) => { const r = await api("tarea", { id: l.id, estado: "hecha", nota: p?.nota }); if (!r.error) toast("Tarea resuelta"); latir(); return "ok"; },
+      rechazar_tarea: async (p) => { const r = await api("tarea", { id: l.id, estado: "rechazada", motivo: p?.motivo }); S.pasadas.add(l.id); toast(r.pasada ? `${S.asis} se lo pasó a su equipo` : "Avisé a la gerencia"); latir(); return "ok"; },
+      // Seguimiento («¿cómo va?»).
+      sigo_en_eso: async (p) => { await api("tarea", { id: l.id, estado: "sigo", minutos: p?.minutos, nota: p?.nota }); toast("Avisé que sigue en eso"); latir(); return "ok"; },
+      pasar_tarea: async (p) => { await api("tarea", { id: l.id, estado: "pasar", nota: p?.motivo }); toast("Le paso la tarea a otra persona"); latir(); return "ok"; },
+      reportar_problema: async (p) => { await api("tarea", { id: l.id, estado: "problema", nota: p?.nota }); toast("Avisé a la gerencia del problema"); latir(); return "ok"; },
+    };
+    const op = {
+      dynamicVariables: cred.variables, clientTools: herr,
+      onConnect: () => { l.fase = "en_curso"; l.inicio = Date.now(); $("#ll").classList.add("hablando"); $("#llEst").innerHTML = '<span id="llT">0:00</span>'; l.reloj = setInterval(() => { const s = Math.round((Date.now() - l.inicio) / 1000), t = $("#llT"); if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000); },
+      onDisconnect: () => { if (S.llamada === l) { $("#llEst").textContent = "Llamada terminada"; setTimeout(() => { if (S.llamada === l) cerrarLlamada(); }, 900); } },
+      onError: (m) => console.warn("llamada", m),
+      onModeChange: (m) => $("#ll").classList.toggle("hablando", m?.mode === "speaking"),
+      onMessage: (m) => { const t = String(m?.message || "").trim(); if (!t) return; const u = m.role === "user" || m.source === "user"; $("#llSub").innerHTML = u ? `<span class="mut">Usted: ${esc(t)}</span>` : esc(t); },
+    };
+    const c = await conectarVoz(mod, cred, op);
+    if (S.llamada !== l) { try { c.endSession(); } catch {} return; }
+    l.conv = c;
+  } catch (e) {
+    console.warn(e); if (S.llamada !== l) return;
+    $("#llEst").textContent = "No pude conectar la voz"; $("#llSub").textContent = "Responda con los botones: la gerencia lo ve igual."; l.fase = "sin_voz";
+  }
+}
+
+// ---------- Inicio ----------
+(async function () {
+  try { S.ses = JSON.parse(ls.get(LLAVE) || "null"); } catch { S.ses = null; }
+  const st = await api("estado");
+  if (st._red) { ver("#vEntrada"); $("#errEntrar").textContent = "No hay conexión. Revise su internet."; }
+  if (st.vigente === false) return ver("#vFin");
+  S.roles = st.roles || []; S.asis = st.asistente || S.asis; pintarRoles();
+  if (S.ses?.sesion) { S.ses.rol = S.ses.rol || {}; entrarVivo(); } else ver("#vEntrada");
+})();
+</script>
+</body>
+</html>

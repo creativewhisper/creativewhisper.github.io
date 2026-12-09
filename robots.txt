@@ -8,6 +8,7 @@ Disallow: /cotizacion.html
 Disallow: /reporte/
 Disallow: /alta/
 Disallow: /escucha/
+Disallow: /demo/
 Disallow: /bosco/
 Disallow: /etiquetar/
 # /cuenta/ (la entrada de los clientes) se enlaza desde el menú: se deja rastrear para que los buscadores LEAN su «noindex»
