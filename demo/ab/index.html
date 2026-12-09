@@ -252,7 +252,7 @@ function pintar() {
     return `<article class="tarea ${abierta ? "nueva" : ""}" data-id="${t.id}">
       <div class="tt"><span>${c ? esc(c.codigo) : "Caso"} · ${hora(t.creado)}${c?.tipo === "traspaso" ? " · lo pasó el Concierge" : ""}</span><span class="est ${esc(t.estado)}">${EST[t.estado] || esc(t.estado)}${t.estado === "aceptada" && t.eta_min ? ` · ${t.eta_min} min` : ""}</span></div>
       <div class="tx">${esc(t.instruccion)}</div>
-      ${c ? `<div class="det"><span class="prio ${esc(c.prioridad)}">${c.prioridad === "alta" ? "Prioridad alta" : c.prioridad === "media" ? "Prioridad media" : "Prioridad baja"}</span>${c.marca ? ` · ${esc(c.marca)}` : ""}${c.zona ? ` · ${esc(c.zona)}` : ""} · por ${esc(CANAL[c.canal] || c.canal)}</div>` : ""}
+      ${c ? `<div class="det"><span class="prio ${esc(c.prioridad)}">${c.prioridad === "alta" ? "Prioridad alta" : c.prioridad === "media" ? "Prioridad media" : "Prioridad baja"}</span>${c.marca ? ` · ${esc(c.marca)}` : ""}${c.zona && !String(t.instruccion || "").includes(c.zona) ? ` · ${esc(c.zona)}` : ""} · por ${esc(CANAL[c.canal] || c.canal)}</div>` : ""}
       ${t.estado === "aceptada" && !t.mia && t.responsable ? `<div class="det">Lo atiende ${esc(t.responsable)}</div>` : ""}
       ${pase ? `<div class="det">Usted no puede: ${esc(S.asis)} se lo pasó a su equipo.</div>` : ""}
       ${t.pasos?.length ? `<ul class="pasos">${t.pasos.map((p) => `<li>${esc(p.txt)}</li>`).join("")}</ul>` : ""}
@@ -283,7 +283,7 @@ async function responder(id, estado, extra, msj) {
   const r = await api("tarea", { id, estado, ...extra });
   PEND.delete(id);
   if (r.error) { if (estado === "rechazada") S.pasadas.delete(id); toast(r.error); }
-  else if (!["aceptada", "hecha"].includes(estado)) toast(msj);
+  else if (!["aceptada", "hecha"].includes(estado)) toast(r.pasada ? `${S.asis} se lo pasó a su equipo` : msj);
   latir();
 }
 
@@ -296,7 +296,7 @@ function entrante(t, directo, seg) {
   const c = t.caso;
   S.llamada = { id: t.id, fase: "entrante", log: [], seg: !!seg };
   $("#llNom").textContent = S.asis; $("#llEst").textContent = directo ? "Toque contestar para hablar" : seg ? "le llama para saber cómo va…" : "le está llamando…";
-  $("#llMotivo").innerHTML = `<b>${S.ses.rol.icono} ${seg ? "¿Cómo va la tarea?" : `Tarea de ${esc(S.ses.rol.nombre)}${c ? ` · ${c.prioridad === "alta" ? "urgente" : "prioridad " + esc(c.prioridad)}` : ""}`}</b>${esc(t.instruccion)}${c?.zona ? `<br><span class="mut peq">${esc(c.zona)}</span>` : ""}`;
+  $("#llMotivo").innerHTML = `<b>${S.ses.rol.icono} ${seg ? "¿Cómo va la tarea?" : `Tarea de ${esc(S.ses.rol.nombre)}${c ? ` · ${c.prioridad === "alta" ? "urgente" : "prioridad " + esc(c.prioridad)}` : ""}`}</b>${esc(t.instruccion)}${c?.zona && !String(t.instruccion || "").includes(c.zona) ? `<br><span class="mut peq">${esc(c.zona)}</span>` : ""}`;
   $("#llSub").textContent = ""; $("#llEntra").classList.remove("oculto"); $("#llCurso").classList.add("oculto");
   $("#ll").classList.remove("oculto", "hablando"); $("#ll").classList.add("ring");
   document.body.style.overflow = "hidden";
@@ -347,7 +347,7 @@ async function contestar() {
     const herr = {
       aceptar_tarea: async (p) => { const r = await api("tarea", { id: l.id, estado: "aceptada", minutos: p?.minutos, nota: p?.nota }); if (!r.error) toast("Tarea aceptada: la gerencia lo ve"); latir(); return "ok"; },
       tarea_lista: async (p) => { const r = await api("tarea", { id: l.id, estado: "hecha", nota: p?.nota }); if (!r.error) toast("Tarea resuelta"); latir(); return "ok"; },
-      rechazar_tarea: async (p) => { await api("tarea", { id: l.id, estado: "rechazada", motivo: p?.motivo }); S.pasadas.add(l.id); toast("Avisé a la gerencia"); latir(); return "ok"; },
+      rechazar_tarea: async (p) => { const r = await api("tarea", { id: l.id, estado: "rechazada", motivo: p?.motivo }); S.pasadas.add(l.id); toast(r.pasada ? `${S.asis} se lo pasó a su equipo` : "Avisé a la gerencia"); latir(); return "ok"; },
       // Seguimiento («¿cómo va?»).
       sigo_en_eso: async (p) => { await api("tarea", { id: l.id, estado: "sigo", minutos: p?.minutos, nota: p?.nota }); toast("Avisé que sigue en eso"); latir(); return "ok"; },
       pasar_tarea: async (p) => { await api("tarea", { id: l.id, estado: "pasar", nota: p?.motivo }); toast("Le paso la tarea a otra persona"); latir(); return "ok"; },
