@@ -6,10 +6,16 @@
    su motivo). Cada ad dice su objetivo, a dónde llega la persona, sus fechas y su presupuesto diario × días. En una cuenta en
    modo demo, los ads de EJEMPLO muestran resultados inventados marcados «ejemplo» (nunca son gasto real) y lo usado cuenta en
    la barra del mes. Textos de usted si la cuenta lo pide (config.trato = 'usted').
+   (8-dic, N3) «Crear un ad»: la persona escribe lo que quiere anunciar; se prepara un borrador (texto, público, objetivo, a
+   dónde llega, fechas y presupuesto diario × días dentro de lo que queda del mes de la marca), se pregunta lo que falta (no
+   se inventan precios ni promociones), se elige la pieza (una que ya existe o una foto de Archivos, que se arma por el camino
+   de «Crear un post»), se dice el costo en créditos antes y el ad queda POR APROBAR. Nada se lanza ni se gasta.
    El tope lo cuida el servidor (y la base); aquí solo se avisa antes. Usa los ayudantes de app.js (panel, marco, t, esc, toast). */
 "use strict";
 const Ads = (() => {
   let A = null, abierto = null, resaltar = null;
+  // (N3) «Crear un ad»: null = cerrado. { pedido, marca, cargando, error, r (lo que preparó el servidor), campos del borrador, pieza }.
+  let N = null;
   const UD = () => A?.trato === "usted";
   const tt = (tu, ud, en) => t(UD() ? ud : tu, en);   // tú / usted / inglés
   const loc = () => (EN() ? "en-US" : "es-EC");
@@ -20,7 +26,7 @@ const Ads = (() => {
   const rango = (a, b) => { if (!a) return ""; const x = new Date(a + "T12:00:00"), y = new Date((b || a) + "T12:00:00"), mes = (d) => d.toLocaleDateString(loc(), { month: "short" });
     if (EN()) return x.getMonth() === y.getMonth() ? `${mes(x)} ${x.getDate()}–${y.getDate()}` : `${dia(a)} – ${dia(b)}`;
     return x.getMonth() === y.getMonth() ? `del ${x.getDate()} al ${y.getDate()} de ${mes(x)}` : `del ${dia(a)} al ${dia(b)}`; };
-  const ORIGEN = () => ({ sentimiento: [t("Tu gente", "Your people"), "gente"], mercado: [t("Mercado", "Market"), "mercado"], crear: [t("Tu pedido", "Your request"), "tuyo"] });
+  const ORIGEN = () => ({ sentimiento: [t("Tu gente", "Your people"), "gente"], mercado: [t("Mercado", "Market"), "mercado"], crear: [tt("Tu pedido", "Su pedido", "Your request"), "tuyo"] });
   const OBJ = () => ({ clientes_potenciales: t("Clientes potenciales", "Leads"), mensajes: t("Mensajes", "Messages"), trafico: t("Tráfico", "Traffic"), reconocimiento: t("Reconocimiento", "Awareness"), interaccion: t("Interacción", "Engagement"), ventas: t("Ventas", "Sales") });
   const DES = () => ({ formulario: t("formulario de Meta", "Meta instant form"), whatsapp: "WhatsApp", instagram: "Instagram Direct", messenger: "Messenger", web: tt("tu web", "su web", "your website") });
   // Las etapas del ciclo, en orden: [estado, nombre, clase de la etiqueta, ícono]
@@ -50,7 +56,8 @@ const Ads = (() => {
       "<b>Sample ads</b> to show what each stage looks like. Results marked “sample” are made up: they never ran on Meta, spent no money and don't count as real spend. Launching stays off.")}</span></div>` : "";
     const sec = (st, titulo, lista, vacio, extra = "") => `<section class="ad-sec" id="ads-${st}" data-ads-sec="${st}"><div class="ad-sec-t"><h2>${titulo}${lista.length ? ` <span class="cnt">${lista.length}</span>` : ""}</h2>${extra}</div>`;
     return marco("ads", cab + ejemplo + vPresupuestos(filas) + vCiclo({ por_aprobar: por.length, listo: listos.length, lanzado: activos.length, pausado: pausados.length, terminado: terminados.length, descartado: desc.length }) +
-      sec("por_aprobar", t("Por aprobar", "To approve"), por, "", A.puedo?.editar ? `<button class="btn chico" type="button" id="adsProponer">${Piezas.ico("chispa")} ${t("Proponer ads", "Suggest ads")}</button>` : "") + `
+      sec("por_aprobar", t("Por aprobar", "To approve"), por, "", A.puedo?.editar ? `<span class="ad-sec-b"><button class="btn chico pri" type="button" id="adsCrear" ${N ? "disabled" : ""}>${Piezas.ico("megafono")} ${t("Crear un ad", "Create an ad")}</button><button class="btn chico" type="button" id="adsProponer">${Piezas.ico("chispa")} ${t("Proponer ads", "Suggest ads")}</button></span>` : "") + `
+        ${vCrear()}
         <p class="ayuda">${tt("Salen de piezas que ya aprobaste y que nacieron de lo que dice tu gente o del Mercado. Aprobar no gasta nada: el ad queda listo para lanzar.", "Salen de piezas que ya aprobó y que nacieron de lo que dice su gente o del Mercado. Aprobar no gasta nada: el ad queda listo para lanzar.", "They come from pieces you already approved, born from what your people say or from the Market. Approving spends nothing: the ad becomes ready to launch.")}</p>
         ${por.length ? `<div class="ad-lista">${por.map(vAd).join("")}</div>` : `<div class="vacio">${tt("No hay ads por aprobar. Toca «Proponer ads» para que armemos algunos con lo que ya funcionó.", "No hay ads por aprobar. Toque «Proponer ads» para que armemos algunos con lo que ya funcionó.", "No ads to approve. Tap “Suggest ads” and we'll build a few from what already worked.")}</div>`}</section>
       ${sec("listo", t("Listos para lanzar", "Ready to launch"), listos)}${vLanzar()}
@@ -176,9 +183,136 @@ const Ads = (() => {
       <div class="ad-b"><button class="btn chico pri" type="submit">${t("Guardar", "Save")}</button><button class="btn chico fantasma" type="button" data-ad-cerrar>${t("Cancelar", "Cancel")}</button></div></form>`;
   }
 
+  // ---------- (N3) «Crear un ad» ----------
+  const fechaMas = (d, n) => new Date(new Date(d + "T12:00:00Z").getTime() + n * 86400000).toISOString().slice(0, 10);
+  const numero = (v) => { const n = Number(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
+  function abrirCrear() { const m = marcaAct(); N = { pedido: "", marca: m || "", cargando: false, error: null, r: null }; }
+  // Lo que cuesta en créditos lo elegido (solo la imagen nueva con IA usa créditos).
+  const costoN = () => (N?.pieza?.tipo === "foto" && N.pieza.ia ? Number(N.r?.costo?.imagen_nueva) || 0 : 0);
+  function vCrear() {
+    if (!N) return "";
+    const marcas = typeof Marcas !== "undefined" && Marcas.varias() ? Marcas.lista() : [];
+    const chips = marcas.length ? `<div class="ad-n-f"><b>${t("¿De qué marca es?", "Which brand is it for?")}</b><div class="chips" role="group" aria-label="${t("De qué marca es", "Which brand it is for")}">${marcas.map((m) => `<button type="button" data-adn-marca="${esc(m)}" aria-pressed="${N.marca === m}" class="${N.marca === m ? "on" : ""}">${esc(m)}</button>`).join("")}</div></div>` : "";
+    const cab = `<div class="ad-n-t"><h3>${Piezas.ico("megafono")} ${t("Crear un ad", "Create an ad")}</h3><button type="button" class="btn chico fantasma" id="adnCerrar">${t("Cancelar", "Cancel")}</button></div>`;
+    const err = N.error ? `<div class="aviso mal" role="alert">${esc(N.error)}</div>` : "";
+    if (!N.r) return `<div class="tarjeta ad-n" id="adNuevo">${cab}
+      <label for="adnPedido"><b>${tt("¿Qué quieres anunciar?", "¿Qué quiere anunciar?", "What do you want to advertise?")}</b></label>
+      <textarea class="campo" id="adnPedido" rows="3" maxlength="1200" placeholder="${tt("Ej.: Open house de colores del Countryman este sábado, US$ 200", "Ej.: Open house de colores del Countryman este sábado, US$ 200", "E.g.: Countryman colour open house this Saturday, US$ 200")}">${esc(N.pedido)}</textarea>
+      ${chips}${err}
+      <div class="ad-b"><button class="btn pri" type="button" id="adnPreparar" ${N.cargando ? "disabled" : ""}>${N.cargando ? `<span class="cargando"></span>${t("Preparando…", "Preparing…")}` : t("Preparar el ad", "Prepare the ad")}</button><span class="ayuda">${tt("Prepararlo no usa créditos ni gasta dinero. Te preguntamos lo que falte y queda por aprobar.", "Prepararlo no usa créditos ni gasta dinero. Le preguntamos lo que falte y queda por aprobar.", "Preparing it uses no credits and spends nothing. We ask for anything missing and it waits for approval.")}</span></div></div>`;
+    const r = N.r, pr = r.presupuesto || {}, mo = numero(N.monto), di = Math.round(numero(N.dias)), okM = mo > 0, okD = di >= 1 && di <= 30;
+    const fin = N.inicio && okD ? fechaMas(N.inicio, di - 1) : null;
+    const cabe = pr.tope != null && okM ? mo <= Number(pr.restante) : null;
+    const pregs = (r.preguntas || []).filter((p) => !["presupuesto", "dias", "marca"].includes(p.campo));
+    const faltaM = !N.marca && marcas.length > 0;
+    const cuenta = `<p class="ad-n-cta ${cabe === false ? "mal" : ""}" id="adnCuenta">${okM && okD ? `<b>${usd(Math.round((mo / di) * 100) / 100)}</b> ${t("al día", "a day")} × ${di} ${t("días", "days")} = <b>${usd(mo)}</b>${N.inicio ? ` · ${esc(rango(N.inicio, fin))}` : ""}` : tt("Pon el monto total y los días.", "Ponga el monto total y los días.", "Enter the total amount and the days.")}
+      ${pr.tope != null ? `<br><span class="ayuda">${t(`Quedan ${usd(pr.restante)} de ${usd(pr.tope)} de ${nombreMarca(N.marca)} este mes.`, `${usd(pr.restante)} of ${usd(pr.tope)} left for ${nombreMarca(N.marca)} this month.`)}${cabe === false ? ` <b>${tt("Pasa lo que queda: baja el monto", "Pasa lo que queda: baje el monto", "Over what's left: lower the amount")}${pr.puede_subir ? tt(" o sube el presupuesto del mes arriba.", " o suba el presupuesto del mes arriba.", " or raise the monthly budget above.") : "."}</b>` : ""}</span>` : faltaM ? "" : `<br><span class="ayuda"><b>${esc(pr.aviso || tt("Pon primero el presupuesto del mes de esta marca.", "Ponga primero el presupuesto del mes de esta marca.", "Set this brand's monthly budget first."))}</b></span>`}</p>`;
+    const pz = N.pieza, cred = costoN(), rest = r.costo?.creditos?.restantes;
+    const vPz = (x, tipo) => { const on = pz && pz.tipo === tipo && pz.id === x.id; return `<button type="button" class="cr-p cr-a ${on ? "on" : ""}" data-adn-pz="${tipo}:${Number(x.id)}" aria-pressed="${!!on}" title="${esc(x.titulo || x.nombre || "")}">${x.imagen ? `<img src="${esc(x.imagen)}" alt="" loading="lazy" decoding="async">` : `<span class="cr-p-sin" aria-hidden="true"></span>`}<span class="cr-p-n">${esc(x.titulo || x.nombre || "")}</span>${on ? `<i aria-hidden="true">✓</i>` : ""}</button>`; };
+    return `<div class="tarjeta ad-n" id="adNuevo">${cab}
+      <p class="ad-n-ped"><b>${tt("Tu pedido", "Su pedido", "Your request")}:</b> «${esc(r.pedido || N.pedido)}» <button type="button" class="btn chico fantasma" id="adnOtra">${t("Cambiar", "Change")}</button></p>
+      ${faltaM ? `<div class="aviso info">${t("Falta la marca del ad:", "The ad's brand is missing:")}</div>${chips}` : ""}
+      ${pregs.length ? `<div class="ad-n-preg" id="adnPreguntas"><b>${tt("Antes de crearlo, nos falta saber", "Antes de crearlo, nos falta saber", "Before creating it, we still need to know")}</b><p class="ayuda">${tt("No inventamos fechas, horas, precios ni promociones. Lo que no respondas queda marcado en amarillo para confirmar.", "No inventamos fechas, horas, precios ni promociones. Lo que no responda queda marcado en amarillo para confirmar.", "We don't make up dates, times, prices or promotions. Anything left unanswered stays highlighted to confirm.")}</p>
+        ${pregs.map((p, i) => `<label>${esc(p.pregunta)}<input class="campo" type="text" maxlength="240" data-adn-resp="${i}" value="${esc(N.resp?.[i] || "")}"></label>`).join("")}
+        <div class="ad-b"><button class="btn chico pri" type="button" id="adnActualizar" ${N.cargando ? "disabled" : ""}>${N.cargando ? `<span class="cargando"></span>${t("Actualizando…", "Updating…")}` : t("Actualizar el borrador", "Update the draft")}</button></div></div>` : ""}
+      <form class="ad-ed ad-n-form" id="adnForm">
+        <label>${t("Texto del ad", "Ad copy")}<textarea class="campo" name="texto" rows="6" maxlength="2200">${esc(N.texto)}</textarea></label>
+        ${/\[confirmar/i.test(N.texto || "") ? `<p class="aviso info">${tt("Lo que está entre [confirmar: …] falta: respóndelo arriba o corrígelo en el texto.", "Lo que está entre [confirmar: …] falta: respóndalo arriba o corríjalo en el texto.", "Anything in [confirmar: …] is missing: answer it above or fix it in the copy.")}</p>` : ""}
+        <label>${t("Público", "Audience")}<input class="campo" name="publico" maxlength="300" value="${esc(N.publico || "")}"></label>
+        <div class="ad-ed-f"><label>${t("Objetivo", "Objective")}<select class="campo" name="objetivo">${Object.entries(OBJ()).map(([k, v]) => `<option value="${k}" ${k === N.objetivo ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label>
+          <label>${t("A dónde llega", "Where it leads")}<select class="campo" name="destino">${Object.entries(DES()).map(([k, v]) => `<option value="${k}" ${k === N.destino ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label></div>
+        <div class="ad-ed-f ad-n-3"><label>${t("Presupuesto total (US$)", "Total budget (US$)")}<input class="campo" name="monto" type="number" inputmode="decimal" min="1" step="1" value="${esc(N.monto ?? "")}" placeholder="${t("Ej.: 200", "E.g.: 200")}"></label>
+          <label>${t("Días", "Days")}<input class="campo" name="dias" type="number" inputmode="numeric" min="1" max="30" step="1" value="${esc(N.dias ?? "")}" placeholder="${t("Ej.: 4", "E.g.: 4")}"></label>
+          <label>${t("Empieza", "Starts")}<input class="campo" name="inicio" type="date" min="${esc(A.hoy || "")}" value="${esc(N.inicio || "")}"></label></div>
+        ${cuenta}
+      </form>
+      <div class="ad-n-pz" id="adnPieza"><b>${t("La pieza del ad", "The ad's piece")}</b><p class="ayuda">${tt("Elige una pieza que ya tienes o una foto de Archivos: con la foto armamos la pieza, como en «Crear un post».", "Elija una pieza que ya tiene o una foto de Archivos: con la foto armamos la pieza, como en «Crear un post».", "Pick a piece you already have or a photo from Files: we build the piece from the photo, like in “Create a post”.")}</p>
+        ${(r.piezas || []).length ? `<span class="mono">${t("Piezas que ya tienes", "Pieces you already have")}</span><div class="cr-gal">${r.piezas.map((x) => vPz(x, "pieza")).join("")}</div>` : ""}
+        ${(r.archivos || []).length ? `<span class="mono">${t("Fotos de Archivos", "Photos from Files")}</span><div class="cr-gal">${r.archivos.map((x) => vPz(x, "foto")).join("")}</div>` : ""}
+        ${!(r.piezas || []).length && !(r.archivos || []).length ? `<p class="aviso info">${faltaM ? t("Elige la marca para ver sus piezas y sus fotos.", "Pick the brand to see its pieces and photos.") : tt("Todavía no hay piezas ni fotos de esta marca. Sube una foto en Archivos o crea el ad sin pieza y agrégala después.", "Todavía no hay piezas ni fotos de esta marca. Suba una foto en Archivos o cree el ad sin pieza y agréguela después.", "No pieces or photos for this brand yet. Upload a photo to Files, or create the ad without a piece and add it later.")}</p>` : ""}
+        ${pz?.tipo === "foto" && r.costo?.imagen_nueva_ok ? `<div class="chips ad-n-ia" role="group" aria-label="${t("Cómo armamos la pieza", "How we build the piece")}"><button type="button" data-adn-ia="0" aria-pressed="${!pz.ia}" class="${pz.ia ? "" : "on"}">${t("La foto con el texto de la marca encima · 0 créditos", "The photo with the brand's text on top · 0 credits")}</button><button type="button" data-adn-ia="1" aria-pressed="${!!pz.ia}" class="${pz.ia ? "on" : ""}" ${rest != null && Number(r.costo.imagen_nueva) > Number(rest) ? `disabled title="${t("No alcanzan los créditos", "Not enough credits")}"` : ""}>${t(`Imagen nueva con IA a partir de la foto · ${r.costo.imagen_nueva} créditos`, `New AI image from the photo · ${r.costo.imagen_nueva} credits`)}</button></div>` : ""}</div>
+      <p class="ad-n-costo" id="adnCosto">${Piezas.ico("check")} <span><b>${t("Costo", "Cost")}: ${cred} ${t("créditos", "credits")}</b>${rest != null ? ` <span class="ayuda">(${tt(`te quedan ${num(rest)}`, `le quedan ${num(rest)}`, `${num(rest)} left`)})</span>` : ""}. ${cred ? t("Solo se cobran si la imagen pasa el control de calidad.", "Charged only if the image passes the quality check.") : ""} ${tt("Crear el ad no gasta dinero: queda por aprobar y nada se lanza sin tu aprobación.", "Crear el ad no gasta dinero: queda por aprobar y nada se lanza sin su aprobación.", "Creating the ad spends no money: it waits for approval and nothing launches without your approval.")}</span></p>
+      ${err}
+      <div class="ad-b"><button class="btn pri" type="button" id="adnCrear" ${N.cargando ? "disabled" : ""}>${N.creando ? `<span class="cargando"></span>${t("Creando…", "Creating…")}` : t("Crear el ad · queda por aprobar", "Create the ad · awaits approval")}</button><button type="button" class="btn fantasma" id="adnCerrar2">${t("Cancelar", "Cancel")}</button></div></div>`;
+  }
+  // Lo escrito en el formulario pasa al estado antes de repintar.
+  function guardaN() {
+    if (!N) return; const p = $("#adnPedido"); if (p) N.pedido = p.value;
+    const f = $("#adnForm"); if (f) { N.texto = f.texto.value; N.publico = f.publico.value; N.objetivo = f.objetivo.value; N.destino = f.destino.value; N.monto = f.monto.value; N.dias = f.dias.value; N.inicio = f.inicio.value; }
+    $$("[data-adn-resp]").forEach((i) => { N.resp = N.resp || []; N.resp[Number(i.dataset.adnResp)] = i.value; });
+  }
+  const respuestasN = () => { const ps = (N.r?.preguntas || []).filter((p) => !["presupuesto", "dias", "marca"].includes(p.campo)); return [...(N.r?.respuestas || []), ...ps.map((p, i) => ({ pregunta: p.pregunta, respuesta: (N.resp?.[i] || "").trim() })).filter((x) => x.respuesta)]; };
+  async function prepararN(conBorrador) {
+    guardaN(); N.error = null;
+    if ((N.pedido || "").replace(/\s/g, "").length < 8) { N.error = tt("Cuéntanos un poco más de lo que quieres anunciar.", "Cuéntenos un poco más de lo que quiere anunciar.", "Tell us a bit more about what you want to advertise."); return repintar(); }
+    N.cargando = true; repintar();
+    try {
+      const mo = numero(N.monto), di = Math.round(numero(N.dias));
+      const r = await panel({ accion: "ad_preparar", pedido: N.pedido, ...(N.marca ? { marca: N.marca } : {}), ...(conBorrador ? { respuestas: respuestasN(), ...(mo > 0 ? { presupuesto_usd: mo } : {}), ...(di >= 1 ? { dias: di } : {}), ...(N.inicio ? { inicio: N.inicio } : {}) } : {}) });
+      const b = r.borrador || {}, antes = N.pieza;
+      N = { ...N, r, resp: [], marca: b.marca || N.marca || "", texto: b.texto || "", publico: b.publico?.texto || "", publicoObj: b.publico || {}, titulo: b.titulo || "", objetivo: b.objetivo || "mensajes", destino: b.destino || "whatsapp", monto: b.presupuesto_usd ?? (conBorrador ? N.monto : ""), dias: b.dias ?? (conBorrador ? N.dias : ""), inicio: b.inicio || (conBorrador ? N.inicio : "") || "" };
+      // La pieza: se conserva la elegida si sigue en la lista; si no, la primera foto de Archivos de la marca (o la primera pieza).
+      const sigue = antes && (antes.tipo === "pieza" ? r.piezas : r.archivos || []).some((x) => x.id === antes.id);
+      N.pieza = sigue ? antes : (r.archivos || [])[0] ? { tipo: "foto", id: r.archivos[0].id, ia: false } : (r.piezas || [])[0] ? { tipo: "pieza", id: r.piezas[0].id } : null;
+    } catch (x) { N.error = CWError.texto(x); }
+    N.cargando = false; repintar();
+  }
+  async function crearN() {
+    guardaN(); N.error = null;
+    const mo = numero(N.monto), di = Math.round(numero(N.dias)), pr = N.r?.presupuesto || {};
+    const marcas = typeof Marcas !== "undefined" && Marcas.varias() ? Marcas.lista() : [];
+    if (marcas.length && !N.marca) N.error = t("Elige la marca del ad.", "Pick the ad's brand.");
+    else if ((N.texto || "").trim().length < 10) N.error = t("El texto del ad es muy corto.", "The ad copy is too short.");
+    else if (!(mo > 0)) N.error = tt("Falta el monto: ¿cuánto quieres invertir en total?", "Falta el monto: ¿cuánto quiere invertir en total?", "The amount is missing: how much do you want to invest in total?");
+    else if (!(di >= 1 && di <= 30)) N.error = tt("Pon cuántos días corre (de 1 a 30).", "Ponga cuántos días corre (de 1 a 30).", "Enter how many days it runs (1 to 30).");
+    else if (pr.tope != null && mo > Number(pr.restante)) N.error = t(`Pasa lo que queda del mes: quedan ${usd(pr.restante)} de ${usd(pr.tope)}.`, `Over what's left this month: ${usd(pr.restante)} of ${usd(pr.tope)} left.`);
+    if (N.error) return repintar();
+    N.cargando = N.creando = true; repintar();
+    const pz = N.pieza, marca = N.marca, pedido = N.r?.pedido || N.pedido, resp = respuestasN();
+    try {
+      const r = await panel({ accion: "ad_crear", pedido, respuestas: resp, marca, titulo: N.titulo, texto: N.texto.trim(), texto_base: N.r?.borrador?.texto || "", publico: { ...(N.publicoObj || {}), texto: (N.publico || "").trim() }, objetivo: N.objetivo, destino: N.destino,
+        presupuesto_usd: mo, dias: di, ...(N.inicio ? { inicio: N.inicio } : {}), ...(pz?.tipo === "pieza" ? { post_id: pz.id } : pz?.tipo === "foto" ? { medio_id: pz.id } : {}) });
+      N = null; resaltar = r.id; await cargar();
+      toast(tt("Listo: tu ad quedó por aprobar. No se gastó nada.", "Listo: su ad quedó por aprobar. No se gastó nada.", "Done: your ad awaits approval. Nothing was spent."));
+      repintar();
+      // Con una foto de Archivos, su pieza se arma por el camino de «Crear un post» y queda unida al ad (el servidor la une).
+      if (pz?.tipo === "foto" && typeof Crear !== "undefined") piezaDelAd(r.id, pz, marca, [pedido, ...resp.map((x) => x.respuesta)].join(". "));
+    } catch (x) { N.cargando = N.creando = false; N.error = CWError.texto(x); repintar(); }
+  }
+  async function piezaDelAd(adId, pz, marca, descripcion) {
+    try {
+      const r = await Crear.mc({ accion: "crear_post", descripcion, modo: pz.ia ? "ia" : "propio", medios: pz.ia ? [] : [pz.id], producto: pz.id, productos: [pz.id], formato: "post", marca: marca || null, ad: adId, desde: "ad", ...(pz.ia ? {} : { plantilla: true }) });
+      if (r.imagen) { window.refrescarCreditos?.(); toast(tt("Armando la imagen nueva de tu ad. Puede tardar un par de minutos.", "Armando la imagen nueva de su ad. Puede tardar un par de minutos.", "Building your ad's new image. It can take a couple of minutes."));
+        for (let i = 0; i < 60; i++) { await new Promise((ok) => setTimeout(ok, 5000)); let e2; try { e2 = await Crear.mc({ accion: "crear_estado", imagen: r.imagen }); } catch (x) { continue; }
+          if (e2.estado === "en_cola") { window.marcarNueva?.(e2.post, marca); break; }
+          if (e2.estado === "descartada" || e2.estado === "error") { toast(tt("La imagen nueva no pasó el control (no se cobra). Tu ad sigue por aprobar con la foto de Archivos.", "La imagen nueva no pasó el control (no se cobra). Su ad sigue por aprobar con la foto de Archivos.", "The new image didn't pass the check (not charged). Your ad still awaits approval with the photo from Files.")); return; } }
+      } else if (r.post) { if (r.estado === "preparando") await Crear.esperarPost(r.post); window.marcarNueva?.(r.post, marca); }
+      if (typeof D !== "undefined") D.posts = null;
+      await cargar(); repintar();
+    } catch (x) { toast(tt("Tu ad quedó por aprobar con la foto de Archivos; su pieza no se pudo armar: ", "Su ad quedó por aprobar con la foto de Archivos; su pieza no se pudo armar: ", "Your ad awaits approval with the photo from Files; its piece could not be built: ") + CWError.texto(x)); }
+  }
+  function enlazarCrear() {
+    const bc = $("#adsCrear"); if (bc) bc.onclick = () => { abrirCrear(); repintar(); setTimeout(() => { const el = $("#adnPedido"); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus({ preventScroll: true }); } }, 30); };
+    if (!N) return;
+    const cerrar = () => { N = null; repintar(); };
+    ["#adnCerrar", "#adnCerrar2"].forEach((q) => { const b = $(q); if (b) b.onclick = cerrar; });
+    const pp = $("#adnPreparar"); if (pp) pp.onclick = () => prepararN(false);
+    const pa = $("#adnActualizar"); if (pa) pa.onclick = () => prepararN(true);
+    const po = $("#adnOtra"); if (po) po.onclick = () => { guardaN(); N = { pedido: N.pedido, marca: N.marca, cargando: false, error: null, r: null }; repintar(); };
+    const cr = $("#adnCrear"); if (cr) cr.onclick = crearN;
+    // Al cambiar de marca con el borrador abierto se vuelve a preparar (cambian el presupuesto, las piezas y las fotos).
+    $$("[data-adn-marca]").forEach((b) => (b.onclick = () => { guardaN(); const antes = N.marca; N.marca = b.dataset.adnMarca; if (N.r && N.marca !== antes) { N.pieza = null; prepararN(true); } else repintar(); }));
+    $$("[data-adn-pz]").forEach((b) => (b.onclick = () => { guardaN(); const [tipo, id] = b.dataset.adnPz.split(":"); N.pieza = N.pieza && N.pieza.tipo === tipo && N.pieza.id === Number(id) ? null : { tipo, id: Number(id), ia: false }; repintar(); }));
+    $$("[data-adn-ia]").forEach((b) => (b.onclick = () => { guardaN(); if (N.pieza) N.pieza.ia = b.dataset.adnIa === "1"; repintar(); }));
+    const tp = $("#adnPedido"); if (tp) tp.oninput = () => { N.pedido = tp.value; };
+    $$("[data-adn-resp]").forEach((i) => (i.oninput = guardaN));
+    const f = $("#adnForm"); if (f) { f.oninput = guardaN; f.onsubmit = (e) => e.preventDefault(); ["monto", "dias", "inicio"].forEach((k) => { f[k].onchange = () => { guardaN(); N.error = null; repintar(); }; }); }
+  }
+
   const repintar = () => { if ((location.hash || "").startsWith("#/ads")) pintar(); };
   async function hacer(b, cuerpo, ok) { const fin = ocupado(b, ""); try { const r = await panel(cuerpo); await cargar(); abierto = null; if (ok) toast(typeof ok === "function" ? ok(r) : ok); repintar(); return r; } catch (x) { fin(); toast(CWError.texto(x)); return null; } }
   function enlazar() {
+    enlazarCrear();
     if (resaltar) { const el = $("#ad-" + resaltar); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); resaltar = null; }
     $$("[data-ads-ir]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); const s = $("#ads-" + b.dataset.adsIr); if (!s) return; const d = s.querySelector("details"); if (d) d.open = true; s.scrollIntoView({ block: "start", behavior: "smooth" }); }));
     $$("[data-ads-tope]").forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const v = f.querySelector("input").value; hacer(f.querySelector("button"), { accion: "ads_presupuesto", marca: f.dataset.adsTope, mensual_usd: v }, t("Listo: presupuesto guardado.", "Done: budget saved.")); }));
