@@ -21,7 +21,7 @@ const ARCHIVOS = {
 const opciones = (marca) => ({ ia: true, permiso_fotos: true, ruta: 'escena', max_refs: 2, max_fotos: 10, max_opciones: 3, tarifa: { pieza: 3, imagen_ia: 4 }, marca: marca || null, video: { propio: true, ia: { disponible: false } },
   productos: (ARCHIVOS[marca] || []).filter((a) => a.tipo === 'foto').map((a) => ({ id: a.id, nombre: a.nombre, url: a.url, tipo: 'foto' })), archivos: marca ? ARCHIVOS[marca] || [] : [...ARCHIVOS.DIOR, ...ARCHIVOS.MINI] });
 const adsVer = (extra = []) => ({ listo_db: true, mes: '2026-12-01', hoy: '2026-12-08', marcas: MARCAS, trato: 'usted', modo_demo: true, ejemplo: false, descartados: [],
-  por_marca: [{ marca: 'BMW', tope: 1950, comprometido: 1690, restante: 260 }, { marca: 'MINI', tope: 1050, comprometido: 850, restante: 200 }, { marca: 'DIOR', tope: 750, comprometido: 615, restante: 135 }].map((f) => ({ uso_pct: Math.round((100 * f.comprometido) / f.tope), por_aprobar: extra.filter((a) => a.marca === f.marca).length, listos: 0, activos: 1, pausados: 0, terminados: 0, descartados: 0, gastado_usd: null, resultados: null, usado_usd: null, usado_pct: null, ejemplo: null, nota: null, ...f })),
+  por_marca: [{ marca: 'BMW', tope: 1950, comprometido: 1690, restante: 260 }, { marca: 'MINI', tope: 850, comprometido: 650, restante: 200 }, { marca: 'DIOR', tope: 750, comprometido: 615, restante: 135 }].map((f) => ({ uso_pct: Math.round((100 * f.comprometido) / f.tope), por_aprobar: extra.filter((a) => a.marca === f.marca).length, listos: 0, activos: 1, pausados: 0, terminados: 0, descartados: 0, gastado_usd: null, resultados: null, usado_usd: null, usado_pct: null, ejemplo: null, nota: null, ...f })),
   ads: extra, conexion: { conectado: false, motivo: 'Su cuenta publicitaria todavía no está conectada: Meta está revisando el permiso de ads.' }, lanzar: { encendido: false, meta: 'sin_pedir', cuenta_anuncios: false, falta: ['Que Meta apruebe el permiso para crear ads (ads_management).'] }, puedo: { editar: true, aprobar: true, presupuesto: true } });
 const PEDIDO = 'Open house de colores del Countryman este sábado, US$ 200';
 const preparado = (b) => { const resp = (b.respuestas || []).length > 0;
@@ -30,7 +30,7 @@ const preparado = (b) => { const resp = (b.respuestas || []).length > 0;
       texto: resp ? 'Este sábado, venga a conocer los colores del MINI Countryman en nuestro open house. Lo esperamos de 10:00 a 16:00 en el showroom MINI de Cumbayá. Escríbanos y reserve su visita.' : 'Este sábado, venga a conocer los colores del MINI Countryman en nuestro open house. Lo esperamos a las [confirmar: hora] en [confirmar: sede]. Escríbanos y reserve su visita.',
       publico: { edad: '18 a 54', lugar: 'Quito', intereses: ['MINI'], texto: 'Personas en Quito de 25 a 54 años interesadas en MINI y en SUV compactos.' }, objetivo: 'mensajes', destino: 'whatsapp', inicio: '2026-12-09', dias: b.dias || 4, fin: '2026-12-12', presupuesto_usd: b.presupuesto_usd ?? 200, diario_usd: 50, evento: '2026-12-12' },
     preguntas: resp ? [] : [{ campo: 'hora', pregunta: '¿A qué hora empieza el open house?' }, { campo: 'lugar', pregunta: '¿En qué sede será?' }],
-    presupuesto: { marca: 'MINI', tope: 1050, restante: 200, cabe: true, aviso: null, puede_subir: true },
+    presupuesto: { marca: 'MINI', tope: 850, restante: 200, cabe: true, aviso: null, puede_subir: true },
     piezas: [{ id: 159, titulo: 'MINI Countryman: espacio para todo', estado: 'aprobado', formato: 'Post', video: false, imagen: IMG + 'p159.jpg' }],
     archivos: ARCHIVOS.MINI.filter((a) => a.tipo === 'foto').map((a) => ({ id: a.id, nombre: a.nombre, imagen: a.url })),
     costo: { ad: 0, pieza_existente: 0, foto_archivos: 0, imagen_nueva: 7, imagen_nueva_ok: true, creditos: { restantes: 960, total: 1000 }, texto: 'Crear el ad no usa créditos.' } }; };
@@ -158,7 +158,7 @@ test('Crear un ad · pregunta lo que falta, dice el costo y lo que queda del mes
   await expect(n.locator('input[name="dias"]')).toHaveValue('4');
   await expect(n.locator('#adnCuenta')).toContainText('US$ 50 al día × 4 días = US$ 200');
   await expect(n.locator('#adnCuenta')).toContainText('del 9 al 12 de dic');
-  await expect(n.locator('#adnCuenta')).toContainText('Quedan US$ 200 de US$ 1.050 de MINI este mes');
+  await expect(n.locator('#adnCuenta')).toContainText('Quedan US$ 200 de US$ 850 de MINI este mes');
   await expect(n.locator('select[name="objetivo"]')).toHaveValue('mensajes');
   await expect(n.locator('select[name="destino"]')).toHaveValue('whatsapp');
   // La pieza: las que ya tiene y las fotos de Archivos; por defecto, la primera foto con el texto de la marca (0 créditos).
@@ -182,7 +182,7 @@ test('Crear un ad · pregunta lo que falta, dice el costo y lo que queda del mes
   await n.locator('input[name="monto"]').fill('500'); await n.locator('input[name="monto"]').blur();
   await expect(n.locator('#adnCuenta')).toContainText('Pasa lo que queda');
   await n.locator('#adnCrear').click();
-  await expect(n.locator('.aviso.mal')).toContainText('Pasa lo que queda del mes: quedan US$ 200 de US$ 1.050');
+  await expect(n.locator('.aviso.mal')).toContainText('Pasa lo que queda del mes: quedan US$ 200 de US$ 850');
   expect(de(st, 'panel:ad_crear')).toHaveLength(0);
   await n.locator('input[name="monto"]').fill('200'); await n.locator('input[name="monto"]').blur();
   await sinDesborde(page); await captura(page, 'crear-ad-3-borrador');
