@@ -5,7 +5,7 @@ const Equipo = (() => {
   "use strict";
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const en = () => (window.CWIdioma && window.CWIdioma.idioma === "en");
-  const t = (es, e) => (en() ? e : es);
+  const t = (es, e) => (en() ? e : window.Usted && Usted.activo ? Usted.de(es) : es);   // (8-dic · N15) de usted si la cuenta lo pide (assets/usted.js)
   const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
   const I = { usuario: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0", check: "M20 6 9 17l-5-5" };
   const fecha = (iso) => { try { return new Date(iso).toLocaleString(en() ? "en-US" : "es-EC", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" }); } catch (e) { return ""; } };

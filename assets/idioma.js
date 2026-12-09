@@ -94,6 +94,8 @@
   }
   var api = {
     idioma: idioma, t: tr, faltan: faltan,
+    // (8-dic · N15) ¿Es un texto de la interfaz (está en el diccionario)? Lo usa assets/usted.js para no tocar lo que escribe la gente.
+    conoce: function (texto) { return t(texto) != null; },
     registrar: function (d) { var k; for (k in (d.exactos || {})) EX[norm(k)] = d.exactos[k]; for (k = 0; k < (d.patrones || []).length; k++) RE.push(d.patrones[k]); if (document.body) recorrer(document.documentElement); },
     poner: poner,
     // El idioma de la cuenta manda solo si la persona no eligió nada antes.

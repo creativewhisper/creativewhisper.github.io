@@ -170,9 +170,12 @@ async function abrir() {
 }
 function pintarMarco() {
   const c = D.cuenta, m = c.marca || {};
+  // (8-dic · N15) De usted si la cuenta lo pide: assets/usted.js convierte los textos de la interfaz (los que conoce en.js).
+  if (window.Usted) { Usted.poner(c.trato); Usted.vigilar(CWIdioma.conoce); }
   $("#cNombre").textContent = c.nombre; document.title = `${c.nombre} · ${CWIdioma.t("Mi cuenta")}`;
   // «Mejorar plan»: siempre a la vista para quien puede cambiar el plan (no en las cuentas a medida, que no tienen plan que mejorar).
-  $("#mejorar").hidden = !(D.plan && D.plan.plan !== "empresas" && D.usuario.rol !== "lector");   // (N14) el plan Empresas no tiene a qué mejorar $("#mejorar").textContent = D.plan?.prueba_vencida ? "Elegir un plan" : "Mejorar plan";
+  // (8-dic · N15) Con el plan más alto (Empresas o sin tope) no hay «Mejorar plan»: Esencial y Completo serían bajadas.
+  $("#mejorar").hidden = !(D.plan && D.usuario.rol !== "lector") || planTope(); $("#mejorar").textContent = D.plan?.prueba_vencida ? "Elegir un plan" : "Mejorar plan";
   const r = document.documentElement.style;
   if (m.colores?.principal) r.setProperty("--marca", m.colores.principal);
   if (m.colores?.acento) r.setProperty("--acento", m.colores.acento);
@@ -180,7 +183,7 @@ function pintarMarco() {
   if (m.logo) { lg.style.setProperty("--logo", `url("${String(m.logo).replace(/"/g, "%22")}")`); lg.style.aspectRatio = m.logo_ratio || 3.4; lg.hidden = false; } else lg.hidden = true;
   const sel = $("#cCuentas");
   if ((D.cuentas || []).length > 1) { sel.innerHTML = D.cuentas.map((x) => `<option value="${esc(x.id)}" ${x.id === c.id ? "selected" : ""}>${esc(x.nombre)}</option>`).join(""); sel.hidden = false; } else sel.hidden = true;
-  const faltan = (D.conexiones || []).filter((x) => ["whatsapp", "instagram"].includes(x.canal) && x.estado !== "conectado").length;
+  const faltan = (D.conexiones || []).filter((x) => ["whatsapp", "instagram"].includes(x.canal) && x.estado !== "conectado" && x.estado !== "demo").length;   // (N15) la demo no falta
   $("#nCon").hidden = !(faltan === 2); $("#nCon").textContent = "!";
 }
 $("#cCuentas").onchange = (e) => { CUENTA = e.target.value; ss.set("cw-cuenta-elegida", CUENTA); abrir(); };
@@ -190,13 +193,15 @@ $("#mejorar").onclick = () => irAPlanes();
 // Lleva a la lista de planes (pestaña «Plan y consumo»), no al principio de la pestaña.
 function irAPlanes() { ss.set("cw-cuenta-planes", "1"); ir("plan"); }
 const enPrueba = (p) => !!p && p.prueba_hasta != null;
+// (8-dic · N15) ¿Ya tiene el plan más alto? Lo dice el servidor (plan_tope); si todavía no lo manda: Empresas o créditos sin tope.
+const planTope = (d = D) => !!d && (d.plan_tope === true || d.plan?.plan === "empresas" || d.consumo?.nivel === "sin_tope");
 const nombrePlan = (p, etiqueta) => (enPrueba(p) ? "Prueba gratuita" : p?.nombre ? "Plan " + p.nombre : (etiqueta || ""));
 // Los avisos con llamado a la acción: la prueba (días que quedan o «terminó») y los límites del plan al 80 % y al 100 %
 // (créditos, espacio y canales). Salen de lo que ya trae «inicio»: no hay consultas nuevas.
 function llamados(d) {
   const p = d.plan, out = [];
   if (!p) return out;
-  const cta = D.usuario.rol === "lector" ? "" : `<button class="btn chico pri" type="button" data-planes>${p.prueba_vencida ? "Elegir un plan" : "Mejorar plan"}</button>`;
+  const cta = D.usuario.rol === "lector" || planTope(d) ? "" : `<button class="btn chico pri" type="button" data-planes>${p.prueba_vencida ? "Elegir un plan" : "Mejorar plan"}</button>`;
   const pedido = !p.plan_pedido ? "" : p.pago_transferencia ? `<span>Ya pediste un plan: termina el pago en «Plan y consumo».</span>` : `<span>Ya pediste un plan: el equipo te escribe hoy.</span>`;
   if (enPrueba(p)) {
     if (p.prueba_vencida) out.push(`<div class="c12 llamado tope" data-llamado="prueba-fin"><div class="tx"><b>Tu prueba terminó — elige un plan</b><span>Tu asistente dejó de responder y sigue escuchando. No se borró nada: todo lo tuyo está aquí.</span>${pedido}</div>${cta}</div>`);
@@ -210,7 +215,7 @@ function llamados(d) {
     uno("creditos", n, n === "tope" ? "Usaste todos los créditos de este mes" : `Ya usaste el ${Math.floor(pct)} % de tus créditos`, n === "tope" ? `Tu asistente dejó de responder hasta el ${esc(fecha(c.reinicia))}. Con un plan más grande vuelve a responder hoy.` : `Llevas ${num(c.usados)} de ${num(c.total)}. Al llegar al 100 %, tu asistente deja de responder hasta el mes siguiente.`); }
   if (a && a.limite_bytes != null) { const pct = Number(a.limite_bytes) > 0 ? Number(a.bytes || 0) / Number(a.limite_bytes) * 100 : 100, n = nivel(pct);
     uno("espacio", n, n === "tope" ? "Tu espacio para archivos está lleno" : `Tus archivos ocupan el ${Math.floor(pct)} % de tu espacio`, n === "tope" ? "No puedes subir más fotos ni videos. Libera espacio o mejora tu plan." : `Llevas ${mb(a.bytes || 0)} de ${mb(a.limite_bytes)}.`); }
-  if (lim.canales != null) { const usados = (d.conexiones || []).filter((x) => ["whatsapp", "instagram"].includes(x.canal) && x.estado !== "sin_conectar" && x.estado !== "no_disponible").length, pct = Number(lim.canales) > 0 ? usados / Number(lim.canales) * 100 : 100, n = nivel(pct);
+  if (lim.canales != null) { const usados = (d.conexiones || []).filter((x) => ["whatsapp", "instagram"].includes(x.canal) && x.estado !== "sin_conectar" && x.estado !== "no_disponible" && x.estado !== "demo").length, pct = Number(lim.canales) > 0 ? usados / Number(lim.canales) * 100 : 100, n = nivel(pct);
     uno("canales", n, n === "tope" ? "Ya usas todos los canales de tu plan" : `Usas ${usados} de ${Number(lim.canales)} canales`, n === "tope" ? `Tu plan incluye ${Number(lim.canales) === 1 ? "1 canal" : Number(lim.canales) + " canales"}. Para conectar otro, mejora tu plan.` : "Te queda poco margen para conectar más canales."); }
   return out;
 }
@@ -245,7 +250,7 @@ function ritmo(c) {
   if (!(quedan > 0)) return "";
   const f = new Date(Date.now() + (quedan / porDia) * 864e5);
   if (f >= fin) return `<p class="ayuda ritmo" data-ritmo>A este ritmo te alcanzan para todo el mes.</p>`;
-  const puedeMejorar = D.plan && D.usuario?.rol !== "lector";
+  const puedeMejorar = D.plan && D.usuario?.rol !== "lector" && !planTope();
   return `<p class="ayuda ritmo corto" data-ritmo><b>A este ritmo te alcanzan hasta el ${esc(f.toLocaleDateString(CWIdioma.loc(), { day: "numeric", month: "long", timeZone: "America/Guayaquil" }))}.</b>${puedeMejorar ? ` <button class="btn chico pri" type="button" data-planes>Mejorar plan</button>` : ""}</p>`;
 }
 const TXT_AVISO = { creditos_80: "Ya usaste el 80 % de tus créditos de este mes.", creditos_100: "Usaste todos los créditos del mes: tu asistente escucha pero no responde.", almacenamiento_90: "Tus archivos ocupan más del 90 % de tu espacio.",
@@ -256,7 +261,7 @@ const TXT_AVISO = { creditos_80: "Ya usaste el 80 % de tus créditos de este mes
 function vInicio() {
   // Los avisos de créditos, espacio y prueba ya salen como llamados (arriba): de la lista de avisos quedan los de cobros.
   const c = D.cuenta, r = D.resumen || {}, ll = llamados(D), av = (D.avisos || []).filter((a) => TXT_AVISO[a.clave] && !(D.plan && /^(creditos_|almacenamiento_)/.test(a.clave))).slice(0, 3);
-  const mejora = D.plan && D.plan.plan !== "empresas" && !D.plan.prueba_vencida && D.usuario.rol !== "lector" && !ll.some((x) => /data-llamado="(creditos|espacio|canales)/.test(x));
+  const mejora = D.plan && !D.plan.prueba_vencida && D.usuario.rol !== "lector" && !planTope() && !ll.some((x) => /data-llamado="(creditos|espacio|canales)/.test(x));
   $('section[data-v="inicio"]').innerHTML = `<div class="rejilla">
     <div class="c12"><p class="et">${esc(nombrePlan(D.plan, D.plan_etiqueta))}</p><h1>Hola${primerNombre(D.usuario.nombre) ? `, <span data-nt>${esc(primerNombre(D.usuario.nombre))}</span>` : ""}</h1></div>
     ${D.suspendida ? `<div class="c12 aviso mal">Tu cuenta está en pausa. Escríbenos y la reactivamos.</div>` : ""}
@@ -543,7 +548,7 @@ $('section[data-v="escalar"]').addEventListener("click", async (e) => {
 // ---------- Conexiones ----------
 // (Fase 9 · 5-dic) Íconos propios (escucha/iconos.js): antes eran emojis, que se ven distinto en cada teléfono.
 const ICONO = { whatsapp: "chat", instagram: "instagram", facebook: "facebook", web: "globo", drive: "carpeta" }, icoCanal = (c) => ico(ICONO[c] || "enchufe");
-const ESTADO = { conectado: "Conectado", pendiente: "En camino", error: "Revisar", sin_conectar: "Sin conectar", no_disponible: "Pronto" };
+const ESTADO = { conectado: "Conectado", pendiente: "En camino", error: "Revisar", sin_conectar: "Sin conectar", no_disponible: "Pronto", demo: "Demostración" };   // (N15) demo: cuenta de demostración
 // DropAgent (servicio 20 de Creative Whisper): vende, cobra y entrega por WhatsApp. Se activa con el equipo: el botón abre
 // WhatsApp con el pedido escrito. Si algún día cuenta-cliente lo devuelve como canal propio («dropagent»), esta tarjeta no se muestra.
 const DA = {
@@ -551,7 +556,9 @@ const DA = {
   en: { p: "Optional", d: "Your assistant also sells on WhatsApp: it shows options as buttons, gets the customer's location, quotes delivery instantly and receives the payment receipt. Your team just confirms the payment and ships.", wa: " Connect your WhatsApp first.", v: "Watch the demo", a: "I want it", m: (e) => `Hi. I'm from ${e}. I would like to turn on DropAgent on my Digital Whisper WhatsApp.`, vid: "../assets/servicios/cw-07-dropagent-en.mp4" } };
 function tarjetaDropAgent(cx) {
   if ((cx || []).some((c) => c.canal === "dropagent")) return "";
-  const L = DA[CWIdioma.idioma === "en" ? "en" : "es"], wa = (cx || []).find((c) => c.canal === "whatsapp");
+  const L0 = DA[CWIdioma.idioma === "en" ? "en" : "es"], wa = (cx || []).find((c) => c.canal === "whatsapp");
+  // (8-dic · N15) La tarjeta no pasa por el diccionario (data-nt): de usted aquí mismo; en una cuenta de demostración no pide conectar WhatsApp.
+  const U = (x) => (CWIdioma.idioma !== "en" && window.Usted?.activo ? Usted.de(x) : x), L = { ...L0, d: U(L0.d), wa: wa?.estado === "demo" ? "" : U(L0.wa) };
   const activar = puedeCambiar() ? `<a class="btn chico pri" target="_blank" rel="noopener" href="https://wa.me/593969235680?text=${encodeURIComponent(L.m(D.cuenta.nombre))}">${esc(L.a)}</a>` : "";
   return `<div class="canal" data-canal="dropagent" data-nt><div class="ic">${ico("carrito")}</div><div class="tx"><b>DropAgent</b><span class="pastilla sin_conectar">${esc(L.p)}</span>
     <p class="ayuda">${esc(L.d)}${wa?.estado === "conectado" ? "" : esc(L.wa)}</p></div><div><a class="btn chico" target="_blank" rel="noopener" href="${L.vid}">${esc(L.v)}</a> ${activar}</div></div>`;
@@ -839,14 +846,15 @@ function notaLegalPlan(r) {
   const en = CWIdioma.idioma === "en", pd = !!r.paddle;
   return `<p class="ayuda" data-nt style="margin-top:12px">${en
     ? `By paying you accept the <a href="../terms.html" target="_blank" rel="noopener">terms</a> and the <a href="../refunds.html" target="_blank" rel="noopener">refund policy</a> (14 days from each charge).${pd ? " Card payments are processed by Paddle, our reseller and Merchant of Record." : ""}`
-    : `Al pagar aceptas los <a href="../terminos.html" target="_blank" rel="noopener">términos</a> y la <a href="../reembolsos.html" target="_blank" rel="noopener">política de reembolso</a> (14 días desde cada cobro).${pd ? " Los pagos con tarjeta los procesa Paddle, nuestro revendedor y Merchant of Record." : ""}`}</p>`;
+    : (window.Usted?.activo ? Usted.de : (x) => x)(`Al pagar aceptas los <a href="../terminos.html" target="_blank" rel="noopener">términos</a> y la <a href="../reembolsos.html" target="_blank" rel="noopener">política de reembolso</a> (14 días desde cada cobro).${pd ? " Los pagos con tarjeta los procesa Paddle, nuestro revendedor y Merchant of Record." : ""}`)}</p>`;   // (N15) de usted si la cuenta lo pide
 }
-function botonesPlan(x, r) {
+function botonesPlan(x, r, baja = false) {
   const una = (txt, metodo, pri = true) => `<button class="btn chico ${pri ? "pri" : ""}" data-plan="${esc(x.clave)}" ${metodo ? `data-metodo="${metodo}"` : ""} type="button">${txt}</button>`;
   if (x.gratis) return una("Bajar a gratis", "", false);
   const tarjeta = r.paddle || r.pagos_modo === "vivo", transf = !!r.transferencia?.activa;
   if (tarjeta && transf) return `<div class="acciones" style="margin:0">${una("Pagar con tarjeta", r.paddle ? "paddle" : "payphone")}${una(r.transferencia.deuna ? "Transferencia o Deuna" : "Transferencia bancaria", "transferencia", false)}</div>`;
-  return una("Mejorar a este plan", r.paddle && !transf ? "paddle" : "");
+  // (8-dic · N15) Un plan menor que el actual no es «mejorar»: se ofrece como cambio, sin resaltar.
+  return baja ? una("Cambiar a este plan", r.paddle && !transf ? "paddle" : "", false) : una("Mejorar a este plan", r.paddle && !transf ? "paddle" : "");
 }
 let paddleListo = null;
 function abrirPaddle(pd) {
@@ -894,9 +902,9 @@ async function vPlan() {
       <h3>Tus archivos</h3>${a.limite_bytes == null ? `<p class="ayuda">${mb(a.bytes || 0)} usados, sin tope.</p>` : `<div class="barra ${esc(a.nivel)}"><i style="width:${Math.min(100, a.pct || 0)}%"></i></div><p class="ayuda">${mb(a.bytes || 0)} de ${mb(a.limite_bytes)}</p>`}
       <p class="ayuda" style="margin-top:10px">1 crédito = 1 respuesta escrita de tu asistente. Una respuesta por voz gasta ${num(peso.respuesta_voz ?? 3)}, una pieza de contenido ${num(peso.pieza ?? 3)}, una historia ${num(peso.historia ?? 1)}, un reel con voz ${num(peso.reel_voz ?? 25)} y una tanda de ideas ${num(peso.ideas ?? 5)}. Escuchar y clasificar lo que te escriben no gasta.</p></div>
     ${pagoTransferencia(r.transferencia)}
-    ${p ? `<div class="tarjeta c12" id="planes"><h2>${enPrueba(p) ? "Elige tu plan" : "Planes"}</h2><p class="ayuda">${(r.planes || []).length < (enPrueba(p) ? 1 : 2) ? `Por ahora este es el plan disponible. Si necesitas más capacidad, cuéntale al equipo y te arman uno a tu medida: <a href="https://wa.me/593969235680" target="_blank" rel="noopener">escribir al equipo</a>.` : r.pagos_modo === "vivo" ? "Puedes cambiar cuando quieras. El cambio es inmediato." : r.paddle || r.transferencia?.activa ? "Elige tu plan y págalo aquí mismo." : "Elige el que te sirva: el equipo te escribe hoy para activarlo."}</p><div class="planes">${(r.planes || []).map((x) => `<div class="plan ${x.clave === p.plan ? "actual" : ""}" data-plan-tarjeta="${esc(x.clave)}"><b class="nombre" data-nt>${esc(x.nombre)}</b>
+    ${p ? `<div class="tarjeta c12" id="planes"><h2>${enPrueba(p) ? "Elige tu plan" : "Planes"}</h2><p class="ayuda">${planTope(r) ? "Ya tienes el plan más completo. Si quieres cambiarlo, el equipo te ayuda." : (r.planes || []).length < (enPrueba(p) ? 1 : 2) ? `Por ahora este es el plan disponible. Si necesitas más capacidad, cuéntale al equipo y te arman uno a tu medida: <a href="https://wa.me/593969235680" target="_blank" rel="noopener">escribir al equipo</a>.` : r.pagos_modo === "vivo" ? "Puedes cambiar cuando quieras. El cambio es inmediato." : r.paddle || r.transferencia?.activa ? "Elige tu plan y págalo aquí mismo." : "Elige el que te sirva: el equipo te escribe hoy para activarlo."}</p><div class="planes">${(r.planes || []).map((x) => `<div class="plan ${x.clave === p.plan ? "actual" : ""}" data-plan-tarjeta="${esc(x.clave)}"><b class="nombre" data-nt>${esc(x.nombre)}</b>
         <div class="precio">${x.gratis ? "Sin costo y sin tarjeta" : x.precio_mes_usd != null ? `US$ ${num(x.precio_mes_usd)} al mes + IVA` : x.precio_desde_usd != null ? (CWIdioma.idioma === "en" ? `From US$${num(x.precio_desde_usd)}/month + setup` : `Desde US$ ${num(x.precio_desde_usd)} al mes + implementación`) : "Consulta con el equipo"}</div><ul>${(x.contratable === false ? ["Respuestas, canales y espacio a tu medida", "Varias sedes y marcas en una cuenta", "Acompañamiento del equipo de Creative Whisper"] : LIMITE(x.limites || {})).map((t) => `<li>✓ ${esc(t)}</li>`).join("")}</ul>
-        ${x.clave === p.plan ? `<span class="pastilla conectado" style="margin:0">Tu plan</span>` : D.usuario.rol === "lector" ? "" : x.contratable === false ? `<a class="btn chico" href="https://wa.me/593969235680?text=${encodeURIComponent((CWIdioma.idioma === "en" ? "Hi, I would like to know more about the Empresas plan for " : "Hola, quiero conocer el plan Empresas para ") + (D.cuenta?.nombre || (CWIdioma.idioma === "en" ? "my business" : "mi negocio")))}" target="_blank" rel="noopener">Hablemos</a>` : p.plan_pedido === x.clave && !(r.transferencia?.pendiente && p.estado !== "gracia" && x.clave === p.plan) ? `<span class="pastilla pendiente" style="margin:0">${r.transferencia?.pendiente ? "Pedido: falta tu pago" : "Pedido: el equipo te escribe hoy"}</span>` : botonesPlan(x, r)}</div>`).join("")}</div>${notaLegalPlan(r)}<div id="planAviso"></div></div>` : ""}
+        ${x.clave === p.plan ? `<span class="pastilla conectado" style="margin:0">Tu plan</span>` : D.usuario.rol === "lector" ? "" : x.contratable === false ? `<a class="btn chico" href="https://wa.me/593969235680?text=${encodeURIComponent((CWIdioma.idioma === "en" ? "Hi, I would like to know more about the Empresas plan for " : "Hola, quiero conocer el plan Empresas para ") + (D.cuenta?.nombre || (CWIdioma.idioma === "en" ? "my business" : "mi negocio")))}" target="_blank" rel="noopener">Hablemos</a>` : p.plan_pedido === x.clave && !(r.transferencia?.pendiente && p.estado !== "gracia" && x.clave === p.plan) ? `<span class="pastilla pendiente" style="margin:0">${r.transferencia?.pendiente ? "Pedido: falta tu pago" : "Pedido: el equipo te escribe hoy"}</span>` : botonesPlan(x, r, (r.planes || []).findIndex((y) => y.clave === x.clave) < (r.planes || []).findIndex((y) => y.clave === p.plan))}</div>`).join("")}</div>${notaLegalPlan(r)}<div id="planAviso"></div></div>` : ""}
     <div class="tarjeta c6"><h2>Pagos y facturas</h2>${(r.pagos || []).length ? `<table class="t"><tr><th>Fecha</th><th>Periodo</th><th class="n">Total</th><th>Factura</th></tr>${r.pagos.map((g) => `<tr><td>${esc(fecha(g.confirmado || g.creado))}</td><td>${esc(fecha(g.periodo_desde))} – ${esc(fecha(g.periodo_hasta))}</td><td class="n">${g.estado === "aprobado" ? "US$ " + dinero(g.total_usd) : "No aprobado"}</td><td>${g.factura?.url ? `<a href="${esc(g.factura.url)}" target="_blank" rel="noopener">${esc(g.factura.numero || "Ver")}</a>` : esc(g.factura?.numero || (g.estado === "aprobado" ? (g.proveedor === "paddle" ? "Paddle (a tu correo)" : "En camino") : "—"))}</td></tr>`).join("")}</table>` : `<p class="ayuda">Todavía no hay pagos.</p>`}</div>
     ${p && D.usuario.rol === "dueno" && D.usuario.via === "sesion" ? `<div class="tarjeta c6"><h2>Datos para tu factura</h2><form id="fFac" autocomplete="off"><div class="fila"><div><label for="fRazon">Razón social</label><input id="fRazon" type="text" name="cw-razon" autocomplete="off" value="${esc(p.facturacion?.razon_social || "")}"></div><div><label for="fRuc">RUC o cédula</label><input id="fRuc" type="text" name="cw-ruc" inputmode="numeric" maxlength="13" autocomplete="off" value="${esc(p.facturacion?.ruc || "")}"></div></div>
       <label for="fCorreo2">Correo para la factura</label><input id="fCorreo2" type="email" name="cw-correo-factura" autocomplete="off" value="${esc(p.facturacion?.correo || D.usuario.correo || "")}"><label for="fDir">Dirección</label><input id="fDir" type="text" name="cw-dir-factura" autocomplete="off" value="${esc(p.facturacion?.direccion || "")}">
@@ -1251,13 +1259,17 @@ let agenteListo = false;
 function agente() {
   if (agenteListo) return; agenteListo = true;
   yaEntro = true; if (agentePublico) { if (agentePublico.quitar) agentePublico.quitar(); agentePublico = null; }
-  const T = CWIdioma.t;
-  const ag = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true, saludo: T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos o mejorar tu plan."),
-    sugerencias: ["¿Cómo conecto mi WhatsApp?", "¿Mi IA me ayuda a conectar?", "¿Cómo conecto mi IA?", "¿Qué es un crédito?"].map(T),
+  // (8-dic · N15) De usted si la cuenta lo pide (el saludo va dentro del chat, donde el convertidor de la página no entra); con el
+  // plan más alto no ofrece «mejorar tu plan»; «Necesito un post para mañana» muestra que el chat también prepara un post o un ad (N4).
+  const T = (x) => (CWIdioma.idioma === "en" ? CWIdioma.t(x) : window.Usted?.activo ? Usted.de(x) : x);
+  const ag = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true,
+    saludo: planTope() ? T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos, o preparar un post o un ad.") : T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos o mejorar tu plan."),
+    sugerencias: [...(puedeCambiar() ? ["Necesito un post para mañana"] : []), "¿Cómo conecto mi WhatsApp?", "¿Mi IA me ayuda a conectar?", "¿Cómo conecto mi IA?", "¿Qué es un crédito?"].map(T),
     filtro: (texto) => (/\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de la API. Revócala en Conexiones de IA y crea otra; las claves nunca se comparten en un chat.")
       : /\b(?:EAA|IGAA|IGQV)[A-Za-z0-9_-]{10,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de Meta. Genera otra en Meta y pégala solo en los campos protegidos (con el enlace seguro que te da tu IA, o en tu alta).") : null),
     datos: () => ({ idioma: CWIdioma.idioma, ...(TOKEN ? { t: TOKEN } : CUENTA ? { cuenta: CUENTA } : {}) }), cabeceras: () => (sesion && !TOKEN ? { authorization: "Bearer " + sesion.access_token } : {}) });
   // (Fase 9) En el celular la ayuda se abre desde la barra de pestañas: el botón flotante tapaba textos y botones.
+  if (CWIdioma.idioma !== "en") window.Usted?.asistente();
   if (ag && ag.abrir) { $("#ayudaTab").hidden = false; $("#ayudaTab").onclick = () => ag.abrir(); document.body.classList.add("ayuda-en-barra"); }
 }
 // El panel avisa cuando su enlace de sesión venció: se le da uno nuevo y se vuelve a abrir, sin que la persona haga nada.

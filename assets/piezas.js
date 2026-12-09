@@ -14,7 +14,7 @@
 const Piezas = (() => {
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const EN = () => !!(window.CWIdioma && window.CWIdioma.idioma === "en");
-  const t = (es, en) => (EN() ? en : es);
+  const t = (es, en) => (EN() ? en : window.Usted && Usted.activo ? Usted.de(es) : es);   // (8-dic · N15) de usted si la cuenta lo pide (assets/usted.js)
   const Q = 5 * 3600_000;   // la hora de la cuenta (Quito)
   const diaQ = (iso) => new Date(new Date(iso).getTime() - Q).toISOString().slice(0, 10);
   const horaQ = (iso) => new Date(new Date(iso).getTime() - Q).toISOString().slice(11, 16);
