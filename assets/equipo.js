@@ -5,7 +5,7 @@ const Equipo = (() => {
   "use strict";
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const en = () => (window.CWIdioma && window.CWIdioma.idioma === "en");
-  const t = (es, e) => (en() ? e : es);
+  const t = (es, e) => (en() ? e : window.Usted && Usted.activo ? Usted.de(es) : es);   // (8-dic · N15) de usted si la cuenta lo pide (assets/usted.js)
   const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
   const I = { usuario: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0", check: "M20 6 9 17l-5-5" };
   const fecha = (iso) => { try { return new Date(iso).toLocaleString(en() ? "en-US" : "es-EC", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" }); } catch (e) { return ""; } };
@@ -18,7 +18,9 @@ const Equipo = (() => {
   function html(p, yo) {
     const prop = p.propuesta
       ? `<div class="eq-prop" role="status">${ico(I.usuario)}<span>${aprueba(yo)
-        ? t(`<b>${esc(p.propuesta.quien)}</b> propone aprobarla${p.propuesta.nota ? `: «${esc(p.propuesta.nota)}»` : ""}. Revísala y apruébala si está bien.`, `<b>${esc(p.propuesta.quien)}</b> proposes approving it${p.propuesta.nota ? `: “${esc(p.propuesta.nota)}”` : ""}. Review it and approve it if it looks good.`)
+        // (8-dic · N15) La nota la escribió una persona: no pasa por el convertidor de usted, solo el texto de la página.
+        ? (en() ? `<b>${esc(p.propuesta.quien)}</b> proposes approving it${p.propuesta.nota ? `: “${esc(p.propuesta.nota)}”` : ""}. Review it and approve it if it looks good.`
+          : `<b>${esc(p.propuesta.quien)}</b> ${t("propone aprobarla", "")}${p.propuesta.nota ? `: «${esc(p.propuesta.nota)}»` : ""}. ${t("Revísala y apruébala si está bien.", "")}`)
         : t(`Propuesta por <b>${esc(p.propuesta.quien)}</b>. Falta que la apruebe quien administra la cuenta.`, `Proposed by <b>${esc(p.propuesta.quien)}</b>. It still needs approval from whoever manages the account.`)}</span></div>`
       : (!aprueba(yo) && !lee(yo) && ["por_revisar", "ajuste"].includes(p.estado) ? `<div class="eq-quien">${t("Tú propones y quien administra la cuenta aprueba. Cuando le des «Proponer», le avisamos.", "You propose and the account owner approves. When you tap “Propose”, we let them know.")}</div>` : "");
     return `<section class="eq" data-eq="${Number(p.id)}" aria-label="${t("Equipo y comentarios", "Team and comments")}">${prop}<h4>${t("Comentarios", "Comments")} <span data-eq-n>${p.comentarios ? `(${Number(p.comentarios)})` : ""}</span></h4><ul class="eq-l" data-eq-l><li class="eq-v">${t("Cargando…", "Loading…")}</li></ul>

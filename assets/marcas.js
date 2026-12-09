@@ -10,7 +10,7 @@
 window.Marcas = (() => {
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const EN = () => !!(window.CWIdioma && window.CWIdioma.idioma === "en");
-  const t = (es, en) => (EN() ? en : es);
+  const t = (es, en) => (EN() ? en : window.Usted && Usted.activo ? Usted.de(es) : es);   // (8-dic · N15) de usted si la cuenta lo pide (assets/usted.js)
   let lista = [], quien = "", actual = "";
   const hosts = [], oyentes = [];
   const clave = () => "dw-marca:" + (quien || "yo");

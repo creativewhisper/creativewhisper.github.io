@@ -14,7 +14,7 @@
 const Piezas = (() => {
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const EN = () => !!(window.CWIdioma && window.CWIdioma.idioma === "en");
-  const t = (es, en) => (EN() ? en : es);
+  const t = (es, en) => (EN() ? en : window.Usted && Usted.activo ? Usted.de(es) : es);   // (8-dic · N15) de usted si la cuenta lo pide (assets/usted.js)
   const Q = 5 * 3600_000;   // la hora de la cuenta (Quito)
   const diaQ = (iso) => new Date(new Date(iso).getTime() - Q).toISOString().slice(0, 10);
   const horaQ = (iso) => new Date(new Date(iso).getTime() - Q).toISOString().slice(11, 16);
@@ -266,6 +266,8 @@ const Piezas = (() => {
   }
   // El pedido que se deja escrito en «Crear un post» (el reel se hace con tu video; recrearlo como video con IA va aparte).
   function pedidoReel(r, x, idea) {
+    // (8-dic · N15) Es el pedido para crear una pieza (con su título y su gancho): nunca pasa al usted. El texto de las piezas tampoco.
+    const t = (es, en) => (EN() ? en : es);
     if (idea) return t(`Un reel: «${x.titulo}».${x.gancho ? ` Gancho: ${x.gancho}.` : ""} Con mi video.`, `A reel: “${x.titulo}”.${x.gancho ? ` Hook: ${x.gancho}.` : ""} With my video.`);
     return t(`Un reel sobre ${x.tema || "este tema"}, que hoy llega lejos en mi mercado (${num(x.vistas)} vistas).${x.gancho ? ` Gancho: ${x.gancho}.` : ""} Con mi video, con mi producto y mi tono.`, `A reel about ${x.tema || "this topic"}, which is reaching far in my market today (${num(x.vistas)} views).${x.gancho ? ` Hook: ${x.gancho}.` : ""} With my video, my product and my tone.`);
   }
