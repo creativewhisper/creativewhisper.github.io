@@ -64,12 +64,12 @@ const ultimo = (st, a) => [...st.pedidos].reverse().find((p) => p.a === a)?.b;
 test('Mercado · los filtros de marca y alcance filtran el ranking, el «por qué funcionó» y el cruce', async ({ page }) => {
   const st = servidor(); await studio(page, st);
   await expect(page.locator('.mk-p')).toHaveCount(5);
-  await expect(page.locator('#marcaHost button')).toHaveText(['Todas', 'BMW', 'MINI', 'DIOR']);   // la misma tira de la Fase 6
-  await expect(page.locator('[data-alcance]')).toHaveText(['Todo', 'Ecuador', 'Global']);
+  await expect(page.locator('#marcaHost option')).toHaveText(['Todas', 'BMW', 'MINI', 'DIOR']);   // la misma tira de la Fase 6
+  await expect(page.locator('select[data-alcance-sel] option')).toHaveText(['Todo', 'Ecuador', 'Global']);   // (8-dic) menú desplegable
   await expect(page.locator('.mk-p').first().locator('.mk-tg')).toHaveText('BMW · Ecuador');
   await expect(page.locator('.mk-x')).toContainText('Lanzamientos con el auto en movimiento');
   // Marca BMW: el pedido lleva la marca y el ranking queda en BMW (con su «por qué funcionó»).
-  await page.locator('#marcaHost').getByRole('button', { name: 'BMW', exact: true }).click();
+  await page.locator('#marcaHost').locator('select').selectOption({ label: 'BMW' });
   await expect(page.locator('.mk-p')).toHaveCount(2);
   expect(ultimo(st, 'ranking').marca).toBe('BMW');
   await expect(page.locator('.mk-p').first()).toContainText('Funcionó en @bmw.ecuador');
@@ -77,8 +77,8 @@ test('Mercado · los filtros de marca y alcance filtran el ranking, el «por qu�
   await expect(page.locator('.mk-s h2', { hasText: 'Mercado vs. tus clientes' })).toContainText('BMW');
   await expect(page.locator('#mkInvestigar')).toContainText('Investigar BMW');
   // Y Ecuador: solo @bmw.ecuador.
-  await page.locator('[data-alcance="ecuador"]').click();
-  await expect(page.locator('[data-alcance="ecuador"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('select[data-alcance-sel]').selectOption('ecuador');
+  await expect(page.locator('select[data-alcance-sel]')).toHaveValue('ecuador');
   await expect(page.locator('.mk-p')).toHaveCount(1);
   expect(ultimo(st, 'ranking')).toMatchObject({ marca: 'BMW', alcance: 'ecuador' });
   await expect(page.locator('#mkInvestigar')).toContainText('Investigar BMW · Ecuador');
@@ -86,13 +86,13 @@ test('Mercado · los filtros de marca y alcance filtran el ranking, el «por qu�
   if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/mercado-filtros-${page.viewportSize().width}.png`, fullPage: true });
   // El alcance se recuerda en este navegador.
   await page.reload();
-  await expect(page.locator('[data-alcance="ecuador"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('select[data-alcance-sel]')).toHaveValue('ecuador');
 });
 
 test('Mercado · «Investigar MINI en Ecuador» va con su filtro, sugiere cuentas comprobadas y el cruce del filtro se arma a pedido', async ({ page }) => {
   const st = servidor(); await studio(page, st);
-  await page.locator('#marcaHost').getByRole('button', { name: 'MINI', exact: true }).click();
-  await page.locator('[data-alcance="ecuador"]').click();
+  await page.locator('#marcaHost').locator('select').selectOption({ label: 'MINI' });
+  await page.locator('select[data-alcance-sel]').selectOption('ecuador');
   await expect(page.locator('#mkInvestigar')).toContainText('Investigar MINI · Ecuador');
   await expect(page.locator('.vacio', { hasText: 'Sin publicaciones de MINI · Ecuador' })).toBeVisible();
   await page.locator('#mkInvestigar').click();

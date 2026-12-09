@@ -66,6 +66,9 @@ const Piezas = (() => {
     const n = { gente: 0, mercado: 0, tuyo: 0, marca: 0 }; for (const p of posts) n[origen(p)]++;
     const O = ORIGENES(), ks = Object.keys(n).filter((k) => n[k]);
     if (ks.length < 2 && !(actual && actual !== "todo")) return "";
+    // (8-dic · N7, pedido de Matías) Un menú desplegable compacto, «Origen: Todas (7) ▾», como los demás filtros (filtros.js).
+    if (window.Filtro) { if (actual && actual !== "todo" && !ks.includes(actual) && O[actual]) ks.push(actual);
+      return Filtro.html({ etiqueta: t("Origen", "Source"), titulo: t("De dónde salió cada pieza", "Where each piece came from"), opciones: [["todo", `${t("Todas", "All")} (${posts.length})`], ...ks.map((k) => [k, `${O[k].c} (${n[k] || 0})`])], valor: actual || "todo", attrs: "data-pzfiltro-sel" }); }
     return `<div class="pz-filtro" role="group" aria-label="${t("De dónde salió", "Where it came from")}"><button type="button" data-pzfiltro="todo" aria-pressed="${!actual || actual === "todo"}">${t("Todas", "All")} <b>${posts.length}</b></button>${ks.map((k) => `<button type="button" class="pz-or-${k}" data-pzfiltro="${k}" aria-pressed="${actual === k}" title="${esc(O[k].d)}">${ico(k)}${esc(O[k].c)} <b>${n[k]}</b></button>`).join("")}</div>`;
   }
   const filtrar = (posts, f) => (!f || f === "todo" ? posts : posts.filter((p) => origen(p) === f));
@@ -83,7 +86,7 @@ const Piezas = (() => {
     const claves = [...g.keys()].sort((a, b) => modo === "tipo" ? Object.keys(TIPOS()).indexOf(a) - Object.keys(TIPOS()).indexOf(b) : modo === "estado" ? ORDEN_EST.indexOf(a) - ORDEN_EST.indexOf(b) : (a === "sin") - (b === "sin") || a.localeCompare(b));
     return claves.map((k) => ({ k, items: g.get(k), titulo: modo === "tipo" ? TIPOS()[k] || k : modo === "estado" ? ESTADOS()[k] || k : k === "sin" ? t("Sin fecha", "No date") : cap(fechaLarga(k)) }));
   }
-  const ordenHtml = (modo) => `<div class="pz-seg" role="group" aria-label="${t("Ordenar por", "Sort by")}"><span>${t("Ordenar por", "Sort by")}</span>${[["dia", t("Día", "Day")], ["tipo", t("Tipo", "Type")], ["estado", t("Estado", "Status")]].map(([k, n]) => `<button type="button" data-pzorden="${k}" aria-pressed="${modo === k}">${n}</button>`).join("")}</div>`;
+  const ordenHtml = (modo) => window.Filtro ? Filtro.html({ etiqueta: t("Ordenar por", "Sort by"), opciones: [["dia", t("Día", "Day")], ["tipo", t("Tipo", "Type")], ["estado", t("Estado", "Status")]], valor: modo || "dia", attrs: "data-pzorden-sel", act: false, clase: "fsel-fijo" }) : `<div class="pz-seg" role="group" aria-label="${t("Ordenar por", "Sort by")}"><span>${t("Ordenar por", "Sort by")}</span>${[["dia", t("Día", "Day")], ["tipo", t("Tipo", "Type")], ["estado", t("Estado", "Status")]].map(([k, n]) => `<button type="button" data-pzorden="${k}" aria-pressed="${modo === k}">${n}</button>`).join("")}</div>`;
   const vistaHtml = (v, extra = []) => `<div class="pz-seg pz-vistas" role="group" aria-label="${t("Cómo verlas", "How to see them")}">${[["tablero", t("Tablero", "Board")], ["calendario", t("Calendario", "Calendar")], ...extra].map(([k, n]) => `<button type="button" data-pzvista="${k}" aria-pressed="${v === k}">${n}</button>`).join("")}</div>`;
 
   // ---------- La tarjeta grande ----------

@@ -14,7 +14,7 @@
 "use strict";
 const Mercado = (() => {
   const API_M = () => SUPABASE_URL + "/functions/v1/mercado-cliente";   // app.js se carga después: se lee al usarlo
-  let E = null, R = null, REC = [], REFS = [], IDEAS = null, dias = 7, reloj = null, charla = [], cargando = false;
+  let E = null, R = null, REC = [], REFS = [], IDEAS = null, dias = (() => { const g = Number(window.Filtro ? Filtro.recordar("mk-dias") : 0); return g === 14 || g === 30 ? g : 7; })(), reloj = null, charla = [], cargando = false;
   let refAbierta = false, refError = "", refBorrador = { enlace: "", texto: "", producto: "" }, refImagen = null, ideando = false, ideasMotivo = null, ideasError = "";
   let verTodas = false, hayMas = false;   // «Ver todas» las recreadas (3-dic): sin esto solo salen las 12 últimas
   // (7-dic) El alcance elegido se recuerda en este navegador; la marca es la de la tira de marcas (Marcas.valor()).
@@ -324,8 +324,10 @@ const Mercado = (() => {
   }
   // (7-dic) Los filtros de esta pantalla: la marca (de la tira de arriba) y el alcance.
   function vFiltros() {
-    return `<div class="mk-fil" role="group" aria-label="${t("Filtros", "Filters")}"><span class="mono">${t("Alcance", "Scope")}</span><div class="chips">${[["", t("Todo", "All")], ["ecuador", t("Ecuador", "Ecuador")], ["global", t("Global", "Global")]].map(([v, n]) => `<button type="button" data-alcance="${v}" class="${v === alcance ? "on" : ""}" aria-pressed="${v === alcance}">${n}</button>`).join("")}</div>
-      ${varias() ? `<span class="ayuda">${t("Marca", "Brand")}: <b>${esc(marcaSel() || t("Todas", "All"))}</b> · ${t("se elige en la tira de marcas de arriba", "chosen in the brand bar above")}</span>` : ""}</div>`;
+    // (8-dic · N7, pedido de Matías) Los filtros de Mercado, resumidos en menús desplegables en una fila (filtros.js): el alcance y
+    // el periodo del ranking. La marca se elige en la tira de arriba, como en todo Studio.
+    return `<div class="mk-fil fsel-fila" role="group" aria-label="${t("Filtros", "Filters")}">${Filtro.html({ etiqueta: t("Alcance", "Scope"), opciones: [["", t("Todo", "All")], ["ecuador", t("Ecuador", "Ecuador")], ["global", t("Global", "Global")]], valor: alcance, attrs: "data-alcance-sel" })}${Filtro.html({ etiqueta: t("Periodo", "Period"), opciones: [7, 14, 30].map((d) => [d, `${d} ${t("días", "days")}`]), valor: dias, attrs: "data-dias-sel", act: false, clase: "fsel-fijo" })}
+      ${varias() ? `<span class="ayuda">${t("Marca", "Brand")}: <b>${esc(marcaSel() || t("Todas", "All"))}</b> · ${t("se elige arriba", "chosen above")}</span>` : ""}</div>`;
   }
   function vChat() {
     return `<section class="mk-s"><h2>${t("Pregúntale a tu asistente", "Ask your assistant")}</h2><div id="mkCharla" class="mk-ch2" aria-live="polite">${charla.map((c) => `<p class="${c.role === "user" ? "yo" : "el"}">${esc(c.content)}</p>`).join("")}</div>
@@ -337,7 +339,6 @@ const Mercado = (() => {
     return marco("mercado", `<div class="cab"><div><span class="mono">${t("Tu mercado", "Your market")}</span><h1>${t("Qué funciona allá afuera.", "What works out there.")}</h1></div>
       <div class="der">${puede() ? (alcanza(Number(E?.tarifa?.investigacion || 0)).ok ? `<button class="btn pri" id="mkInvestigar" type="button" ${corriendo() ? "disabled" : ""}>${Piezas.ico("lupa")} ${hayFiltro() ? t(`Investigar ${nombreFiltro()}`, `Research ${nombreFiltro()}`) : t("Investigar el mercado", "Research the market")}${Number(E?.tarifa?.investigacion) ? ` · ${creditos(Number(E.tarifa.investigacion))}` : ""}</button>` : `<a class="btn pri" href="${PLAN}">${Piezas.ico("subir")} ${t("Mejorar plan para investigar", "Upgrade to research")}</a>`) + `${E?.referencias ? `<button class="btn osc" id="mkReferencia" type="button" aria-expanded="${refAbierta}" aria-controls="mkRef">${Piezas.ico("chispa")} ${t("Recrear algo que me gustó", "Recreate something I liked")}</button>` : ""}` : ""}</div></div>
       ${vFiltros()}${vReferencia()}${vUltima()}${vIdeas()}
-      <div class="chips mk-d" role="group" aria-label="${t("Periodo", "Period")}">${[7, 14, 30].map((d) => `<button type="button" data-dias="${d}" class="${d === dias ? "on" : ""}" aria-pressed="${d === dias}">${d} ${t("días", "days")}</button>`).join("")}</div>
       <section class="mk-s"><h2>${t("Ranking", "Ranking")}</h2><p class="ayuda">${t("Ordenado por interacciones por cada 1.000 seguidores: así una cuenta chica compite con una grande.", "Sorted by interactions per 1,000 followers, so a small account can compete with a big one.")}</p>
         ${lista.length ? lista.map(tarjeta).join("") : `<div class="vacio">${hayFiltro() ? t(`Sin publicaciones de ${nombreFiltro()} en este periodo. Investiga este filtro o elige más días.`, `No ${nombreFiltro()} posts in this period. Research this filter or choose more days.`) : t("Sin publicaciones en este periodo. Investiga el mercado o elige más días.", "No posts in this period. Research the market or choose more days.")}</div>`}</section>
       ${hs.length ? `<section class="mk-s"><h2>${t("Por hashtag", "By hashtag")}</h2><p class="ayuda">${t("Aquí no se conoce el tamaño de la cuenta: se ordena por interacciones.", "Account size is unknown here: sorted by interactions.")}</p>${hs.map(tarjeta).join("")}</section>` : ""}
@@ -350,15 +351,15 @@ const Mercado = (() => {
       try { await m({ accion: "investigar" }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Investigar el mercado", "Researching the market"), Number(E?.tarifa?.investigacion || 0), alcanza(0).restantes); throw x; }
       E = await m({ accion: "estado" }); window.ponerCreditos?.(E.creditos); toast(hayFiltro() ? t(`Investigando ${nombreFiltro()}. Te aviso aquí cuando termine.`, `Researching ${nombreFiltro()}. I'll show it here when done.`) : t("Investigando. Te aviso aquí cuando termine.", "Researching. I'll show it here when done.")); vigilar(); });
     // (7-dic) Alcance, cruce del filtro y cambiar la marca o el alcance de una cuenta o un hashtag.
-    $$("[data-alcance]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { alcance = b.dataset.alcance; try { if (alcance) localStorage.setItem(ALC_K, alcance); else localStorage.removeItem(ALC_K); } catch (x) { /* sin almacenamiento */ } editando = null;
-      const [e2, r2] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias })]); E = e2; R = r2; })));
+    { const sa = $("select[data-alcance-sel]"); if (sa) sa.onchange = () => { const v = ["ecuador", "global"].includes(sa.value) ? sa.value : ""; sa.disabled = true; hacer(null, "", async () => { alcance = v; try { if (alcance) localStorage.setItem(ALC_K, alcance); else localStorage.removeItem(ALC_K); } catch (x) { /* sin almacenamiento */ } editando = null;
+      const [e2, r2] = await Promise.all([m({ accion: "estado" }), m({ accion: "ranking", dias })]); E = e2; R = r2; }); }; }
     const bx = $("#mkCruce"); if (bx) bx.onclick = () => hacer(bx, t("Cruzando…", "Crossing…"), async () => { const r = await m({ accion: "cruce" }); if (r.sin_mercado || !r.cruce) toast(t("Todavía no hay publicaciones explicadas de este filtro: investígalo primero.", "There are no explained posts for this filter yet: research it first.")); else E = { ...E, ultima: { ...(E.ultima || {}), cruce: r.cruce } }; });
     $$("[data-editar]").forEach((b) => (b.onclick = () => { const [tipo, id] = b.dataset.editar.split(":"); editando = editando && editando.tipo === tipo && String(editando.id) === id ? null : { tipo, id }; pintar(); setTimeout(() => $("#mkEditar select")?.focus(), 0); }));
     const fe = $("#mkEditar"); if (fe) fe.onsubmit = (ev) => { ev.preventDefault(); const marca = $("#mkEdMarca")?.value || "", alc = $("#mkEdAlcance").value, ed = editando;
       hacer(ev.submitter, "", async () => { E = await m(ed.tipo === "cuenta" ? { accion: "lista", editar: { id: Number(ed.id), marca, alcance: alc } } : { accion: "lista", hashtag: { etiqueta: ed.id, marca, alcance: alc } }); editando = null; R = await m({ accion: "ranking", dias }); toast(t("Guardado.", "Saved.")); }); };
     const fc = $("#mkEdCancelar"); if (fc) fc.onclick = () => { editando = null; pintar(); };
     $$("[data-hquitar]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { E = await m({ accion: "lista", hashtag_quitar: b.dataset.hquitar }); })));
-    $$("[data-dias]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { dias = Number(b.dataset.dias); R = await m({ accion: "ranking", dias }); })));
+    { const sd = $("select[data-dias-sel]"); if (sd) sd.onchange = () => { const v = [7, 14, 30].includes(Number(sd.value)) ? Number(sd.value) : 7; sd.disabled = true; hacer(null, "", async () => { dias = v; Filtro.recordar("mk-dias", dias === 7 ? null : dias); R = await m({ accion: "ranking", dias }); }); }; }
     $$("[data-ver]").forEach((b) => (b.onclick = () => verAqui(b.dataset.ver)));
     // Una portada que Instagram ya no sirve (venció) se cambia por el ícono, sin romper la tarjeta.
     $$(".mk-portada img").forEach((im) => { const q = () => { im.parentNode.classList.add("sin"); im.remove(); }; if (im.complete && !im.naturalWidth) q(); else im.onerror = q; });

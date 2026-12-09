@@ -78,7 +78,7 @@ test('Crear un post · una foto de Archivos de la marca, con el texto de la marc
   await expect.poll(() => de(st, 'crear_opciones').pop()?.b.marca).toBe('DIOR');             // la marca filtra lo de Archivos
   await page.locator('#crArch').click();
   const arch = page.locator('#crArchivos2');
-  await expect(arch).toContainText('Tus Archivos · DIOR');
+  await expect(arch).toContainText('Sus Archivos · DIOR');   // (8-dic) esta cuenta es de usted (trato en ads_ver)
   await expect(arch.locator('[data-arch]')).toHaveCount(3);
   await expect(arch.locator('[data-arch="453"] img')).toHaveAttribute('src', /m453\.jpg/);
   await arch.locator('[data-arch="453"]').click();

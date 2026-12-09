@@ -437,8 +437,8 @@ function detalleDe(sel) {
 // gente, tu mercado, lo pediste tú o tu marca) y su filtro; el calendario para arrastrar a otro día; y la vista de antes
 // («Como en Instagram»). Las acciones están en la pieza abierta grande, igual que en Contenido de Mi cuenta.
 const AV = { vista: "tablero", orden: "dia", filtro: "todo", reels: undefined };
-try { const g = JSON.parse(localStorage.getItem("cw-aprobar-vista") || "{}"); if (["tablero", "calendario", "instagram"].includes(g.vista)) AV.vista = g.vista; if (["dia", "tipo", "estado"].includes(g.orden)) AV.orden = g.orden; } catch (x) { /* sin almacenamiento */ }
-const guardaAV = () => { try { localStorage.setItem("cw-aprobar-vista", JSON.stringify({ vista: AV.vista, orden: AV.orden })); } catch (x) { /* sin almacenamiento */ } };
+try { const g = JSON.parse(localStorage.getItem("cw-aprobar-vista") || "{}"); if (["tablero", "calendario", "instagram"].includes(g.vista)) AV.vista = g.vista; if (["dia", "tipo", "estado"].includes(g.orden)) AV.orden = g.orden; if (["gente", "mercado", "tuyo", "marca"].includes(g.filtro)) AV.filtro = g.filtro; } catch (x) { /* sin almacenamiento */ }
+const guardaAV = () => { try { localStorage.setItem("cw-aprobar-vista", JSON.stringify({ vista: AV.vista, orden: AV.orden, filtro: AV.filtro })); } catch (x) { /* sin almacenamiento */ } };
 function piezasAprobar(S) { const vistas = new Set(); return [...S.posts, ...S.hist, ...S.manuales, ...S.reservas].filter((p) => !vistas.has(p.id) && vistas.add(p.id)); }
 // (Fase 9) Lo que aprueba «Aprobar todo»: todo lo que está por revisar en esta pantalla (también lo que creaste tú), menos
 // las piezas con varias opciones, donde primero se elige una. Antes el botón contaba unas y aprobaba otras.
@@ -803,6 +803,9 @@ function enlazar(v) {
     $$("[data-pzvista]").forEach((b) => (b.onclick = () => { AV.vista = b.dataset.pzvista; guardaAV(); pintar(); }));
     $$("[data-pzorden]").forEach((b) => (b.onclick = () => { AV.orden = b.dataset.pzorden; guardaAV(); pintar(); }));
     $$("[data-pzfiltro]").forEach((b) => (b.onclick = () => { AV.filtro = b.dataset.pzfiltro; pintar(); }));
+    // (8-dic · N7) Ordenar y origen, como menús desplegables (filtros.js); el origen también se recuerda.
+    $$("select[data-pzorden-sel]").forEach((s) => (s.onchange = () => { AV.orden = ["dia", "tipo", "estado"].includes(s.value) ? s.value : "dia"; guardaAV(); pintar(); }));
+    $$("select[data-pzfiltro-sel]").forEach((s) => (s.onchange = () => { AV.filtro = s.value || "todo"; guardaAV(); pintar(); }));
     $$("[data-apdia]").forEach((b) => (b.onclick = () => revisar({ aprobar_dia: b.dataset.apdia }, t("Día aprobado: cada pieza sale a su hora.", "Day approved: each piece goes out on time."))));
     const todasAp = piezasAprobar(S);
     Piezas.enlazarCalendario($("#cont"), { posts: todasAp, horas: D.horas, aviso: toast, abrir: (p) => abrir(p.id),

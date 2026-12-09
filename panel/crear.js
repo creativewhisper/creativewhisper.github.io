@@ -14,7 +14,26 @@
    texto de la marca encima (la plantilla «foto completa»): la pieza se arma en unos segundos y queda en «Aprobar». Un video va
    como reel tal cual; el video con IA lo enciende la fase de reels (OP.video.ia.disponible). */
 "use strict";
+// (8-dic · N7) El traductor de Studio (t, de app.js), tomado cuando se usa: app.js carga después de este archivo.
+const tCrearBase = (es, en) => t(es, en);
 const Crear = (() => {
+  // (8-dic · N7, pedido de Matías) De usted si la cuenta lo pide (config.trato = 'usted', como Álvarez Barba), igual que Ads; las
+  // cuentas de tú siguen igual. El trato llega en ads_ver (panel-cliente); mientras no se sabe, tú. Solo cambia el español.
+  let UD = false;
+  const LET = "A-Za-zÁÉÍÓÚÜÑáéíóúüñ";
+  const USTED = [["Tú dices qué", "Usted dice qué"], ["Pídele", "Pídale"], ["Cuéntanos", "Cuéntenos"], ["cuéntanos", "cuéntenos"], ["Mírala", "Mírela"], ["úsala", "úsela"], ["Créalo", "Créelo"], ["créalo", "créelo"],
+    ["súbelos", "súbalos"], ["elígelos", "elíjalos"], ["quítalo", "quítelo"], ["Inténtalo", "Inténtelo"], ["Sube", "Suba"], ["sube", "suba"], ["Elige", "Elija"], ["elige", "elija"], ["Toca", "Toque"], ["Quita", "Quite"],
+    ["Cambia", "Cambie"], ["Escribe", "Escriba"], ["lee por qué y decide", "lea por qué y decida"], ["Permite usar", "Permita usar"], ["pon", "ponga"], ["Puedes", "Puede"], ["puedes", "puede"], ["quieres", "quiere"],
+    ["tienes", "tiene"], ["permites", "permite"], ["usas", "usa"], ["uses", "use"], ["apruebes", "apruebe"], ["dejes", "deje"], ["eliges", "elige"], ["verás", "verá"], ["Lo ves", "Lo ve"], ["quieras", "quiera"],
+    ["tu", "su"], ["Tu", "Su"], ["tus", "sus"], ["Tus", "Sus"], ["te", "le"], ["Te", "Le"]].map(([a, b]) => [new RegExp(`(^|[^${LET}])${a}(?![${LET}])`, "g"), b]);
+  const usted = (s) => USTED.reduce((x, [re, b]) => x.replace(re, (m, antes) => antes + b), String(s));
+  const t = (es, en) => tCrearBase(UD ? usted(es) : es, en);
+  const conocerTrato = async () => {
+    if (OP?.trato) { UD = OP.trato === "usted"; return; }
+    if (typeof Ads === "undefined") return;
+    if (!Ads.datos()) await Ads.cargar();
+    UD = Ads.datos()?.trato === "usted";
+  };
   const API_C = () => SUPABASE_URL + "/functions/v1/mercado-cliente";
   let OP = null, sel = [], desc = "", modo = "propio", prods = [], formato = "post", nOp = 1, escena = null, escenaCarga = false, subiendoProd = false, subiendo = false, armando = null, aviso = null;
   // (N3) El selector de Archivos (abierto o no) y si la foto o la portada del video lleva el texto de la marca encima.
@@ -35,6 +54,7 @@ const Crear = (() => {
   }
   async function cargar() { try { const pd = sessionStorage.getItem("cw-crear-pedido"); if (pd) { sessionStorage.removeItem("cw-crear-pedido"); prellenar(pd); } } catch (x) { /* sin almacenamiento: (Fase 4) el pedido que deja «Reels con alcance» de Mi cuenta */ }
     try { OP = await mc({ accion: "crear_opciones", marca: marcaEl() || null }); window.ponerCreditos?.(OP.creditos); } catch (x) { OP = { ia: false, productos: [], max_fotos: 10, error: CWError.texto(x) }; }
+    try { await conocerTrato(); } catch (x) { /* sin el dato, de tú */ }
     const hay = new Set((OP.productos || []).map((p) => Number(p.id))); prods = prods.filter((id) => hay.has(id)); if (!prods.length && OP.productos?.[0]) prods = [Number(OP.productos[0].id)]; }
   const conEscena = () => OP?.ruta === "escena";
   // Una foto de producto nueva, ahí mismo: un PNG sin fondo entra tal cual; a una foto con fondo se le quita y se muestra antes de guardarla.

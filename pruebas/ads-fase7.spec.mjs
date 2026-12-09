@@ -88,7 +88,7 @@ test('Ads · la dueña pone el presupuesto de una marca; el filtro de marca mues
   await expect(page.locator('.toast')).toHaveText('Listo: presupuesto guardado.');
   expect(st.pedidos.find((p) => p.a === 'ads_presupuesto').b).toMatchObject({ marca: 'MINI', mensual_usd: '60' });
   await expect(marca(page, 'MINI')).toContainText('US$ 60 al mes');
-  await page.locator('#marcaHost').getByRole('button', { name: 'BMW', exact: true }).click();
+  await page.locator('#marcaHost').locator('select').selectOption({ label: 'BMW' });
   await expect(page.locator('[data-ads-marca]')).toHaveCount(1);
   await expect(marca(page, 'BMW')).toBeVisible();
 });

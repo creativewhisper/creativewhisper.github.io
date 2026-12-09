@@ -33,6 +33,8 @@ window.Marcas = (() => {
 
   function html(o = {}) {
     if (!varias()) return "";
+    // (8-dic · N7, pedido de Matías) Un menú desplegable compacto, «Marca: Todas ▾», igual que los demás filtros (filtros.js).
+    if (window.Filtro) return Filtro.html({ etiqueta: t("Marca", "Brand"), opciones: [["", t("Todas", "All")], ...lista.map((m) => [m, m])], valor: actual, attrs: "data-mk-sel", clase: "mq-sel" }) + (o.nota ? `<span class="mq-nota">${esc(o.nota)}</span>` : "");
     const et = `<span class="mq-l" id="mkEt">${t("Marca", "Brand")}</span>`;
     // Con muchas marcas, una lista; con pocas, botones que se ven de un vistazo.
     if (lista.length > 6) return `${et}<select data-mk-sel aria-labelledby="mkEt"><option value="">${t("Todas las marcas", "All brands")}</option>${lista.map((m) => `<option value="${esc(m)}" ${m === actual ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>${o.nota ? `<span class="mq-nota">${esc(o.nota)}</span>` : ""}`;
