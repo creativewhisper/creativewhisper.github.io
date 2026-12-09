@@ -44,7 +44,8 @@ test('Studio: al volver a una pantalla ya vista se pinta de inmediato y se pone 
   await montar(page, { pedidos, cambios: { panel: { posts: (b, base) => (aprobadas ? { ...base, posts: base.posts.map((p) => (p.id === 801 ? { ...p, estado: 'aprobado' } : p)) } : undefined) } } });
   await page.goto('/panel/?lang=es#/inicio');
   await page.locator('#app[data-v="inicio"] .cifras').waitFor();
-  const ir = async (v) => { if (isMobile && !['inicio', 'aprobar', 'crear'].includes(v)) { await page.locator('#navMas').click(); await page.locator(`#navHoja a[href="#/${v}"]`).click(); } else await page.locator(`${isMobile ? 'nav.movil-nav' : 'aside.lado'} a[href="#/${v}"]`).click(); };
+  const ir = async (v) => { if (isMobile && !['inicio', 'aprobar', 'crear'].includes(v)) { await page.locator('#navMas').click(); await page.locator(`#navHoja a[href="#/${v}"]`).click(); } else { const a = page.locator(`${isMobile ? 'nav.movil-nav' : 'aside.lado'} a[href="#/${v}"]`); if (!isMobile && !(await a.isVisible())) await page.locator('#ladoMas summary').click();   // (N14) Tu semana, Tu marca, Canales y Estado van dentro de «Más»
+    await a.click(); } };
   await ir('estado'); await page.locator('#app[data-v="estado"] h1').waitFor();
   // Desde ahora el servidor tarda 3 segundos: las pantallas ya vistas no lo esperan.
   await lento(page, 'panel-cliente', 'posts', 3000); await lento(page, 'cuenta-cliente', null, 3000);
