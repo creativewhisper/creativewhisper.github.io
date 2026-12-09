@@ -488,3 +488,6 @@ em.mk-tg{cursor:default}.chips span .mk-tg,.chips span button.mk-tg{min-width:0;
 .mk-est-ej span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;background:linear-gradient(transparent,rgba(10,9,8,.72));font:600 11px/1.1 var(--f-m,monospace);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk-est-ej.sin{display:grid;place-items:center;color:var(--negro,#0A0908)}.mk-est-ej.sin span{position:static;background:none;padding:6px;white-space:normal;text-align:center}
 @media (max-width:560px){.mk-est-cab .sp{display:none}.mk-est-ej{width:calc(33.33% - 7px)}}
+
+/* (9-dic · N17) El logo de la cuenta de demostración en la columna de Studio (máscara pintada con el negro de la página). */
+.lado .marca.con-logo{flex-direction:column;align-items:flex-start;gap:8px}.lado .marca.con-logo .logo-m{display:block;width:100%;max-width:180px;max-height:40px;background:var(--negro);-webkit-mask:var(--logo) no-repeat left center/contain;mask:var(--logo) no-repeat left center/contain}

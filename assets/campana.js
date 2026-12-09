@@ -47,7 +47,10 @@ const Campana = (() => {
   function montar(host, o) {
     if (!host || host.dataset.campana) return null;
     host.dataset.campana = "1"; host.classList.add("cp");
-    const L = () => (typeof o.idioma === "function" && o.idioma() === "en" ? TX.en : TX.es);
+    // (9-dic · N17) De usted si la cuenta lo pide (assets/usted.js activo): solo estos textos fijos; los avisos llegan del servidor ya de usted.
+    let ud = null;
+    const deUd = () => { if (ud) return ud; ud = {}; for (const [k, v] of Object.entries(TX.es)) ud[k] = typeof v === "string" ? Usted.de(v.replace("En iPhone: toca Compartir", "En iPhone: toque Compartir").replace("Después activa los avisos", "Después active los avisos").replace("Recibe los avisos", "Reciba los avisos").replace("Bloqueaste los avisos", "Bloqueó los avisos")) : v; return ud; };
+    const L = () => (typeof o.idioma === "function" && o.idioma() === "en" ? TX.en : window.Usted?.activo ? deUd() : TX.es);
     const S = { avisos: null, no: 0, abierto: false, push: null, cargando: false, error: false, sw: null, nota: "" };
     host.innerHTML = `<button type="button" class="cp-b" aria-haspopup="dialog" aria-expanded="false"></button><div class="cp-p" role="dialog" hidden></div>`;
     const b = host.querySelector(".cp-b"), p = host.querySelector(".cp-p");

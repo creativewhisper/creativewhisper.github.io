@@ -216,7 +216,12 @@ window.preguntar = ({ titulo, cuerpo, botones }) => new Promise((ok) => {
 
 function marco(v, cu) {
   const n = (D.posts || []).filter(PEND).length, c = D.inicio?.cuenta || {};
-  return `<div class="app"><aside class="lado"><div class="marca"><i>${esc((c.nombre || "·").slice(0, 1).toUpperCase())}</i><div><b>${esc(c.nombre || "")}</b><div class="mono" style="font-size:10px">${esc(planNombre())}</div></div></div>
+  // (9-dic · N17) Una cuenta de demostración con logo (Álvarez Barba) muestra su logo en la columna, no la inicial. El logo es la
+  // máscara de la marca (la misma del panel de escucha), pintada con el negro de la página. Las demás cuentas, como antes.
+  const logo = c.modo_demo && /^(data:image\/|https:\/\/)/.test(String(c.marca?.logo || "")) ? c.marca.logo : null;
+  const cab = logo ? `<div class="marca con-logo"><span class="logo-m" role="img" aria-label="${esc(c.nombre || "Logo")}" style="--logo:url(&quot;${esc(logo)}&quot;);aspect-ratio:${Number(c.marca.logo_ratio) > 0 ? Math.min(8, Number(c.marca.logo_ratio)) : 3.4}"></span><div class="mono" style="font-size:10px">${esc(planNombre())}</div></div>`
+    : `<div class="marca"><i>${esc((c.nombre || "·").slice(0, 1).toUpperCase())}</i><div><b>${esc(c.nombre || "")}</b><div class="mono" style="font-size:10px">${esc(planNombre())}</div></div></div>`;
+  return `<div class="app"><aside class="lado">${cab}
     ${(() => { const N = NAV(), va = NAV_MAS[v] || v, a = (x) => `<a href="#/${x[0]}" class="${va === x[0] ? "on" : ""}" ${va === x[0] ? 'aria-current="page"' : ""}><span>${x[1]}</span>${x[2]}${x[0] === "aprobar" && n ? `<span class="cnt">${n}</span>` : ""}</a>`, mas = N.filter((x) => x[3]), abierto = MAS_ABIERTO || mas.some((x) => x[0] === va);
       return N.filter((x) => !x[3]).map(a).join("") + `<details class="lado-mas" id="ladoMas" ${abierto ? "open" : ""}><summary><span>${Piezas.ico("mas3")}</span>${t("Más", "More")}</summary>${mas.map(a).join("")}</details>`; })()}
     <div class="abajo"><div id="credLado">${credLado()}</div><span class="pill ok">${Piezas.ico("check")} ${t("Nada sale sin tu aprobación", "Nothing goes out unapproved")}</span><span class="pill">${Piezas.ico("candado")} ${t("Claves cifradas", "Encrypted keys")}</span></div></aside>

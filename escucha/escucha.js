@@ -232,6 +232,7 @@ function aplicarConfig(cu) {
   const cf = cu?.config;
   if (cf && Array.isArray(cf.areas) && cf.areas.length) AREA = Object.fromEntries(cf.areas.map((a) => [a.id, { n: mayus(a.nombre_app || a.nombre), i: icoDe(a.icono) }]));
   personalizar(cu);
+  if (window.UstedPanel) UstedPanel.poner(cu);   // (9-dic · N17) de usted si la cuenta lo pide (cuenta.trato = 'usted')
 }
 // Cuentas con varias marcas (cli_mensajes.marca): índice de sentimiento, conversaciones, quejas e intención de compra de
 // cada marca, comparado con el periodo anterior. Tocar una fila filtra todo el panel por esa marca.
@@ -678,7 +679,7 @@ async function abrirCaso(id) {
     $("#conv").innerHTML = ms.length ? ms.map((m) => {
       const t = Date.parse(m.t);
       const yo = m.dir === "entrante", propia = m.dir === "manual";
-      return `<div class="bu ${yo ? "v" : propia ? "c" : "a"}"><span class="quien">${yo ? "Visitante" : propia ? `${esc(m.a || "Tu equipo")} · tu cuenta` : esc(S.cuenta?.asistente || "Asistente")}</span>${formatoWA(m.x)}<small>${m.c === "voz" ? "llamada · " : ""}${horaTxt(t)}</small></div>`;
+      return `<div class="bu ${yo ? "v" : propia ? "c" : "a"}"><span class="quien">${yo ? "Visitante" : propia ? `${esc(m.a || (window.UstedPanel ? UstedPanel.de("Tu equipo") : "Tu equipo"))} · ${window.UstedPanel ? UstedPanel.de("tu cuenta") : "tu cuenta"}` : esc(S.cuenta?.asistente || "Asistente")}</span>${formatoWA(m.x)}<small>${m.c === "voz" ? "llamada · " : ""}${horaTxt(t)}</small></div>`;
     }).join("") : `<div class="q">No hay más mensajes de esta conversación</div>`;
     $("#conv").scrollTop = $("#conv").scrollHeight;
   } catch (e) { $("#conv").innerHTML = `<div class="q">No se pudo cargar la conversación</div>`; }
@@ -1729,7 +1730,7 @@ const avisarCuenta = (abierta) => { if (EN_CUENTA) try { window.parent.postMessa
 function abrirGuia() {
   $("#guia").classList.remove("oculto"); $("#guiaBtn").classList.add("oculto"); avisarCuenta(true);
   if (!$("#guiaMsgs").children.length) {
-    burbuja("assistant", `¡Hola! Soy ${S.cuenta?.asistente || "el asistente"} 👋 Además de atender a los ${S.cuenta?.config?.negocio?.publico_plural || "visitantes"}, te acompaño aquí: te explico cómo funciona el panel y qué conviene atender. ¿Por dónde empezamos?`);
+    burbuja("assistant", (window.UstedPanel ? UstedPanel.de : (x) => x)(`¡Hola! Soy ${S.cuenta?.asistente || "el asistente"} 👋 Además de atender a los ${S.cuenta?.config?.negocio?.publico_plural || "visitantes"}, te acompaño aquí: te explico cómo funciona el panel y qué conviene atender. ¿Por dónde empezamos?`));   // (N17) el saludo es de la página: de usted si la cuenta lo pide
     $("#guiaSug").innerHTML = SUG.map((s) => `<button>${esc(s)}</button>`).join("");
   }
   setTimeout(() => $("#guiaTxt").focus(), 50);
