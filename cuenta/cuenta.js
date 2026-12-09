@@ -827,7 +827,7 @@ $("#elegirArchivo").addEventListener("change", async (e) => {
 });
 
 // ---------- Plan y consumo ----------
-const NOMBRE_TIPO = { respuesta: "Respuestas escritas", respuesta_voz: "Respuestas por voz", pieza: "Piezas de contenido", ideas: "Tandas de ideas", historia: "Historias diarias", reel_voz: "Reels con voz", imagen_ia: "Imágenes con IA (Recrear y Crear un post)", investigacion: "Investigaciones de mercado", ideas_dia: "Ideas del día" };
+const NOMBRE_TIPO = { respuesta: "Respuestas escritas", respuesta_voz: "Respuestas por voz", pieza: "Piezas de contenido", ideas: "Tandas de ideas", historia: "Historias diarias", reel_voz: "Reels con voz", imagen_ia: "Imágenes con IA (Recrear y Crear un post)", reel_video: "Reels en video", reintentos: "Intentos extra que no pasaron el control", investigacion: "Investigaciones de mercado", ideas_dia: "Ideas del día" };
 const NOMBRE_CANAL = { whatsapp: "WhatsApp", web: "Chat de tu web", instagram: "Instagram", facebook: "Facebook", messenger: "Messenger", encuesta: "Encuestas" };
 const LIMITE = (l) => [l.creditos_mes != null ? `${num(l.creditos_mes)} créditos al mes` : "Créditos sin tope", l.canales != null ? `${l.canales} canal${l.canales === 1 ? "" : "es"}` : "Todos los canales", l.almacenamiento_mb != null ? `${mb(l.almacenamiento_mb * 1048576)} para tus archivos` : "Espacio sin tope",
   l.usuarios != null ? `${l.usuarios} persona${l.usuarios === 1 ? "" : "s"} con acceso` : null, l.tanda === false ? null : "Contenido semanal automático", l.publicar === false ? null : "Publicación en tus redes", l.voz === false ? null : "Asistente por voz"].filter(Boolean);

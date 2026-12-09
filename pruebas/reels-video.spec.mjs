@@ -130,3 +130,14 @@ test('Reels en video: nada se sale de la pantalla en el celular', async ({ page 
   await expect(page.locator('#reel-32 video')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });
+
+test('Reels en video: uno que no pasó ofrece «Intentar otra vez» y avisa que se cobra aunque no pase', async ({ page }) => {
+  const pedidos = []; await abrir(page, { pedidos, reels: [R.malo] });
+  const k = page.locator('#reel-33');
+  await expect(k.locator('[data-reel-otra]')).toContainText('Intentar otra vez · 63 créditos');
+  await expect(k).toContainText('se cobra aunque no pase el control');
+  await k.locator('[data-reel-otra]').click();
+  await expect(page.locator('dialog#stDialogo')).toContainText('usa 63 créditos aunque no pase el control de calidad');
+  await page.locator('dialog#stDialogo button[value="si"]').click();
+  await expect.poll(() => pedidos.find((p) => p.a === 'reel_reintentar')?.b?.id).toBe(33);
+});

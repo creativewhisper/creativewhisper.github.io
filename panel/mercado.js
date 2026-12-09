@@ -137,12 +137,13 @@ const Mercado = (() => {
     const botones = x.estado === "listo" ? `<span class="mk-rev-b">${puede() ? `<button class="btn chico pri" type="button" data-reel-aprobar="${Number(x.id)}">${t("Mandar a Aprobar", "Send to Approve")}</button>` : ""}${descargar}</span>`
       : x.estado === "en_cola" ? `<span class="mk-rev-b">${Number(x.post) > 0 ? `<button class="btn chico pri" type="button" data-abrir-post="${Number(x.post)}">${t("Abrir en Aprobar", "Open in Approve")}</button>` : ""}${descargar}</span>`
       : x.revisable ? `<span class="mk-rev-b">${descargar}</span>` : "";
+    const otra = (x.estado === "error" || (x.estado === "descartado" && !x.reintentado)) && puede() && RINFO?.encendido ? `<span class="mk-rev-b"><button class="btn chico" type="button" data-reel-otra="${Number(x.id)}">${t("Intentar otra vez", "Try again")} · ${creditos(costoReel())}</button></span><span class="ayuda">${t("Es un intento extra: se cobra aunque no pase el control.", "It's an extra attempt: charged even if it doesn't pass the check.")}</span>` : "";
     return `<article class="tarjeta mk-rv ${activo ? "armando" : ""}" id="reel-${Number(x.id)}" aria-busy="${activo}">${video}<div class="mk-rvt">
       <span class="pill ${x.estado === "listo" ? "ok" : x.estado === "en_cola" ? "pend" : ["error", "descartado"].includes(x.estado) ? "mal" : ""}">${esc(estado)}</span>
       <b>${esc(x.titulo || t("Reel en video", "Video reel"))}</b>${x.segundos ? `<span class="mono">${t(`${Number(x.tomas?.length || 0)} tomas y cierre · ${String(x.segundos).replace(".", ",")} s`, `${Number(x.tomas?.length || 0)} shots and closing · ${x.segundos} s`)}${x.una_toma ? ` · ${t("una sola toma", "a single shot")}` : ""}</span>` : ""}
       ${x.estado === "listo" || x.estado === "en_cola" ? `<span class="ayuda">${x.creditos ? t(`Usó ${creditos(x.creditos)}.`, `Used ${creditos(x.creditos)}.`) : ""} ${t("Nada se publica sin tu aprobación.", "Nothing is published without your approval.")}</span>` : ""}
       ${x.estado === "error" ? `<span class="ayuda">${esc(msj(x.motivo || ""))} ${t("No se cobró.", "You were not charged.")}</span>` : ""}${x.estado === "descartado" && c.revisada === "descartada" ? `<span class="ayuda">${t("No se cobró.", "You were not charged.")}</span>` : ""}
-      ${pasos}${rev}${botones}${x.texto && !activo ? `<details class="mk-an"><summary>${t("Texto de la publicación", "Post caption")}</summary><p class="ayuda" style="white-space:pre-wrap">${esc(x.texto)}</p></details>` : ""}</div></article>`;
+      ${pasos}${rev}${botones}${otra}${x.texto && !activo ? `<details class="mk-an"><summary>${t("Texto de la publicación", "Post caption")}</summary><p class="ayuda" style="white-space:pre-wrap">${esc(x.texto)}</p></details>` : ""}</div></article>`;
   }
   function vReels() {
     if (!REELS.length) return "";
@@ -371,6 +372,7 @@ const Mercado = (() => {
       const k = a.restantes != null && a.restantes < costo && img > 0 ? Math.max(1, Math.min(n, Math.floor((a.restantes - pz) / img))) : n;
       const v = await window.preguntar({ titulo: n > 1 ? t(`Recrear este carrusel de ${n} láminas`, `Recreate this ${n}-slide carousel`) : t("Recrear esta publicación", "Recreate this post"),
         cuerpo: `<p>${t("Hacemos el mismo formato con tu producto real y frases propias. Llega a «Aprobar»: nada se publica sin ti.", "We make the same format with your real product and your own lines. It goes to «Approve»: nothing is published without you.")}</p>
+          <p class="ayuda">${t(`Si una imagen no pasa el control, la pedimos otra vez: cada intento extra que tampoco pase usa ${creditos(img)}. Lo que falla por el proveedor no se cobra.`, `If an image doesn't pass the check we request it again: each extra attempt that also fails uses ${creditos(img)}. Provider failures are not charged.`)}</p>
           <p class="ayuda">${t(`Usa hasta ${creditos(costo)}: ${creditos(img)} por lámina que pase el control de calidad y ${creditos(pz)} al llegar a tu cola. Lo que no pasa, no se cobra.`, `Uses up to ${creditos(costo)}: ${creditos(img)} per slide that passes quality control and ${creditos(pz)} when it reaches your queue. What does not pass is not charged.`)}${a.restantes != null ? " " + t(`Te quedan ${a.restantes}.`, `You have ${a.restantes} left.`) : ""}</p>
           ${k < n ? `<p class="aviso info">${t(`Te alcanza para ${k} de ${n} láminas: se hace con esas.`, `You have enough for ${k} of ${n} slides: it will be made with those.`)} <a href="${PLAN}">${t("Mejorar plan", "Upgrade plan")}</a></p>` : ""}`,
         botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t("Recrear", "Recreate"), valor: "si", pri: true }] });
@@ -400,7 +402,7 @@ const Mercado = (() => {
       const v = await window.preguntar({ titulo: t("Recrear como video", "Recreate as video"),
         cuerpo: `<p>${t("Hacemos un reel nuevo con la foto real de tu producto, con el ritmo del que funcionó:", "We make a new reel with the real photo of your product, with the pace of the one that worked:")}</p>
           <ol class="mk-tomas">${(r.plan?.tomas || []).map((x) => `<li>${t("Toma", "Shot")} ${Number(x.n)} · 5 s${x.frase ? ` · «${esc(x.frase)}»` : ""}</li>`).join("")}<li>${t("Cierre de tu marca", "Your brand's closing")}${r.plan?.cierre ? ` · «${esc(r.plan.cierre)}»` : ""}</li></ol>
-          <p class="ayuda"><b>${t(`Recrear como video · ${creditos(costo)}`, `Recreate as video · ${creditos(costo)}`)}</b>. ${t("Solo se cobra si pasa el control de calidad.", "Charged only if it passes the quality check.")} ${esc(quedanReels(I))}${a.restantes != null ? " " + t(`Te quedan ${a.restantes} créditos.`, `You have ${a.restantes} credits left.`) : ""}</p>
+          <p class="ayuda"><b>${t(`Recrear como video · ${creditos(costo)}`, `Recreate as video · ${creditos(costo)}`)}</b>. ${t("Solo se cobra si pasa el control de calidad.", "Charged only if it passes the quality check.")} ${r.plan?.con_texto ? t("Como el original, lleva texto en la imagen.", "Like the original, it has text in the image.") : t("Como el original, va sin texto en la imagen: el mensaje va en el pie.", "Like the original, no text in the image: the message goes in the caption.")} ${esc(quedanReels(I))}${a.restantes != null ? " " + t(`Te quedan ${a.restantes} créditos.`, `You have ${a.restantes} credits left.`) : ""}</p>
           <p class="ayuda">${t("Tarda unos minutos. Te avisamos en la campana cuando esté. Nada se publica sin tu aprobación.", "It takes a few minutes. We'll let you know in the notifications. Nothing is published without your approval.")}</p>`,
         botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t(`Hacer el video · ${creditos(costo)}`, `Make the video · ${creditos(costo)}`), valor: "si", pri: true }] });
       if (v !== "si") return;
@@ -410,19 +412,7 @@ const Mercado = (() => {
         toast(t("Estamos haciendo tu reel en video. Tarda unos minutos: te avisamos en la campana.", "We're making your video reel. It takes a few minutes: we'll let you know in the notifications."));
         await cargarReels(); reelFoco = r.id; vigilar(); });
     }));
-    $$("[data-reel-aprobar]").forEach((b) => (b.onclick = () => hacer(b, t("Pasándolo…", "Moving it…"), async () => {
-      const r = await m({ accion: "reel_aprobar", id: Number(b.dataset.reelAprobar) }); D.posts = null;
-      toast(t("Listo: está en «Aprobar» como reel.", "Done: it's under Approve as a reel.")); await cargarReels(); if (Number(r.post) > 0) reelFoco = Number(b.dataset.reelAprobar); })));
-    $$("[data-reel-usar]").forEach((b) => (b.onclick = async () => {
-      const costo = costoReel(), a = alcanza(costo); if (!a.ok) return void sinCreditos(t("Usar este reel", "Using this reel"), costo, a.restantes);
-      const si = await window.preguntar({ titulo: t("¿Usarlo igual?", "Use it anyway?"), cuerpo: `<p>${t("Queda listo tal como lo ves, para descargarlo o mandarlo a «Aprobar».", "It is ready exactly as you see it, to download or send to Approve.")}</p><p class="ayuda">${t(`Usa ${creditos(costo)} y cuenta en tus reels del mes.`, `Uses ${creditos(costo)} and counts toward this month's reels.`)}</p>`,
-        botones: [{ valor: "cancelar", texto: t("Cancelar", "Cancel") }, { valor: "si", texto: t("Usarlo", "Use it"), pri: true }] });
-      if (si !== "si") return;
-      hacer(b, t("Guardando…", "Saving…"), async () => { let r; try { r = await m({ accion: "reel_decidir", id: Number(b.dataset.reelUsar), decision: "usar" }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Usar este reel", "Using this reel"), costo, alcanza(0).restantes); throw Object.assign(new Error(msj(x.message)), { status: x.status, json: x.json }); }
-        window.ponerCreditos?.(r.creditos); await cargarReels(); });
-    }));
-    $$("[data-reel-quitar]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { await m({ accion: "reel_decidir", id: Number(b.dataset.reelQuitar), decision: "descartar" }); await cargarReels(); })));
-    if (reelFoco) { const k = document.getElementById("reel-" + reelFoco); reelFoco = null; if (k) k.scrollIntoView({ block: "nearest" }); }
+    enlazarReels(document);
     $$("[data-abrir-post]").forEach((a) => (a.onclick = () => { pzSel = Number(a.dataset.abrirPost); D.posts = null; location.hash = "#/aprobar"; }));
     const bTodas = $("[data-todas]"); if (bTodas) bTodas.onclick = () => hacer(bTodas, "", async () => { verTodas = !verTodas; ponRecreadas(await m({ accion: "recreadas" })); });
     $$("[data-rev-usar]").forEach((b) => (b.onclick = async () => {
@@ -481,7 +471,39 @@ const Mercado = (() => {
       return { b64, vista: URL.createObjectURL(blob) };
     } finally { URL.revokeObjectURL(url); }
   }
+  // (8-dic noche, N9) Los botones de los reels en video, en Mercado y en «Crear un post» (montarReels): misma tarjeta, mismos pasos.
+  let reelHost = null, relojR = null;
+  function pintarReels() { if (!reelHost || !document.body.contains(reelHost)) { reelHost = null; return; } reelHost.innerHTML = vReels(); enlazarReels(reelHost); vigilarReels(); }
+  const repintar = () => { if (reelHost && document.body.contains(reelHost)) pintarReels(); else { reelHost = null; pintar(); } };
+  function vigilarReels() { clearTimeout(relojR); if (!reelHost || !REELS.some((x) => REEL_ACTIVO.includes(x.estado))) return; relojR = setTimeout(async () => { await cargarReels(); pintarReels(); }, 6000); }
+  async function montarReels(host, info) { reelHost = host; if (info) RINFO = info; await cargarReels(); pintarReels(); }
+  function enlazarReels(raiz) {
+    const $$r = (q) => [...raiz.querySelectorAll(q)];
+    const hacerR = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(msj(CWError.texto(x))); } finally { fin(); repintar(); } };
+    $$r("[data-abrir-post]").forEach((a) => (a.onclick = () => { pzSel = Number(a.dataset.abrirPost); D.posts = null; location.hash = "#/aprobar"; }));
+    $$r("[data-reel-aprobar]").forEach((b) => (b.onclick = () => hacerR(b, t("Pasándolo…", "Moving it…"), async () => {
+      const r = await m({ accion: "reel_aprobar", id: Number(b.dataset.reelAprobar) }); D.posts = null;
+      toast(t("Listo: está en «Aprobar» como reel.", "Done: it's under Approve as a reel.")); await cargarReels(); if (Number(r.post) > 0) reelFoco = Number(b.dataset.reelAprobar); })));
+    $$r("[data-reel-usar]").forEach((b) => (b.onclick = async () => {
+      const costo = costoReel(), a = alcanza(costo); if (!a.ok) return void sinCreditos(t("Usar este reel", "Using this reel"), costo, a.restantes);
+      const si = await window.preguntar({ titulo: t("¿Usarlo igual?", "Use it anyway?"), cuerpo: `<p>${t("Queda listo tal como lo ves, para descargarlo o mandarlo a «Aprobar».", "It is ready exactly as you see it, to download or send to Approve.")}</p><p class="ayuda">${t(`Usa ${creditos(costo)} y cuenta en tus reels del mes.`, `Uses ${creditos(costo)} and counts toward this month's reels.`)}</p>`,
+        botones: [{ valor: "cancelar", texto: t("Cancelar", "Cancel") }, { valor: "si", texto: t("Usarlo", "Use it"), pri: true }] });
+      if (si !== "si") return;
+      hacerR(b, t("Guardando…", "Saving…"), async () => { let r; try { r = await m({ accion: "reel_decidir", id: Number(b.dataset.reelUsar), decision: "usar" }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Usar este reel", "Using this reel"), costo, alcanza(0).restantes); throw Object.assign(new Error(msj(x.message)), { status: x.status, json: x.json }); }
+        window.ponerCreditos?.(r.creditos); await cargarReels(); });
+    }));
+    $$r("[data-reel-quitar]").forEach((b) => (b.onclick = () => hacerR(b, "", async () => { await m({ accion: "reel_decidir", id: Number(b.dataset.reelQuitar), decision: "descartar" }); await cargarReels(); })));
+    if (reelFoco) { const k = document.getElementById("reel-" + reelFoco); reelFoco = null; if (k) k.scrollIntoView({ block: "nearest" }); }
+    $$r("[data-reel-otra]").forEach((b) => (b.onclick = async () => {
+      const costo = costoReel(), a = alcanza(costo); if (!a.ok) return void sinCreditos(t("Intentar otra vez", "Trying again"), costo, a.restantes);
+      const si = await window.preguntar({ titulo: t("¿Intentar otra vez?", "Try again?"), cuerpo: `<p>${t("Hacemos el video otra vez con el mismo guion.", "We make the video again with the same script.")}</p><p class="ayuda"><b>${t(`Es un intento extra: usa ${creditos(costo)} aunque no pase el control de calidad.`, `It's an extra attempt: it uses ${creditos(costo)} even if it doesn't pass the quality check.`)}</b> ${t("Si falla el proveedor de video, no se cobra.", "If the video provider fails, you are not charged.")}</p>`,
+        botones: [{ valor: "cancelar", texto: t("Cancelar", "Cancel") }, { valor: "si", texto: t(`Intentar · ${creditos(costo)}`, `Try · ${creditos(costo)}`), pri: true }] });
+      if (si !== "si") return;
+      hacerR(b, t("Empezando…", "Starting…"), async () => { try { await m({ accion: "reel_reintentar", id: Number(b.dataset.reelOtra), quien: quien() }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Intentar otra vez", "Trying again"), costo, alcanza(0).restantes); throw Object.assign(new Error(msj(x.message)), { status: x.status, json: x.json }); }
+        toast(t("Estamos haciendo tu reel otra vez. Te avisamos en la campana.", "We're making your reel again. We'll let you know in the notifications.")); await cargarReels(); });
+    }));
+  }
   // La campana lleva al reel (destino { v: "mercado", reel }).
   const irReel = (id) => { reelFoco = Number(id) || null; };
-  return { sondear, cargar, vista, enlazar, irReel };
+  return { sondear, cargar, vista, enlazar, irReel, montarReels, msjReel: (s) => msj(s) };
 })();
