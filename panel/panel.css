@@ -374,6 +374,36 @@ h3 .pz-i,h2 .pz-i{width:.82em;height:.82em;vertical-align:-.06em;margin-right:.1
 @media (max-width:640px){.ad{grid-template-columns:1fr}.ad-img{width:100%;max-height:260px;aspect-ratio:auto}}
 /* (Fase 9) En el celular, lo que se toca en Ads mide al menos 44 px. */
 @media (max-width:860px){.ad-tope .campo,.ad-ed .campo,.cr-ad .campo{min-height:44px}}
+/* (8-dic) Ads: el ciclo de un ad, objetivo y fechas, resultados (de ejemplo en modo demo), lo usado del mes y los descartados. */
+.ad-demo{display:flex;gap:8px;align-items:flex-start;margin:0 0 16px}.ad-demo .pz-i{flex:none;width:18px;height:18px;margin-top:2px}
+.ad-ej{display:inline-flex;align-items:center;min-height:20px;padding:0 8px;border-radius:999px;border:1px dashed var(--gris2);background:#fff;color:var(--gris);font:600 11px/1 var(--f-m);letter-spacing:.04em;white-space:nowrap;vertical-align:middle}
+.ad-total{margin:6px 0 0;font-size:15px}
+.ad-barra{position:relative}.ad-barra i{position:absolute;left:0;top:0}.ad-barra.fina{height:6px}
+.ad-barra.con-uso i{background:#BFE1DC}.ad-barra.con-uso.alto i{background:#F8D58C}.ad-barra.con-uso i.us,.ad-barra i.us{background:var(--verde-o)}
+.ad-ley{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.ad-ley.us{background:var(--verde-o)}.ad-ley.ap{background:#BFE1DC}
+.ad-nota{margin:0;font-size:13px;color:var(--gris);display:flex;gap:6px;align-items:flex-start}.ad-nota .pz-i{flex:none;width:14px;height:14px;margin-top:2px}
+.ad-ciclo{margin:20px 0 0}.ad-ciclo ol{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ad-paso{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:44px;height:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--linea);background:#fff;color:var(--negro);text-decoration:none}
+.ad-paso b{font:800 26px/1 var(--f-d)}.ad-paso span{font-size:13px;color:var(--gris)}.ad-paso .pz-i{width:16px;height:16px;color:var(--gris)}
+a.ad-paso:hover{border-color:var(--negro)}.ad-ciclo li.cero .ad-paso b{color:var(--gris2)}
+.ad-paso.pend .pz-i,.ad-paso.pausa .pz-i{color:var(--naranja-o)}.ad-paso.ok .pz-i,.ad-paso.vivo .pz-i{color:var(--verde-o)}.ad-paso.mal .pz-i{color:var(--rojo)}
+.pill.vivo{background:#E6F4F2;border-color:#BFE1DC;color:#1F6B62}.pill.vivo::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 3px rgba(62,163,152,.2)}
+.pill.pausa{background:#FFF4E0;border-color:#F8D58C;color:#8A5A00}.pill.fin{background:#EFEDE8;border-color:var(--linea);color:#5A524A}
+.ad-meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0;font-size:14px}.ad-meta div{display:flex;gap:6px;align-items:baseline;min-width:0}.ad-meta dt{color:var(--gris);font-size:12.5px;white-space:nowrap}.ad-meta dd{margin:0;overflow-wrap:anywhere}
+.ad-res{border:1px solid var(--linea);border-radius:12px;padding:12px;background:var(--papel);display:flex;flex-direction:column;gap:8px}
+.ad-res-t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ad-res .ad-num{font-size:13.5px}
+.ad-res-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}.ad-res-g div{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;min-width:0}
+.ad-res-g dt{font-size:11.5px;color:var(--gris)}.ad-res-g dd{margin:2px 0 0;font-weight:700;font-size:17px;overflow-wrap:anywhere}.ad-res-g dd small{font-weight:500;color:var(--gris);font-size:12px}.ad-res-g .fuerte{border-color:#BFE1DC;background:#F3FAF9}
+.ad-res-n{font-size:13.5px}.ad-res-sin{font-size:13.5px;color:var(--gris);display:flex;gap:6px;align-items:center}.ad-res-sin .pz-i{width:14px;height:14px}
+.ad-ver summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}.ad-ver summary::-webkit-details-marker{display:none}.ad-ver .ad-tx{margin-top:6px}
+.ad-ver summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--gris);border-bottom:2px solid var(--gris);transform:rotate(-45deg)}.ad-ver[open] summary::before{transform:rotate(45deg)}
+.ad-pz{display:flex;gap:6px;align-items:flex-start;font-size:13.5px;color:var(--gris)}.ad-pz .pz-i{flex:none;width:15px;height:15px;margin-top:2px}.ad-pz a{color:var(--negro);font-weight:600}.ad-pz.sin-pz{color:#8A5A00}
+.ad-marcas.una{grid-template-columns:1fr}.ad-marcas.una .ad-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}.ad-marcas.una .ad-tope label{flex:0 1 300px}
+.ad-desc-d>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.ad-desc-d>summary::-webkit-details-marker{display:none}.ad-desc-d>summary h2{margin:0}
+.ad-desc-d>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--gris);border-bottom:2px solid var(--gris);transform:rotate(45deg);margin:-4px 0 0 4px}.ad-desc-d[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.ad-desc{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:12px;border:1px dashed var(--linea);border-radius:14px;background:#fff}.ad-desc .ad-img{width:72px;max-height:none;aspect-ratio:4/5}.ad-desc .ad-c{gap:4px}.ad-desc h3{font-size:17px}
+@media (max-width:860px){.ad-ciclo ol{grid-template-columns:repeat(3,minmax(0,1fr))}.ad-ver summary{min-height:44px}.ad-ed input[type=date]{min-height:44px}}
+@media (max-width:640px){.ad-res-g,.ad-marcas.una .ad-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-desc{grid-template-columns:56px 1fr}.ad-desc .ad-img{width:56px}}
 /* (7-dic) Mercado por marca y alcance: los filtros, la etiqueta «BMW · Ecuador» de cada cuenta, hashtag y publicación, y el
    formulario para cambiarla. */
 .mk-fil{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}.mk-fil .chips button{min-height:36px}
