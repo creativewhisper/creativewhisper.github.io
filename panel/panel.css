@@ -495,3 +495,204 @@ em.mk-tg{cursor:default}.chips span .mk-tg,.chips span button.mk-tg{min-width:0;
 
 /* (9-dic · N17) El logo de la cuenta de demostración en la columna de Studio (máscara pintada con el negro de la página). */
 .lado .marca.con-logo{flex-direction:column;align-items:flex-start;gap:8px}.lado .marca.con-logo .logo-m{display:block;width:100%;max-width:180px;max-height:40px;background:var(--negro);-webkit-mask:var(--logo) no-repeat left center/contain;mask:var(--logo) no-repeat left center/contain}
+
+/* ===== (E5b · 10-dic-2026) Competencia: la pestaña de Studio y su reporte. De la maqueta de E5a (prefijos cx- y rp-). ===== */
+/* --- Cabecera y de dónde sale cada dato --- */
+.cx-fil{margin:-6px 0 14px}
+.cx-origen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+.cx-origen>div{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--linea);font-size:14px;line-height:1.4}
+.cx-origen b{display:block}.cx-origen .pill{flex:none;margin-top:1px}
+@media (max-width:760px){.cx-origen{grid-template-columns:1fr}}
+
+/* --- Secciones (mismo título que Mercado: .mk-s h2) --- */
+.cx-s{margin-top:30px}.cx-s>h2{font:800 28px/1 var(--f-d);text-transform:uppercase;margin:0 0 4px}
+.cx-s>.ayuda{margin:0 0 12px;max-width:78ch}
+.cx-est{display:inline-flex;align-items:center;min-height:20px;padding:0 8px;border-radius:999px;background:var(--negro);color:#fff;font:600 11px/1 var(--f-m);letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+h2 .cx-est{font-size:11px;margin-left:6px;position:relative;top:-4px}
+
+/* --- Resumen del mes --- */
+.cx-cifras .cifra b{font-size:clamp(34px,3.6vw,52px)}
+.cx-cifras .cifra small.pend{color:#8A5A00}.cx-cifras .cifra small.gris{color:var(--gris)}
+.cx-cifras .cifra.vacia b{color:var(--gris2)}
+.cx-res{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.cx-res{grid-template-columns:1fr}}
+.cx-res h3{font:800 22px/1 var(--f-d);margin:0 0 10px}
+.cx-lista{margin:0;padding:0;display:grid;gap:10px}.cx-lista li{list-style:none;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15px;line-height:1.45}
+.cx-lista li i{width:26px;height:26px;border-radius:50%;background:var(--durazno);display:grid;place-items:center;font:600 12px/1 var(--f-m);font-style:normal}
+.cx-suya{display:grid;gap:8px}.cx-suya .cx-kv{margin-top:2px}
+
+/* --- Por marca (vista «Todas») --- */
+.cx-tabla{width:100%;border-collapse:collapse;font-size:14.5px}
+.cx-tabla th{text-align:left;font:500 11px/1.2 var(--f-m);letter-spacing:.1em;text-transform:uppercase;color:var(--gris);padding:0 12px 8px 0;white-space:nowrap}
+.cx-tabla td{padding:12px 12px 12px 0;border-top:1px solid var(--linea);vertical-align:middle}
+.cx-tabla td:first-child{font-weight:700;white-space:nowrap}.cx-tabla .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cx-tabla .gris{color:var(--gris)}
+.cx-tabla-c{overflow-x:auto}
+@media (max-width:760px){
+  .cx-tabla.apila thead{display:none}.cx-tabla.apila tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:12px 0;border-top:1px solid var(--linea)}
+  .cx-tabla.apila td{border:0;padding:0;font-size:14px}.cx-tabla.apila td:first-child{grid-column:1/-1;font-size:16px;margin-bottom:4px}
+  .cx-tabla.apila td[data-t]::before{content:attr(data-t);display:block;font:500 10.5px/1.3 var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:var(--gris)}
+}
+
+/* --- Índice de presión publicitaria (siempre con la palabra «estimación») --- */
+.cx-pres{display:grid;gap:0}
+.cx-pr{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) minmax(120px,auto);gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
+.cx-pr:first-child{border-top:0;padding-top:2px}
+.cx-pr b{font-weight:700}.cx-pr .cx-v{font:500 12.5px/1.3 var(--f-m);color:var(--gris);text-align:right}
+.cx-pr .cx-v strong{font:800 26px/1 var(--f-d);color:var(--negro);margin-right:6px}
+.cx-barra{height:12px;border-radius:99px;background:#F1ECE3;overflow:hidden;position:relative}
+.cx-barra i{display:block;height:100%;border-radius:99px;background:var(--naranja-o)}
+.cx-barra.sin{background:none;border:1.5px dashed var(--arena)}
+.cx-barra .cx-marca-33,.cx-barra .cx-marca-66{position:absolute;top:0;bottom:0;width:1.5px;background:#fff}
+.cx-barra .cx-marca-33{left:33.3%}.cx-barra .cx-marca-66{left:66.6%}
+.cx-pr.ej{background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(205,191,166,.14) 10px 20px);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:12px;border-top-color:transparent}
+.cx-partes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.cx-partes>div{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4}
+.cx-partes b{display:block}.cx-partes .mono{display:block;margin-bottom:4px}
+@media (max-width:760px){.cx-pr{grid-template-columns:1fr auto;gap:6px 10px}.cx-pr .cx-barra{grid-column:1/-1;order:3}.cx-partes{grid-template-columns:1fr}}
+.cx-como{margin-top:12px}.cx-como summary{cursor:pointer;font:600 13px/1.3 var(--f-m);min-height:32px;display:inline-flex;align-items:center}
+
+/* --- Una tarjeta por competidor --- */
+.cx-comp{margin-top:12px;padding:20px 22px}
+.cx-comp-c{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.cx-comp-c h3{font:800 28px/1 var(--f-d)}.cx-comp-c .sp{flex:1}
+.cx-comp-c .cx-cta{font:500 12.5px/1.3 var(--f-m);color:var(--gris)}
+.cx-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media (max-width:980px){.cx-dos{grid-template-columns:1fr;gap:18px}}
+.cx-col>h4{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font:700 12.5px/1.2 var(--f-m);letter-spacing:.1em;text-transform:uppercase}
+.cx-col+.cx-col{border-left:1px solid var(--linea);padding-left:22px}
+@media (max-width:980px){.cx-col+.cx-col{border-left:0;padding-left:0;border-top:1px solid var(--linea);padding-top:18px}}
+.cx-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cx-kv div{min-width:0}.cx-kv b{display:block;font:800 30px/1 var(--f-d)}.cx-kv span{display:block;font-size:12.5px;color:var(--gris);line-height:1.3;margin-top:3px}
+.cx-fmt{margin-top:14px}.cx-fmt-b{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#F1ECE3;gap:2px}
+.cx-fmt-b i{display:block;height:100%}.cx-fmt-b .c{background:var(--negro)}.cx-fmt-b .r{background:var(--naranja-o)}.cx-fmt-b .f{background:var(--arena)}
+.cx-fmt-l{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:7px;font:500 12px/1.3 var(--f-m);color:var(--gris)}
+.cx-fmt-l span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.cx-mejor{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--papel);font-size:14.5px;line-height:1.45}
+.cx-mejor .mono{display:block;margin-bottom:3px}.cx-mejor a{font-weight:600;white-space:nowrap}
+.cx-pend{border:2px dashed var(--arena);border-radius:14px;padding:16px;font-size:14.5px;color:var(--gris);line-height:1.5;background:#fff}
+.cx-pend b{color:var(--negro);display:block;margin-bottom:2px}
+.cx-comp.propia{background:var(--negro);color:#fff;border-color:var(--negro)}
+.cx-comp.propia .cx-kv span,.cx-comp.propia .cx-cta,.cx-comp.propia .cx-fmt-l{color:#D9D2C5}
+.cx-comp.propia .cx-fmt-b{background:#2A2622}.cx-comp.propia .cx-fmt-b .c{background:#fff}
+.cx-comp.propia .cx-mejor{background:#1C1A17;color:#fff}.cx-comp.propia .cx-mejor .mono{color:#D9D2C5}
+.cx-comp.propia .cx-col+.cx-col{border-color:#3A342D}
+.cx-comp.propia .mk-tg{background:var(--naranja);color:var(--negro)}
+
+/* Anuncios dentro de la tarjeta */
+.cx-ads{display:grid;gap:10px;margin:0;padding:0}
+.cx-ad{list-style:none;border:1px solid var(--linea);border-radius:14px;padding:12px 14px;display:grid;gap:6px;background:#fff}
+.cx-ad-c{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;font:500 12px/1.3 var(--f-m);color:var(--gris)}
+.cx-ad-c b{color:var(--negro);font-weight:600}
+.cx-ad p{margin:0;font-size:14.5px;line-height:1.4}.cx-ad dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13.5px}
+.cx-ad dt{font:500 11px/1.6 var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:var(--gris)}.cx-ad dd{margin:0}
+.cx-dias{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:#E6F4F2;color:#1F6B62;font:600 11.5px/1.2 var(--f-m);white-space:nowrap}
+.cx-dias.largo{background:var(--negro);color:#fff}
+.cx-ejemplo{border:2px dashed var(--gris2);border-radius:var(--r);padding:16px;margin-top:16px;background:repeating-linear-gradient(135deg,#fff 0 12px,#FBF9F5 12px 24px)}
+.cx-ejemplo>.aviso{margin-top:0}.cx-ejemplo .cx-comp{box-shadow:none}
+
+/* --- Lo que les funciona --- */
+.cx-func{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.cx-func{grid-template-columns:1fr}}
+.cx-f{padding:18px 20px;display:grid;gap:8px;align-content:start}
+.cx-f h3{font:800 23px/1.02 var(--f-d)}.cx-f p{margin:0;font-size:15px;line-height:1.45}
+.cx-f .cx-prueba{font-size:13.5px;color:var(--gris);line-height:1.45}.cx-f .cx-prueba a{font-weight:600;color:var(--negro);white-space:nowrap}
+.cx-quien{display:flex;gap:6px;flex-wrap:wrap}.cx-quien span{border:1.5px solid var(--linea);border-radius:999px;background:var(--papel);padding:5px 10px;font:500 12px/1.2 var(--f-m)}
+.cx-f.pend{border-style:dashed;box-shadow:none;background:transparent}
+
+/* --- Qué podría responder Álvarez Barba --- */
+.cx-resp{display:grid;gap:12px}
+.cx-p{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 22px;align-items:start}
+.cx-p-c{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+.cx-p h3{font:800 26px/1.02 var(--f-d);margin-top:8px}.cx-p p{margin:8px 0 0;font-size:15.5px;line-height:1.45;max-width:70ch}
+.cx-porque{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--papel);border-left:4px solid var(--naranja);font-size:14.5px;line-height:1.45}
+.cx-porque .mono{display:block;margin-bottom:3px;color:var(--negro)}
+.cx-rev{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cx-p-b{display:grid;gap:8px;min-width:190px}
+.cx-p-b .btn{justify-content:center}
+@media (max-width:860px){.cx-p{grid-template-columns:1fr}.cx-p-b{grid-template-columns:1fr 1fr;min-width:0}.cx-p-b .btn:first-child{grid-column:1/-1}}
+.cx-desc{margin-top:4px;padding:12px 14px;border:1px dashed var(--arena);border-radius:14px;font-size:14px;color:var(--gris);display:flex;gap:10px;align-items:flex-start}
+.cx-desc .pz-i{flex:none;width:18px;height:18px;margin-top:2px}
+
+/* --- Nota de transparencia --- */
+.cx-nota{padding:22px;border:2px solid var(--negro);box-shadow:6px 6px 0 var(--naranja)}
+.cx-nota h3{font:800 24px/1 var(--f-d);margin-bottom:12px}
+.cx-nota-2{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px}
+@media (max-width:860px){.cx-nota-2{grid-template-columns:1fr}}
+.cx-nota ul{margin:6px 0 0;padding:0;display:grid;gap:8px}.cx-nota li{list-style:none;display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:14.5px;line-height:1.45}
+.cx-nota li .pz-i{width:18px;height:18px;margin-top:2px}.cx-nota .si .pz-i{color:var(--verde-o)}.cx-nota .no .pz-i{color:var(--rojo)}
+.cx-nota .cx-pie{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--linea);font-size:13.5px;color:var(--gris);line-height:1.5}
+
+/* --- Reporte del mes --- */
+.cx-rep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 22px;align-items:center;padding:22px}
+.cx-rep h3{font:800 26px/1 var(--f-d);margin:6px 0 8px}.cx-rep p{margin:0;font-size:14.5px;color:var(--gris);line-height:1.45;max-width:68ch}
+.cx-rep .cx-p-b{min-width:210px}
+@media (max-width:860px){.cx-rep{grid-template-columns:1fr}}
+.cx-rep-l{margin:14px 0 0;padding:0;display:grid}.cx-rep-l li{list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--linea);font-size:14.5px}
+.cx-rep-l li .sp{flex:1}
+
+/* --- Sin competidores definidos --- */
+.cx-def{padding:24px;display:grid;gap:12px}
+.cx-def h2{font:800 30px/1 var(--f-d)}.cx-def p{margin:0;max-width:70ch;font-size:15.5px;line-height:1.5}
+.cx-def form{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.cx-def .campo{flex:1 1 280px;width:auto}
+.cx-def .cx-mientras{margin-top:6px;padding:12px 14px;border-radius:14px;background:var(--papel);font-size:14.5px;line-height:1.5}
+
+/* El «ejemplo» de Ads (.ad-ej) se usa igual; aquí solo se le da aire dentro de un título */
+h3 .ad-ej,h2 .ad-ej{margin-left:8px;position:relative;top:-3px}
+.cx-pie{margin-top:26px}
+
+/* --- Ajustes tras ver las capturas (1366 y 390) --- */
+.cx-cifras .cifra span{display:block;line-height:1.35;margin-top:8px}
+.cx-comp.propia .cx-fmt-l span:first-child::before{background:#fff}
+.cx-p>div,.cx-rep>div{min-width:0}
+.cx-rev .pill,.cx-rep-l .pill,.cx-comp-c .pill,.cx-col>h4 .pill{white-space:normal;line-height:1.3;padding-top:5px;padding-bottom:5px;text-align:left}
+.cx-ad-c .cx-l{flex-basis:100%}
+.cx-ads.fila{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;margin-top:14px}
+@media (max-width:980px){.cx-ads.fila{grid-template-columns:1fr}}
+.cx-ej-arriba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.cx-ej-arriba .cx-mejor{margin-top:0}
+@media (max-width:980px){.cx-ej-arriba{grid-template-columns:1fr;gap:14px}}
+.cx-uno{margin:18px 0 0;font:700 12.5px/1.2 var(--f-m);letter-spacing:.1em;text-transform:uppercase}
+@media (max-width:560px){.cx-comp{padding:16px}.cx-kv b{font-size:26px}.cx-p,.cx-rep,.cx-nota,.cx-def{padding:16px}.cx-ejemplo{padding:10px}.cx-nota{box-shadow:4px 4px 0 var(--naranja)}}
+@media (max-width:860px){em.mk-tg{min-height:24px}}
+
+.cx-mini-def{margin-top:10px;padding:10px 14px;border:1px dashed var(--arena);border-radius:14px;font-size:14.5px}
+.enlace-btn{background:none;border:0;padding:0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;color:var(--negro)}
+/* El reporte se abre encima de Studio y se imprime solo (Descargar en PDF = ventana de imprimir) */
+.rp-capa{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--papel)}
+body.rp-abierto{overflow:hidden}
+.rp-barra{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:10px clamp(12px,3vw,24px);background:#fff;border-bottom:1px solid var(--linea)}
+.rp-barra .sp{flex:1}
+.rp-hoja{width:min(820px,100% - 24px);margin:22px auto 60px;background:#fff;border:1px solid var(--linea);border-radius:6px;box-shadow:var(--sombra);overflow:hidden}
+.rp-hoja>section,.rp-cab,.rp-pie{padding:0 clamp(18px,5vw,48px)}
+.rp-cab{display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;padding-top:30px;padding-bottom:22px;border-bottom:2px solid var(--negro)}
+.rp-cab h1{font-size:clamp(34px,5vw,46px);margin-top:6px}.rp-cab>div:first-child{min-width:0}
+@media (min-width:641px){.rp-cab{flex-wrap:nowrap}.rp-meta{flex:none}}.rp-sub{margin:8px 0 0;font:500 13px/1.3 var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:var(--gris)}
+.rp-meta{display:grid;gap:2px;font-size:13.5px;color:var(--gris);text-align:right}.rp-meta b{color:var(--negro);font-size:16px}
+.rp-hoja>section{padding-top:24px;padding-bottom:4px}
+.rp-hoja h2{font:800 24px/1 var(--f-d);margin-bottom:12px}
+.rp-hoja h3{font:800 19px/1.05 var(--f-d);margin-bottom:4px}
+.rp-hoja p{margin:0 0 10px;font-size:14.5px;line-height:1.5}
+.rp-t{font-size:13.5px}.rp-t td{padding:9px 10px 9px 0}.rp-t tr.suya td{background:var(--papel);font-weight:700}.rp-t tr.suya td:first-child{padding-left:8px;border-radius:8px 0 0 8px}
+.rp-t th{white-space:normal;vertical-align:bottom}.rp-t .n{text-align:left}
+.rp-2{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}
+.rp-ol{margin:0 0 10px;padding-left:20px;display:grid;gap:8px;font-size:14.5px;line-height:1.5}
+.rp-nota{margin:20px clamp(18px,5vw,48px) 0;padding:18px 20px!important;border:2px solid var(--negro);border-radius:14px}
+.rp-pie{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;padding-bottom:22px;margin-top:22px;border-top:1px solid var(--linea);font:500 11px/1.3 var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:var(--gris)}
+@media (max-width:640px){
+  .rp-2{grid-template-columns:1fr}.rp-meta{text-align:left}.rp-barra .ayuda{display:none}
+  .rp-t thead{display:none}.rp-t tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 0;border-top:1px solid var(--linea)}
+  .rp-t td{border:0;padding:0}.rp-t td:first-child{grid-column:1/-1;font-size:15.5px;font-weight:700}.rp-t tr.suya{background:var(--papel);padding:12px 8px;border-radius:8px}
+  .rp-t td:nth-child(2)::before{content:"Seguidores"}.rp-t td:nth-child(3)::before{content:"Por semana"}.rp-t td:nth-child(4)::before{content:"Interacciones por 1.000"}.rp-t td:nth-child(5)::before{content:"Formato que más le rinde"}.rp-t td:nth-child(6)::before{content:"Presión (estimación)"}
+  .rp-t td:not(:first-child)::before{display:block;font:500 10.5px/1.3 var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:var(--gris);font-weight:500}
+}
+
+@media print{
+  @page{size:A4;margin:12mm}
+  body.rp-abierto>*:not(.rp-capa){display:none!important}
+  body.rp-abierto{overflow:visible}.rp-capa{position:static;overflow:visible;background:#fff}
+  .rp-barra{display:none}.rp-hoja{width:auto;margin:0;border:0;box-shadow:none;border-radius:0}
+  .rp-hoja>section{break-inside:avoid}
+}
+.cx-comp.propia .ayuda{color:#D9D2C5}
+.cx-ejemplo .cx-kv{margin-top:10px}

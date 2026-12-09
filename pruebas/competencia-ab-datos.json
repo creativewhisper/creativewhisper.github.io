@@ -1,0 +1,51 @@
+{
+  "_nota": "Datos REALES de Álvarez Barba devueltos por panel-cliente (competencia_vista / competencia_admin_ver) el 9-dic-2026 a las 17:10 de Quito: publicaciones medidas por Mercado (Business Discovery). El «Competidor de ejemplo» y sus 3 anuncios son inventados y van marcados ejemplo = true (no son de ninguna marca real).",
+  "mes": "2026-12-01", "medido": "2026-12-08",
+  "marcas": ["BMW", "MINI", "BMW Motorrad", "DIOR", "Marketplace"],
+  "competidores": [
+    { "id": 1, "nombre": "Mercedes-Benz", "marca": "BMW", "ig_usuarios": ["mercedesbenz"], "ejemplo": false, "nota": null, "meta_biblioteca": null, "google_transparencia": null,
+      "organico": { "usuario": "mercedesbenz", "alcance": "global", "seguidores": 39081336, "medido": "2026-12-08", "error": null, "en_mercado": true, "publicaciones": 33, "desde": "2026-11-26", "hasta": "2026-12-08", "por_semana": 17.77, "i1000": 1.09,
+        "formatos": { "carrusel": 22, "reel": 11, "foto": 0 }, "i1000_formato": { "carrusel": 1.15, "reel": 0.48, "foto": null }, "mejor_formato": { "formato": "carrusel", "i1000": 1.15 },
+        "mejores": [{ "id": 546, "dia": "2026-11-26", "formato": "reel", "i1000": 3.78, "enlace": "https://www.instagram.com/reel/DgMoDKhiX8M/", "tema": null }, { "id": 1139, "dia": "2026-12-07", "formato": "carrusel", "i1000": 3.1, "enlace": "https://www.instagram.com/p/DgpLzZRDXx4/", "tema": null }] },
+      "revisado": null, "anuncios": [], "activos": 0, "nuevos": 0, "ya_no": 0, "por_confirmar": 0, "mas_antiguo": null, "versiones": 0, "indice": null },
+    { "id": 2, "nombre": "Audi", "marca": "BMW", "ig_usuarios": ["audi"], "ejemplo": false, "nota": null, "meta_biblioteca": null, "google_transparencia": null,
+      "organico": { "usuario": "audi", "alcance": "global", "seguidores": 6333471, "medido": "2026-12-08", "error": null, "en_mercado": true, "publicaciones": 33, "desde": "2026-11-11", "hasta": "2026-12-08", "por_semana": 8.25, "i1000": 1.15,
+        "formatos": { "carrusel": 22, "reel": 7, "foto": 4 }, "i1000_formato": { "carrusel": 1.86, "reel": 0.64, "foto": 0.6 }, "mejor_formato": { "formato": "carrusel", "i1000": 1.86 },
+        "mejores": [{ "id": 547, "dia": "2026-12-05", "formato": "carrusel", "i1000": 6.98, "enlace": "https://www.instagram.com/p/DgjzNUFD3MZ/", "tema": "Prototipo de coche con pilotos" }, { "id": 575, "dia": "2026-11-12", "formato": "carrusel", "i1000": 5.28, "enlace": "https://www.instagram.com/p/DfpdG9zE44H/", "tema": null }] },
+      "revisado": null, "anuncios": [], "activos": 0, "nuevos": 0, "ya_no": 0, "por_confirmar": 0, "mas_antiguo": null, "versiones": 0, "indice": null },
+    { "id": 3, "nombre": "Porsche", "marca": "BMW", "ig_usuarios": ["porsche"], "ejemplo": false, "nota": null, "meta_biblioteca": null, "google_transparencia": null,
+      "organico": { "usuario": "porsche", "alcance": "global", "seguidores": 33715912, "medido": "2026-12-08", "error": null, "en_mercado": true, "publicaciones": 31, "desde": "2026-11-10", "hasta": "2026-12-07", "por_semana": 7.75, "i1000": 3.21,
+        "formatos": { "carrusel": 22, "reel": 9, "foto": 0 }, "i1000_formato": { "carrusel": 3.98, "reel": 2.72, "foto": null }, "mejor_formato": { "formato": "carrusel", "i1000": 3.98 },
+        "mejores": [{ "id": 585, "dia": "2026-11-29", "formato": "carrusel", "i1000": 9.07, "enlace": "https://www.instagram.com/p/DgS2Lr-Fb35/", "tema": "Coche deportivo en la niebla" }, { "id": 606, "dia": "2026-11-10", "formato": "carrusel", "i1000": 8.15, "enlace": "https://www.instagram.com/p/DfkKleHlXLd/", "tema": "Conducir bajo la lluvia" }] },
+      "revisado": null, "anuncios": [], "activos": 0, "nuevos": 0, "ya_no": 0, "por_confirmar": 0, "mas_antiguo": null, "versiones": 0, "indice": null },
+    { "id": 4, "nombre": "Volvo", "marca": "BMW", "ig_usuarios": ["volvocars"], "ejemplo": false, "nota": null, "meta_biblioteca": null, "google_transparencia": null,
+      "organico": { "usuario": "volvocars", "alcance": "global", "seguidores": 1882019, "medido": "2026-12-08", "error": null, "en_mercado": true, "publicaciones": 19, "desde": "2026-11-09", "hasta": "2026-12-08", "por_semana": 4.43, "i1000": 1.29,
+        "formatos": { "carrusel": 9, "reel": 8, "foto": 2 }, "i1000_formato": { "carrusel": 1.68, "reel": 1.05, "foto": 8.84 }, "mejor_formato": { "formato": "foto", "i1000": 8.84 },
+        "mejores": [{ "id": 617, "dia": "2026-11-18", "formato": "foto", "i1000": 15.96, "enlace": "https://www.instagram.com/p/Df4u609Iaaq/", "tema": "Seguridad vial y videojuego" }, { "id": 622, "dia": "2026-11-10", "formato": "carrusel", "i1000": 4.29, "enlace": "https://www.instagram.com/p/Dfj6D8DiI53/", "tema": null }] },
+      "revisado": null, "anuncios": [], "activos": 0, "nuevos": 0, "ya_no": 0, "por_confirmar": 0, "mas_antiguo": null, "versiones": 0, "indice": null },
+    { "id": 5, "nombre": "Competidor de ejemplo", "marca": "BMW", "ig_usuarios": [], "ejemplo": true, "nota": "Inventado para mostrar cómo se ve un competidor con anuncios. No es ninguna marca real.", "meta_biblioteca": null, "google_transparencia": null,
+      "organico": null, "revisado": { "cuando": "2026-12-09", "por": "ejemplo", "sin_anuncios": false },
+      "anuncios": [
+        { "id": 3, "competidor_id": 5, "fuente": "google", "enlace": null, "formato": "texto", "lugares": ["google_busqueda"], "versiones": 1, "activo_desde": "2026-10-06", "visto_primero": "2026-12-09", "visto_ultimo": "2026-12-09", "terminado": null, "dias": 64, "nuevo": true, "estado": "activo", "titular": "Taller autorizado en Quito", "mensaje": "Mantenimiento con repuestos originales.", "oferta": "Revisión de 20 puntos sin costo", "llamado": "Agendar cita", "producto": null, "ejemplo": true },
+        { "id": 1, "competidor_id": 5, "fuente": "meta", "enlace": null, "formato": "video", "lugares": ["facebook", "instagram"], "versiones": 4, "activo_desde": "2026-10-28", "visto_primero": "2026-12-09", "visto_ultimo": "2026-12-09", "terminado": null, "dias": 42, "nuevo": true, "estado": "activo", "titular": "Espacio para toda la familia", "mensaje": "Un SUV familiar: espacio y seguridad para el día a día.", "oferta": "Financiamiento a 60 meses (sin cifra a la vista)", "llamado": "Enviar mensaje de WhatsApp", "producto": null, "ejemplo": true },
+        { "id": 2, "competidor_id": 5, "fuente": "meta", "enlace": null, "formato": "carrusel", "lugares": ["instagram"], "versiones": 2, "activo_desde": "2026-11-27", "visto_primero": "2026-12-09", "visto_ultimo": "2026-12-09", "terminado": null, "dias": 12, "nuevo": true, "estado": "activo", "titular": "Llegó el nuevo eléctrico", "mensaje": "Lanzamiento de un modelo eléctrico, lámina por lámina.", "oferta": "Ninguna", "llamado": "Más información", "producto": null, "ejemplo": true }],
+      "activos": 3, "nuevos": 3, "ya_no": 0, "por_confirmar": 0, "mas_antiguo": 64, "versiones": 7,
+      "indice": { "valor": 48, "nivel": "media", "version": 1, "partes": { "cantidad": { "puntos": 12, "n": 3 }, "constancia": { "puntos": 24.5, "mediana": 42 }, "despliegue": { "puntos": 11.25, "versiones": 7, "lugares": 3 } } } }
+  ],
+  "propias": [
+    { "marca": "DIOR", "usuario": "alvarezbarbaec", "alcance": "ecuador", "seguidores": 16150, "medido": "2026-12-08", "publicaciones": 11, "desde": "2026-11-16", "hasta": "2026-12-03", "por_semana": 4.28, "i1000": 1.67,
+      "formatos": { "carrusel": 2, "reel": 7, "foto": 2 }, "i1000_formato": { "carrusel": 0.99, "reel": 2.79, "foto": 1.39 }, "mejor_formato": { "formato": "reel", "i1000": 2.79 },
+      "mejores": [{ "id": 401, "dia": "2026-11-16", "formato": "reel", "i1000": 3.59, "enlace": "https://www.instagram.com/reel/Dfzya22K5Q5/", "tema": "Lanzamiento de perfume masculino" }, { "id": 393, "dia": "2026-11-27", "formato": "reel", "i1000": 3.28, "enlace": "https://www.instagram.com/reel/DgOV-D0hxTU/", "tema": "Navidad de lujo" }] },
+    { "marca": "BMW", "usuario": "bmw.ecuador", "alcance": "ecuador", "seguidores": 28886, "medido": "2026-12-08", "publicaciones": 27, "desde": "2026-11-08", "hasta": "2026-12-02", "por_semana": 7.56, "i1000": 0.62,
+      "formatos": { "carrusel": 7, "reel": 6, "foto": 14 }, "i1000_formato": { "carrusel": 0.93, "reel": 0.73, "foto": 0.4 }, "mejor_formato": { "formato": "carrusel", "i1000": 0.93 }, "mejores": [] }
+  ],
+  "resumen_bmw": {
+    "cifras": { "propia": { "i1000": 0.62, "usuario": "bmw.ecuador", "por_semana": 7.56 }, "revisados": 0, "mas_publica": { "nombre": "Mercedes-Benz", "por_semana": 17.77 }, "competidores": 4, "mas_respuesta": { "i1000": 3.21, "nombre": "Porsche" }, "publicaciones": 116, "anuncios_activos": null },
+    "frases": ["A 3 de 4 competidores el formato que más respuesta les da es el carrusel.", "Porsche logra la mayor respuesta: 3,21 interacciones por cada 1.000 seguidores, frente a 0,62 de @bmw.ecuador.", "@bmw.ecuador publica 7,6 veces por semana; Mercedes-Benz, el que más publica, 17,8."],
+    "funciona": [
+      { "quien": "En 3 de 4 competidores", "titulo": "El carrusel es lo que más respuesta les da", "texto": "Comparando la respuesta por seguidor de cada formato, el carrusel sale primero.", "apoyo": "Mercedes-Benz: 1,15 con carrusel · Audi: 1,86 con carrusel · Porsche: 3,98 con carrusel", "enlace": null },
+      { "quien": "Volvo", "titulo": "Seguridad vial y videojuego", "texto": "Une una promesa seria de seguridad con una broma que los fans de un videojuego esperaban, y la estética nostálgica refuerza el guiño.", "apoyo": "18 nov · foto · 15,96 por cada 1.000 seguidores", "enlace": "https://www.instagram.com/p/Df4u609Iaaq/", "post_id": 617 },
+      { "quien": "Porsche", "titulo": "Coche deportivo en la niebla", "texto": "El contraste entre un coche extremo y una cancha de barrio, envuelto en niebla y tonos oscuros, crea una imagen cinematográfica, misteriosa y fácil de compartir.", "apoyo": "29 nov · carrusel · 9,07 por cada 1.000 seguidores", "enlace": "https://www.instagram.com/p/DgS2Lr-Fb35/", "post_id": 585 },
+      { "quien": "Audi", "titulo": "Prototipo de coche con pilotos", "texto": "Une un prototipo inédito con pilotos conocidos en un escenario arquitectónico llamativo, con estética cuidada y tono relajado que invita a deslizar.", "apoyo": "5 dic · carrusel · 6,98 por cada 1.000 seguidores", "enlace": "https://www.instagram.com/p/DgjzNUFD3MZ/", "post_id": 547 }]
+  }
+}

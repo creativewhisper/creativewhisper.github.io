@@ -377,5 +377,7 @@ const Ads = (() => {
   const ir = (id) => { resaltar = Number(id) || null; if (resaltar && !(A?.ads || []).some((x) => x.id === resaltar)) A = null; };
   // Se creó o cambió algo desde otra pantalla (p. ej. un post pedido como ad): lo guardado ya no vale, se vuelve a pedir al entrar.
   const viejo = () => { A = null; };
-  return { cargar, vista, enlazar, restante, ir, viejo, datos: () => (A && !A.error ? A : null) };
+  // (E5b, 10-dic) «Proponer como ad» desde Competencia: abre «Crear un ad» con el pedido escrito (no prepara ni crea nada solo).
+  const pedir = (texto, marca) => { N = { pedido: String(texto || "").slice(0, 1000), marca: marca || marcaAct() || "", cargando: false, error: null, r: null }; };
+  return { cargar, vista, enlazar, restante, ir, viejo, pedir, datos: () => (A && !A.error ? A : null) };
 })();

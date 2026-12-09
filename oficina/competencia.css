@@ -1,0 +1,97 @@
+/* Oficina → Biblioteca → Competencia (E5b · 10-dic-2026), de la maqueta de E5a.
+   Solo lo NUEVO (prefijo «co-»). Lo demás sale de oficina.css (el <style> de oficina/index.html) y de escritorio.css,
+   copiados tal cual de origin/main (38ffd99). Mismas variables: --tarjeta, --tarjeta-2, --suave, --linea, --cw-2… */
+
+.co-barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.co-sel{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--linea);background:var(--tarjeta);font-size:14px;color:var(--suave)}
+.co-sel b{color:var(--texto);font-weight:600}
+.co-prog{flex:1 1 220px;min-width:200px}.co-prog .medidor{margin-top:5px}
+.co-prog span{font-size:13px;color:var(--suave)}
+
+.co-dos{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+html.esc .co-dos{grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:22px}
+.co-paso{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.co-paso i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--cw-2);color:var(--cw);display:inline-grid;place-items:center;font-size:12px}
+.co-grupo{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin:14px 0 6px;display:flex;gap:8px;align-items:center}
+.co-grupo:first-of-type{margin-top:0}
+.fila.co-on{box-shadow:inset 0 0 0 1.5px var(--cw-2)}
+.fila .u{white-space:normal}
+.etq.ok{background:rgba(62,163,152,.18);color:var(--porthos)}.etq.pend{background:rgba(245,163,0,.18);color:var(--bataka)}
+.etq.ej{background:none;border:1px dashed var(--suave);color:var(--suave);font-weight:600}
+.co-vacio{border:1px dashed var(--linea);border-radius:14px;padding:11px 14px;font-size:14px;color:var(--suave);margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.co-vacio button{margin-left:auto;font-weight:700;font-size:13px;color:var(--cw-2);white-space:nowrap}
+
+.co-campos{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+html.esc .co-campos{grid-template-columns:1fr 1fr}
+.co-campos label,.co-lec label{display:grid;gap:4px;font-size:13px;color:var(--suave);min-width:0}
+.co-campos .todo{grid-column:1/-1}
+.co-in{width:100%;border-radius:12px;border:1px solid var(--linea);background:var(--tarjeta-2);padding:10px 12px;font-size:15px;color:var(--texto);min-height:44px;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.co-in.multi{white-space:normal;align-items:flex-start;line-height:1.4}
+.co-in .g{color:var(--suave)}
+.co-in a{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap;text-decoration:none}
+.co-seg{display:inline-flex;background:var(--tarjeta-2);border-radius:11px;padding:3px;gap:2px;width:max-content;max-width:100%}
+.co-seg span{padding:8px 13px;border-radius:8px;font-size:14px;font-weight:600;color:var(--suave);white-space:nowrap}
+.co-seg span.on{background:var(--cw-2);color:var(--cw)}
+.co-abrir{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+html.esc .co-abrir{grid-template-columns:1fr 1fr}
+.co-abrir a{display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;padding:12px;border-radius:12px;background:var(--tarjeta-2);font-weight:700;font-size:14px;text-decoration:none;color:var(--texto)}
+.co-nota{font-size:13px;color:var(--suave);margin-top:8px;line-height:1.45}
+.co-sigue{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--linea);flex-wrap:wrap}
+.co-sigue:first-of-type{border-top:0}
+.co-sigue .t{flex:1 1 220px;min-width:0;font-size:15px}.co-sigue .t span{display:block;font-size:13px;color:var(--suave)}
+.co-sigue .b{display:flex;gap:6px}
+.co-sigue .b span{padding:8px 12px;border-radius:10px;background:var(--tarjeta-2);font-weight:700;font-size:13px;white-space:nowrap}
+.co-sigue .b span.on{background:var(--porthos);color:#06231f}
+
+.co-lectura{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--linea)}
+html.esc .co-lectura{grid-template-columns:minmax(0,220px) minmax(0,1fr)}
+.co-cap{border:1px dashed var(--suave);border-radius:12px;aspect-ratio:4/5;max-height:300px;display:grid;place-items:center;text-align:center;padding:14px;font-size:13px;color:var(--suave);line-height:1.4;background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(243,238,230,.035) 10px 20px)}
+.co-lec{display:grid;gap:10px;min-width:0}
+.co-lec .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.co-ok{color:var(--porthos);font-weight:700;font-size:12px}.co-ojo{color:var(--bataka);font-weight:700;font-size:12px}
+.co-in.ojo{border-color:rgba(245,163,0,.55)}
+.co-chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--suave);margin-top:12px;line-height:1.4}
+.co-chk i{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--suave);flex:0 0 auto;margin-top:1px;display:grid;place-items:center;font-style:normal;font-size:12px}
+.co-chk.si i{background:var(--porthos);border-color:var(--porthos);color:#06231f}
+.co-chk.no i{border-color:var(--bataka)}
+.dw-tabla td .etq{white-space:nowrap}
+.btn[aria-disabled="true"]{opacity:.45}
+.co-acc{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.co-acc .btn{flex:1 1 180px;text-align:center;text-decoration:none}
+.co-est{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--texto);color:var(--cw);vertical-align:middle}
+.co-dos>section{min-width:0}
+.co-seg{flex-wrap:wrap}
+html:not(.esc) .co-lec .dos{grid-template-columns:1fr}
+html:not(.esc) .co-barra .co-sel{flex:1 1 150px}
+
+/* E5b: lo que la maqueta pintaba fijo ahora son controles de verdad */
+.co-fila{display:flex;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:0}
+.co-sel select{font:inherit;font-weight:600;color:var(--texto);background:transparent;border:0;max-width:200px}
+.co-in{font:inherit;color:var(--texto)}
+textarea.co-in{resize:vertical;white-space:normal;display:block}
+select.co-in,input.co-in{display:block}
+.co-seg button{padding:8px 13px;border-radius:8px;font-size:14px;font-weight:600;color:var(--suave);white-space:nowrap;background:none;border:0;cursor:pointer}
+.co-seg button.on{background:var(--cw-2);color:var(--cw)}
+.co-sigue .b .co-b{padding:8px 12px;border-radius:10px;background:var(--tarjeta-2);font-weight:700;font-size:13px;white-space:nowrap;border:0;cursor:pointer;color:var(--texto)}
+.co-sigue .b .co-b.on{background:var(--porthos);color:#06231f}
+.co-sigue.co-fin{opacity:.6}
+.co-sigue .t a{font-weight:700}
+.co-gris{font-size:13px;color:var(--suave);align-self:center}
+.co-falta{display:flex;align-items:center;justify-content:center;padding:12px;border-radius:12px;border:1px dashed var(--linea);font-size:13px;color:var(--suave);text-align:center}
+.co-mas{margin-left:auto;font-weight:700;font-size:12px;color:var(--cw-2);background:none;border:0;cursor:pointer;letter-spacing:0;text-transform:none}
+.marca .co-mas{float:right}
+.co-vacio button{background:none;border:0;cursor:pointer}
+.co-cap{position:relative;overflow:hidden;padding:0}
+.co-cap img{width:100%;height:100%;object-fit:contain;display:block}
+.co-cap span{position:absolute;left:0;right:0;bottom:0;background:rgba(10,9,8,.75);padding:6px;font-size:12px}
+.co-cap:not(:has(img)) span{position:static;background:none}
+.co-lug{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.co-lug legend{font-size:13px;color:var(--suave);margin-bottom:4px;padding:0}
+.co-lug label{display:flex;gap:6px;align-items:center;color:var(--texto)}
+.co-prueba{margin-top:10px}
+.co-barra .co-seg-bib{flex:0 0 auto}
+.btn[disabled]{opacity:.45;cursor:default}
+.co-seg-bib{display:inline-flex;background:var(--tarjeta);border-radius:11px;padding:3px;gap:2px}
+.co-seg-bib button{padding:7px 13px;border-radius:8px;font-size:14px;font-weight:600;color:var(--suave);white-space:nowrap;border:0;background:none;cursor:pointer}
+.co-seg-bib button[aria-pressed="true"]{background:var(--cw-2);color:var(--cw)}
+.co-mes{font-size:14px;color:var(--suave)}.co-mes b{color:var(--texto)}
+html:not(.esc) .co-mes{flex:1 1 100%}
