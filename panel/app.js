@@ -148,7 +148,7 @@ const clase = (p) => (OKP(p) ? "ok" : p.estado === "ajuste" ? "aj" : p.estado ==
 // (4-dic · Fase 4) Íconos propios (SVG) en la navegación: se ven igual en Windows. Los emojis quedan en el contenido.
 // (N14 · 8-dic) El menú: lo de todas las semanas a la vista (máximo 6) y lo que se configura una vez dentro de «Más» (cuarto dato en true).
 // «Trae tu flujo» ya no es una entrada: se llega con el botón «Traer mi rutina actual» de «Tu semana» (la dirección #/flujo sigue).
-const NAV = () => [["inicio", Piezas.ico("casa"), t("Inicio", "Home")], ["aprobar", Piezas.ico("check"), t("Aprobar", "Approve")], ...(puede() && typeof Crear !== "undefined" ? [["crear", Piezas.ico("mas"), t("Crear un post", "Create a post")]] : []), ...(D.merc?.activo ? [["mercado", Piezas.ico("lupa"), t("Mercado", "Market")]] : []), ...(typeof Ads !== "undefined" ? [["ads", Piezas.ico("megafono"), "Ads"]] : []), ...(typeof Produccion !== "undefined" ? [["produccion", Piezas.ico("play"), t("Producción", "Production")]] : []),
+const NAV = () => [["inicio", Piezas.ico("casa"), t("Inicio", "Home")], ["aprobar", Piezas.ico("check"), t("Aprobar", "Approve")], ...(puede() && typeof Crear !== "undefined" ? [["crear", Piezas.ico("mas"), t("Crear un post", "Create a post")]] : []), ...(D.merc?.activo ? [["mercado", Piezas.ico("lupa"), t("Mercado", "Market")]] : []), ...(typeof Ads !== "undefined" ? [["ads", Piezas.ico("megafono"), "Ads"]] : []), ...(D.comp?.activo ? [["competencia", Piezas.ico("ojo"), t("Competencia", "Competition")]] : []), ...(typeof Produccion !== "undefined" ? [["produccion", Piezas.ico("play"), t("Producción", "Production")]] : []),
   ["semana", Piezas.ico("calendario"), t("Tu semana", "Your week"), true], ["marca", Piezas.ico("paleta"), t("Tu marca", "Your brand"), true], ["canales", Piezas.ico("enchufe"), t("Canales", "Channels"), true], ["estado", Piezas.ico("senal"), t("Estado", "Status"), true]];
 const NAV_MAS = { flujo: "semana" };   // pantallas sin entrada propia: en el menú se marca la que las contiene
 // (Fase 9 · 5-dic) El ícono de cada canal, propio y en SVG: antes eran emojis, que se ven distinto en cada sistema.
@@ -738,7 +738,10 @@ async function pintar() {
     // (7-dic) Un segundo pintado (p. ej. al llegar las marcas) mientras se pregunta por el Mercado espera esa respuesta: antes
     // mandaba a Inicio a quien abría Studio directo en #/mercado en una cuenta con varias marcas.
     else if (D.merc === null && D.mercP && v === "mercado") await D.mercP;
-    if (!ma && !["inicio", "aprobar", "crear", "semana", "marca", "canales", "flujo", "estado", ...(typeof Ads !== "undefined" ? ["ads"] : []), ...(typeof Produccion !== "undefined" ? ["produccion"] : []), ...(D.merc?.activo ? ["mercado"] : [])].includes(v)) return ir(!D.arr.terminado && puede() && !(D.arr.pasos || []).every((p) => p.hecho) ? `#/arranque/${D.arr.paso}` : "#/inicio");
+    // (E5b, 10-dic) «Competencia» solo existe en la cuenta que la tiene encendida (se pregunta una vez, como Mercado).
+    if (D.comp === undefined && typeof Competencia !== "undefined") { D.comp = null; D.compP = Competencia.sondear().then((x) => (D.comp = x)); if (v === "competencia") await D.compP; else D.compP.then((x) => { if (x.activo) pintar(); }); }
+    else if (D.comp === null && D.compP && v === "competencia") await D.compP;
+    if (!ma && !["inicio", "aprobar", "crear", "semana", "marca", "canales", "flujo", "estado", ...(typeof Ads !== "undefined" ? ["ads"] : []), ...(typeof Produccion !== "undefined" ? ["produccion"] : []), ...(D.merc?.activo ? ["mercado"] : []), ...(D.comp?.activo ? ["competencia"] : [])].includes(v)) return ir(!D.arr.terminado && puede() && !(D.arr.pasos || []).every((p) => p.hecho) ? `#/arranque/${D.arr.paso}` : "#/inicio");
     if (ma) {
       if (!MED.inicio) { MED.inicio = Date.now(); MED.clics = 0; MED.campos = 0; }
       const n = ma[1] === "ia" ? 0 : Math.min(6, Math.max(1, Number(ma[1])));
@@ -761,15 +764,16 @@ async function pintar() {
       if (v === "canales") { if (!D.cxEn) await unaVez("cx", pedirCanales); else if (entra) alDia("canales", "cx", pedirCanales, () => [D.cx, D.ventana]); }
       if (v === "estado") { if (!D.estado) await unaVez("estado", pedirEstado); else if (entra) alDia("estado", "estado", pedirEstado, () => D.estado); }
       if (v === "mercado") await Mercado.cargar();
+      if (v === "competencia") { if (D.compVisto && entra) await Competencia.cargar(); D.compVisto = true; }
       if (v === "crear") await Crear.cargar();
       if (v === "ads") { if (!Ads.datos()) await unaVez("ads", Ads.cargar); else if (entra) alDia("ads", "ads", Ads.cargar, () => Ads.datos()); }
       if (v === "produccion") { if (!Produccion.datos()) await unaVez("prod", Produccion.cargar); else if (entra) alDia("produccion", "prod", Produccion.cargar, () => Produccion.datos()); }
       // (4-dic · Fase 4) Si mientras se cargaba se cambió de pantalla, este pintado ya no vale: lo hace el de la pantalla nueva.
       if ((location.hash || "#/") !== r) return;
       const y = window.scrollY, misma = app.dataset.v === v;
-      ponerHtml(app, { inicio: vInicio, aprobar: vAprobar, crear: () => Crear.vista(), semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado, mercado: () => Mercado.vista(), ads: () => Ads.vista(), produccion: () => Produccion.vista() }[v](), misma);
+      ponerHtml(app, { inicio: vInicio, aprobar: vAprobar, crear: () => Crear.vista(), semana: vSemana, marca: vMarca, canales: vCanales, flujo: vFlujo, estado: vEstado, mercado: () => Mercado.vista(), ads: () => Ads.vista(), competencia: () => Competencia.vista(), produccion: () => Produccion.vista() }[v](), misma);
       if (misma) window.scrollTo(0, y); else window.scrollTo(0, 0);
-      if (v === "mercado") Mercado.enlazar(); else if (v === "crear") Crear.enlazar(); else if (v === "ads") Ads.enlazar(); else if (v === "produccion") Produccion.enlazar(); else enlazar(v); if (v === "marca") vistaPrevia();
+      if (v === "mercado") Mercado.enlazar(); else if (v === "crear") Crear.enlazar(); else if (v === "ads") Ads.enlazar(); else if (v === "competencia") Competencia.enlazar(); else if (v === "produccion") Produccion.enlazar(); else enlazar(v); if (v === "marca") vistaPrevia();
     }
     app.dataset.v = ma ? "arranque" : v; PANTALLA = ma ? "arranque" : v; pintarMedidor();
   } catch (x) {
