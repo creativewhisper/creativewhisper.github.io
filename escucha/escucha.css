@@ -432,7 +432,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .ig-hcab .ig-av{width:30px;height:30px;padding:2px}.ig-hcab small{opacity:.8}.ig-hcab button{margin-left:auto;color:#fff;font-size:18px}
 .cs-rev{min-width:0}
 .cs-barra{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--blanco);border:1px solid var(--linea);border-radius:16px;padding:10px 14px;margin-bottom:10px;position:sticky;top:62px;z-index:4;box-shadow:var(--sombra)}
-.cs-todos{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:var(--g800);cursor:pointer}
+.cs-todos{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:var(--g800);cursor:pointer;min-height:32px}
 .cs-todos input,.cs-chk input{width:19px;height:19px;accent-color:var(--g800)}
 .cs-cuenta{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--suave)}
 .cs-fila{display:grid;grid-template-columns:28px 92px minmax(0,1fr);gap:12px;background:var(--blanco);border:1px solid var(--linea);border-radius:18px;padding:12px;margin-bottom:10px;transition:border-color .2s,box-shadow .2s}
