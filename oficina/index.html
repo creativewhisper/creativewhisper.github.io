@@ -392,8 +392,8 @@ async function llamarBot(cuerpo) {
   return j;
 }
 
-async function pintarWa(abajo = true) {
-  if (waChat) return pintarConversacion(abajo);
+// La lista de conversaciones: quién necesita a Matías va primero. La usan el celular y la computadora (escritorio.js).
+async function cargarChatsWa() {
   const [c, a, m] = await Promise.all([
     sb.from("chats").select("telefono,marca,estado,pausado_hasta,ultima_actividad").order("ultima_actividad", { ascending: false }).limit(40),
     sb.from("avisos").select("telefono").eq("resuelto", false),
@@ -405,6 +405,12 @@ async function pintarWa(abajo = true) {
   const necesita = new Set((a.data ?? []).map((x) => x.telefono));
   waAvisos = necesita.size; contador();
   const filas = (c.data ?? []).filter((x) => ultimo[x.telefono]).sort((x, y) => (necesita.has(y.telefono) - necesita.has(x.telefono)) || String(y.ultima_actividad).localeCompare(String(x.ultima_actividad)));
+  return { filas, ultimo, necesita };
+}
+async function pintarWa(abajo = true) {
+  if (waChat) return pintarConversacion(abajo);
+  const { filas, ultimo, necesita } = await cargarChatsWa();
+  if (tab !== "wa") return;
   $("#cuerpo").innerHTML = filas.length ? filas.map((x) => {
     const [nombre, color] = marcaWa(x.marca), u = ultimo[x.telefono];
     const quien = u.direccion === "entrante" ? "" : u.direccion === "manual" ? "Tú: " : "Bot: ";
@@ -421,6 +427,7 @@ async function pintarConversacion(abajo = true) {
     sb.from("avisos").select("id,motivo,creado_en").eq("telefono", waChat).eq("resuelto", false).order("creado_en", { ascending: false }),
   ]);
   if (m.error) throw m.error;
+  if (tab !== "wa") return;
   const chat = c.data, [nombre, color] = marcaWa(chat?.marca), msgs = (m.data ?? []).reverse();
   const ultEntrante = [...msgs].reverse().find((x) => x.direccion === "entrante");
   const vencido = ultEntrante && Date.now() - new Date(ultEntrante.creado_en).getTime() > 24 * 3600000;
@@ -459,6 +466,7 @@ async function enviarWa(texto) {
 async function pintarChat(abajo = true) {
   $("#filaAgentes").innerHTML = AGENTES.map(([k, n]) => `<button data-ag="${k}" class="${k === agente ? "activo" : ""}">${esc(n)}</button>`).join("");
   const { data, error } = await sb.from("conversaciones_agentes").select("rol,contenido,creado_en").eq("agente", agente).order("creado_en", { ascending: false }).limit(40);
+  if (tab !== "chat") return;
   if (error) { $("#cuerpo").innerHTML = `<div class="vacio">No pude leer el chat: ${esc(error.message)}</div>`; return; }
   const msgs = (data ?? []).reverse();
   $("#cuerpo").innerHTML = `<div class="msgs">` + (msgs.length ? msgs.map((m) => `<div class="burbuja ${m.rol === "matias" ? "yo" : "ag"}">${m.rol === "matias" ? esc(m.contenido) : formato(m.contenido)}<span class="hora">${esc(hora(m.creado_en))}</span></div>`).join("")
@@ -531,6 +539,7 @@ const fechaCorta = (f) => { if (!f) return "sin fecha"; try { return new Date(f 
 async function pintarClientes() {
   const [{ cuentas }, estados] = await Promise.all([llamarPanel({ accion: "cuentas" }), llamarAlta({ accion: "estados" }).catch(() => ({ cuentas: [] }))]);
   cuentasCli = cuentas || [];
+  if (tab !== "cli") return;
   const estadoDe = new Map((estados.cuentas || []).map((x) => [x.empresa_id, x]));
   if (!cuentasCli.length) { $("#cuerpo").innerHTML = tarjetaNuevo() + tarjetaProducto() + tarjetaIA() + `<div class="vacio"><b>Sin clientes todavía</b>Las cuentas de Digital Whisper aparecen aquí.</div>`; return; }
   const hoy = new Date().toISOString().slice(0, 10);
@@ -553,11 +562,11 @@ async function pintarClientes() {
       ${c.etapa === "alta" || estadoDe.get(c.id)?.alta ? `<div class="acciones"><button class="btn" data-enlace="${c.id}">${c.etapa === "alta" ? "Nuevo enlace de alta" : "Enlace para revisar el alta"}</button></div><div data-enlace-de="${c.id}"></div>` : ""}
       <div class="datos3"><div><b>${c.mensajes_7d}</b><span>mensajes reales 7 d</span></div><div><b>${c.casos_abiertos}</b><span>casos abiertos</span></div><div><b>${c.contactos_alerta}</b><span>reciben alertas</span></div></div>
       <div class="enlaces">
-        <a href="${url(c.panel)}" target="_blank" rel="noopener">Panel en vivo</a>
+        <button type="button" data-abrir="panel" data-id="${c.id}">Panel en vivo</button>
         ${c.web ? `<a href="${url(c.web)}" target="_blank" rel="noopener">Web con IA</a>` : ""}
         ${c.wa_demo ? `<a href="${url(c.wa_demo)}" target="_blank" rel="noopener">WhatsApp (demo)</a>` : ""}
         ${c.wa_visitante ? `<a href="${url(c.wa_visitante)}" target="_blank" rel="noopener">Probar WhatsApp</a>` : ""}
-        ${c.wa_alertas ? `<a href="${url(c.wa_alertas)}" target="_blank" rel="noopener">Activar alertas</a>` : ""}
+        ${c.wa_alertas ? `<button type="button" data-abrir="wa_alertas" data-id="${c.id}">Activar alertas</button>` : ""}
       </div>
       ${c.modo_demo ? `<details><summary>Preparar la demo</summary>
         <div class="sub" style="margin-top:6px">Histórico de ejemplo: ${c.historico_demo} mensajes. «Borrar pruebas» deja solo el ejemplo; «Nuevo histórico» lo vuelve a generar hasta hoy (borra también las pruebas).</div>
@@ -593,6 +602,10 @@ $("#cuerpo").addEventListener("click", async (e) => {
   if (tab !== "cli") return;
   const cp = e.target.closest("[data-copiar]");
   if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copiar); toast("Enlace copiado"); } catch (x) { toast("Cópialo a mano"); } return; }
+  // (9-dic) «Panel en vivo» y «Activar alertas» llevan una clave en su dirección: ya no van en un href (se veía al pasar el
+  // cursor y quedaba en la página); se abren desde la memoria al tocarlos.
+  const ab = e.target.closest("[data-abrir]");
+  if (ab) { const u = cuentasCli.find((x) => x.id === ab.dataset.id)?.[ab.dataset.abrir]; if (/^https:\/\//i.test(String(u ?? ""))) window.open(u, "_blank", "noopener"); return; }
   const nv = e.target.closest("[data-nuevo]");
   if (nv) {
     const nombre = $("#ncNombre").value.trim(); if (!nombre) { toast("Escribe el nombre del cliente"); return; }
@@ -921,41 +934,47 @@ function pintarSaludTodo() {
 }
 async function cargarSaludTodo() { try { saludTodo = await llamarOp({ accion: "salud" }); pintarSaludTodo(); } catch (x) { if ($("#saludResumen")) $("#saludResumen").textContent = "No se pudo revisar la salud: " + x.message; } }
 
-function pintarSaludCuenta(id, c, u, en) {
-  const el = document.querySelector(`[data-salud-de="${id}"]`); if (!el) return;
+// Las secciones de «Salud y uso», en el orden en que se ven. En el celular van todas seguidas; en la computadora la de enlaces
+// tiene su propia pestaña (escritorio.js llama a pintarSaludCuenta con sin = ["enlaces"]).
+function seccionesSalud(id, c, u, en) {
   const uso = u.uso || {}, costo = u.costo || {}, f = u.facturacion || {};
   const pct = uso.pct === null || uso.pct === undefined ? null : Number(uso.pct), pctC = costo.pct_del_tope === null || costo.pct_del_tope === undefined ? null : Number(costo.pct_del_tope);
   const barra = (p) => (p === null ? "" : `<div class="medidor"><i class="${p >= 100 ? "pasado" : p >= 80 ? "cerca" : ""}" style="width:${Math.min(100, Math.max(2, p))}%"></i></div>`);
   const unidad = esc(uso.unidad || "respuestas");
-  el.innerHTML = `
-    <div>${c.alertas && c.alertas.length ? filasAlerta(c.alertas) : `<span style="color:var(--porthos)">Sin alertas abiertas.</span>`}</div>
-    <div class="salud-sec"><h4>Cuenta</h4>Interruptor: <b>${c.cuenta.interruptor === "activa" ? "encendido" : "apagado (en pausa)"}</b> · etapa: <b>${esc(c.cuenta.etapa)}</b> · reciben alertas: ${c.cuenta.reciben_alertas}</div>
-    <div class="salud-sec"><h4>Canales (último mensaje)</h4>${(c.canales || []).length ? `<table class="salud-tabla">${c.canales.map((k) => `<tr><td><b>${esc(k.canal)}</b>${k.identificador ? " · " + esc(k.identificador) : ""}<br>${esc(k.estado)}${k.error ? " · " + esc(k.error) : ""}</td><td>${esc(fechaHora(k.ultimo_mensaje))}</td></tr>`).join("")}</table>` : "Todavía sin mensajes reales."}
-      ${(c.tokens || []).length ? `<div style="margin-top:6px">Accesos: ${c.tokens.map((t) => `${esc(t.canal)} ${t.vence ? "vence en " + t.dias + " días" : "no vence"}`).join(" · ")}</div>` : ""}</div>
-    <div class="salud-sec"><h4>Mensajes y publicaciones</h4>Sin respuesta: <b>${c.mensajes.sin_respuesta}</b> · sin clasificar: <b>${c.mensajes.sin_clasificar}</b>${c.publicaciones ? ` · publicaciones con error: <b>${c.publicaciones.con_error}</b> · trabadas: <b>${c.publicaciones.trabadas + c.publicaciones.envio_sin_confirmar}</b> · por revisar: ${c.publicaciones.por_revisar}` : ""}</div>
-    <div class="salud-sec"><h4>Uso del mes contra su plan</h4><b>${uso.usadas ?? 0}</b> ${unidad}${uso.incluidas ? ` de ${uso.incluidas} incluidas (${String(pct).replace(".", ",")} %)` : " · sin tope cargado"}${barra(pct)}
+  return {
+    alertas: `<div>${c.alertas && c.alertas.length ? filasAlerta(c.alertas) : `<span style="color:var(--porthos)">Sin alertas abiertas.</span>`}</div>`,
+    cuenta: `<div class="salud-sec"><h4>Cuenta</h4>Interruptor: <b>${c.cuenta.interruptor === "activa" ? "encendido" : "apagado (en pausa)"}</b> · etapa: <b>${esc(c.cuenta.etapa)}</b> · reciben alertas: ${c.cuenta.reciben_alertas}</div>`,
+    canales: `<div class="salud-sec"><h4>Canales (último mensaje)</h4>${(c.canales || []).length ? `<table class="salud-tabla">${c.canales.map((k) => `<tr><td><b>${esc(k.canal)}</b>${k.identificador ? " · " + esc(k.identificador) : ""}<br>${esc(k.estado)}${k.error ? " · " + esc(k.error) : ""}</td><td>${esc(fechaHora(k.ultimo_mensaje))}</td></tr>`).join("")}</table>` : "Todavía sin mensajes reales."}
+      ${(c.tokens || []).length ? `<div style="margin-top:6px">Accesos: ${c.tokens.map((t) => `${esc(t.canal)} ${t.vence ? "vence en " + t.dias + " días" : "no vence"}`).join(" · ")}</div>` : ""}</div>`,
+    mensajes: `<div class="salud-sec"><h4>Mensajes y publicaciones</h4>Sin respuesta: <b>${c.mensajes.sin_respuesta}</b> · sin clasificar: <b>${c.mensajes.sin_clasificar}</b>${c.publicaciones ? ` · publicaciones con error: <b>${c.publicaciones.con_error}</b> · trabadas: <b>${c.publicaciones.trabadas + c.publicaciones.envio_sin_confirmar}</b> · por revisar: ${c.publicaciones.por_revisar}` : ""}</div>`,
+    uso: `<div class="salud-sec"><h4>Uso del mes contra su plan</h4><b>${uso.usadas ?? 0}</b> ${unidad}${uso.incluidas ? ` de ${uso.incluidas} incluidas (${String(pct).replace(".", ",")} %)` : " · sin tope cargado"}${barra(pct)}
       ${uso.extra ? `<div>Excedente: <b>${uso.extra}</b> ${unidad} = <b>${esc(dinero(uso.extra_usd))}</b> (a ${esc(dinero(uso.precio_extra_mil_usd))} por 1.000)</div>` : ""}
       ${uso.incluidas ? `<div>A este ritmo cierra el mes en ${uso.proyeccion}${uso.proyeccion_extra_usd ? ` (excedente de ${esc(dinero(uso.proyeccion_extra_usd))})` : ""}.</div>` : ""}
-      ${(u.cierres || []).length ? `<div style="margin-top:4px">Meses cerrados: ${u.cierres.slice(0, 6).map((m) => `${esc(m.mes)}: ${m.usadas ?? 0}${m.extra ? ` (+${m.extra}, ${esc(dinero(m.extra_usd))})` : ""}`).join(" · ")}</div>` : ""}</div>
-    <div class="salud-sec"><h4>Gasto de IA del mes</h4><b>${esc(dinero(costo.usd))}</b>${costo.tope_usd ? ` de ${esc(dinero(costo.tope_usd))} de tope (${esc(costo.tope_origen || "")})` : " · sin tope cargado"}${barra(pctC)}
+      ${(u.cierres || []).length ? `<div style="margin-top:4px">Meses cerrados: ${u.cierres.slice(0, 6).map((m) => `${esc(m.mes)}: ${m.usadas ?? 0}${m.extra ? ` (+${m.extra}, ${esc(dinero(m.extra_usd))})` : ""}`).join(" · ")}</div>` : ""}</div>`,
+    gasto: `<div class="salud-sec"><h4>Gasto de IA del mes</h4><b>${esc(dinero(costo.usd))}</b>${costo.tope_usd ? ` de ${esc(dinero(costo.tope_usd))} de tope (${esc(costo.tope_origen || "")})` : " · sin tope cargado"}${barra(pctC)}
       <div>Proyección al cierre: ${esc(dinero(costo.proyeccion_usd))}${costo.pct_del_precio !== null && costo.pct_del_precio !== undefined ? ` · ${String(costo.pct_del_precio).replace(".", ",")} % del precio del plan` : ""}. Voz: sin medir.</div>
-      <div>${Object.entries(costo.por_funcion || {}).map(([k, v]) => `${esc(k)}: ${esc(dinero(v.usd))}`).join(" · ")}</div></div>
-    <div class="salud-sec"><h4>Su plan (solo lo ve la oficina)</h4>
+      <div>${Object.entries(costo.por_funcion || {}).map(([k, v]) => `${esc(k)}: ${esc(dinero(v.usd))}`).join(" · ")}</div></div>`,
+    plan: `<div class="salud-sec"><h4>Su plan (solo lo ve la oficina)</h4>
       <div class="fila2"><label>Unidades incluidas al mes</label><input class="salud-in corto" inputmode="numeric" data-plan="${uso.unidad === "conversaciones" ? "conversaciones_incluidas" : "respuestas_incluidas"}" value="${esc(uso.incluidas ?? "")}"></div>
       <div class="fila2"><label>Precio del plan al mes (US$)</label><input class="salud-in corto" inputmode="decimal" data-plan="precio_mes_usd" value="${esc(f.precio_mes_usd ?? "")}"></div>
       <div class="fila2"><label>Tope de gasto de IA (US$; vacío = 25 % del precio)</label><input class="salud-in corto" inputmode="decimal" data-plan="tope_ia_usd" value="${esc(f.tope_ia_usd ?? "")}"></div>
-      <div class="acciones"><button class="btn" data-salud-accion="plan" data-id="${id}">Guardar el plan</button></div></div>
-    <div class="salud-sec"><h4>Enlaces del panel y de la app</h4>${(en.enlaces || []).filter((x) => x.vigente).map((x) => `<div class="fila2" style="margin-top:6px"><label style="color:var(--texto)">${esc(x.persona || "Sin nombre")}${x.tipo === "legado" ? ' <span class="etq tu">compartido de antes</span>' : ""}<br><span class="sub">vence ${esc(fechaHora(x.vence))} · último uso ${esc(fechaHora(x.ultimo_uso))}</span></label>${x.tipo === "legado" ? `<button class="btn" style="flex:0 0 auto;padding:9px 12px" data-salud-accion="gracia" data-id="${id}">+30 días</button>` : `<button class="btn" style="flex:0 0 auto;padding:9px 12px" data-salud-accion="revocar" data-id="${id}" data-enlace="${x.id}">Revocar</button>`}</div>`).join("") || "Ningún enlace vigente."}
+      <div class="acciones"><button class="btn" data-salud-accion="plan" data-id="${id}">Guardar el plan</button></div></div>`,
+    enlaces: `<div class="salud-sec"><h4>Enlaces del panel y de la app</h4>${(en.enlaces || []).filter((x) => x.vigente).map((x) => `<div class="fila2" style="margin-top:6px"><label style="color:var(--texto)">${esc(x.persona || "Sin nombre")}${x.tipo === "legado" ? ' <span class="etq tu">compartido de antes</span>' : ""}<br><span class="sub">vence ${esc(fechaHora(x.vence))} · último uso ${esc(fechaHora(x.ultimo_uso))}</span></label>${x.tipo === "legado" ? `<button class="btn" style="flex:0 0 auto;padding:9px 12px" data-salud-accion="gracia" data-id="${id}">+30 días</button>` : `<button class="btn" style="flex:0 0 auto;padding:9px 12px" data-salud-accion="revocar" data-id="${id}" data-enlace="${x.id}">Revocar</button>`}</div>`).join("") || "Ningún enlace vigente."}
       <div class="fila2"><input class="salud-in" maxlength="80" placeholder="Nombre o cargo de la persona" data-enlace-persona="${id}"><button class="btn" style="flex:0 0 auto" data-salud-accion="enlace" data-id="${id}">Crear enlace</button></div>
-      <div data-enlace-nuevo="${id}"></div><div class="sub">Cada enlace es de una persona, vence a los ${en.ajustes?.dias ?? 90} días y se renueva solo mientras lo use. Se muestra una sola vez.</div></div>
-    <div class="salud-sec"><h4>Reporte mensual</h4>
+      <div data-enlace-nuevo="${id}"></div><div class="sub">Cada enlace es de una persona, vence a los ${en.ajustes?.dias ?? 90} días y se renueva solo mientras lo use. Se muestra una sola vez.</div></div>`,
+    reporte: `<div class="salud-sec"><h4>Reporte mensual</h4>
       <label class="chk"><input type="checkbox" data-rep="${id}" data-clave="mensual" ${c.reporte_mensual ? "checked" : ""}> Armar el reporte mensual el día 1</label>
       <label class="chk"><input type="checkbox" data-rep="${id}" data-clave="mensual_envio" ${c.reporte_envio ? "checked" : ""}> Avisar al cliente en su app cuando esté listo (apagado por defecto)</label>
-      <div class="acciones"><button class="btn" data-salud-accion="reporte" data-id="${id}">Armar ahora el del mes pasado</button></div></div>
-    <div class="salud-sec"><h4>Privacidad de esta cuenta</h4><div data-plazos="${id}">Plazos: cargando…</div>
+      <div class="acciones"><button class="btn" data-salud-accion="reporte" data-id="${id}">Armar ahora el del mes pasado</button></div></div>`,
+    privacidad: `<div class="salud-sec"><h4>Privacidad de esta cuenta</h4><div data-plazos="${id}">Plazos: cargando…</div>
       <div class="acciones"><button class="btn" data-salud-accion="exportar" data-id="${id}">Exportar sus datos</button></div><div data-export="${id}"></div>
       <div class="fila2"><input class="salud-in" maxlength="120" placeholder="Teléfono, @usuario o sesión de la persona" data-persona="${id}"><button class="btn" style="flex:0 0 auto" data-p6="persona-exportar" data-id="${id}">Exportar</button><button class="btn" style="flex:0 0 auto" data-salud-accion="borrar" data-id="${id}">Borrar a esta persona</button></div><div data-borrar="${id}"></div>
-      ${bloquePriv(id)}</div>`;
+      ${bloquePriv(id)}</div>`,
+  };
+}
+function pintarSaludCuenta(id, c, u, en, sin = []) {
+  const el = document.querySelector(`[data-salud-de="${id}"]`); if (!el) return;
+  el.innerHTML = Object.entries(seccionesSalud(id, c, u, en)).filter(([k]) => !sin.includes(k)).map(([, h]) => "\n    " + h).join("");
   llamarOp({ accion: "conservacion_plazos", empresa_id: id }).then((r) => { const d = document.querySelector(`[data-plazos="${id}"]`); if (d) d.textContent = `Plazos: mensajes ${r.plazos.mensajes_meses} meses · fotos y ubicaciones ${r.plazos.medios_dias} días · voz ${r.plazos.voz_dias} días · casos ${r.plazos.casos_meses} meses desde que se cierran · registros técnicos ${r.tecnicos_dias} días.`; }).catch(() => {});
 }
 async function cargarSaludCuenta(id) {
@@ -1202,6 +1221,8 @@ async function pintarMargen() {
 }
 document.addEventListener("change", (e) => { if (e.target?.id === "dwMes") pintarMargen(); });
 
+// (9-dic) Si se toca otra pestaña mientras esta todavía carga, lo que llega tarde ya no se pinta encima de la nueva: cada
+// pintor comprueba que su pestaña siga abierta después de esperar sus datos.
 async function irA(t) {
   tab = t;
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("activo", b.dataset.tab === t));
@@ -1215,9 +1236,23 @@ async function irA(t) {
     else if (t === "cli") { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarClientes(); }
     else if (t === "bib") pintarBiblioteca();
     else if (t === "salud") { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarSaludDw(); }
-    else { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await cargarPara(); contador(); pintarPara(); }
-  } catch (e) { $("#cuerpo").innerHTML = `<div class="vacio">No pude cargar: ${esc(e.message)}</div>`; }
+    else { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await cargarPara(); contador(); if (tab === t) pintarPara(); }
+  } catch (e) { if (tab === t) $("#cuerpo").innerHTML = `<div class="vacio">No pude cargar: ${esc(e.message)}</div>`; }
 }
+
+// ---------- Versión de computadora ----------
+// En pantallas de 1100 px o más se cargan escritorio.css y escritorio.js: barra lateral, tabla de cuentas con filtros y el
+// detalle al lado. El celular no descarga ninguno de los dos y sigue exactamente igual. Si no cargan, queda la vista de siempre.
+const ESC_MQ = window.matchMedia("(min-width:1100px)");
+let escCarga = null;
+function escCargar() {
+  return escCarga ??= Promise.all([["link", "escritorio.css?v=1"], ["script", "escritorio.js?v=1"]].map(([tipo, ruta]) => new Promise((listo) => {
+    const x = document.createElement(tipo); x.onload = x.onerror = () => listo();
+    if (tipo === "link") { x.rel = "stylesheet"; x.href = ruta; } else x.src = ruta;
+    document.head.appendChild(x);
+  })));
+}
+ESC_MQ.addEventListener("change", (e) => { if (e.matches && !$("#vApp").classList.contains("oculto")) escCargar(); });
 
 async function entrar() {
   const { data } = await sb.auth.getSession();
@@ -1226,6 +1261,7 @@ async function entrar() {
   if (!(await cwMfa.asegurar(sb))) { $("#vLogin").classList.remove("oculto"); $("#vApp").classList.add("oculto"); return; }
   const { data: admin } = await sb.rpc("es_admin");
   if (admin !== true) { $("#lAviso").textContent = "Esta cuenta no tiene acceso a la oficina."; await sb.auth.signOut(); $("#vLogin").classList.remove("oculto"); return; }
+  if (ESC_MQ.matches) await escCargar();
   $("#vLogin").classList.add("oculto"); $("#vApp").classList.remove("oculto");
   await irA("para");
   cargarAvisosWa().then(contador, () => {});
@@ -1267,7 +1303,24 @@ $("#cuerpo").addEventListener("input", (e) => {
   const b = c.closest(".card")?.querySelector("button[data-vacio]"); if (b) b.textContent = c.value.trim() ? b.dataset.lleno : b.dataset.vacio;
   c.style.height = "auto"; c.style.height = Math.min(220, c.scrollHeight) + "px";
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#vApp").classList.contains("oculto")) { if (tab === "para") irA("para"); else if (tab === "wa") { if (!enviando) pintarWa(false); } else if (tab === "cli") pintarClientes().catch(() => {}); else if (!enviando) pintarChat(false); cargarContadores(); } });
+// Al volver a la ventana se pone al día lo que se ve. (9-dic) Dos arreglos: Biblioteca y Salud ya no se cambian por el chat
+// (antes cualquier pestaña que no fuera Para ti, WhatsApp o Clientes repintaba el chat), y Para ti y Clientes no se repintan
+// si hay algo a medio escribir o un enlace recién sacado, que se muestra una sola vez. Los números de la barra sí se ponen al día.
+function hayBorrador() {
+  const c = $("#cuerpo");
+  if (c.querySelector("[data-sol-hecho], .enlace-alta")) return true;
+  if ([...c.querySelectorAll("input[type=file]")].some((x) => x.files?.length)) return true;
+  // Lo escrito y todavía sin guardar. La fecha de «Pagado hasta» y las casillas se guardan solas al cambiarlas: no cuentan.
+  return [...c.querySelectorAll("textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([data-fecha]):not([type=month])")].some((x) => x.value !== x.defaultValue);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || $("#vApp").classList.contains("oculto")) return;
+  if (tab === "para") { if (!hayBorrador()) irA("para"); }
+  else if (tab === "wa") { if (!enviando) pintarWa(false); }
+  else if (tab === "cli") { if (!hayBorrador()) pintarClientes().catch(() => {}); }
+  else if (tab === "chat") { if (!enviando) pintarChat(false); }
+  cargarContadores();
+});
 entrar();
 </script>
 </body>

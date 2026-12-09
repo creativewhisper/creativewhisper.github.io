@@ -1,0 +1,208 @@
+/* Oficina CW · versión de computadora (pantallas de 1100 px o más).
+   Todo vive bajo «html.esc», la clase que pone escritorio.js solo en pantallas anchas: el celular no descarga ni lee nada de esto.
+   Misma paleta y misma letra que la oficina del celular (variables de index.html). Una barra de desplazamiento por zona:
+   la barra lateral, la lista o tabla (#escLista) y el detalle (#cuerpo). */
+html.esc{--esc-lat:216px;--esc-col:360px;--esc-det:440px}
+@media (min-width:1500px){html.esc{--esc-lat:244px;--esc-col:420px;--esc-det:620px}}
+@media (min-width:1800px){html.esc{--esc-det:700px}}
+html:not(.esc) .esc-solo,html:not(.esc) #escLista,html:not(.esc) #escBarra{display:none!important}
+html.esc *{scrollbar-width:thin;scrollbar-color:#3a342e transparent}
+html.esc :focus-visible{outline:2px solid var(--cw-2);outline-offset:2px}
+
+/* ---------- Armazón: barra lateral · [lista] · detalle ---------- */
+html.esc .app{max-width:none;margin:0;display:grid;grid-template-columns:var(--esc-lat) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+html.esc .app.esc-con-lista{grid-template-columns:var(--esc-lat) var(--esc-col) minmax(0,1fr)}
+html.esc .app.esc-s-cli.esc-con-lista{grid-template-columns:var(--esc-lat) minmax(0,1fr)}
+html.esc .app.esc-s-cli.esc-con-lista.esc-con-detalle{grid-template-columns:var(--esc-lat) minmax(0,1fr) var(--esc-det)}
+html.esc header{grid-column:2/-1;grid-row:1;padding:16px 28px 14px;gap:16px;border-bottom:1px solid var(--linea)}
+html.esc header h1{font-size:24px;flex:0 0 auto}
+html.esc #filaAgentes{grid-column:2/-1;grid-row:2}
+html.esc main{grid-column:2/-1;grid-row:3;padding:20px 28px 28px;min-width:0}
+html.esc #pieChat{grid-column:2/-1;grid-row:4}
+html.esc .esc-con-lista main,html.esc .esc-con-lista #pieChat{grid-column:3}
+html.esc .esc-s-cli.esc-con-lista:not(.esc-con-detalle) main{display:none}
+#escLista{grid-column:2;grid-row:2/-1;overflow:hidden auto;min-width:0;padding:14px 14px 24px;border-right:1px solid var(--linea)}
+html.esc .app:not(.esc-con-lista) #escLista{display:none}
+#escBarra{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+#escBarra .esc-fin{margin-left:auto;display:flex;gap:8px;align-items:center}
+.esc-info{color:var(--suave);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.esc-seg{display:inline-flex;background:var(--tarjeta);border-radius:11px;padding:3px;gap:2px}
+.esc-seg button{padding:7px 13px;border-radius:8px;font-size:14px;font-weight:600;color:var(--suave);white-space:nowrap}
+.esc-seg button:hover{color:var(--texto)}
+.esc-seg button[aria-pressed="true"]{background:var(--tarjeta-2);color:var(--texto);box-shadow:inset 0 0 0 1px var(--linea)}
+.esc-btn{padding:9px 15px;border-radius:10px;font-weight:700;font-size:14px;background:var(--cw-2);color:var(--cw);white-space:nowrap}
+html.esc header .rec{width:36px;height:36px;border-radius:10px;flex:0 0 auto}
+
+/* ---------- Barra lateral: es la misma <nav> del celular, puesta a la izquierda ---------- */
+html.esc nav{grid-column:1;grid-row:1/-1;flex-direction:column;gap:3px;padding:18px 12px 16px;border-top:0;border-right:1px solid var(--linea);background:#0D0C0B;overflow:hidden auto}
+.esc-marca{display:flex;flex-direction:column;padding:2px 10px 16px}
+.esc-marca b{font-size:19px;letter-spacing:-.01em;line-height:1.2}
+.esc-marca span{font-size:11px;color:var(--suave);letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-top:2px}
+.esc-busca{display:flex;align-items:center;gap:8px;height:38px;flex:0 0 auto;margin:0 0 12px;padding:0 10px;border-radius:10px;border:1px solid var(--linea);background:var(--tarjeta);color:var(--suave)}
+.esc-busca:focus-within{border-color:var(--cw-2)}
+.esc-busca input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:14px;color:var(--texto)}
+.esc-busca input::placeholder{color:#7d756b}
+.esc-busca:has(input:disabled){opacity:.45}
+.esc-busca input::-webkit-search-cancel-button{filter:invert(.7)}
+.esc-busca kbd{font:inherit;font-size:11px;line-height:16px;border:1px solid var(--linea);border-radius:5px;padding:0 5px}
+html.esc nav button[data-tab]{flex:0 0 auto;justify-content:flex-start;gap:11px;padding:10px 12px;border-radius:10px;background:transparent;font-size:15px}
+html.esc nav button[data-tab]:hover{background:var(--tarjeta);color:var(--texto)}
+html.esc nav button[data-tab].activo{background:var(--cw-2);color:var(--cw)}
+html.esc nav button[data-tab]::before{content:"";width:18px;height:18px;flex:0 0 auto;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+html.esc nav .num{margin-left:auto}
+html.esc nav button[data-tab="para"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l3-8h10l3 8v6H4z'/%3E%3Cpath d='M4 13h5l1 2.5h4l1-2.5h5'/%3E%3C/svg%3E")}
+html.esc nav button[data-tab="wa"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9.5L4 20z'/%3E%3C/svg%3E")}
+html.esc nav button[data-tab="chat"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'/%3E%3Cpath d='M19 16v4M17 18h4'/%3E%3C/svg%3E")}
+html.esc nav button[data-tab="cli"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Cpath d='M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6'/%3E%3Cpath d='M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.6c1.8.9 3 2.9 3 5.4'/%3E%3C/svg%3E")}
+html.esc nav button[data-tab="bib"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z'/%3E%3Cpath d='M5 16a4 4 0 0 1 4-4h10'/%3E%3C/svg%3E")}
+html.esc nav button[data-tab="salud"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l2-6 4 12 2-6h6'/%3E%3C/svg%3E")}
+
+/* ---------- Listas (Para ti y WhatsApp) ---------- */
+.esc-lista-tit{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--suave);padding:2px 8px 10px}
+.esc-item{position:relative;display:block;width:100%;text-align:left;padding:11px 12px 11px 20px;border-radius:12px;margin-bottom:4px}
+.esc-item::before{content:"";position:absolute;left:7px;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--color,var(--cw-2))}
+.esc-item:hover{background:var(--tarjeta)}
+.esc-item.esc-sel{background:var(--tarjeta-2)}
+.esc-item-m{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color,var(--cw-2))}
+.esc-item-m i{background:var(--torote);color:#fff;border-radius:6px;padding:0 7px;font-style:normal;letter-spacing:.04em}
+.esc-item-m time{margin-left:auto;color:var(--suave);font-weight:500;letter-spacing:0;text-transform:none;font-size:12px}
+.esc-item-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:600;line-height:1.3;margin-top:3px;color:var(--texto)}
+.esc-item-s{display:block;font-size:13px;color:var(--suave);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.esc-term{margin-top:14px;padding:0 8px}
+.esc-term .seccion{margin:10px 0 2px;font-size:11px}
+#escLista .fila{background:transparent;margin-bottom:4px;border-radius:12px}
+#escLista .fila:hover{background:var(--tarjeta)}
+#escLista .fila.esc-sel{background:var(--tarjeta-2)}
+#escLista .fila::before{left:7px;top:12px;bottom:12px;width:4px;border-radius:4px}
+.esc-nada{color:var(--suave);font-size:14px;padding:18px 8px}
+[data-esc-fuera]{display:none!important}
+
+/* Para ti: a la derecha se ve solo la tarjeta elegida, con las mismas acciones del celular */
+html.esc .esc-s-para #cuerpo>.card{display:none;max-width:760px;margin:0;padding:22px 26px 22px 32px}
+html.esc .esc-s-para #cuerpo>.card.esc-sel{display:block}
+html.esc .esc-s-para #cuerpo .tit{font-size:21px;margin:6px 0}
+html.esc .esc-s-para #cuerpo .sub{font-size:15px}
+html.esc .esc-s-para #cuerpo .acciones{max-width:520px}
+html.esc .esc-s-para #cuerpo .largo{max-height:none;overflow:visible;font-size:14px}
+html.esc .esc-s-para #cuerpo .comprobante img{max-height:420px}
+/* WhatsApp: la conversación a la derecha; la flecha de «volver» no hace falta */
+html.esc .esc-s-wa #cuerpo .cab .volver{display:none}
+html.esc .esc-s-wa #cuerpo .burbuja{max-width:70%}
+html.esc .esc-s-wa .entrada{padding:10px 28px 16px}
+html.esc .esc-s-wa #pieChat{border-top:1px solid var(--linea)}
+
+/* ---------- Clientes: tabla de cuentas ---------- */
+html.esc .esc-s-cli #escLista{padding:0 28px 28px;border-right:0}
+.esc-filtros{position:sticky;top:0;z-index:3;height:64px;display:flex;align-items:center;gap:8px;background:var(--fondo)}
+.esc-filtro{display:inline-flex;align-items:center;gap:2px;height:36px;flex:0 0 auto;padding:0 2px 0 12px;border-radius:10px;border:1px solid var(--linea);background:var(--tarjeta);font-size:13px;font-weight:600;color:var(--suave)}
+.esc-filtro select{-webkit-appearance:none;appearance:none;height:34px;border:0;border-radius:8px;padding:0 26px 0 6px;font-size:14px;font-weight:700;color:var(--texto);cursor:pointer;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23A39A8E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") right 8px center/12px no-repeat}
+.esc-filtro select option{background:var(--tarjeta-2);color:var(--texto);font-weight:500}
+.esc-filtro.con{border-color:var(--cw-2);color:var(--cw-2)}
+.esc-limpiar{font-size:13px;font-weight:600;color:var(--cw-2);padding:7px 8px;border-radius:8px;flex:0 0 auto}
+.esc-cuantas{flex:1;min-width:0;text-align:right;font-size:13px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.esc-tabla{width:100%;border-collapse:collapse;font-size:14px}
+.esc-tabla th{position:sticky;top:64px;z-index:2;background:var(--fondo);text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--suave);padding:0 10px;white-space:nowrap;box-shadow:inset 0 -1px 0 var(--linea)}
+.esc-tabla th button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;padding:0;min-height:34px}
+.esc-tabla th button:hover,.esc-tabla th[aria-sort] button{color:var(--texto)}
+.esc-tabla td{padding:8px 10px 9px;border-bottom:1px solid var(--linea);vertical-align:middle;white-space:nowrap}
+.esc-tabla td:first-child{white-space:normal}
+.esc-tabla .n{text-align:right;font-variant-numeric:tabular-nums}
+.esc-tabla tbody tr{cursor:pointer}
+.esc-tabla tbody tr:hover{background:var(--tarjeta)}
+.esc-tabla tbody tr.esc-sel{background:var(--tarjeta-2);box-shadow:inset 3px 0 0 var(--cw-2)}
+.esc-nom{display:flex;align-items:center;gap:8px;padding:8px 0 7px;text-align:left;font-weight:600;font-size:15px;line-height:1.25;color:var(--texto)}
+.esc-nom i{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--porthos)}
+.esc-nom i.off{background:var(--torote)}
+.esc-bajo{display:block;font-size:12px;color:var(--suave);margin:-6px 0 0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.esc-pill{display:inline-block;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.esc-pill.alta{background:rgba(245,163,0,.16);color:var(--bataka)} .esc-pill.prueba{background:rgba(205,191,166,.16);color:var(--cw-2)} .esc-pill.activa{background:rgba(62,163,152,.16);color:#6FD0C4}
+.esc-pill.susp,.esc-pill.venc{background:rgba(227,18,11,.18);color:#FF8A7A}
+.esc-tabla .salud-n{margin-left:0;white-space:nowrap}
+.esc-tabla .salud-n.ok{background:none;color:var(--suave);font-weight:500;padding-left:0}
+.esc-venc{color:#FF8A7A;font-weight:600}
+.esc-tenue{color:var(--suave)}
+.esc-chico{display:block;font-size:12px;color:var(--suave)}
+html.esc .esc-con-detalle .esc-tabla{font-size:13px}
+html.esc .esc-con-detalle .esc-tabla th,html.esc .esc-con-detalle .esc-tabla td{padding-left:6px;padding-right:6px}
+html.esc .esc-con-detalle .esc-nom{font-size:14px}
+html.esc .esc-con-detalle .esc-bajo{max-width:112px}
+html.esc .esc-s-cli.esc-con-detalle #escLista{padding:0 12px 28px 20px}
+.esc-corto{display:none}
+@media (max-width:1499px){html.esc .esc-con-detalle .esc-cuantas,html.esc .esc-con-detalle .esc-largo{display:none}html.esc .esc-con-detalle .esc-corto{display:inline}}
+
+/* ---------- Clientes: detalle de la cuenta (a la derecha) ---------- */
+html.esc .esc-s-cli.esc-con-lista main{padding:0;border-left:1px solid var(--linea)}
+.esc-det-fijo{position:sticky;top:0;z-index:3;background:var(--fondo);border-bottom:1px solid var(--linea)}
+.esc-det-cab{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 0 22px}
+.esc-det-cab h2{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.01em}
+.esc-det-cab .sub{margin-top:3px;font-size:13px}
+.esc-det-cab .esc-chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.esc-det-cab .salud-n{margin-left:0}
+.esc-cerrar{margin-left:auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;color:var(--suave)}
+.esc-cerrar:hover{background:var(--tarjeta);color:var(--texto)}
+.esc-tabs{display:flex;gap:2px;padding:10px 14px 0}
+.esc-tabs button{padding:9px 8px;font-size:14px;font-weight:600;color:var(--suave);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.esc-tabs button:hover{color:var(--texto)}
+.esc-tabs button[aria-selected="true"]{color:var(--texto);border-color:var(--cw-2)}
+[data-esc-panel]{padding:18px 22px 32px}
+[data-esc-panel][hidden]{display:none}
+.esc-h{margin:22px 0 8px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--suave)}
+.esc-campos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.esc-campos label{display:block;font-size:12px;font-weight:600;color:var(--suave)}
+.esc-campos select,.esc-campos input[type=date]{display:block;width:100%;margin-top:5px;height:40px;border-radius:10px;border:1px solid var(--linea);background:var(--tarjeta-2);padding:0 10px;font-size:14px;color:var(--texto)}
+.esc-campos .esc-junto{display:flex;gap:6px;margin-top:5px}
+.esc-campos .esc-junto input{margin-top:0;min-width:0}
+.esc-campos .esc-junto .btn{flex:0 0 auto;padding:0 12px;height:40px}
+html.esc .esc-det .datos3{margin-top:0}
+html.esc .esc-det .interruptor{margin-top:14px}
+html.esc .esc-det .enlaces{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+html.esc .esc-det .lista-estado{margin-top:0}
+/* Los mismos bloques del celular (plan, contenido, salud), con los campos de computadora */
+html.esc #cuerpo .btn{padding:10px 14px;font-size:14px}
+html.esc #cuerpo .acciones{flex-wrap:wrap}
+html.esc .esc-s-cli #cuerpo .acciones .btn{flex:0 1 auto}
+html.esc .esc-s-cli #cuerpo .fila2>div>label,html.esc .esc-s-cli #cuerpo [data-esc-panel]>div>label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+html.esc .esc-s-cli #cuerpo input:not([type=checkbox]):not([type=file]):not([type=radio]),html.esc .esc-s-cli #cuerpo select,html.esc .esc-s-cli #cuerpo textarea{border-radius:10px;border:1px solid var(--linea);background:var(--tarjeta-2);padding:9px 10px;font-size:14px;color:var(--texto)}
+html.esc .esc-s-cli #cuerpo .fila2>div>input,html.esc .esc-s-cli #cuerpo .fila2>div>select{width:100%}
+html.esc .esc-s-cli #cuerpo pre{max-height:none!important;overflow:visible!important}
+html.esc .esc-s-cli #cuerpo .sub{font-size:14px}
+/* Enlaces de la cuenta */
+.esc-enl{margin-top:6px}
+.esc-enl th{position:static;padding:8px 8px 8px 0;box-shadow:inset 0 -1px 0 var(--linea)}
+.esc-enl td{padding:10px 10px 10px 0;cursor:default;font-size:14px;color:var(--texto);white-space:nowrap}
+.esc-enl td:first-child{white-space:normal}
+.esc-enl .etq{display:inline-block;margin-top:3px}
+.esc-enl tbody tr{cursor:default}
+.esc-enl tbody tr:hover{background:none}
+.esc-enl td:last-child{padding-right:0;white-space:normal}
+.esc-acc{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.esc-enl b{font-weight:600}
+html.esc #cuerpo .btn.esc-peligro{color:#FF8A7A;background:rgba(227,18,11,.12);padding:7px 12px}
+html.esc #cuerpo .btn.esc-peligro:hover{background:rgba(227,18,11,.22)}
+html.esc #cuerpo .btn.esc-mini{padding:7px 12px}
+.esc-nota{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--tarjeta);font-size:13px;color:var(--suave)}
+/* Clientes → El producto, Conexiones de IA y Salud del servicio: a lo ancho */
+html.esc .esc-s-cli:not(.esc-con-lista) #cuerpo>.card{max-width:1180px;padding:22px 26px 26px 32px}
+html.esc .esc-s-cli:not(.esc-con-lista) #cuerpo>.card>details[data-producto]>summary,html.esc .esc-s-cli:not(.esc-con-lista) #cuerpo>.card>details[data-ia]>summary{display:none}
+html.esc .esc-s-cli:not(.esc-con-lista) #cuerpo .tabla td,html.esc .esc-s-cli:not(.esc-con-lista) #cuerpo .tabla th{padding:6px 8px 6px 0;border-top:1px solid var(--linea)}
+html.esc .esc-det>.card{margin:18px 22px;background:none;padding:0}
+html.esc .esc-det>.card::before,html.esc .esc-det>.card>.marca{display:none}
+
+/* ---------- Chat, Biblioteca y Salud: a lo ancho ---------- */
+html.esc .esc-s-chat #cuerpo,html.esc .esc-s-chat #filaAgentes,html.esc .esc-s-chat .atajos,html.esc .esc-s-chat .entrada{padding-left:max(28px,calc((100% - 940px)/2));padding-right:max(28px,calc((100% - 940px)/2))}
+html.esc .esc-s-chat #filaAgentes{padding-top:14px;padding-bottom:10px}
+html.esc .esc-s-chat .entrada{padding-bottom:18px}
+html.esc .esc-s-chat .burbuja{max-width:74%}
+html.esc .agentes button,html.esc .atajos button{padding:7px 14px}
+html.esc .esc-s-bib #cuerpo>.card{max-width:980px;padding:24px 28px 26px 34px}
+html.esc .esc-s-bib #bibForm{grid-template-columns:1fr 1fr!important;gap:14px 16px!important}
+html.esc .esc-s-bib #bibForm label:nth-of-type(3){grid-column:1/-1}
+html.esc .esc-s-bib #bibForm button{grid-column:1/-1;justify-self:start;padding:11px 22px;background:var(--cw-2);color:var(--cw)}
+html.esc .esc-s-salud #cuerpo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:max-content;gap:16px;align-content:start;align-items:start}
+html.esc .esc-s-salud #cuerpo>.card{margin:0;padding:18px 20px 18px 26px}
+html.esc .esc-s-salud #cuerpo>*{grid-column:1/-1}
+html.esc .esc-s-salud #dwHoy{grid-column:1/span 5}
+html.esc .esc-s-salud #dwGasto{grid-column:6/-1;grid-row:1/span 3}
+html.esc .esc-s-salud #dwErrores,html.esc .esc-s-salud #dwRechazo{grid-column:1/span 5}
+html.esc .toast{bottom:28px}
