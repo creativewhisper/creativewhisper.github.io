@@ -16,7 +16,7 @@ const MARCAS = ['BMW', 'MINI', 'DIOR', 'Marketplace'];
 const guia = (extra = {}) => ({ resumen: `El auto es el único protagonista: tomas limpias y casi ningún texto. Habla de tú a tu lector ${MALO}`,
   imagen: { luz: 'Hora azul o noche con las luces encendidas.', encuadre: 'Tres cuartos bajo o un detalle.', paleta: 'Negro, grafito y azul profundo.', escenarios: 'Arquitectura moderna o carretera vacía.', mostrar: 'La firma de luces y la silueta.', evitar: 'Frases sobre la imagen, precios y collages.' },
   prompt_imagen: 'precise, minimal automotive campaign photography', texto: { regla: 'Casi nunca; cuando lo hay, solo el nombre del modelo.', con_texto: 13 },
-  tipografia: 'Sans geométrica, limpia, blanca.', prompt_tipografia: 'a clean geometric sans-serif', pie: { voz: 'Declarativa y segura, de pocas palabras.', largo: '1 o 2 líneas', persona: 'impersonal', cierre: 'El nombre del modelo.' }, hashtags: ['#BMW', '#THEiX3'], ...extra });
+  tipografia: 'Sans geométrica, limpia, blanca.', prompt_tipografia: 'a clean geometric sans-serif', pie: { voz: 'Declarativa y segura, de pocas palabras.', largo: '1 o 2 líneas', persona: 'impersonal', cierre: 'El nombre del modelo.' }, hashtags: ['#BMW'], patron_hashtag: '#THE + nombre del modelo, como #THEM3', ...extra });
 const ejemplo = (i, extra = {}) => ({ enlace: `https://www.instagram.com/p/EsT${i}/`, cuenta: 'bmw', tipo: 'IMAGE', publicado: '2026-12-05T12:00:00Z', portada: `https://scontent.cdninstagram.com/v/t51/${i}.jpg`, ...extra });
 const estilos = () => ({ activo: true, trato: 'usted', marcas: [
   { marca: 'BMW', sin_guia: false, fuente: 'instagram', analizado: '2026-12-09T05:34:32Z', por: 'Creative Whisper', aviso: null, guia: guia(), cuentas: [{ usuario: 'bmw', alcance: 'global' }, { usuario: 'bmw.ecuador', alcance: 'ecuador' }], espera_min: 0,
@@ -61,7 +61,7 @@ test('Estilo de referencia: una sección con la marca en un menú, el resumen de
   await expect(s).toContainText('Casi nunca; cuando lo hay, solo el nombre del modelo.');
   await expect(s).toContainText('13 % de lo que se miró lleva texto');
   await expect(s).toContainText('Declarativa y segura');
-  await expect(s).toContainText('#BMW #THEiX3');
+  await expect(s).toContainText('#BMW · Por modelo: #THE + nombre del modelo, como #THEM3');
   await expect(s).toContainText('@bmw');
   await expect(s.locator('.mk-est-cab')).not.toContainText('bmw.ecuador');            // se dice de qué cuentas globales salió
   await expect(s.locator('.mk-est-ej')).toHaveCount(5);
