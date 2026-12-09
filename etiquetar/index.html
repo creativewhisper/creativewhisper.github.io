@@ -175,6 +175,11 @@ async function terminarMensaje() {
 }
 function elegir(campo, valor) {
   sel[campo] = valor; marcar();
+  // En el celular, «¿Es una queja grave?» queda detrás del pie fijo: se sube para que se vea sin tener que bajar a mano.
+  if (campo === "categoria" && valor === "queja" && !sel.grave) {
+    const caja = $("#opsGrave").getBoundingClientRect(), pie = $("#pie").getBoundingClientRect().top;
+    if (caja.bottom > pie - 8) window.scrollBy({ top: caja.bottom - pie + 24, behavior: "smooth" });
+  }
   const completo = sel.sentimiento && sel.categoria && (sel.categoria !== "queja" || sel.grave);
   if (completo) setTimeout(terminarMensaje, 140);
 }
