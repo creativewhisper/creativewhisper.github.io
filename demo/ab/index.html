@@ -429,7 +429,7 @@ $("#llNo").onclick = () => { const l = S.llamada; if (l) { S.descartados.add(l.i
 $("#llSi").onclick = contestar;
 $("#llColgar").onclick = colgar;
 $("#llMute").onclick = () => { const l = S.llamada; if (!l?.conv) return; l.mudo = !l.mudo; try { l.conv.setMicMuted(l.mudo); } catch {} $("#llMute").textContent = l.mudo ? "Activar micrófono" : "Silenciar"; };
-async function colgar() { const l = S.llamada; if (!l) return; if (l.conv) { try { await l.conv.endSession(); } catch {} } cerrarLlamada(); }
+async function colgar() { const l = S.llamada; if (!l) return; l.colgada = true; if (l.conv) { try { await l.conv.endSession(); } catch {} } cerrarLlamada(); }
 window.addEventListener("pagehide", () => { try { S.llamada?.conv?.endSession(); } catch {} });
 
 async function conectarVoz(mod, cred, op) {
@@ -460,6 +460,15 @@ async function contestar() {
   }
   try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((x) => x.stop()); }
   catch { $("#llEst").textContent = "Sin micrófono: responda con los botones"; l.fase = "sin_voz"; return; }
+  iniciarVoz(l);
+}
+// Si la voz no conecta o se corta al empezar sin que el Concierge alcance a hablar, se intenta una vez más con credenciales nuevas.
+async function reintentar(l, e) {
+  if (S.llamada !== l || l.colgada) return;
+  if (!l.reintento) { l.reintento = true; clearInterval(l.reloj); l.inicio = null; l.conv = null; $("#ll").classList.remove("hablando"); $("#llEst").textContent = "Reconectando…"; return iniciarVoz(l); }
+  console.warn(e); clearInterval(l.reloj); l.inicio = null; $("#ll").classList.remove("hablando"); $("#llEst").textContent = "No pude conectar la voz"; $("#llSub").textContent = "Responda con los botones o escríbame en el chat: la gerencia lo ve igual."; l.fase = "sin_voz";
+}
+async function iniciarVoz(l) {
   try {
     const [cred, mod] = await Promise.all([api("llamada", l.seg ? { seguimiento: l.id } : { tarea: l.id }), import(SDK_VOZ)]);
     if (S.llamada !== l) return;
@@ -477,18 +486,19 @@ async function contestar() {
     const op = {
       dynamicVariables: cred.variables, clientTools: herr,
       onConnect: () => { l.fase = "en_curso"; l.inicio = Date.now(); $("#ll").classList.add("hablando"); $("#llEst").innerHTML = '<span id="llT">0:00</span>'; l.reloj = setInterval(() => { const s = Math.round((Date.now() - l.inicio) / 1000), x = $("#llT"); if (x) x.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000); },
-      onDisconnect: () => { if (S.llamada === l) { $("#llEst").textContent = "Llamada terminada"; setTimeout(() => { if (S.llamada === l) cerrarLlamada(); }, 900); } },
+      onDisconnect: () => {
+        if (S.llamada !== l || l.cambio) return;
+        if (!l.habla && !l.colgada) { l.cambio = true; setTimeout(() => { l.cambio = false; reintentar(l, new Error("se cortó al empezar")); }, 300); return; }
+        $("#llEst").textContent = "Llamada terminada"; setTimeout(() => { if (S.llamada === l) cerrarLlamada(); }, 900);
+      },
       onError: (m) => console.warn("llamada", m),
       onModeChange: (m) => $("#ll").classList.toggle("hablando", m?.mode === "speaking"),
-      onMessage: (m) => { const x = String(m?.message || "").trim(); if (!x) return; const u = m.role === "user" || m.source === "user"; $("#llSub").innerHTML = u ? `<span class="mut">Usted: ${esc(x)}</span>` : esc(x); },
+      onMessage: (m) => { const x = String(m?.message || "").trim(); if (!x) return; const u = m.role === "user" || m.source === "user"; if (!u) l.habla = true; $("#llSub").innerHTML = u ? `<span class="mut">Usted: ${esc(x)}</span>` : esc(x); },
     };
     const c = await conectarVoz(mod, cred, op);
     if (S.llamada !== l) { try { c.endSession(); } catch {} return; }
     l.conv = c;
-  } catch (e) {
-    console.warn(e); if (S.llamada !== l) return;
-    $("#llEst").textContent = "No pude conectar la voz"; $("#llSub").textContent = "Responda con los botones o escríbame en el chat: la gerencia lo ve igual."; l.fase = "sin_voz";
-  }
+  } catch (e) { reintentar(l, e); }
 }
 
 // ---------- Inicio ----------
