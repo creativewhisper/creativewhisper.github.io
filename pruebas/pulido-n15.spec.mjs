@@ -171,6 +171,16 @@ test('Mi cuenta · Álvarez Barba: de usted, sin «Mejorar plan», Conexiones de
   await sinDesborde(page);
 });
 
+test('El usted es solo de la interfaz: el título y el texto de las piezas no cambian (Aprobar)', async ({ page }) => {
+  const c = cambiosAB();
+  c.panel.posts = (_b, base) => (base ? { ...base, cierre: null, posts: postsAB().map((p, i) => (i ? p : { ...p, titulo: 'Tu iX3 te espera', texto: 'Tu próximo viaje empieza aquí. Agenda tu prueba de manejo.' })) } : base);
+  await montar(page, { cambios: c });
+  await page.goto('/panel/?lang=es#/aprobar');
+  await expect(page.locator('#app')).toContainText('Tu iX3 te espera');
+  await expect(page.locator('#app')).not.toContainText('Su iX3 le espera');
+  await expect(page.locator('#app .cab h1')).toHaveText('Aprobar');
+});
+
 test('Una cuenta de tú y sin modo demo sigue igual (Studio y Mi cuenta)', async ({ page, isMobile }) => {
   await montar(page);
   await page.goto('/panel/?lang=es#/inicio');

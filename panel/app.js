@@ -389,7 +389,7 @@ function resultadosHtml() {
   const r = D.gustos && D.gustos !== "cargando" ? D.gustos.resultados : null;
   if (!r || !Number(r.medidos)) return "";
   const buenos = (r.posts || []).filter((p) => p.veredicto === "funciono").slice(0, 2), mas = (r.haz_mas || []).slice(0, 2), menos = (r.evita || []).slice(0, 1);
-  const que = (g) => g.tipo === "formato" ? t(`Formato ${g.valor}`, `${g.valor} format`) : t(`Tema «${g.valor}»`, `Topic «${g.valor}»`);
+  const que = (g) => (EN() ? (g.tipo === "formato" ? `${g.valor} format` : `Topic «${g.valor}»`) : g.tipo === "formato" ? `Formato ${g.valor}` : `Tema «${g.valor}»`);   // (N15) el tema es dato: no pasa al usted
   const sinBase = Number(r.medidos) < 3;
   return `<div class="tarjeta" id="resFunciono" style="margin-top:6px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 style="font-size:22px">${Piezas.ico("mercado")} ${t("Lo que funcionó", "What worked")}</h2><span class="ayuda">${t(`De ${r.medidos} publicaciones medidas`, `From ${r.medidos} measured posts`)}</span></div>
     ${sinBase ? `<p class="ayuda" style="margin:8px 0 0">${t("Con 3 publicaciones medidas ya te decimos qué funcionó mejor. Se miden solas a las 24 y 48 horas.", "With 3 measured posts we can tell you what worked best. They are measured automatically at 24 and 48 hours.")}</p>` : ""}
@@ -401,7 +401,8 @@ function resultadosHtml() {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-parecido]"); if (!b) return;
   const p = (D.gustos?.resultados?.posts || []).find((x) => Number(x.id) === Number(b.dataset.parecido)); if (!p || typeof Crear === "undefined") return;
-  Crear.prellenar(t(`Un post parecido a «${p.titulo || ""}», que funcionó bien${p.tema ? ` (tema: ${p.tema})` : ""}${p.formato ? `, en formato ${p.formato}` : ""}. Mismo estilo, con un ángulo nuevo.`, `A post like «${p.titulo || ""}», which worked well${p.tema ? ` (topic: ${p.tema})` : ""}${p.formato ? `, as a ${p.formato}` : ""}. Same style, with a new angle.`));
+  // (8-dic · N15) El pedido lleva el título de una pieza: no pasa por el convertidor de usted (el texto de las piezas no cambia de voz).
+  Crear.prellenar((EN() ? (es, en) => en : (es) => es)(`Un post parecido a «${p.titulo || ""}», que funcionó bien${p.tema ? ` (tema: ${p.tema})` : ""}${p.formato ? `, en formato ${p.formato}` : ""}. Mismo estilo, con un ángulo nuevo.`, `A post like «${p.titulo || ""}», which worked well${p.tema ? ` (topic: ${p.tema})` : ""}${p.formato ? `, as a ${p.formato}` : ""}. Same style, with a new angle.`));
   location.hash = "#/crear";
 });
 // (Fase 9) «1 historia espera», no «1 historias esperan»: los números se dicen bien, en los dos idiomas.

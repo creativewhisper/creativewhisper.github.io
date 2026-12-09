@@ -104,7 +104,11 @@
   }
 
   var activo = false, vigila = null, conoce = null, obs = null;
-  var fuera = function (el) { return !el || !!(el.closest && el.closest("script,style,code,textarea,[data-nt],.ae-m,.ae-f input")); };
+  // Nunca se toca lo que no es la interfaz: el texto, los títulos y los hashtags de las piezas (lo que se publica tiene la voz de la
+  // marca, no el usted de la cuenta), los mensajes del chat, lo que se escribe y las muestras. Además, solo se convierte lo que el
+  // diccionario de la interfaz conoce (CWIdioma.conoce).
+  var CONTENIDO = "script,style,code,textarea,[data-nt],[data-contenido],[data-pz],.pz-t-tit,.pz-t-m,.pz-redes,.pz-r-caja,.pz-r-cap,.pz-msgs,.pz-insp,.pz-reel,.mu,.cap,.grid3,#pzTexto,.ae-m";
+  var fuera = function (el) { return !el || !!(el.closest && el.closest(CONTENIDO)); };
   var ATR = ["placeholder", "aria-label", "title", "alt"];
   var norm = function (x) { return String(x).replace(/\s+/g, " ").trim(); };
   function nodo(n) {

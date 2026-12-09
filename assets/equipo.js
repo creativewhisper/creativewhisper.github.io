@@ -18,7 +18,9 @@ const Equipo = (() => {
   function html(p, yo) {
     const prop = p.propuesta
       ? `<div class="eq-prop" role="status">${ico(I.usuario)}<span>${aprueba(yo)
-        ? t(`<b>${esc(p.propuesta.quien)}</b> propone aprobarla${p.propuesta.nota ? `: «${esc(p.propuesta.nota)}»` : ""}. Revísala y apruébala si está bien.`, `<b>${esc(p.propuesta.quien)}</b> proposes approving it${p.propuesta.nota ? `: “${esc(p.propuesta.nota)}”` : ""}. Review it and approve it if it looks good.`)
+        // (8-dic · N15) La nota la escribió una persona: no pasa por el convertidor de usted, solo el texto de la página.
+        ? (en() ? `<b>${esc(p.propuesta.quien)}</b> proposes approving it${p.propuesta.nota ? `: “${esc(p.propuesta.nota)}”` : ""}. Review it and approve it if it looks good.`
+          : `<b>${esc(p.propuesta.quien)}</b> ${t("propone aprobarla", "")}${p.propuesta.nota ? `: «${esc(p.propuesta.nota)}»` : ""}. ${t("Revísala y apruébala si está bien.", "")}`)
         : t(`Propuesta por <b>${esc(p.propuesta.quien)}</b>. Falta que la apruebe quien administra la cuenta.`, `Proposed by <b>${esc(p.propuesta.quien)}</b>. It still needs approval from whoever manages the account.`)}</span></div>`
       : (!aprueba(yo) && !lee(yo) && ["por_revisar", "ajuste"].includes(p.estado) ? `<div class="eq-quien">${t("Tú propones y quien administra la cuenta aprueba. Cuando le des «Proponer», le avisamos.", "You propose and the account owner approves. When you tap “Propose”, we let them know.")}</div>` : "");
     return `<section class="eq" data-eq="${Number(p.id)}" aria-label="${t("Equipo y comentarios", "Team and comments")}">${prop}<h4>${t("Comentarios", "Comments")} <span data-eq-n>${p.comentarios ? `(${Number(p.comentarios)})` : ""}</span></h4><ul class="eq-l" data-eq-l><li class="eq-v">${t("Cargando…", "Loading…")}</li></ul>
