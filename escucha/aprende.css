@@ -5,6 +5,12 @@
 .idea:first-of-type{border-top:0}
 .idea .ic{width:36px;height:36px;border-radius:11px;background:var(--menta);display:grid;place-items:center;color:var(--g700)}
 .idea b{display:block;font-size:14.5px;color:var(--g800);overflow-wrap:anywhere}.idea small{display:block;font-size:12.5px;color:var(--suave);margin-top:2px}
+/* (E3) Prioridad de cada propuesta y lo que la revisión de coherencia dejó fuera */
+.idea-prio{display:inline-block;margin:3px 0 0;font-size:11px;font-weight:800;letter-spacing:.03em;border-radius:999px;padding:2px 9px;background:var(--crema);color:var(--g700)}
+.idea-prio.alta{background:#FDE8EA;color:#9B1C2A}.idea-prio.media{background:#FFF3D6;color:#7A5200}.idea-prio.baja{background:var(--crema);color:var(--suave)}
+.idea small i{font-style:normal;font-weight:800;color:var(--g700)}
+.idea-fuera{margin-top:12px;font-size:13px;color:var(--suave)}.idea-fuera summary{cursor:pointer;font-weight:700}.idea-fuera p{margin:6px 0 0;overflow-wrap:anywhere}.idea-fuera b{color:var(--g800)}
+.p-prio{margin:8px 0 0;font-size:13px;color:var(--suave)}.p-coh{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:13.5px;color:var(--g800)}.p-coh .i{flex:0 0 auto;color:var(--g700)}
 /* Hojas «pieza» y «lección» */
 .p-pq{margin:0;font-size:14px;color:var(--g800);line-height:1.5}
 .p-ms{margin-top:10px;font-size:13px}.p-ms summary{cursor:pointer;font-weight:800;color:var(--g700)}

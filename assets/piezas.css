@@ -63,6 +63,8 @@
 .pz-pq-tx{margin:0 0 8px;font-size:13.5px;line-height:1.5}
 .pz-pq-cifras{display:flex;flex-wrap:wrap;gap:6px}
 .pz-pq-cifras span{background:#fff;border:1px solid var(--pz-linea);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.pz-pq-coh{margin:8px 0 0;font-size:13px;line-height:1.45}.pz-prio{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;background:#fff;border:1px solid var(--pz-linea);white-space:nowrap}
+.pz-prio.alta{background:#FDE8EA;border-color:#F5C2C7;color:#9B1C2A}.pz-prio.media{background:#FFF3D6;border-color:#F3DFA4;color:#7A5200}
 .pz-pq-sub{display:block;margin:12px 0 6px;font-size:13px}
 .pz-msgs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .pz-msgs li{background:#fff;border:1px solid var(--pz-linea);border-radius:12px;padding:10px 12px}
