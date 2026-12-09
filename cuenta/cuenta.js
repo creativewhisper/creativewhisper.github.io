@@ -410,9 +410,38 @@ function vPanel(cual, desdeAdentro) {
   const acomodar = (modo) => { try { const w = f.contentWindow; if (!w.irA) return; w.modoCuenta?.(modo); const actual = w.pestanaActual ? w.pestanaActual() : null;
     if (actual == null || (modo === "contenido" ? actual !== "contenido" : actual === "contenido")) w.irA(modo === "contenido" ? "contenido" : "resumen"); } catch (e) { /* el panel todavía está cargando */ } };
   if (!f) { s.innerHTML = `<iframe class="panel" title="${cual === "contenido" ? "Tu contenido" : "Tus conversaciones"}" src="../escucha/#t=${esc(D.panel.token)}${cual === "contenido" ? "&contenido" : ""}"></iframe>`; f = s.querySelector("iframe");
-    f.addEventListener("load", () => setTimeout(() => { if (vista === "contenido" || vista === "panel") acomodar(vista); }, 600)); }
+    f.addEventListener("load", () => { altoPanel(f); setTimeout(() => { if (vista === "contenido" || vista === "panel") acomodar(vista); }, 600); }); }
   else if (!desdeAdentro) acomodar(cual === "contenido" ? "contenido" : "panel");
+  requestAnimationFrame(ventanaPanel);
 }
+// (8-dic · N7, pedido de Matías: «un solo desplazamiento por pantalla») El panel ya no tiene su propia barra: Mi cuenta le pone
+// el alto de lo que tiene adentro, así se baja con la página. Y le avisa qué parte de él está a la vista (--vt: desde dónde,
+// --vh: cuánto), para que lo que flota adentro (la barra «Seleccionar todos», los filtros, las hojas, las ventanas y los avisos)
+// quede en la parte que se ve. Si algo de esto falla, el panel sigue como antes, con su alto fijo y su barra.
+function altoPanel(f) {
+  let w, d; try { w = f.contentWindow; d = f.contentDocument; } catch (e) { return; }
+  if (!w || !d?.body || typeof w.ResizeObserver !== "function") return;
+  const medir = () => {
+    if (!f.isConnected || f.closest("[hidden]")) return;
+    const h = Math.ceil(d.documentElement.getBoundingClientRect().height), borde = f.offsetHeight - f.clientHeight;
+    if (h > 40 && Math.abs(h + borde - f.offsetHeight) > 1) f.style.height = h + borde + "px";
+    ventanaPanel();
+  };
+  try { d.documentElement.classList.add("alto-auto"); f.classList.add("alto-auto"); new w.ResizeObserver(medir).observe(d.body); medir(); } catch (e) { /* queda con su alto fijo */ }
+  // Con una hoja o una ventana del panel abierta, la página de atrás no se mueve (un solo desplazamiento a la vez).
+  try { const hoja = () => document.documentElement.classList.toggle("panel-hoja", !!d.querySelector(".velo.on, .modal-velo:not(.oculto), dialog[open]"));
+    new w.MutationObserver(hoja).observe(d.body, { subtree: true, attributes: true, attributeFilter: ["class", "open"] }); hoja(); } catch (e) { /* sin esto, solo no se bloquea */ }
+}
+function ventanaPanel() {
+  const f = $('section[data-v="panel"] iframe.alto-auto'); if (!f || f.closest("[hidden]")) return;
+  let d; try { d = f.contentDocument; } catch (e) { return; }
+  if (!d?.documentElement) return;
+  const r = f.getBoundingClientRect(), tb = $("#tabs"), arriba = tb && !tb.hidden ? Math.max(0, tb.getBoundingClientRect().bottom) : 0, y = r.top + f.clientTop;
+  const vt = Math.max(0, arriba - y), vh = Math.max(160, Math.min(innerHeight, r.bottom) - Math.max(arriba, y));
+  d.documentElement.style.setProperty("--vt", Math.round(vt) + "px"); d.documentElement.style.setProperty("--vh", Math.round(vh) + "px");
+}
+{ let pend = false; const pedir = () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; ventanaPanel(); }); };
+  addEventListener("scroll", pedir, { passive: true }); addEventListener("resize", pedir); }
 window.addEventListener("message", (e) => { if (e.origin !== location.origin || e.data?.cw !== "panel-ir" || !D) return; const v = e.data.v === "contenido" ? "contenido" : "panel"; if ((vista === "panel" || vista === "contenido") && vista !== v) ir(v, true); });
 
 // ---------- Quién atiende (Fase 6 · 4-dic): a quién se escala cada problema, por marca ----------
