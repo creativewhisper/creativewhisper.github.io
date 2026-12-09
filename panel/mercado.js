@@ -53,7 +53,7 @@ const Mercado = (() => {
     ideando = true; ideasError = ""; pintar();
     try { IDEAS = await m({ accion: "ideas" }); if (!(IDEAS.ideas || []).length) ideasMotivo = IDEAS.motivo = IDEAS.motivo || "mas_tarde"; else window.refrescarCreditos?.(); }
     catch (x) { if (x.status === 402 || x.json?.limite) { ideasError = msj(CWError.texto(x)); sinCreditos(t("Las ideas del día", "Today's ideas"), costoIdeas(), alcanza(0).restantes); } else { IDEAS = { ideas: [], motivo: "mas_tarde" }; ideasMotivo = "mas_tarde"; } }
-    ideando = false; if (enMercado()) pintar();
+    ideando = false; if (enMercado()) { guardaBorrador(); pintar(); }
   }
   const enMercado = () => (location.hash || "").indexOf("#/mercado") === 0;
   // Lo que la persona lleva escrito en el formulario se guarda antes de cada repintado (la pantalla se vuelve a dibujar entera).
@@ -62,7 +62,7 @@ const Mercado = (() => {
   const armando = () => REC.some((x) => ["pendiente", "compuesta", "lista"].includes(x.estado)) || REFS.some((x) => ["procesando", "en_imagen"].includes(x.estado));
   // Mientras algo se arma, se vuelve a preguntar cada 5 segundos. Si la persona está escribiendo en el formulario, no se repinta.
   const escribiendo = () => refAbierta && !!document.activeElement && !!document.activeElement.closest && !!document.activeElement.closest("#mkRef");
-  function vigilar() { clearTimeout(reloj); if (!(corriendo() || armando()) || PANTALLA !== "mercado" && !enMercado()) return; reloj = setTimeout(async () => { try { await cargar(); if (enMercado() && !escribiendo()) pintar(); } catch (x) { /* se reintenta al volver */ } }, 5000); }
+  function vigilar() { clearTimeout(reloj); if (!(corriendo() || armando()) || PANTALLA !== "mercado" && !enMercado()) return; reloj = setTimeout(async () => { try { await cargar(); if (enMercado() && !escribiendo()) { guardaBorrador(); pintar(); } } catch (x) { /* se reintenta al volver */ } }, 5000); }
   // (Fase 9 · 5-dic) Me gusta, comentarios y vistas con ícono propio (antes ♥ 💬 ▶, que en varios teléfonos salen como emoji) y con
   // su nombre para quien usa lector de pantalla (con aria-label: un texto escondido con posición absoluta, dentro de la fila
   // de ideas que se desliza, ensanchaba la página entera).
@@ -288,7 +288,7 @@ const Mercado = (() => {
       <p class="ayuda mk-pie">${Piezas.ico("candado")} ${t("De otras cuentas guardamos solo números y su enlace público, con fecha. De una referencia que subes guardamos solo el enlace y nuestro análisis: la captura se borra al terminar. Se recrea la idea, nunca la pieza. Nada se publica sin tu aprobación.", "From other accounts we keep only numbers and their public link, with the date. From a reference you upload we keep only the link and our analysis: the screenshot is deleted when we finish. We recreate the idea, never the piece. Nothing is published without your approval.")}</p>`);
   }
   function enlazar() {
-    const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(CWError.texto(x)); } finally { fin(); pintar(); } };
+    const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(CWError.texto(x)); } finally { fin(); guardaBorrador(); pintar(); } };
     const bi = $("#mkInvestigar"); if (bi) bi.onclick = () => hacer(bi, t("Empezando…", "Starting…"), async () => {
       try { await m({ accion: "investigar" }); } catch (x) { if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Investigar el mercado", "Researching the market"), Number(E?.tarifa?.investigacion || 0), alcanza(0).restantes); throw x; }
       E = await m({ accion: "estado" }); window.ponerCreditos?.(E.creditos); toast(hayFiltro() ? t(`Investigando ${nombreFiltro()}. Te aviso aquí cuando termine.`, `Researching ${nombreFiltro()}. I'll show it here when done.`) : t("Investigando. Te aviso aquí cuando termine.", "Researching. I'll show it here when done.")); vigilar(); });
