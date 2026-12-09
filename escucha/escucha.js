@@ -806,7 +806,8 @@ function sonar() {
 function toast(c) {
   const ar = AREA[c.area] || { n: c.area, i: "•" };
   const d = document.createElement("div"); d.className = "toast" + (c.prioridad === "alta" ? " alta" : "");
-  d.innerHTML = `<b>${ico(c.prioridad === "alta" ? "alerta" : "megafono")} ${c.prioridad === "alta" ? "Queja de prioridad alta" : "Nueva queja"} · ${ar.i} ${esc(ar.n)}</b><p>${esc(c.resumen || "")}</p><small>${esc(c.codigo)} · ${esc(CANAL[c.canal]?.n ?? c.canal)}${c.zona ? " · " + esc(c.zona) : ""} · tocar para ver</small>`;
+  const ped = c.tipo === "traspaso"; // lo que el asistente pasa a una persona (cotizar, comprar, cita) es un pedido, no una queja
+  d.innerHTML = `<b>${ico(c.prioridad === "alta" ? "alerta" : ped ? "persona" : "megafono")} ${ped ? (c.prioridad === "alta" ? "Pedido urgente" : "Nuevo pedido") : c.prioridad === "alta" ? "Queja de prioridad alta" : "Nueva queja"} · ${ar.i} ${esc(ar.n)}</b><p>${esc(c.resumen || "")}</p><small>${esc(c.codigo)} · ${esc(CANAL[c.canal]?.n ?? c.canal)}${c.zona ? " · " + esc(c.zona) : ""} · tocar para ver</small>`;
   d.onclick = () => { d.remove(); abrirCaso(c.id); };
   $("#toasts").appendChild(d); setTimeout(() => d.remove(), 12000);
 }
