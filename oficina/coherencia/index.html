@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://jlyrymgbykhpktabvlkl.supabase.co wss://jlyrymgbykhpktabvlkl.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0908">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Coherencia de las recomendaciones · Oficina CW</title>
+<link rel="icon" href="../../assets/favicon-cw.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+/* Oficina → Coherencia (dic-2026, E3). Página PRIVADA de Matías: la muestra mensual de 10 recomendaciones de «qué publicar»
+   con la nota que les puso el evaluador de coherencia, para confirmarla o corregirla. Paleta de la oficina. */
+:root{color-scheme:dark;--naranja:#F5A300;--rojo:#E3120B;--durazno:#FFD7BD;--verde:#3EA398;--cw-2:#CDBFA6;
+  --fondo:#0A0908;--tarjeta:#151311;--tarjeta-2:#1E1B18;--texto:#F3EEE6;--suave:#A39A8E;--linea:rgba(243,238,230,.12);
+  --f:"Hanken Grotesk","Helvetica Neue",Arial,system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:var(--f);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--cw-2)}
+.oculto{display:none!important}
+.franja{height:8px;background:linear-gradient(100deg,var(--naranja) 0 25%,var(--rojo) 25% 50%,var(--durazno) 50% 75%,var(--verde) 75% 100%)}
+.app{max-width:1080px;margin:0 auto;padding:14px 16px 80px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+header h1{font-size:22px;margin:0;flex:1;min-width:220px}
+.btn{background:var(--tarjeta-2);border:1px solid var(--linea);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;text-decoration:none;color:var(--texto);display:inline-block}
+.btn.pri{background:var(--naranja);color:#0A0908;border-color:var(--naranja)}.btn.ok{background:var(--verde);border-color:var(--verde);color:#fff}.btn[disabled]{opacity:.5;cursor:default}
+select,textarea,input[type=text],input[type=email],input[type=password]{background:var(--tarjeta-2);border:1px solid var(--linea);border-radius:10px;padding:9px 10px;min-width:0;max-width:100%}
+textarea{width:100%;min-height:64px;resize:vertical}
+.nota{font-size:13px;color:var(--suave);margin:6px 0 0}
+.aviso{background:var(--tarjeta-2);border-left:5px solid var(--naranja);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.card{background:var(--tarjeta);border-radius:16px;padding:14px;margin-top:12px}
+.card h2{font-size:16px;margin:0 0 8px}.card h2 small{color:var(--suave);font-weight:500;margin-left:6px}
+.rejilla{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.kpi{background:var(--tarjeta-2);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:12px;color:var(--suave);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{color:var(--suave);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:var(--tarjeta-2);color:var(--suave)}
+.pill.pasa{background:#173a36;color:#8fe0d5}.pill.rehecha{background:#3d3210;color:#ffd77a}.pill.descartada{background:#3a1715;color:#ffb1ad}.pill.hecha{background:var(--verde);color:#fff}
+.item{border-top:5px solid var(--linea)}.item.confirmada,.item.corregida{border-top-color:var(--verde)}
+.item .cab{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.item h3{font-size:15px;margin:0;flex:1 1 220px;overflow-wrap:anywhere}
+.dos{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.dos{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.bloque{background:var(--tarjeta-2);border-radius:12px;padding:10px 12px}.bloque h4{margin:0 0 4px;font-size:12px;color:var(--suave);letter-spacing:.05em;text-transform:uppercase}
+.bloque p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14.5px}
+.msj{font-size:13.5px;margin:6px 0 0;padding-left:10px;border-left:2px solid var(--linea);color:var(--cw-2);overflow-wrap:anywhere}
+details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--suave);margin-top:6px}
+.puntos{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.puntos li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;font-size:14px}
+.marca{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.marca.si{background:#173a36;color:#8fe0d5}.marca.no{background:#3a1715;color:#ffb1ad}.marca.nd{background:var(--tarjeta-2);color:var(--suave)}
+.puntos b{display:block}.puntos small{color:var(--suave);font-size:13px;overflow-wrap:anywhere}
+.puntos label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--durazno);margin-top:3px}
+.corr{margin-top:10px;display:grid;gap:8px}
+.login{max-width:360px;margin:60px auto;display:grid;gap:10px;padding:0 16px}
+</style>
+</head>
+<body>
+<div class="franja"></div>
+<div id="vLogin" class="login oculto">
+  <h1 style="margin:0">Coherencia de las recomendaciones</h1>
+  <p class="nota">Página privada de la oficina. Entra con tu cuenta de la oficina.</p>
+  <input id="lEmail" type="email" placeholder="Correo" autocomplete="username">
+  <input id="lClave" type="password" placeholder="Contraseña" autocomplete="current-password">
+  <button class="btn pri" id="lEntrar">Entrar</button>
+  <div class="nota" id="lAviso"></div>
+</div>
+<div id="vApp" class="app oculto">
+  <header>
+    <h1>Coherencia de las recomendaciones</h1>
+    <select id="selMes" aria-label="Mes"></select>
+    <select id="selCuenta" aria-label="Cuenta"></select>
+    <a class="btn" href="../">← Oficina</a>
+  </header>
+  <div class="aviso">Cada mes, 10 propuestas de «qué publicar» con la nota que les puso el evaluador. Confirma las que están bien evaluadas y corrige las que no. Si marcas «que lo tenga en cuenta», el evaluador aplica tu criterio desde ese momento y queda anotado abajo.</div>
+  <div id="cuerpo"><div class="card">Cargando…</div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<script src="../../assets/mfa.js"></script>
+<script>
+"use strict";
+const SUPABASE_URL = "https://jlyrymgbykhpktabvlkl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ap5wyI1Q4-_IO8fXJ3xBJA_RzGp89dV"; // clave pública; los datos los protege el inicio de sesión
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "cw-oficina-movil" } });
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const LUGAR = { pieza_senal: "Pieza desde la escucha", tanda: "Tanda semanal", propuesta: "Propuesta del panel", idea: "Idea del día", cruce: "Mercado vs. sus clientes", competencia: "Respuesta a la competencia" };
+const NOMBRE = { a: "Sale de una señal real", b: "Coherente con el sentimiento", c: "Encaja con la marca", d: "No inventa datos", e: "Formato adecuado", f: "No expone a clientes", g: "Prioridad coherente", h: "No nombra ni copia a la competencia" };
+const mesTxt = (m) => { try { return new Date(m + "T12:00:00Z").toLocaleDateString("es-EC", { month: "long", year: "numeric", timeZone: "UTC" }); } catch (e) { return m; } };
+let D = null, abierta = 0;
+
+async function fn(cuerpo) {
+  const { data } = await sb.auth.getSession();
+  const r = await fetch(SUPABASE_URL + "/functions/v1/contenido-cliente", { method: "POST", headers: { "content-type": "application/json", apikey: SUPABASE_KEY, authorization: "Bearer " + (data?.session?.access_token ?? "") }, body: JSON.stringify(cuerpo) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "No se pudo cargar. Inténtalo otra vez.");
+  return j;
+}
+const filtro = () => ({ ...($("#selMes").value ? { mes: $("#selMes").value } : {}), ...($("#selCuenta").value ? { empresa_id: $("#selCuenta").value } : {}) });
+
+function resumenHtml() {
+  const r = D.resumen; if (!r) return "";
+  const pct = (x) => (x.de ? Math.round((x.ok / x.de) * 100) + " %" : "—");
+  const letras = Object.keys(NOMBRE).filter((l) => r.por_punto?.[l]);
+  return `<div class="card"><h2>${esc(mesTxt(D.mes))} <small>todo lo evaluado ese mes</small></h2>
+    <div class="rejilla"><div class="kpi"><b>${r.evaluadas}</b><span>Evaluadas</span></div><div class="kpi"><b>${r.pasaron}</b><span>Pasaron a la primera</span></div><div class="kpi"><b>${r.rehechas}</b><span>Rehechas una vez</span></div><div class="kpi"><b>${r.descartadas}</b><span>Descartadas</span></div></div>
+    ${letras.length ? `<table><thead><tr><th>Punto de la rúbrica</th><th>Cumplen</th><th>De</th><th>%</th></tr></thead><tbody>${letras.map((l) => `<tr><td>${l}) ${esc(NOMBRE[l])}</td><td class="n">${r.por_punto[l].ok}</td><td class="n">${r.por_punto[l].de}</td><td class="n"><b>${pct(r.por_punto[l])}</b></td></tr>`).join("")}</tbody></table>` : ""}</div>`;
+}
+function itemHtml(it) {
+  const ev = it.evaluacion, p = ev.propuesta || {}, s = ev.senal || {}, pts = ev.puntos || {};
+  const ver = ev.veredicto === "pasa" ? (ev.intento >= 2 ? ["rehecha", "Pasó al segundo intento"] : ["pasa", "Pasó"]) : ["descartada", "Descartada"];
+  const corr = it.correccion || {}, edit = abierta === it.id;
+  const punto = (l) => { const n = pts[l] || {}, c = corr[l]; return `<li><span class="marca ${n.ok === true ? "si" : n.ok === false ? "no" : "nd"}" aria-label="${n.ok === true ? "cumple" : n.ok === false ? "no cumple" : "sin evaluar"}">${n.ok === true ? "✓" : n.ok === false ? "✕" : "–"}</span><div><b>${l}) ${esc(NOMBRE[l] || l)}</b><small>${esc(n.motivo || "")}</small>
+      ${c ? `<small style="color:var(--durazno)">Tu corrección: en realidad ${c.ok ? "sí cumple" : "no cumple"}.</small>` : ""}${edit && typeof n.ok === "boolean" ? `<label><input type="checkbox" data-corr="${l}"> Mal evaluado: en realidad ${n.ok ? "NO cumple" : "SÍ cumple"}</label>` : ""}</div></li>`; };
+  return `<article class="card item ${esc(it.estado)}" data-item="${it.id}">
+    <div class="cab"><h3>${esc(p.titulo || "(sin título)")}</h3><span class="pill">${esc(LUGAR[ev.superficie] || ev.superficie)}</span>${ev.marca ? `<span class="pill">${esc(ev.marca)}</span>` : ""}<span class="pill ${ver[0]}">${ver[1]}</span>${ev.prioridad ? `<span class="pill">Prioridad ${esc(ev.prioridad)}</span>` : ""}${it.estado !== "pendiente" ? `<span class="pill hecha">${it.estado === "confirmada" ? "Confirmada" : "Corregida"}</span>` : ""}</div>
+    <div class="dos"><div style="display:grid;gap:10px;align-content:start">
+      <div class="bloque"><h4>Por qué (la señal)</h4><p>${esc(s.linea || "Sin señal")}</p>${(ev.mensajes || []).length ? `<details><summary>Ver ${ev.mensajes.length === 1 ? "un mensaje" : ev.mensajes.length + " mensajes"} de donde sale (sin datos personales)</summary>${ev.mensajes.map((m) => `<p class="msj">${esc(m.texto)}</p>`).join("")}</details>` : ""}</div>
+      <div class="bloque"><h4>La propuesta${p.formato ? " · " + esc(p.formato) : ""}</h4><p>${esc(p.texto || "(no se llegó a escribir)")}</p>${(p.imagen || []).length ? `<p class="nota">En la imagen: ${esc(p.imagen.join(" · "))}</p>` : ""}${(p.hashtags || []).length ? `<p class="nota">${esc(p.hashtags.join(" "))}</p>` : ""}</div>
+      ${ev.motivo ? `<div class="bloque"><h4>Motivo guardado</h4><p>${esc(ev.motivo)}</p></div>` : ""}</div>
+    <div><ul class="puntos">${Object.keys(NOMBRE).filter((l) => pts[l]).map(punto).join("")}</ul>
+      ${it.nota ? `<p class="nota">Tu nota: ${esc(it.nota)}</p>` : ""}
+      ${edit ? `<div class="corr"><textarea id="cNota" maxlength="600" placeholder="Nota (opcional): qué vio mal el evaluador"></textarea>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" id="cCambia" style="margin-top:4px"> <span>Que el evaluador lo tenga en cuenta desde ahora <small class="nota" style="display:block;margin:0">Escribe el criterio en una frase; queda anotado y se puede archivar.</small></span></label>
+          <textarea id="cRegla" maxlength="400" class="oculto" placeholder="Criterio, en una frase. Por ejemplo: «Una pieza que solo muestra el producto no responde una pregunta de precio.»"></textarea>
+          <div class="fila" style="margin:0"><button class="btn pri" data-guardar="${it.id}">Guardar corrección</button><button class="btn" data-cancelar>Cancelar</button></div><div class="nota" id="cErr" role="alert"></div></div>`
+        : `<div class="fila"><button class="btn ok" data-confirmar="${it.id}"${it.estado === "confirmada" ? " disabled" : ""}>Está bien evaluada</button><button class="btn" data-corregir="${it.id}">Corregir</button></div>`}</div></div>
+  </article>`;
+}
+function pintar() {
+  const hechas = D.items.filter((i) => i.estado !== "pendiente").length;
+  $("#cuerpo").innerHTML = !D.mes ? `<div class="card"><h2>Todavía no hay una muestra</h2><p class="nota">La muestra se arma sola el día 1 de cada mes con lo evaluado el mes anterior. También la puedes armar ahora con lo evaluado este mes.</p><div class="fila"><button class="btn pri" data-armar>Armar la muestra de este mes</button></div><div class="nota" id="aErr" role="alert"></div></div>`
+    : `${resumenHtml()}
+      <div class="card"><h2>Tu muestra <small>${hechas} de ${D.items.length} revisadas</small></h2><p class="nota">Elegidas al azar: hasta 4 descartadas, hasta 3 rehechas y el resto de las que pasaron.</p></div>
+      ${D.items.map(itemHtml).join("") || `<div class="card">No hay propuestas en la muestra de este mes.</div>`}
+      <div class="card"><h2>Criterios que le sumaste al evaluador <small>${(D.criterios || []).filter((c) => c.activo).length} activos</small></h2>
+        ${(D.criterios || []).length ? `<table><tbody>${D.criterios.map((c) => `<tr><td><b>${esc(c.punto)}) ${esc(NOMBRE[c.punto] || "")}</b><br>${esc(c.regla)}<div class="nota">${esc(c.por || "")} · ${esc(String(c.creado || "").slice(0, 10))}${c.empresa_id ? "" : " · todas las cuentas"}</div></td><td class="n"><button class="btn" data-criterio="${c.id}" data-activo="${c.activo ? "0" : "1"}">${c.activo ? "Archivar" : "Volver a usar"}</button></td></tr>`).join("")}</tbody></table>` : `<p class="nota">Ninguno todavía. Aparecen aquí cuando corriges una evaluación y marcas «que lo tenga en cuenta».</p>`}</div>
+      <div class="fila"><button class="btn" data-armar>Volver a armar la muestra de este mes</button><span class="nota" id="aErr" role="alert" style="margin:0"></span></div>`;
+}
+async function cargar(conservar) {
+  try {
+    D = await fn({ accion: "coherencia_revision", ...(conservar ? filtro() : {}) });
+    if (!conservar) {
+      $("#selMes").innerHTML = (D.meses || []).map((m) => `<option value="${esc(m)}">${esc(mesTxt(m))}</option>`).join("") || `<option value="">Sin muestras</option>`;
+      $("#selCuenta").innerHTML = `<option value="">Todas las cuentas</option>` + (D.cuentas || []).map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("");
+      if (D.mes) $("#selMes").value = D.mes;
+    }
+    pintar();
+  } catch (e) { $("#cuerpo").innerHTML = `<div class="card" role="alert">${esc(e.message)}</div>`; }
+}
+document.addEventListener("change", (e) => {
+  if (e.target.id === "selMes" || e.target.id === "selCuenta") { abierta = 0; cargar(true); }
+  if (e.target.id === "cCambia") $("#cRegla").classList.toggle("oculto", !e.target.checked);
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  try {
+    if (b.dataset.confirmar) { b.disabled = true; await fn({ accion: "coherencia_revisar", id: Number(b.dataset.confirmar), estado: "confirmada" }); await cargar(true); }
+    else if (b.dataset.corregir) { abierta = Number(b.dataset.corregir); pintar(); document.querySelector(`[data-item="${abierta}"]`)?.scrollIntoView({ block: "nearest" }); }
+    else if ("cancelar" in b.dataset) { abierta = 0; pintar(); }
+    else if (b.dataset.guardar) {
+      const caja = b.closest("[data-item]"), correccion = {};
+      const it = D.items.find((i) => i.id === Number(b.dataset.guardar));
+      caja.querySelectorAll("[data-corr]:checked").forEach((c) => { correccion[c.dataset.corr] = { ok: !(it.evaluacion.puntos[c.dataset.corr].ok === true) }; });
+      if (!Object.keys(correccion).length) { $("#cErr").textContent = "Marca qué punto estaba mal evaluado."; return; }
+      b.disabled = true;
+      await fn({ accion: "coherencia_revisar", id: it.id, estado: "corregida", correccion, nota: $("#cNota").value, cambia_evaluador: $("#cCambia").checked, regla: $("#cRegla").value });
+      abierta = 0; await cargar(true);
+    }
+    else if (b.dataset.criterio) { b.disabled = true; await fn({ accion: "coherencia_criterio", id: Number(b.dataset.criterio), activo: b.dataset.activo === "1" }); await cargar(true); }
+    else if ("armar" in b.dataset) { b.disabled = true; const r = await fn({ accion: "coherencia_muestra", mes_actual: true, rehacer: true, ...($("#selCuenta").value ? { empresa_id: $("#selCuenta").value } : {}) }); const n = (r.cuentas || []).reduce((t, c) => t + (c.muestra || 0), 0); if (!n) { b.disabled = false; ($("#aErr") || {}).textContent = "Todavía no hay propuestas evaluadas este mes."; return; } await cargar(false); }
+  } catch (x) { b.disabled = false; const er = $("#cErr") || $("#aErr"); if (er) er.textContent = x.message; }
+});
+
+async function entrar() {
+  const { data } = await sb.auth.getSession();
+  if (!data?.session) { $("#vLogin").classList.remove("oculto"); $("#vApp").classList.add("oculto"); return; }
+  if (!(await cwMfa.asegurar(sb))) { $("#vLogin").classList.remove("oculto"); $("#vApp").classList.add("oculto"); return; }
+  const { data: admin } = await sb.rpc("es_admin");
+  if (admin !== true) { $("#lAviso").textContent = "Esta cuenta no tiene acceso."; await sb.auth.signOut(); $("#vLogin").classList.remove("oculto"); return; }
+  $("#vLogin").classList.add("oculto"); $("#vApp").classList.remove("oculto");
+  cargar(false);
+}
+$("#lEntrar").addEventListener("click", async () => {
+  $("#lAviso").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lClave").value });
+  if (error) { $("#lAviso").textContent = "No pude entrar: " + error.message; return; }
+  entrar();
+});
+$("#lClave").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#lEntrar").click(); });
+entrar();
+</script>
+</body>
+</html>

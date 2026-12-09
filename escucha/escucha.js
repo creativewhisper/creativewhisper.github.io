@@ -147,7 +147,7 @@ async function llamar(cuerpo) {
   const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: TOKEN, ...cuerpo }) });
   const j = await r.json().catch(() => ({}));
   if (r.status === 404) throw Object.assign(new Error("enlace"), { enlace: true });
-  if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+  if (!r.ok) throw Object.assign(new Error(j.error || "HTTP " + r.status), { status: r.status, json: j });   // (E3) la respuesta viaja con el error (p. ej. «descartada»)
   return j;
 }
 function ver(id) { for (const v of ["vCargando", "vError", "vSuspendida", "vPanel"]) $("#" + v).classList.toggle("oculto", v !== id); if (id === "vPanel") montarCampana(); }

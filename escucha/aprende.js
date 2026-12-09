@@ -26,7 +26,25 @@ function ideaDe(tipo, ms, extra = {}) {
     titulo: tipo === "pregunta" ? `Responder «${extra.pregunta}»` : tipo === "elogio" ? "Mostrar lo que les gusta de ti" : `Aclarar «${cap(extra.tema)}»` };
 }
 const agrupar = (ms, f) => Object.entries(ms.reduce((o, m) => { const k = f(m); if (k) (o[k] ??= []).push(m); return o; }, {})).sort((a, b) => b[1].length - a[1].length);
+// (dic-2026, E3) Con la revisión de coherencia de la cuenta, las propuestas llegan del servidor (S.sent.propuestas) ya evaluadas:
+// solo las que tienen una señal real, de la más a la menos urgente (volumen y gravedad), cada una con su porqué y su prioridad.
+// Se muestran las primeras 4 que todavía no tienen pieza, con como mucho 2 del mismo tipo. Sin esa lista, como siempre.
+const PRIO_TXT = { alta: "Prioridad alta", media: "Prioridad media", baja: "Prioridad baja" };
+function ideasEvaluadas(r) {
+  const ps = S.sent?.propuestas; if (!Array.isArray(ps)) return null;
+  const porId = new Map(msgsF(null, r).map((m) => [Number(m.i), m])), cuenta = {}, out = [];
+  for (const x of ps) {
+    if (x.ya || !["pregunta", "elogio", "queja"].includes(x.tipo) || (cuenta[x.tipo] || 0) >= 2) continue;
+    if (out.length >= 4) break;
+    cuenta[x.tipo] = (cuenta[x.tipo] || 0) + 1;
+    out.push({ tipo: x.tipo, ms: (x.ids || []).map((i) => porId.get(Number(i))).filter(Boolean), ids: (x.ids || []).slice(0, 30), n: Number(x.n) || 0, personas: Number(x.personas) || 0, porque: x.por_que || "", pregunta: x.pregunta || null, tema: x.tema || null,
+      marca: x.marca || null, prioridad: PRIO_TXT[x.prioridad] ? x.prioridad : null, evaluada: true,
+      titulo: x.tipo === "pregunta" ? `Responder «${x.pregunta}»` : x.tipo === "elogio" ? `Mostrar lo que valoran${x.marca ? ` de ${x.marca}` : ""}` : `Aclarar «${cap(String(x.tema || "").replace(/^quejas?\s+(?:de la|del|de|sobre)\s+/i, ""))}»${x.marca ? ` · ${x.marca}` : ""}` });
+  }
+  return out;
+}
 function ideasDeContenido(r) {
+  const ev = ideasEvaluadas(r); if (ev) return ev;
   const ms = msgsF(null, r).filter((m) => m.k), out = [];
   for (const [q, l] of agrupar(ms.filter((m) => ["interes", "compra"].includes(famDe(m))), (m) => m.q).filter((x) => x[1].length >= 2).slice(0, 2)) out.push(ideaDe("pregunta", l, { pregunta: q }));
   const elogios = ms.filter((m) => m.k === "felicitacion" && (m.x || "").length > 12);
@@ -44,9 +62,14 @@ function pintarIdeas() {
   const ideas = (IDEAS = ideasDeContenido(rangos())), costo = S.sent?.pieza?.creditos ?? 3;
   caja.innerHTML = `<div class="caja" style="margin-top:14px"><h2><span class="ic">${ico("chispa")}</span>De lo que dicen a contenido <span class="d">nada se publica sin tu aprobación</span></h2>
     ${autoHtml()}
-    ${ideas.length ? `<p class="f-ayuda">Piezas que puedes preparar ahora mismo. Cada una dice por qué.</p>${ideas.map((x) => `<div class="idea" data-tipo="${x.tipo}"><span class="ic">${ico(TIPO_PIEZA[x.tipo].i)}</span><div><b>${esc(x.titulo)}</b><small>${esc(TIPO_PIEZA[x.tipo].n)} · ${esc(x.porque)}</small></div>
+    ${ideas.length ? `<p class="f-ayuda">${ideas[0].evaluada ? "Piezas que puedes preparar ahora mismo, de la más a la menos urgente. Cada una dice por qué." : "Piezas que puedes preparar ahora mismo. Cada una dice por qué."}</p>${ideas.map((x) => `<div class="idea" data-tipo="${x.tipo}"${x.prioridad ? ` data-prio="${x.prioridad}"` : ""}><span class="ic">${ico(TIPO_PIEZA[x.tipo].i)}</span><div><b>${esc(x.titulo)}</b>${x.prioridad ? `<span class="idea-prio ${x.prioridad}">${PRIO_TXT[x.prioridad]}</span>` : ""}<small>${esc(TIPO_PIEZA[x.tipo].n)} · ${x.evaluada ? "<i>Por qué:</i> " : ""}${esc(x.porque)}</small></div>
       <button class="btn btn-claro" data-idea="${ideas.indexOf(x)}">${ico("chispa")} Preparar pieza · ${fmt(costo)} créditos</button></div>`).join("")}`
-    : `<div class="vacio">Cuando una pregunta o una queja se repita, o alguien te felicite, aquí aparece la pieza lista para preparar.</div>`}</div>`;
+    : `<div class="vacio">Cuando una pregunta o una queja se repita, o alguien te felicite, aquí aparece la pieza lista para preparar.</div>`}${fueraHtml()}</div>`;
+}
+// (E3) Lo que la revisión de coherencia dejó fuera, con su motivo (plegado: es para quien quiera saber por qué no aparece).
+function fueraHtml() {
+  const f = S.sent?.propuestas_fuera; if (!Array.isArray(f) || !f.length) return "";
+  return `<details class="idea-fuera"><summary>${f.length === 1 ? "1 señal no se propone" : `${fmt(f.length)} señales no se proponen`}: no pasaron la revisión de coherencia</summary>${f.slice(0, 6).map((x) => `<p><b>${esc(x.tipo === "pregunta" ? `«${x.pregunta}»` : x.tipo === "elogio" ? "Elogios" : `«${cap(x.tema || "")}»`)}${x.marca ? ` · ${esc(x.marca)}` : ""}</b> ${esc(x.motivo || "")}</p>`).join("")}</details>`;
 }
 // (7-dic) «Que decida qué se genera»: el modo automático. Encendido, cada hora (de 8:00 a 20:00) arma solo la mejor de estas
 // propuestas que todavía no tiene pieza, hasta el máximo por día, y la deja en Aprobar con su porqué. Encenderlo pide un
@@ -86,12 +109,12 @@ function abrirPieza(a) {
   abrirHoja(`${cabHoja(`${ico(t.i)} ${esc(t.n)}`, "Preparar una pieza con esto", esc(x.titulo))}
     <div class="lat-cuerpo">
       ${a.vuelve ? `<button class="lnk" data-fam="${a.vuelve}">← Volver a la familia</button>` : ""}
-      <div class="h-bloque"><h4>Por qué esta pieza</h4><p class="p-pq">${esc(x.porque)}</p>
-        <details class="p-ms"><summary>Ver ${x.n === 1 ? "el mensaje" : `los ${fmt(x.n)} mensajes`} de donde sale</summary>${x.ms.slice(0, 8).map((m) => `<div class="p-m"><b>${esc(canalTxt(m))} · ${esc(fechaHora(m._ts))}</b>${esc(m.x)}</div>`).join("")}</details></div>
+      <div class="h-bloque"><h4>Por qué esta pieza</h4><p class="p-pq">${esc(x.porque)}</p>${x.prioridad ? `<p class="p-prio"><span class="idea-prio ${x.prioridad}">${PRIO_TXT[x.prioridad]}</span> por el volumen y la urgencia de los mensajes.</p>` : ""}
+        <details class="p-ms${x.ms.length ? "" : " oculto"}"><summary>Ver ${x.n === 1 ? "el mensaje" : `los ${fmt(x.n)} mensajes`} de donde sale</summary>${x.ms.slice(0, 8).map((m) => `<div class="p-m"><b>${esc(canalTxt(m))} · ${esc(fechaHora(m._ts))}</b>${esc(m.x)}</div>`).join("")}</details></div>
       <div class="h-bloque"><h4>Qué vamos a hacer</h4><p class="p-pq">${esc(t.d)}</p>
         ${x.tipo === "elogio" ? `<label class="p-chk"><input type="checkbox" id="pzPermiso"><span><b>Tengo permiso de quien lo escribió</b> para usar su comentario.<small>Sin marcarlo, la pieza queda con un aviso y no se puede aprobar hasta que lo confirmes.</small></span></label>` : ""}
         <div class="p-fmt" role="group" aria-label="Formato"><h4>Formato</h4><div class="p-fmt-ops">${[["", "Sugerido"], ["post", "Post"], ["carrusel", "Carrusel"], ["historia", "Historia"]].map(([k, n]) => `<button type="button" class="p-fmt-b" data-pzfmt="${k}" aria-pressed="${k === "" ? "true" : "false"}">${n}</button>`).join("")}<button type="button" class="p-fmt-b oculto" data-pzfmt="reel_video" aria-pressed="false">Reel en video</button></div><small id="pzFmtNota">Se elige post o carrusel, el que mejor lo cuente.</small></div>
-        <ul class="p-lista"><li>${ico("check")} <span>Pasa por la revisión de texto: no inventa precios ni promesas y escribe bien tu marca.</span></li><li>${ico("check")} <span>Va a <b>Contenido → por aprobar</b>. Nada se publica sin tu aprobación.</span></li><li>${ico("check")} <span>La imagen se arma con tu plantilla en uno o dos minutos.</span></li></ul></div>
+        <ul class="p-lista">${x.evaluada ? `<li>${ico("check")} <span><b>Revisión de coherencia:</b> antes de mostrarla se comprueba que responda a esta señal, que vaya con el sentimiento y con la marca, que no invente datos y que no exponga a nadie. Si no pasa, se rehace una vez o no se prepara, y no se cobra.</span></li>` : ""}<li>${ico("check")} <span>Pasa por la revisión de texto: no inventa precios ni promesas y escribe bien tu marca.</span></li><li>${ico("check")} <span>Va a <b>Contenido → por aprobar</b>. Nada se publica sin tu aprobación.</span></li><li>${ico("check")} <span>La imagen se arma con tu plantilla en uno o dos minutos.</span></li></ul></div>
       <div class="p-costo${sinSaldo ? " no" : ""}">${ico("info")} <span>Cuesta <b id="pzCosto">${fmt(costo)} créditos</b>.${rest != null ? ` Te quedan ${fmt(rest)} este mes.` : ""}${sinSaldo ? " No te alcanzan: mejora tu plan en Mi cuenta." : ""}</span></div>
       <div class="p-err oculto" id="pzErr"></div>
       <div class="h-acc"><button class="btn btn-verde" id="pzOk"${sinSaldo ? " disabled" : ""}>${ico("chispa")} Preparar la pieza</button><button class="btn btn-claro" data-cerrar-hoja>Ahora no</button></div>
@@ -125,13 +148,13 @@ async function prepararPieza() {
     }
     HOJA.tipo = "pieza-lista";
     abrirHoja(`${cabHoja(`${ico("check")} Lista`, "Tu pieza está por aprobar", esc(r.titulo || x.titulo))}
-      <div class="lat-cuerpo"><div class="h-bloque"><h4>Por qué</h4><p class="p-pq">${esc(r.por_que || x.porque)}</p></div>
+      <div class="lat-cuerpo"><div class="h-bloque"><h4>Por qué</h4><p class="p-pq">${esc(r.por_que || x.porque)}</p>${r.coherencia ? `<p class="p-coh">${ico("check")} <span>Revisión de coherencia: cumple ${fmt(r.coherencia.cumple)} de ${fmt(r.coherencia.de)} puntos${r.coherencia.rehecha ? " (se reescribió una vez para cumplirlos)" : ""}.${PRIO_TXT[r.coherencia.prioridad] ? ` ${PRIO_TXT[r.coherencia.prioridad]}.` : ""}</span></p>` : ""}</div>
         ${(r.confirmar || []).length ? `<p class="c-aviso">${ico("aviso")} <span><b>Falta confirmar:</b> ${esc(r.confirmar.join(", "))}. Corrige el texto antes de aprobarla.</span></p>` : ""}
         <p class="c-nota">Usó ${fmt(r.creditos ?? 3)} créditos. La imagen aparece en uno o dos minutos. Puedes cambiarle el día, pedir un cambio o descartarla. Nada se publica sin tu aprobación.</p>
         <div class="h-acc"><button class="btn btn-verde" data-ir-contenido>${ico("ojo")} Verla en Contenido</button><button class="btn btn-claro" data-cerrar-hoja>Seguir aquí</button></div></div>`);
     cargarSentimiento();
     if (typeof cargarPosts === "function" && typeof contenidoListo !== "undefined" && contenidoListo) cargarPosts(true);
-  } catch (e) { const er = $("#pzErr"); if (er) { er.textContent = CWError.texto(e, "No se pudo preparar la pieza. Inténtalo otra vez."); er.classList.remove("oculto"); } if ($("#pzOk")) { $("#pzOk").disabled = false; $("#pzOk").innerHTML = `${ico("chispa")} Preparar la pieza`; } }
+  } catch (e) { const er = $("#pzErr"); if (er) { er.textContent = CWError.texto(e, "No se pudo preparar la pieza. Inténtalo otra vez.") + (e?.json?.descartada ? " No se cobró ningún crédito." : ""); er.classList.remove("oculto"); } if ($("#pzOk")) { $("#pzOk").disabled = false; $("#pzOk").innerHTML = `${ico("chispa")} Preparar la pieza`; } }
 }
 
 // ---------- Hoja «Enseñarle esto al bot» ----------
