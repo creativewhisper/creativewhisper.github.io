@@ -115,3 +115,18 @@ test('Si la API rechaza un enlace que no está en la lista, sigue el aviso de si
   await expect(page.locator('#vEntrar')).toBeVisible();
   await expect(page.locator('#cwMant')).toHaveCount(0);
 });
+
+test('Panel de escucha ya abierto («En vivo»): cuando la API rechaza el enlace de la lista, el refresco muestra el mantenimiento', async ({ page }) => {
+  await montar(page);
+  await lista(page, (n) => (n === 1 ? [] : [sha(MANT)]));   // al abrir aún no estaba en la lista
+  await page.goto(`/escucha/#t=${MANT}`);
+  await expect(page.locator('#famBox .fam').first()).toBeVisible();
+  await expect(page.locator('#cwMant')).toHaveCount(0);
+  // Se revoca el enlace: desde ahora todas las funciones responden que no vale.
+  await page.route('**/functions/v1/*-cliente', (r) => r.fulfill({ status: 404, json: { error: 'Enlace no válido' } }));
+  await expect(page.locator('#cwMant')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#cwMant h1')).toHaveText(TITULO);
+  await expect(page.getByText('Café Prueba')).toHaveCount(0);
+  await page.reload();                                       // y al recargar, de una vez
+  await expect(page.locator('#cwMant')).toBeVisible();
+});

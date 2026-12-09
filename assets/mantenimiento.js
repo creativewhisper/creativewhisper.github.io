@@ -64,6 +64,10 @@ html.cw-mant-espera body{visibility:hidden}
     d.id = "cwMant";
     d.innerHTML = `<div class="mm-marca">Digital Whisper</div><main><div class="mm-caja"><div class="mm-raya" aria-hidden="true"></div><h1>Estamos haciendo mantenimiento para mejorar su experiencia</h1><p>Volveremos pronto.</p></div></main>`;
     document.body.appendChild(d);
+    // Lo que la página ya tenía pintado (si la cuenta ya estaba abierta) se quita, no solo se esconde.
+    const limpiar = () => { for (const e of [...document.body.children]) if (e !== d) e.remove(); };
+    limpiar();
+    try { new MutationObserver(limpiar).observe(document.body, { childList: true }); } catch (e) { /* queda escondido por el estilo */ }
   }
   function activar() {
     if (enMant) return;
@@ -71,6 +75,10 @@ html.cw-mant-espera body{visibility:hidden}
     const h = document.documentElement;
     h.classList.add("cw-mant"); h.classList.remove("cw-mant-espera"); h.lang = "es";
     document.title = "Mantenimiento · Digital Whisper";
+    // Como la página: la clave queda en la pestaña (al recargar sigue el mantenimiento) y sale de la dirección.
+    const k = pagina === "escucha" ? "cw-panel-token" : pagina === "cuenta" ? "cw-cuenta-token" : null;
+    if (k && clave) try { sessionStorage.setItem(k, clave); } catch (e) { /* sin almacenamiento */ }
+    try { if (/[#&]t=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* se queda la dirección */ }
     try { window.WebSocket = function () { throw new Error("mantenimiento"); }; } catch (e) { /* sin WebSocket */ }
     pintar();
     // Si el código de la página vuelve a poner el título, se deja el de mantenimiento.
