@@ -10,14 +10,122 @@
   "orientation": "any",
   "background_color": "#0A0908",
   "theme_color": "#0A0908",
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/assets/pwa/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/assets/pwa/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/assets/pwa/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/assets/pwa/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa/icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Aprobar contenido", "short_name": "Aprobar", "url": "/panel/#/aprobar", "icons": [{ "src": "/assets/pwa/icono-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Mi cuenta", "short_name": "Mi cuenta", "url": "/cuenta/", "icons": [{ "src": "/assets/pwa/icono-192.png", "sizes": "192x192", "type": "image/png" }] }
-  ]
+    {
+      "name": "Aprobar contenido",
+      "short_name": "Aprobar",
+      "name_localized": {
+        "en": {
+          "value": "Approve content",
+          "lang": "en"
+        }
+      },
+      "short_name_localized": {
+        "en": {
+          "value": "Approve",
+          "lang": "en"
+        }
+      },
+      "url": "/panel/#/aprobar",
+      "icons": [
+        {
+          "src": "/assets/pwa/icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Competencia",
+      "short_name": "Competencia",
+      "name_localized": {
+        "en": {
+          "value": "Competition",
+          "lang": "en"
+        }
+      },
+      "short_name_localized": {
+        "en": {
+          "value": "Competition",
+          "lang": "en"
+        }
+      },
+      "url": "/panel/#/competencia",
+      "icons": [
+        {
+          "src": "/assets/pwa/icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mi cuenta",
+      "short_name": "Mi cuenta",
+      "name_localized": {
+        "en": {
+          "value": "My account",
+          "lang": "en"
+        }
+      },
+      "short_name_localized": {
+        "en": {
+          "value": "My account",
+          "lang": "en"
+        }
+      },
+      "url": "/cuenta/",
+      "icons": [
+        {
+          "src": "/assets/pwa/icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "name_localized": {
+    "en": {
+      "value": "Digital Whisper",
+      "lang": "en"
+    }
+  },
+  "description_localized": {
+    "en": {
+      "value": "Digital Whisper Studio and My account: approve your content, serve your customers and see your notifications.",
+      "lang": "en"
+    }
+  },
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "handle_links": "preferred",
+  "prefer_related_applications": false
 }
