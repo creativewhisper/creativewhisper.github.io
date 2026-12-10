@@ -33,6 +33,8 @@ window.Marcas = (() => {
 
   function html(o = {}) {
     if (!varias()) return "";
+    // (B1 · 9-dic) Con el color por marca encendido (assets/tema-marca.js), el filtro es el chip con el logo de la marca.
+    if (window.TemaMarca && TemaMarca.activo()) return TemaMarca.chipHtml() + (o.nota ? `<span class="mq-nota">${esc(o.nota)}</span>` : "");
     // (8-dic · N7, pedido de Matías) Un menú desplegable compacto, «Marca: Todas ▾», igual que los demás filtros (filtros.js).
     if (window.Filtro) return Filtro.html({ etiqueta: t("Marca", "Brand"), opciones: [["", t("Todas", "All")], ...lista.map((m) => [m, m])], valor: actual, attrs: "data-mk-sel", clase: "mq-sel" }) + (o.nota ? `<span class="mq-nota">${esc(o.nota)}</span>` : "");
     const et = `<span class="mq-l" id="mkEt">${t("Marca", "Brand")}</span>`;
@@ -41,7 +43,7 @@ window.Marcas = (() => {
     return `${et}<div class="mq-f" role="group" aria-labelledby="mkEt"><button type="button" data-mk="" aria-pressed="${!actual}">${t("Todas", "All")}</button>${lista.map((m) => `<button type="button" data-mk="${esc(m)}" aria-pressed="${m === actual}">${esc(m)}</button>`).join("")}</div>${o.nota ? `<span class="mq-nota">${esc(o.nota)}</span>` : ""}`;
   }
   function pintar(h) { h.host.hidden = !varias(); h.host.classList.toggle("oculto", !varias()); const x = html(h.o); if (h.host.innerHTML !== x) h.host.innerHTML = x; }
-  const pintarTodos = () => hosts.forEach(pintar);
+  const pintarTodos = () => { hosts.forEach(pintar); if (window.TemaMarca) TemaMarca.pintar(); };
 
   function elegir(v, silencio) {
     const nueva = lista.includes(v) ? v : "";

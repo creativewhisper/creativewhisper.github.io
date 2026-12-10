@@ -103,7 +103,15 @@ function iniciarMarcas() {
   if (marcasListo || typeof Marcas === "undefined") return; marcasListo = true;
   Marcas.montar($("#marcaHost"));
   Marcas.alCambiar(() => { if (D.todos) D.posts = deMarca(D.todos); if (pzSel && !(D.posts || []).some((p) => p.id === pzSel)) pzSel = null; pintar(); });
-  panel({ accion: "marcas" }).then((r) => { D.usoMarca = r.uso || []; Marcas.iniciar({ marcas: r.marcas || [], quien: r.yo || "" }); if (Marcas.varias()) { if (D.todos) D.posts = deMarca(D.todos); pintar(); } }).catch(() => {});
+  panel({ accion: "marcas" }).then((r) => { D.usoMarca = r.uso || []; Marcas.iniciar({ marcas: r.marcas || [], quien: r.yo || "" }); ponerTema(r.tema); if (Marcas.varias()) { if (D.todos) D.posts = deMarca(D.todos); pintar(); } }).catch(() => {});
+}
+// (B1 · 9-dic) El color y el logo de cada marca (assets/tema-marca.js): solo si el servidor lo manda (config.ui.tema_marca).
+// La tira de marcas se cambia por el chip de la cabecera y los avatares del menú; en el selector, cuántas piezas espera cada marca.
+function ponerTema(tema) {
+  if (!window.TemaMarca) return;
+  const n = (m) => (D.todos || []).filter((p) => PEND(p) && (!m || p.marca === m)).length;
+  TemaMarca.poner(tema, { inicialTodas: (D.inicio?.cuenta?.nombre || "·").slice(0, 1).toUpperCase(), tiras: [$("#marcaHost")], logos: "../cuenta/#archivos",
+    info: (m) => { const k = n(m), tx = D.todos ? (k === 1 ? t("1 por aprobar", "1 to approve") : t(`${k} por aprobar`, `${k} to approve`)) : ""; return m ? tx : [t("Todas las marcas juntas", "All brands together"), tx].filter(Boolean).join(" · "); } });
 }
 // Lo que se crea con una marca elegida nace de esa marca (y sus otras opciones también).
 async function marcarNueva(postId, marca) {
@@ -222,7 +230,7 @@ function marco(v, cu) {
   const logo = c.modo_demo && /^(data:image\/|https:\/\/)/.test(String(c.marca?.logo || "")) ? c.marca.logo : null;
   const cab = logo ? `<div class="marca con-logo"><span class="logo-m" role="img" aria-label="${esc(c.nombre || "Logo")}" style="--logo:url(&quot;${esc(logo)}&quot;);aspect-ratio:${Number(c.marca.logo_ratio) > 0 ? Math.min(8, Number(c.marca.logo_ratio)) : 3.4}"></span><div class="mono" style="font-size:10px">${esc(planNombre())}</div></div>`
     : `<div class="marca"><i>${esc((c.nombre || "·").slice(0, 1).toUpperCase())}</i><div><b>${esc(c.nombre || "")}</b><div class="mono" style="font-size:10px">${esc(planNombre())}</div></div></div>`;
-  return `<div class="app"><aside class="lado">${cab}
+  return `<div class="app"><aside class="lado">${cab}${window.TemaMarca ? TemaMarca.ladoHtml() : ""}
     ${(() => { const N = NAV(), va = NAV_MAS[v] || v, a = (x) => `<a href="#/${x[0]}" class="${va === x[0] ? "on" : ""}" ${va === x[0] ? 'aria-current="page"' : ""}><span>${x[1]}</span>${x[2]}${x[0] === "aprobar" && n ? `<span class="cnt">${n}</span>` : ""}</a>`, mas = N.filter((x) => x[3]), abierto = MAS_ABIERTO || mas.some((x) => x[0] === va);
       return N.filter((x) => !x[3]).map(a).join("") + `<details class="lado-mas" id="ladoMas" ${abierto ? "open" : ""}><summary><span>${Piezas.ico("mas3")}</span>${t("Más", "More")}</summary>${mas.map(a).join("")}</details>`; })()}
     <div class="abajo"><div id="credLado">${credLado()}</div><span class="pill ok">${Piezas.ico("check")} ${t("Nada sale sin tu aprobación", "Nothing goes out unapproved")}</span><span class="pill">${Piezas.ico("candado")} ${t("Claves cifradas", "Encrypted keys")}</span></div></aside>
@@ -239,7 +247,7 @@ function movilNav(v, n) {
   const N = NAV(), pri = N.slice(0, 3), resto = N.slice(3); v = NAV_MAS[v] || v; const enMas = resto.some((x) => x[0] === v);
   return `<nav class="movil-nav" aria-label="${t("Secciones", "Sections")}">${pri.map((x) => `<a href="#/${x[0]}" class="${v === x[0] ? "on" : ""}" ${v === x[0] ? 'aria-current="page"' : ""}><em>${x[1]}${x[0] === "aprobar" && n ? `<i class="cnt">${n}</i>` : ""}</em>${NAV_CORTA[x[0]] ? NAV_CORTA[x[0]]() : x[2]}</a>`).join("")}
     <button type="button" id="navAyuda"><em>${Piezas.ico("ayuda")}</em>${t("Ayuda", "Help")}</button>
-    <button type="button" id="navMas" class="${enMas ? "on" : ""}" aria-haspopup="dialog"><em>${Piezas.ico("mas3")}</em>${enMas ? esc(resto.find((x) => x[0] === v)[2]) : t("Más", "More")}</button></nav>`;
+    <button type="button" id="navMas" class="${enMas ? "on" : ""}" aria-haspopup="dialog"><em>${Piezas.ico("mas3")}</em>${enMas ? esc(resto.find((x) => x[0] === v)[2]) : t("Más", "More")}</button>${window.TemaMarca ? TemaMarca.navHtml("#/marca") : ""}</nav>`;
 }
 function abrirMas() {
   let d = $("#navHoja");

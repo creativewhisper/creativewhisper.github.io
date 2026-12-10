@@ -21,8 +21,17 @@
       : { boton: "¿Dudas? Pregúntame", titulo: "Asistente", cerrar: "Cerrar", ph: "Escribe tu pregunta", tu: "Tu pregunta", enviar: "Enviar", nota: "Asistente automático. No escribas aquí contraseñas, códigos ni datos de tarjetas.", saludo: "Hola. ¿En qué te ayudo?", falla: "No pude responder ahora. Inténtalo en un momento.", red: "No pude responder ahora. Revisa tu conexión e inténtalo otra vez.",
         hablar: "Hablar con el agente", colgar: "Terminar la llamada", permiso: "Para hablar por voz, tu navegador te va a pedir permiso para usar el micrófono. Solo se usa mientras esta conversación esté abierta.", sinMic: "Sin el micrófono seguimos por escrito. Escribe tu pregunta abajo.", sinVoz: "La voz no está disponible ahora. Sigamos por escrito.", conectando: "Conectando…", escucho: "Te escucho. Habla cuando quieras.", fin: "La llamada terminó. Puedes seguir escribiendo aquí.", plegar: "Ocultar", tarda: "Estoy en eso… puede tardar hasta un minuto." };
     var css = document.createElement("style");
-    css.textContent = ".ae-b{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:70;height:54px;padding:0 20px 0 16px;border-radius:999px;border:0;cursor:pointer;font:600 15px/1 'Hanken Grotesk',system-ui,sans-serif;background:#ECE6DB;color:#0A0908;display:flex;align-items:center;gap:10px;box-shadow:0 14px 40px -14px rgba(0,0,0,.7)}"
-      + ".ae-b::before{content:'';width:10px;height:10px;border-radius:50%;background:#3EA398;box-shadow:0 0 0 4px rgba(62,163,152,.25)}.ae-b:hover{background:#F5A300}"
+    // (B1 · 9-dic-2026, pedido de Matías) El botón del asistente es un círculo con los colores de CW (naranja, rojo, durazno, verde y
+    // negro), sin texto, robot ni logo, como la burbuja de la maqueta de la app simple (v4): borde blanco de 3 px y un anillo fino
+    // negro para que se distinga sobre fondos claros y oscuros. Al pasar el cursor crece y el degradado gira 72°; con «reducir
+    // movimiento», nada se mueve. Su texto («¿Te ayudo?») queda como su nombre (aria-label y title) y en un span oculto.
+    css.textContent = ".ae-b{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:70;width:60px;height:60px;padding:0;border-radius:50%;border:3px solid #fff;cursor:pointer;background:#0A0908;overflow:hidden;display:block;box-shadow:0 0 0 1.5px #0A0908,0 14px 30px -12px rgba(10,9,8,.6);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}"
+      + ".ae-b::before{content:'';position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 0deg,#F5A300 0 20%,#E32636 0 40%,#FFD7BD 0 60%,#3EA398 0 80%,#0A0908 0 100%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}"
+      + ".ae-b:hover{transform:scale(1.06);box-shadow:0 0 0 1.5px #0A0908,0 18px 34px -12px rgba(10,9,8,.65)}.ae-b:hover::before{transform:rotate(72deg)}.ae-b:active{transform:scale(.94)}"
+      + ".ae-b:focus-visible{outline:3px solid #F5A300;outline-offset:3px}.ae-b[hidden]{display:none}"
+      + ".ae-b .ae-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}"
+      + "@media (prefers-reduced-motion:reduce){.ae-b,.ae-b::before{transition:none}.ae-b:hover,.ae-b:active,.ae-b:hover::before{transform:none}}"
+      + "@media (max-width:719px){.ae-b{width:56px;height:56px}}"
       + ".ae-p{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:71;width:min(400px,calc(100vw - 32px));height:min(580px,calc(100dvh - 32px));background:#14120F;color:#ECE6DB;border:1px solid rgba(236,230,219,.16);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);font:400 15px/1.45 'Hanken Grotesk',system-ui,sans-serif}"
       + ".ae-p[hidden]{display:none}.ae-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(236,230,219,.12)}.ae-h b{flex:1;font:800 20px/1 'Big Shoulders Display','Arial Narrow',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}"
       + ".ae-h i{width:22px;height:8px;background:#3EA398;transform:skewX(-11deg)}.ae-h button{background:none;border:0;color:inherit;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px;min-width:44px;min-height:44px}"
@@ -36,8 +45,6 @@
       + ".ae-v{display:flex;gap:8px;align-items:center;padding:10px 14px 0}.ae-v button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(236,230,219,.3);background:#1E1B17;color:#ECE6DB;border-radius:12px;padding:10px 12px;font:inherit;font-weight:600;cursor:pointer}.ae-v button:hover{border-color:#F5A300}.ae-v button.on{background:#E3120B;border-color:#E3120B;color:#fff}.ae-v svg{width:18px;height:18px;flex:none}"
       + ".ae-m .el.av{background:#22302E;border-color:rgba(62,163,152,.5)}"
       + "@media (max-width:719px){.ae-p{left:0;right:0;bottom:0;width:100%;height:min(76dvh,620px);border-radius:20px 20px 0 0;border-width:1px 0 0}.ae-s button{min-height:44px}.ae-f button{min-height:44px}}"
-      // En celular, con «fijo», la burbuja es un círculo pequeño (no tapa los botones de la página); su texto sigue para lectores de pantalla.
-      + "@media (max-width:719px){.ae-b.ae-mini{width:56px;height:56px;padding:0;justify-content:center;font-size:0;gap:0;background:#0A0908;border:2px solid #F5A300}.ae-b.ae-mini::before{width:14px;height:14px;background:#F5A300;box-shadow:0 0 0 5px rgba(245,163,0,.25)}}"
       + "@media (min-width:1180px){.ae-p.ae-fijo{top:0;bottom:0;right:0;left:auto;width:380px;height:100dvh;border-radius:0;border-width:0 0 0 1px;box-shadow:none}.ae-p.ae-fijo.ae-izq{left:0;right:auto;border-width:0 1px 0 0}"
       + "html.ae-lado body{padding-right:380px}html.ae-lado.ae-lado-izq body{padding-right:0;padding-left:380px}}";
     // (N4, 8-dic) Tarjetas de lo que el asistente preparó: la foto propuesta, la pieza por revisar o el ad por aprobar, con su botón.
@@ -49,7 +56,8 @@
       + ".ae-m .ae-tj .ae-tb{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}.ae-tj button{border:0;border-radius:10px;background:#ECE6DB;color:#0A0908;font:700 14px/1.2 'Hanken Grotesk',system-ui,sans-serif;padding:11px 12px;min-height:44px;cursor:pointer;text-align:center}.ae-tj button:hover{background:#F5A300}.ae-tj button+button{background:none;color:#ECE6DB;border:1px solid rgba(236,230,219,.3)}.ae-tj button+button:hover{background:none;border-color:#F5A300;color:#F5A300}.ae-tj button:focus-visible{outline:2px solid #F5A300;outline-offset:2px}";
     if (o.izquierda) css.textContent += ".ae-b,.ae-p{right:auto;left:max(16px,env(safe-area-inset-left,0px))}";
     document.head.appendChild(css);
-    var b = document.createElement("button"); b.type = "button"; b.className = "ae-b"; b.id = "aeAbrir"; b.textContent = o.boton || L.boton;
+    var b = document.createElement("button"); b.type = "button"; b.className = "ae-b"; b.id = "aeAbrir";
+    var bt = document.createElement("span"); bt.className = "ae-sr"; bt.textContent = o.boton || L.boton; b.appendChild(bt); b.setAttribute("aria-label", o.boton || L.boton); b.title = o.boton || L.boton;
     var p = document.createElement("div"); p.className = "ae-p"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", o.titulo || L.titulo);
     var h = document.createElement("div"); h.className = "ae-h"; h.appendChild(document.createElement("i"));
     var t = document.createElement("b"); t.textContent = o.titulo || L.titulo; h.appendChild(t);

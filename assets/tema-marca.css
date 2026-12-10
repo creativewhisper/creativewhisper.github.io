@@ -1,0 +1,134 @@
+/* TemaMarca · el color y el logo de cada marca (B1 · 9-dic-2026). Ver assets/tema-marca.js.
+   Todo va bajo html.tm-on: sin el tema (las demás cuentas) nada de esto aplica.
+   Las propiedades registradas (@property) permiten que el cambio de color sea un degradado animado de 700 ms. */
+@property --tm-ac{syntax:"<color>";inherits:true;initial-value:#F5A300}
+@property --tm-ac-o{syntax:"<color>";inherits:true;initial-value:#8A5A00}
+@property --tm-fondo{syntax:"<color>";inherits:true;initial-value:#FFFFFF}
+@property --tm-av{syntax:"<color>";inherits:true;initial-value:#0A0908}
+@property --tm-top{syntax:"<color>";inherits:true;initial-value:#0A0908}
+@property --tm-c1{syntax:"<color>";inherits:true;initial-value:#F5A300}
+@property --tm-c2{syntax:"<color>";inherits:true;initial-value:#E32636}
+@property --tm-c3{syntax:"<color>";inherits:true;initial-value:#FFD7BD}
+@property --tm-c4{syntax:"<color>";inherits:true;initial-value:#3EA398}
+@property --tm-c5{syntax:"<color>";inherits:true;initial-value:#CDBFA6}
+html.tm-on{
+  --marca-ac:var(--tm-ac);--marca-actx:var(--tm-actx);--marca-ac-o:var(--tm-ac-o);--marca-fondo:var(--tm-fondo);
+  --mk-acento:var(--tm-ac);--mk-sobre:var(--tm-actx);
+  transition:--tm-ac .7s ease,--tm-ac-o .7s ease,--tm-fondo .7s ease,--tm-av .7s ease,--tm-top .7s ease,--tm-c1 .7s ease,--tm-c2 .7s ease,--tm-c3 .7s ease,--tm-c4 .7s ease,--tm-c5 .7s ease;
+}
+html.tm-on.tm-quieto{transition:none}
+@media (prefers-reduced-motion:reduce){html.tm-on{transition:none}html.tm-on .tm-toast{transition:none}}
+
+/* ---------- el avatar (logo o letra) ---------- */
+.tm-av{--tam:34px;width:var(--tam);height:var(--tam);border-radius:50%;flex:none;display:inline-grid;place-items:center;overflow:hidden;background:var(--av,#0A0908);color:var(--avtx,#fff);font:800 calc(var(--tam) * .46)/1 "Big Shoulders Display","Hanken Grotesk",system-ui,sans-serif;text-transform:uppercase;letter-spacing:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.tm-av.con-logo{background:#fff;box-shadow:inset 0 0 0 1px rgba(10,9,8,.12)}
+.tm-av img{width:100%;height:100%;display:block;max-width:none}
+.tm-av img.cubrir{object-fit:cover}
+.tm-av img.contener{object-fit:contain;padding:14%}
+.tm-av.chico{--tam:26px}
+.tm-av.nav{--tam:26px}
+
+/* ---------- el chip de la cabecera ---------- */
+[data-tm-chip][hidden]{display:none!important}
+.tm-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px 4px 5px;border-radius:999px;border:1.5px solid rgba(10,9,8,.14);background:#fff;color:#0A0908;font:600 14px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;max-width:240px;box-shadow:0 0 0 0 transparent;transition:border-color .2s,box-shadow .2s}
+.tm-chip:hover{border-color:var(--tm-ac-o)}
+.tm-chip .tm-av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tm-ac)}
+.tm-chip b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tm-chip-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tm-flecha{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
+.tm-chip:focus-visible,.tm-avb:focus-visible,.tm-op:focus-visible,.tm-kbd:focus-visible,.tm-nav:focus-visible{outline:3px solid var(--tm-ac-o);outline-offset:2px}
+
+/* ---------- Studio: los avatares del menú lateral ---------- */
+.tm-lado{padding:2px 6px 12px}
+.tm-lado-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tm-lado-t span{font:500 10.5px/1.2 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gris,#6B6259)}
+.tm-kbd{font:500 10.5px/1 "IBM Plex Mono",ui-monospace,monospace;border:1px solid var(--linea,#E7E1D6);border-bottom-width:2px;border-radius:6px;padding:5px 6px;background:#fff;color:var(--gris,#6B6259);cursor:pointer;min-height:32px;min-width:44px}
+.tm-avs{display:flex;flex-wrap:wrap;gap:6px}
+.tm-avb{border:0;background:none;padding:3px;border-radius:50%;cursor:pointer;line-height:0;min-width:44px;min-height:44px;display:grid;place-items:center}
+.tm-avb .tm-av{--tam:36px;transition:transform .15s}
+.tm-avb:hover .tm-av{transform:translateY(-1px)}
+.tm-avb.on .tm-av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tm-ac)}
+
+/* ---------- Studio: el color (acento y fondo) ---------- */
+html.tm-on .franja i:nth-child(1){background:var(--tm-c1)}html.tm-on .franja i:nth-child(2){background:var(--tm-c2)}html.tm-on .franja i:nth-child(3){background:var(--tm-c3)}html.tm-on .franja i:nth-child(4){background:var(--tm-c4)}html.tm-on .franja i:nth-child(5){background:var(--tm-c5)}
+html.tm-on .cabeza{background:linear-gradient(90deg,var(--tm-fondo) 0%,#fff 72%)}
+html.tm-on .app .cont{background:linear-gradient(180deg,var(--tm-fondo) 0,rgba(255,255,255,0) 340px)}
+html.tm-on .lado a.on{box-shadow:inset 4px 0 0 var(--tm-ac)}
+html.tm-on .lado a .cnt,html.tm-on .movil-nav .cnt{background:var(--tm-ac);color:var(--tm-actx)}
+html.tm-on .btn.pri{background:var(--tm-ac);border-color:var(--tm-ac);color:var(--tm-actx)}
+html.tm-on .cargando{border-top-color:var(--tm-ac)}
+html.tm-on .tm-sin-tira{display:none!important}
+/* el chip va en la cabecera de Studio, junto al nombre de la cuenta */
+.cabeza [data-tm-chip]{display:inline-flex}
+/* En el celular el chip queda en el avatar y la flecha (el nombre va en la barra de abajo): así la cabecera cabe en 360 px. */
+@media (max-width:560px){.cabeza .tm-chip{padding:4px 6px 4px 5px;gap:4px;min-height:44px;min-width:44px}.cabeza .tm-chip b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+
+/* ---------- Studio en el celular: el avatar de la marca en la barra de abajo ---------- */
+.tm-nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.movil-nav .tm-nav .tm-av{--tam:24px;box-shadow:0 0 0 1.5px #fff,0 0 0 3px var(--tm-ac)}
+.tm-nav-n{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- el panel de escucha ---------- */
+html.tm-on .top{background:var(--tm-top)}
+.tm-franja{display:flex;height:6px;position:relative;z-index:2}.tm-franja i{flex:1}
+.tm-franja i:nth-child(1){background:var(--tm-c1)}.tm-franja i:nth-child(2){background:var(--tm-c2)}.tm-franja i:nth-child(3){background:var(--tm-c3)}.tm-franja i:nth-child(4){background:var(--tm-c4)}.tm-franja i:nth-child(5){background:var(--tm-c5)}
+html:not(.tm-on) .tm-franja{display:none}
+#marcaHost .tm-chip{min-height:40px}
+
+/* ---------- el selector: paleta de comandos en la compu, hoja abajo en el celular ---------- */
+.tm-sel{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;margin:0;color:#0A0908;font-family:"Hanken Grotesk",system-ui,sans-serif}
+.tm-sel::backdrop{background:rgba(10,9,8,.5)}
+.tm-sel[open]{display:flex;align-items:flex-start;justify-content:center;padding-top:12vh}
+.tm-sel-c{width:min(560px,calc(100% - 32px));background:#fff;border-radius:20px;border:1.5px solid #0A0908;box-shadow:10px 10px 0 var(--tm-ac),0 30px 60px -30px rgba(10,9,8,.6);overflow:hidden;max-height:76vh;display:flex;flex-direction:column}
+.tm-sel-cab{display:flex;align-items:center;gap:12px;padding:16px 16px 8px 20px}
+.tm-sel-cab b{font:800 26px/1 "Big Shoulders Display","Hanken Grotesk",sans-serif;text-transform:uppercase;flex:1}
+.tm-sel-k{font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:#6B6259;text-transform:uppercase}
+.tm-x{width:44px;height:44px;border-radius:50%;border:1px solid #E7E1D6;background:#fff;cursor:pointer;font-size:16px;flex:none;color:#0A0908}
+.tm-q{margin:4px 16px 8px;min-height:48px;border:1.5px solid #E7E1D6;border-radius:14px;padding:0 14px;font:inherit;font-size:16px;color:#0A0908;background:#FAF8F4}
+.tm-q:focus{outline:3px solid var(--tm-ac-o);outline-offset:1px;border-color:#0A0908}
+.tm-l{overflow:auto;padding:4px 8px 8px;display:grid;gap:2px}
+.tm-op{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;min-height:60px;padding:8px 10px;border:0;border-radius:14px;background:none;text-align:left;cursor:pointer;color:#0A0908;font:inherit}
+.tm-op[hidden]{display:none}
+.tm-op:hover,.tm-op:focus-visible{background:#F4F1EB}
+.tm-op.on{background:#F4F1EB}
+.tm-op .tm-av{--tam:40px}
+.tm-op.on .tm-av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tm-ac)}
+.tm-op-t b{display:block;font-size:16.5px;line-height:1.2}
+.tm-op-t small{display:block;color:#6B6259;font-size:13.5px;line-height:1.3;margin-top:2px}
+.tm-sw{display:flex;gap:3px}.tm-sw i{width:12px;height:26px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(10,9,8,.12)}
+.tm-op kbd{font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;border:1px solid #E7E1D6;border-bottom-width:2px;border-radius:6px;padding:4px 6px;color:#6B6259;background:#fff;white-space:nowrap}
+.tm-sel-pie{border-top:1px solid #E7E1D6;padding:12px 20px;font-size:14.5px}
+.tm-sel-pie a{color:#0A0908;font-weight:600}
+@media (max-width:760px){
+  .tm-sel[open]{align-items:flex-end;padding-top:0}
+  .tm-sel-c{width:100%;border-radius:22px 22px 0 0;border-bottom:0;box-shadow:0 -18px 50px -20px rgba(10,9,8,.5);max-height:86vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .tm-sel-k,.tm-op kbd{display:none}
+  .tm-op{grid-template-columns:auto 1fr auto}
+}
+
+/* ---------- el aviso al cambiar ---------- */
+.tm-toast{position:fixed;left:50%;bottom:28px;z-index:120;transform:translate(-50%,12px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;background:#0A0908;color:#fff;border-radius:999px;padding:6px 16px 6px 6px;font:600 14px/1 "Hanken Grotesk",system-ui,sans-serif;transition:opacity .2s,transform .2s;box-shadow:0 14px 30px -12px rgba(10,9,8,.6)}
+.tm-toast.ve{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.tm-toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+
+/* En una pantalla baja (1366 × 768) el menú lateral tiene que caber entero: los avatares más chicos y sin el renglón «Marca · Ctrl K»
+   (el atajo sigue en el chip de la cabecera). */
+@media (max-height:820px){.tm-lado-t{display:none}.tm-lado{padding:0 6px 8px}.tm-avs{gap:4px}.tm-avb{min-width:38px;min-height:38px;padding:2px}.tm-avb .tm-av{--tam:32px}}
+
+/* En una pantalla baja (1366 × 768) el menú lateral tiene que caber entero: los avatares más chicos y sin el renglón «Marca · Ctrl K»
+   (el atajo sigue en el chip de la cabecera). */
+@media (max-height:820px){.tm-lado-t{display:none}.tm-lado{padding:0 6px 8px}.tm-avs{gap:4px}.tm-avb{min-width:38px;min-height:38px;padding:2px}.tm-avb .tm-av{--tam:32px}}
+
+/* (9-dic, 20:46 y 20:48, pedido de Matías) En Studio, con el tema, el asistente flotante es solo un círculo con los colores de CW
+   (naranja, rojo, durazno, verde y negro), sin texto, robot ni logo, como la burbuja de la maqueta (.as-burbuja). Abre el mismo chat.
+   El texto del botón queda como su nombre (aria-label y title). Al pasar el cursor crece y el degradado gira 72°. */
+html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini){width:60px;height:60px;padding:0;gap:0;justify-content:center;font-size:0;color:transparent;border-radius:50%;border:3px solid #fff;background:none;overflow:hidden;
+  box-shadow:0 0 0 1.5px #0A0908,0 14px 30px -12px rgba(10,9,8,.6);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini)::before{content:"";position:absolute;inset:-2px;width:auto;height:auto;border-radius:50%;box-shadow:none;
+  background:conic-gradient(from 0deg,#F5A300 0 20%,#E32636 0 40%,#FFD7BD 0 60%,#3EA398 0 80%,#0A0908 0 100%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):hover{transform:scale(1.06);background:none;box-shadow:0 0 0 1.5px #0A0908,0 18px 34px -12px rgba(10,9,8,.65)}
+html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):hover::before{transform:rotate(72deg)}
+html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):active{transform:scale(.94)}
+html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):focus-visible{outline:3px solid #F5A300;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini),html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini)::before{transition:none}
+  html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):hover,html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):active,html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):hover::before{transform:none}}
