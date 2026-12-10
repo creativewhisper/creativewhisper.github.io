@@ -314,7 +314,7 @@ window.CuentaArchivos = (() => {
       if ((b = t.closest("[data-deshacer]"))) { const c = carpetaDe(b.dataset.deshacer); return llamar("carpeta_borrar", { id: Number(b.dataset.deshacer) }, L(`Listo: se deshizo la carpeta${c ? ` «${c.nombre}»` : ""}.`, `Done: the folder${c ? ` «${c.nombre}»` : ""} was undone.`)); }
       if (t.closest("[data-mover-sel]")) return menu(t.closest("[data-mover-sel]"), destinos([...S.sel], (c) => mover([...S.sel], c)), L("Mover a", "Move to"));
       if (t.closest("[data-marca-sel]")) return menu(t.closest("[data-marca-sel]"), opcionesMarca((m) => ponerMarca([...S.sel], m)), L("Marca", "Brand"));
-      if (t.closest("[data-borrar-sel]")) { const ids = [...S.sel]; return H.borrar(ids); }
+      if (t.closest("[data-borrar-sel]")) { const ids = [...S.sel].sort((a, b) => a - b); return H.borrar(ids); }
       if (t.closest("[data-sel-todo]")) { host.querySelectorAll(".ca-f[data-f]:not(.pend)").forEach((x) => S.sel.add(Number(x.dataset.f))); return render(); }
       if (t.closest("[data-sel-nada]")) { S.sel.clear(); S.modoSel = false; return render(); }
       if (t.closest(".ca-chk")) return;

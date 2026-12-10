@@ -229,3 +229,28 @@ test('Studio · «Crear un post» → elegir de Archivos usa las mismas carpetas
   await expect(a.locator('[data-arch]')).toHaveCount(4);
   await sinDesborde(page);
 });
+
+test('Archivos · el asistente propone mover y lo hace con un toque («Sí, hacerlo»); la pestaña se pone al día sola', async ({ page }) => {
+  const srv = servidor(); let vuelta = 0;
+  const TAREA = { tipo: 'archivos', accion: 'mover', ids: [431, 432, 433], carpeta_id: null, carpeta_nombre: 'iX3', carpeta_marca: 'BMW', crear: true, marca: null, resumen: 'carpeta nueva «iX3» de BMW y 3 archivos → «iX3»' };
+  srv.r.agente = (b) => {
+    if (vuelta++ === 0) return { texto: 'Le propongo crear la carpeta «iX3» de BMW y mover ahí 3 fotos. Toque «Sí, hacerlo».', tarea: TAREA, tarjetas: [{ tipo: 'archivos', titulo: 'Mover 3 archivos a «iX3»', detalle: 'se crea la carpeta · BMW — No se borra nada.', etiqueta: 'Archivos', botones: [{ texto: 'Sí, hacerlo', decir: 'Sí, hágalo' }] }] };
+    // El toque manda «Sí, hágalo» con la propuesta: el servidor hace lo propuesto y avisa el cambio.
+    expect(b.mensajes.at(-1).texto).toBe('Sí, hágalo'); expect(b.tarea).toMatchObject({ tipo: 'archivos', ids: [431, 432, 433] });
+    srv.r.carpeta_crear({ nombre: 'iX3', marca: 'BMW' }); srv.r.archivos_mover({ ids: [431, 432, 433], carpeta_id: srv.st.sig });
+    return { texto: 'Listo: 3 archivos están en «iX3».', tarea: null, cambio: 'archivos', tarjetas: [{ tipo: 'archivos', titulo: 'Listo: 3 archivos están en «iX3».', etiqueta: 'Archivos' }] };
+  };
+  await abrir(page, { usted: true, srv });
+  await expect(page.locator('#caRaiz .ca-carpeta')).toHaveCount(0);
+  await page.waitForSelector('#aeAbrir', { state: 'attached' });
+  if (!(await page.locator('#aeTexto').isVisible())) await page.locator('#aeAbrir:visible, #ayudaTab:visible').first().click();
+  await page.locator('#aeTexto').fill('Ponga las fotos del iX3 en una carpeta'); await page.locator('#aeTexto').press('Enter');
+  const tj = page.locator('.ae-tj', { hasText: 'Mover 3 archivos' });
+  await expect(tj).toBeVisible();
+  expect(srv.st.carpetas).toHaveLength(0);                                                    // la propuesta no cambia nada
+  await tj.locator('[data-decir]').click();
+  await expect(tj.locator('[data-decir]')).toBeDisabled();                                    // un solo toque
+  await expect.poll(() => srv.st.carpetas.map((c) => c.nombre)).toEqual(['iX3']);
+  await expect(page.locator('#caRaiz .ca-carpeta')).toHaveCount(1);                           // la pestaña se puso al día sola
+  await expect(page.locator('#caRaiz .ca-carpeta')).toContainText('iX3');
+});
