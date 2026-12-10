@@ -65,9 +65,10 @@ test('Mercado: investigar y recrear piden al servidor; lo recreado queda por apr
   await page.locator('#mkInvestigar').click();
   await expect.poll(() => pedidos.some((p) => p.a === 'investigar')).toBeTruthy();
   await page.locator('[data-recrear]').first().click();
-  // Desde el 2-dic, antes de gastar se confirma el costo en un aviso.
-  await page.locator('dialog#stDialogo button[value="si"]').click();
+  // Desde el 2-dic, antes de gastar se confirma el costo; desde el 9-dic (R2) en la hoja del detalle, que se puede dejar vacía.
+  await page.locator('dialog#hdHoja [data-hd-crear]').click();
   await expect.poll(() => pedidos.some((p) => p.a === 'recrear' && p.b.post === 11)).toBeTruthy();
+  expect('detalle' in pedidos.find((p) => p.a === 'recrear').b, 'vacío funciona igual que antes').toBeFalsy();
   await page.locator('[data-aprobar="77"]').click();
   await expect.poll(() => pedidos.some((p) => p.a === 'panel:revisar_posts' && p.b.aprobar?.[0] === 77)).toBeTruthy();
   expect(pedidos.some((p) => /publicar/.test(p.a))).toBeFalsy();

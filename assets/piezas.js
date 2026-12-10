@@ -89,6 +89,9 @@ const Piezas = (() => {
   const ordenHtml = (modo) => window.Filtro ? Filtro.html({ etiqueta: t("Ordenar por", "Sort by"), opciones: [["dia", t("Día", "Day")], ["tipo", t("Tipo", "Type")], ["estado", t("Estado", "Status")]], valor: modo || "dia", attrs: "data-pzorden-sel", act: false, clase: "fsel-fijo" }) : `<div class="pz-seg" role="group" aria-label="${t("Ordenar por", "Sort by")}"><span>${t("Ordenar por", "Sort by")}</span>${[["dia", t("Día", "Day")], ["tipo", t("Tipo", "Type")], ["estado", t("Estado", "Status")]].map(([k, n]) => `<button type="button" data-pzorden="${k}" aria-pressed="${modo === k}">${n}</button>`).join("")}</div>`;
   const vistaHtml = (v, extra = []) => `<div class="pz-seg pz-vistas" role="group" aria-label="${t("Cómo verlas", "How to see them")}">${[["tablero", t("Tablero", "Board")], ["calendario", t("Calendario", "Calendar")], ...extra].map(([k, n]) => `<button type="button" data-pzvista="${k}" aria-pressed="${v === k}">${n}</button>`).join("")}</div>`;
 
+  // (R2 · 9-dic) El detalle que el cliente dejó al recrear («el modelo X5 en blanco»), en una línea. Es texto del cliente: solo se escapa.
+  const detalleDe = (p) => String(p?.senal?.detalle || "").trim();
+  const detalleHtml = (p) => { const d = detalleDe(p); return d ? `<p class="pz-t-det" title="${esc(d)}"><b>${t("Tu detalle", "Your detail")}:</b> «${esc(d)}»</p>` : ""; };
   // ---------- La tarjeta grande ----------
   const ESTADO_CL = { por_revisar: "rev", ajuste: "aj", aprobado: "ok", programado: "ok", publicando: "ok", publicado: "pub", en_reserva: "res", error: "mal" };
   function tarjeta(p, o = {}) {
@@ -99,7 +102,7 @@ const Piezas = (() => {
         ${n > 1 ? `<span class="pz-t-n">${n} ${t("láminas", "slides")}</span>` : ""}${p.video_url || tp === "reel" ? `<span class="pz-t-play">${ico("play")}</span>` : ""}
         <span class="pz-t-est ${ESTADO_CL[p.estado] || ""}">${esc(est)}</span>${p.opcion?.de > 1 ? `<span class="pz-t-op">${t(`Opción ${p.opcion.n} de ${p.opcion.de}`, `Option ${p.opcion.n} of ${p.opcion.de}`)}</span>` : ""}</button>
       <div class="pz-t-c">${etiqueta(p)}${window.Marcas ? window.Marcas.etiqueta(p.marca) : ""}<b class="pz-t-tit">${esc(p.titulo || "")}</b><span class="pz-t-m">${esc(TIPO1()[tp])} · ${esc(cuando)}</span>
-        ${p.por_que ? `<p class="pz-t-pq">${esc(p.por_que)}</p>` : ""}${o.pie || ""}</div></article>`;
+        ${detalleHtml(p)}${p.por_que ? `<p class="pz-t-pq">${esc(p.por_que)}</p>` : ""}${o.pie || ""}</div></article>`;
   }
   function tableroHtml(posts, o = {}) {
     const gs = agrupar(posts, o.modo || "dia");
@@ -119,7 +122,7 @@ const Piezas = (() => {
     const co = s.coherencia && Number(s.coherencia.de) > 0 ? s.coherencia : null, PR = { alta: t("Prioridad alta", "High priority"), media: t("Prioridad media", "Medium priority"), baja: t("Prioridad baja", "Low priority") };
     const coh = co ? `<p class="pz-pq-coh" data-coh="${Number(co.cumple)}/${Number(co.de)}"><b>${t("Revisión de coherencia", "Coherence check")}:</b> ${t(`cumple ${Number(co.cumple)} de ${Number(co.de)} puntos (señal real, sentimiento, marca, datos, formato, privacidad y prioridad)`, `meets ${Number(co.cumple)} of ${Number(co.de)} points (real signal, sentiment, brand, facts, format, privacy and priority)`)}${co.rehecha ? t(". Se reescribió una vez para cumplirlos", ". It was rewritten once to meet them") : ""}.${PR[co.prioridad] ? ` <span class="pz-prio ${esc(co.prioridad)}">${PR[co.prioridad]}</span>` : ""}</p>` : "";
     return `<section class="pz-pq pz-pq-${k}" data-pq="${Number(p.id)}"><h4>${ico(k)}${t("Por qué se hizo", "Why it was made")} <span class="pz-or pz-or-${k}">${esc(O.n)}</span></h4>
-      ${p.por_que ? `<p class="pz-pq-tx">${esc(p.por_que)}</p>` : `<p class="pz-pq-tx">${esc(O.d)}</p>`}${cifra}${coh}<div class="pz-pq-mas" aria-live="polite">${k === "gente" || k === "mercado" || p.mercado ? `<span class="pz-carga">${t("Buscando de dónde salió…", "Looking up where it came from…")}</span>` : ""}</div></section>`;
+      ${p.por_que ? `<p class="pz-pq-tx">${esc(p.por_que)}</p>` : `<p class="pz-pq-tx">${esc(O.d)}</p>`}${detalleDe(p) ? `<p class="pz-pq-det"><b>${t("Tu detalle", "Your detail")}:</b> «${esc(detalleDe(p))}»</p>` : ""}${cifra}${coh}<div class="pz-pq-mas" aria-live="polite">${k === "gente" || k === "mercado" || p.mercado ? `<span class="pz-carga">${t("Buscando de dónde salió…", "Looking up where it came from…")}</span>` : ""}</div></section>`;
   }
   // Trae los mensajes exactos o la publicación del Mercado. `llamar` es el pedido a panel-cliente de cada pantalla.
   async function cargarPorQue(root, p, llamar) {
@@ -299,6 +302,6 @@ const Piezas = (() => {
     });
   }
 
-  return { esc, origen, etiqueta, etiquetaUso, filtroHtml, filtrar, agrupar, tipoDe, ordenHtml, vistaHtml, tarjeta, tableroHtml, porQueHtml, cargarPorQue, redHtml, enlazarRed, horaSugerida, isoDe, calendarioHtml, enlazarCalendario, reelsHtml, pedidoReel, preguntar, pedirTexto, ico, diaQ, horaQ, MOVIBLE };
+  return { esc, detalleHtml, origen, etiqueta, etiquetaUso, filtroHtml, filtrar, agrupar, tipoDe, ordenHtml, vistaHtml, tarjeta, tableroHtml, porQueHtml, cargarPorQue, redHtml, enlazarRed, horaSugerida, isoDe, calendarioHtml, enlazarCalendario, reelsHtml, pedidoReel, preguntar, pedirTexto, ico, diaQ, horaQ, MOVIBLE };
 })();
 window.Piezas = Piezas;

@@ -71,8 +71,14 @@ test('Referencia: con la captura se envía una sola vez (achicada, en JPG), con 
   await page.locator('[data-refprod="376"]').click();                            // (Fase 4) galería de fotos, no un menú
   await expect(page.locator('[data-refprod="376"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#mkRefEnviar').click();
+  // (R2 · 9-dic) Antes de crear se abre la hoja del detalle: con la captura en miniatura y el campo opcional.
+  await expect(page.locator('#hdHoja')).toBeVisible();
+  await expect(page.locator('#hdHoja .hd-mini img')).toBeVisible();
+  await page.locator('#hdDetalle').fill('en la piscina, sin personas');
+  await page.locator('#hdHoja [data-hd-crear]').click();
   await expect.poll(() => pedidos.filter((p) => p.a === 'referencia').length).toBe(1);
   const b = pedidos.find((p) => p.a === 'referencia').b;
+  expect(b.detalle).toBe('en la piscina, sin personas');
   expect(b.enlace).toBe('https://www.instagram.com/p/AbC123/'); expect(b.texto).toBe('El texto del post que me gustó'); expect(b.producto).toBe(376);
   expect(b.captura.startsWith('/9j/')).toBeTruthy();                              // JPG en base64, sin el prefijo data:
   expect(b.captura.length).toBeGreaterThan(400); expect(b.captura.length).toBeLessThan(4_000_000);
@@ -91,9 +97,11 @@ test('Referencia: lo que no es una imagen no se envía; el aviso del servidor se
   await expect(page.locator('.mk-arch img')).toHaveCount(0);
   await page.locator('#mkRefEnlace').fill('https://www.kwai.com/video/1');          // una red que el navegador no conoce: decide el servidor
   await page.locator('#mkRefEnviar').click();
+  await page.locator('#hdHoja [data-hd-crear]').click();                           // (R2) la hoja del detalle, vacía: funciona igual
   await expect(page.locator('#mkRefErr')).toContainText('solo usamos lo que tú subes');
   await expect(page.locator('#mkRef')).toBeVisible();
   expect(pedidos.find((p) => p.a === 'referencia').b.captura).toBe('');
+  expect('detalle' in pedidos.find((p) => p.a === 'referencia').b, 'vacío no manda detalle').toBeFalsy();
 });
 
 test('Referencia: el análisis y los motivos se escriben como texto; los enlaces solo son https', async ({ page }) => {

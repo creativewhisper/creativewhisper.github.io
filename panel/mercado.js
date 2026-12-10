@@ -16,6 +16,7 @@ const Mercado = (() => {
   const API_M = () => SUPABASE_URL + "/functions/v1/mercado-cliente";   // app.js se carga después: se lee al usarlo
   let E = null, R = null, REC = [], REFS = [], IDEAS = null, dias = (() => { const g = Number(window.Filtro ? Filtro.recordar("mk-dias") : 0); return g === 14 || g === 30 ? g : 7; })(), reloj = null, charla = [], cargando = false;
   let refAbierta = false, refError = "", refBorrador = { enlace: "", texto: "", producto: "" }, refImagen = null, ideando = false, ideasMotivo = null, ideasError = "";
+  let refDet = null;   // (R2) el detalle de «Recrear algo que me gustó» mientras se pide el permiso de la foto y se reintenta
   let verTodas = false, hayMas = false;   // «Ver todas» las recreadas (3-dic): sin esto solo salen las 12 últimas
   // (7-dic) El alcance elegido se recuerda en este navegador; la marca es la de la tira de marcas (Marcas.valor()).
   const ALC_K = "dw-mk-alcance";
@@ -448,16 +449,21 @@ const Mercado = (() => {
       const a = alcanza(minimo);
       if (!a.ok) return void sinCreditos(t("Recrear", "Recreating"), minimo, a.restantes);
       const k = a.restantes != null && a.restantes < costo && img > 0 ? Math.max(1, Math.min(n, Math.floor((a.restantes - pz) / img))) : n;
-      const v = await window.preguntar({ titulo: n > 1 ? t(`Recrear este carrusel de ${n} láminas`, `Recreate this ${n}-slide carousel`) : t("Recrear esta publicación", "Recreate this post"),
-        cuerpo: `<p>${t("Hacemos el mismo formato con tu producto real y frases propias. Llega a «Aprobar»: nada se publica sin ti.", "We make the same format with your real product and your own lines. It goes to «Approve»: nothing is published without you.")}</p>
+      // (R2 · 9-dic) Antes de crear se abre la hoja «¿Quieres agregar algún detalle?» con la miniatura, el campo opcional y el costo.
+      // Si es un reel y la cuenta es Empresas, la hoja ofrece también «Agendar una producción» (el video con IA sigue apagado).
+      const conProd = !!p && esReel(p) && HojaDetalle.ofreceProduccion();
+      const v = await HojaDetalle.abrir({ titulo: n > 1 ? t(`Recrear este carrusel de ${n} láminas`, `Recreate this ${n}-slide carousel`) : t("Recrear esta publicación", "Recreate this post"),
+        img: portadaOk(p?.portada) ? p.portada : "", sub: p?.cuenta ? `@${p.cuenta}${p.analisis?.tema ? ` · ${p.analisis.tema}` : ""}` : "", produccion: conProd,
+        cuerpo: `<p>${t("Hacemos el mismo formato con tu producto real y frases propias. Llega a «Aprobar»: nada se publica sin ti.", "We make the same format with your real product and your own lines. It goes to «Approve»: nothing is published without you.")}</p>`,
+        costo: `<p>${t(`Usa hasta ${creditos(costo)}: ${creditos(img)} por lámina que pase el control de calidad y ${creditos(pz)} al llegar a tu cola. Lo que no pasa, no se cobra.`, `Uses up to ${creditos(costo)}: ${creditos(img)} per slide that passes quality control and ${creditos(pz)} when it reaches your queue. What does not pass is not charged.`)}${a.restantes != null ? " " + t(`Te quedan ${a.restantes}.`, `You have ${a.restantes} left.`) : ""}</p>
           <p class="ayuda">${t(`Si una imagen no pasa el control, la pedimos otra vez: cada intento extra que tampoco pase usa ${creditos(img)}. Lo que falla por el proveedor no se cobra.`, `If an image doesn't pass the check we request it again: each extra attempt that also fails uses ${creditos(img)}. Provider failures are not charged.`)}</p>
-          <p class="ayuda">${t(`Usa hasta ${creditos(costo)}: ${creditos(img)} por lámina que pase el control de calidad y ${creditos(pz)} al llegar a tu cola. Lo que no pasa, no se cobra.`, `Uses up to ${creditos(costo)}: ${creditos(img)} per slide that passes quality control and ${creditos(pz)} when it reaches your queue. What does not pass is not charged.`)}${a.restantes != null ? " " + t(`Te quedan ${a.restantes}.`, `You have ${a.restantes} left.`) : ""}</p>
           ${k < n ? `<p class="aviso info">${t(`Te alcanza para ${k} de ${n} láminas: se hace con esas.`, `You have enough for ${k} of ${n} slides: it will be made with those.`)} <a href="${PLAN}">${t("Mejorar plan", "Upgrade plan")}</a></p>` : ""}`,
-        botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t("Recrear", "Recreate"), valor: "si", pri: true }] });
-      if (v !== "si") return;
+        crear: conProd ? t("Hacer una foto o carrusel con esta idea", "Make a photo or carousel with this idea") : t("Crear", "Create") });
+      if (!v) return;
+      if (v.accion === "produccion") return void HojaDetalle.aProduccion({ enlace: p?.enlace || "", portada: portadaOk(p?.portada) ? p.portada : "", detalle: v.detalle, de: "mercado", titulo: p?.cuenta ? `@${p.cuenta}` : "", tema: p?.analisis?.tema || "" });
       await hacer(b, t("Creando…", "Creating…"), async () => {
       let r;
-      try { r = await m({ accion: "recrear", post: Number(b.dataset.recrear), quien: quien() }); }
+      try { r = await m({ accion: "recrear", post: Number(b.dataset.recrear), quien: quien(), ...(v.detalle ? { detalle: v.detalle } : {}) }); }
       catch (x) {
         if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) b.click(); return; }
         if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Recrear", "Recreating"), minimo, alcanza(0).restantes);
@@ -522,11 +528,24 @@ const Mercado = (() => {
     const fr = $("#mkRefF"); if (fr) fr.onsubmit = (e) => { e.preventDefault(); guardaBorrador(); const enlace = refBorrador.enlace.trim();
       if (!enlace && !refImagen) { refError = t("Pega un enlace o sube una captura de lo que te gustó.", "Paste a link or upload a screenshot of what you liked."); pintar(); return; }
       if (enlace && !refImagen && esRed(enlace)) { refError = t("De esa red no leemos la página: solo usamos lo que tú subes. Toma una captura de la publicación y súbela aquí.", "We don't read that network's pages: we only use what you upload. Take a screenshot of the post and upload it here."); pintar(); $("#mkRefArchivo")?.focus(); return; }
+      // (R2 · 9-dic) Antes de crear, la hoja «¿Quieres agregar algún detalle?» con la captura en miniatura y el costo. Si hay que pedir el
+      // permiso de la foto y se reintenta, se usa el mismo detalle sin volver a preguntar.
+      const pedir = async () => {
+        if (refDet != null) return refDet;
+        let host = ""; try { host = enlace ? new URL(enlace).hostname.replace(/^www\./, "") : ""; } catch (x) { /* nada */ }
+        const conProd = /instagram\.com\/(reels?|tv)\/|tiktok\.com\/|youtube\.com\/|youtu\.be\//i.test(enlace) && HojaDetalle.ofreceProduccion();
+        const v = await HojaDetalle.abrir({ titulo: t("Recrear algo que me gustó", "Recreate something I liked"), img: refImagen?.vista || "", sub: host || (refImagen ? t("Tu captura", "Your screenshot") : ""), produccion: conProd,
+          cuerpo: `<p>${t("Armamos una pieza nueva con tu producto y tu tono. Se recrea la idea, nunca la pieza. Llega a «Aprobar»: nada se publica sin ti.", "We build a new piece with your product and your voice. We recreate the idea, never the piece. It goes to «Approve»: nothing is published without you.")}</p>`,
+          costo: costoRecrear() ? `<p>${t(`Si la pieza llega a tu cola usa ${creditos(costoRecrear())}; si no se propone, no se cobra.`, `If the piece reaches your queue it uses ${creditos(costoRecrear())}; if it is not proposed, it is not charged.`)}</p>` : "", crear: conProd ? t("Hacer una foto o carrusel con esta idea", "Make a photo or carousel with this idea") : t("Crear", "Create") });
+        if (v?.accion === "produccion") { HojaDetalle.aProduccion({ enlace, portada: "", detalle: v.detalle, de: "referencia", titulo: host, tema: "" }); return null; }
+        return v ? (refDet = v.detalle) : null;
+      };
+      pedir().then((detalle) => { if (detalle == null) return;
       const fin = ocupado($("#mkRefEnviar"), t("Enviando…", "Sending…"));
-      m({ accion: "referencia", enlace, captura: refImagen ? refImagen.b64 : "", texto: refBorrador.texto, producto: Number(refBorrador.producto) || undefined, quien: quien() })
-        .then(async () => { refAbierta = false; refError = ""; refBorrador = { enlace: "", texto: "", producto: "" }; soltarImagen(); toast(t("Recibida. La analizamos y armamos tu versión: la verás abajo.", "Got it. We are analyzing it and building your version: you'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); })
-        .catch(async (x) => { if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) { setTimeout(() => $("#mkRefF")?.requestSubmit(), 0); return; } } refError = msj(CWError.texto(x), x.json); })
-        .finally(() => { fin(); pintar(); if (refError) $("#mkRefErr")?.scrollIntoView({ block: "nearest" }); else vigilar(); }); };
+      m({ accion: "referencia", enlace, captura: refImagen ? refImagen.b64 : "", texto: refBorrador.texto, producto: Number(refBorrador.producto) || undefined, quien: quien(), ...(detalle ? { detalle } : {}) })
+        .then(async () => { refDet = null; refAbierta = false; refError = ""; refBorrador = { enlace: "", texto: "", producto: "" }; soltarImagen(); toast(t("Recibida. La analizamos y armamos tu versión: la verás abajo.", "Got it. We are analyzing it and building your version: you'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); })
+        .catch(async (x) => { if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) { setTimeout(() => $("#mkRefF")?.requestSubmit(), 0); return; } } refDet = null; refError = msj(CWError.texto(x), x.json); })
+        .finally(() => { fin(); pintar(); if (refError) $("#mkRefErr")?.scrollIntoView({ block: "nearest" }); else vigilar(); }); }); };
     // --- Ideas del día ---
     const bI = $("#mkIdear"); if (bI) bI.onclick = () => idear();
     $$("[data-idea]").forEach((b) => (b.onclick = () => hacer(b, b.dataset.hacer === "crear" ? t("Creando…", "Creating…") : "", async () => { const id = Number(b.dataset.idea), que = b.dataset.hacer;

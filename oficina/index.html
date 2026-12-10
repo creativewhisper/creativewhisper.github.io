@@ -274,7 +274,7 @@ function pintarPara() {
       ${esAjuste && k.ajuste.imagen ? `<a class="comprobante" href="${url(k.ajuste.imagen)}" target="_blank" rel="noopener"><img src="${url(k.ajuste.imagen)}" alt="Imagen a ajustar" loading="lazy"></a>` : ""}
       ${esAjuste ? `<label class="btn aj-archivo">📤 ${k.ajuste.pieza ? (k.ajuste.video ? "Elegir las imágenes o el video de la pieza" : "Elegir las imágenes de la pieza") : "Elegir la imagen corregida"}<input type="file" accept="image/*${k.ajuste.video ? ",video/mp4,video/quicktime" : ""}" ${k.ajuste.pieza ? "multiple " : ""}hidden></label><span class="aj-nom"></span>` : ""}
       ${esPago && k.imagen ? `<a class="comprobante" href="${url(k.imagen)}" target="_blank" rel="noopener"><img src="${url(k.imagen)}" alt="Comprobante de pago" loading="lazy" onerror="this.parentNode.textContent='Abrir el comprobante (PDF)'"></a>` : ""}
-      ${esSol ? solicitudDatos(k.solicitud) : ""}
+      ${esSol ? solicitudDatos(k.solicitud) : ""}${k?.produccion ? produccionRefs(k.produccion) : ""}
       <textarea class="com" rows="1" ${esSol ? "hidden " : ""}${esEnvio ? 'inputmode="numeric" ' : ""}placeholder="${esAjuste ? "Nota para el cliente (opcional): qué se cambió" : esIG ? "Escribe otra respuesta o deja vacío para enviar la de arriba" : esEnvio ? "Número de guía de Servientrega" : esPago ? "Si no llegó, explica por qué (se lo enviamos al cliente)" : pide ? "Escribe aquí lo que te piden" : "Comentario (opcional)"}"></textarea>
       <div class="acciones">${esSol ? solicitudBotones(k.solicitud.id) : esAjuste ? `<button class="btn pri" data-aj="subir">Enviar al cliente</button>${k.ajuste.pieza ? "" : `<button class="btn" data-aj="listo">Ya está, sin imagen nueva</button>`}` : esPago ? `<button class="btn pri" data-dec="aprobado" data-vacio="Pago correcto" data-lleno="Pago correcto">Pago correcto</button><button class="btn" data-dec="rechazado">No llegó</button>`
         : esEnvio ? `<button class="btn pri" data-dec="aprobado" data-vacio="Enviar guía al cliente" data-lleno="Enviar guía al cliente">Enviar guía al cliente</button>`
@@ -291,6 +291,20 @@ function pintarPara() {
   }).join("");
   $("#cuerpo").innerHTML = (tarjetas || `<div class="vacio"><b>Nada pendiente</b>El equipo no necesita nada de ti ahora.</div>`)
     + (terminado ? `<div class="seccion">Terminado esta semana</div>${terminado}` : "");
+}
+// ---------- (R2 · 9-dic) Producción: las referencias y los detalles que dejó la cuenta al pedirla ----------
+// Los enlaces se ven tal cual (solo se guardó el enlace). Los archivos son de la cuenta: se piden al abrir, con direcciones de 1 hora.
+const produccionRefs = (p) => `<div class="propuesta prod-refs" style="white-space:normal" data-prod-refs="${esc(p.empresa_id)}|${Number(p.id)}">${p.detalles ? `<div><b>Detalles:</b> ${esc(p.detalles)}</div>` : ""}
+  ${(p.enlaces || []).filter((u) => /^https:\/\//i.test(u)).length ? `<div style="margin-top:6px"><b>Enlaces:</b> ${p.enlaces.filter((u) => /^https:\/\//i.test(u)).map((u) => `<a href="${url(u)}" target="_blank" rel="noopener noreferrer">${esc(String(u).replace(/^https:\/\/(www\.)?/, "").slice(0, 48))}</a>`).join(" · ")}</div>` : ""}
+  ${p.archivos ? `<div class="enlaces" style="margin-top:8px"><button data-prod-ver>📎 Ver ${p.archivos === 1 ? "el archivo" : `los ${Number(p.archivos)} archivos`} de referencia</button></div><div class="prod-arch"></div>` : ""}</div>`;
+async function verProduccionRefs(b) {
+  const caja = b.closest("[data-prod-refs]"), [empresa_id, id] = caja.dataset.prodRefs.split("|"), out = caja.querySelector(".prod-arch");
+  b.disabled = true; out.textContent = "Cargando…";
+  try {
+    const r = await llamarPanel({ accion: "produccion_refs", empresa_id, id: Number(id) });
+    out.innerHTML = (r.archivos || []).map((a) => a.url ? (a.video ? `<a href="${url(a.url)}" target="_blank" rel="noopener">🎬 ${esc(a.nombre)}</a>` : `<a href="${url(a.url)}" target="_blank" rel="noopener"><img src="${url(a.url)}" alt="${esc(a.nombre)}" loading="lazy" style="width:88px;height:88px;object-fit:cover;border-radius:10px;margin:6px 6px 0 0"></a>`) : `<span class="sub">${esc(a.nombre)} (no se pudo abrir)</span>`).join("") || `<span class="sub">Los archivos no terminaron de subirse.</span>`;
+    b.parentNode.remove();
+  } catch (x) { out.textContent = "No se pudo abrir: " + x.message; b.disabled = false; }
 }
 // ---------- Fase 6 · Solicitudes de prueba gratuita: nadie entra a Digital Whisper sin que Matías apruebe ----------
 // «Aprobar» crea la cuenta con su prueba y le envía su entrada por correo; «Rechazar» no le envía nada. Lo hace la función
@@ -1292,6 +1306,7 @@ $("#atajos").addEventListener("click", (e) => { const b = e.target.closest("butt
 $("#cuerpo").addEventListener("change", (e) => { const i = e.target.closest(".aj-archivo input"); if (i) i.closest(".card").querySelector(".aj-nom").textContent = i.files?.[0] ? "📎 " + i.files[0].name : ""; });
 $("#cuerpo").addEventListener("click", async (e) => {
   const so = e.target.closest("button[data-sol]"); if (so) return decidirSolicitud(so);
+  const pv = e.target.closest("button[data-prod-ver]"); if (pv) return verProduccionRefs(pv);
   const sl = e.target.closest("button[data-sol-listo]"); if (sl) return solicitudFuera(Number(sl.dataset.solListo));
   const cs = tab !== "cli" && e.target.closest("[data-sol-hecho] [data-copiar]"); if (cs) { try { await navigator.clipboard.writeText(cs.dataset.copiar); toast("Mensaje copiado"); } catch (x) { toast("No se pudo copiar: selecciónalo a mano"); } return; }
   const b = e.target.closest("button[data-dec]"); if (b) return decidir(b);
