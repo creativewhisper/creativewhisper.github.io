@@ -25,13 +25,13 @@ async function studio(page) {
   await page.route('**/functions/v1/agente-*', (r) => r.fulfill({ json: {} }));
   await page.route('https://www.instagram.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><body style="margin:0;display:grid;place-items:center;height:100vh;font:15px sans-serif;background:#fafafa;color:#555">Visor oficial de Instagram</body>' }));
   await page.route('**/functions/v1/cuenta-cliente', async (r) => { const b = r.request().postDataJSON() || {};
-    await r.fulfill({ json: b.accion === 'inicio' ? { cuenta: { nombre: 'Álvarez Barba', slug: 'alvarez-barba', etapa: 'activa', trato: 'usted', modo_demo: true }, usuario: { nombre: 'Gerencia', rol: 'dueno' }, plan: { nombre: 'Empresas', plan: 'empresas' }, plan_tope: true, conexiones: [], panel: { token: 'b'.repeat(32) }, consumo: { total: null, usados: 40, restantes: null, nivel: 'sin_tope' } }
+    await r.fulfill({ json: b.accion === 'inicio' ? { cuenta: { nombre: 'Álvarez Barba', slug: 'alvarez-barba', etapa: 'activa', modo_demo: true }, usuario: { nombre: 'Gerencia', rol: 'dueno' }, plan: { nombre: 'Empresas', plan: 'empresas' }, plan_tope: true, conexiones: [], panel: { token: 'b'.repeat(32) }, consumo: { total: null, usados: 40, restantes: null, nivel: 'sin_tope' } }
       : b.accion === 'arranque' ? { terminado: true, paso: 6, pasos: [] } : b.accion === 'panel_token' ? { token: 'b'.repeat(32) } : {} }); });
   await page.route('**/functions/v1/panel-cliente', async (r) => { const b = r.request().postDataJSON() || {};
     if (b.accion === 'marcas') return r.fulfill({ json: { marcas: MARCAS, uso: [], yo: 'u:7', tema: tema() } });
     if (b.accion === 'posts') return r.fulfill({ json: { posts: [], yo: { rol: 'dueno', puede_editar: true, puede_aprobar: true }, marcas: MARCAS } });
     if (b.accion === 'avisos') return r.fulfill({ json: { avisos: [], no_leidos: 0, yo: { rol: 'dueno' }, push: { disponible: false } } });
-    if (b.accion === 'producciones') return r.fulfill({ json: { producciones: [], marcas: MARCAS, sedes: [], puedo: { pedir: true }, trato: 'usted' } });
+    if (b.accion === 'producciones') return r.fulfill({ json: { producciones: [], marcas: MARCAS, sedes: [], puedo: { pedir: true }, trato: 'tu' } });
     return r.fulfill({ json: {} }); });
   await page.route('**/functions/v1/mercado-cliente', async (r) => { const b = r.request().postDataJSON() || {};
     const cu = [...new Set(DATOS.filter((p) => p.cuenta).map((p) => p.cuenta))];
