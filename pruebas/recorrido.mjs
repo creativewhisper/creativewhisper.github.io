@@ -21,7 +21,7 @@ const PANTALLAS = [
   { n: 'studio-aprobar-pieza', u: studio('aprobar'), esperar: '.pz-t', hacer: async (p) => { await p.locator('[data-pz="801"]').first().click(); await p.waitForSelector('dialog#pzModal[open]'); } },
   { n: 'studio-aprobar-calendario', u: studio('aprobar'), esperar: '.pz-t', hacer: async (p) => { await p.locator('[data-pzvista="calendario"]').click(); await p.waitForTimeout(400); } },
   { n: 'studio-crear', u: studio('crear'), esperar: '#crDesc' },
-  { n: 'studio-mercado', u: studio('mercado'), esperar: '.mk-p' },
+  { n: 'studio-mercado', u: studio('mercado'), esperar: '.mk-gi' },
   { n: 'studio-semana', u: studio('semana'), esperar: '#app[data-v="semana"] h1' },
   { n: 'studio-marca', u: studio('marca'), esperar: '#app[data-v="marca"] h1' },
   { n: 'studio-canales', u: studio('canales'), esperar: '#app[data-v="canales"] h1' },

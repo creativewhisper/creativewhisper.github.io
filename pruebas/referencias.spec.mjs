@@ -145,6 +145,7 @@ test('Ideas del día: de 3 a 5 tarjetas para deslizar; guardar, pasar y crear pi
   await page.locator('[data-idea="3"][data-hacer="descartar"]').click();
   await expect(page.locator('.mk-idea')).toHaveCount(3);
   await page.locator('[data-idea="1"][data-hacer="crear"]').click();
+  await page.locator('dialog#hdHoja [data-hd-crear]').click();   // (M2 · 23:27) «Crear con mi producto» abre la hoja del detalle
   await expect.poll(() => pedidos.some((p) => p.a === 'idea' && p.b.id === 1 && p.b.hacer === 'crear')).toBeTruthy();
   await expect(page.locator('.mk-idea').first()).toContainText('En marcha');
   await expect(page.locator('[data-idea="1"]')).toHaveCount(0);                                              // una idea en marcha no se crea dos veces

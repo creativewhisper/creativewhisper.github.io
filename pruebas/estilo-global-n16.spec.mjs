@@ -9,6 +9,7 @@
 //   · una cuenta de una sola marca no ve la sección ni la pide; quien solo lee no puede investigar; inglés completo.
 // Las respuestas del servidor se simulan: no se llama a Instagram ni a la IA.
 import { test, expect } from '@playwright/test';
+import { abrirPlegados } from './util.mjs';
 
 const MALO = process.env.CAPTURAS ? '' : '<img src=x onerror="window.__xss=1">';   // en las capturas del informe no va la cadena de prueba
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -47,6 +48,7 @@ async function studio(page, { idioma = 'es', pedidos = [], varias = true, rol = 
       guardado.marcas = guardado.marcas.map((x) => (x.marca === b.marca ? nuevo : x)); j = { ok: true, publicaciones: 8, estilo: nuevo }; }
     await r.fulfill({ json: j }); });
   await page.goto(`/panel/?lang=${idioma}#/mercado`);
+  await abrirPlegados(page, ['estilo']);   // (M2) plegado
 }
 const ultimo = (pedidos, a) => [...pedidos].reverse().find((p) => p.a === a)?.b;
 
