@@ -142,6 +142,16 @@
     ".msgs{padding:12px 16px}.nota{display:none}" +
     "}" +
     "@media (prefers-reduced-motion:reduce){.orbe,.fab{transition:none}.esc span,.fab .punto{animation:none}}" +
+    // (B1 · 9-dic-2026, pedido de Matías) En la web de Creative Whisper (sitio «cw») el botón es el ícono del asistente de CW:
+    // un círculo con los colores de CW (naranja, rojo, durazno, verde y negro), sin texto, borde blanco y anillo fino negro, como
+    // en Digital Whisper (assets/agente-escucha.js). Su texto queda como nombre (aria-label y title). Las webs de las marcas no cambian.
+    ".fab.circulo{width:60px;height:60px;min-height:0;padding:0;gap:0;border:3px solid #fff;border-radius:50%;background:#0A0908;overflow:hidden;box-shadow:0 0 0 1.5px #0A0908,0 14px 30px -12px rgba(10,9,8,.6);transition:bottom .25s ease,transform .25s cubic-bezier(.2,.7,.2,1)}" +
+    ".fab.circulo::before{content:'';position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 0deg,#F5A300 0 20%,#E32636 0 40%,#FFD7BD 0 60%,#3EA398 0 80%,#0A0908 0 100%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}" +
+    ".fab.circulo .punto{display:none}.fab.circulo .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}" +
+    ".fab.circulo:hover{transform:scale(1.06)}.fab.circulo:hover::before{transform:rotate(72deg)}.fab.circulo:active{transform:scale(.94)}" +
+    ".fab.circulo:focus-visible{outline:3px solid #F5A300;outline-offset:3px}" +
+    "@media (max-width:719px){.fab.circulo{width:56px;height:56px}}" +
+    "@media (prefers-reduced-motion:reduce){.fab.circulo,.fab.circulo::before{transition:none}.fab.circulo:hover,.fab.circulo:active,.fab.circulo:hover::before{transform:none}}" +
     "</style>" +
     '<button class="fab" type="button" aria-controls="cwa-chat" aria-expanded="false"><span class="punto"></span><span class="txt"></span></button>' +
     '<aside class="chat" id="cwa-chat" hidden>' +
@@ -169,6 +179,7 @@
   var fab = q(".fab"), panel = q(".chat"), msgs = q(".msgs"), sug = q(".sug"), form = q(".form");
   var txt = q("textarea"), btnEnviar = q(".enviar"), mic = q(".mic"), vozEl = q(".voz"), orbe = q(".orbe"), vozEstado = q(".estado");
   q(".fab .txt").textContent = X.boton;
+  if (SITIO === "cw") { fab.classList.add("circulo"); fab.setAttribute("aria-label", X.boton); fab.title = X.boton; }   // (B1) el ícono de CW
   if (C.posicion === "arriba") fab.classList.add("arriba");
   q(".tit").textContent = X.titulo;
   q(".sub").textContent = X.subtitulo;

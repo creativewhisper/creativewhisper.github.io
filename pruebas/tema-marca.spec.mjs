@@ -281,3 +281,59 @@ test('El asistente de la página de entrada de Mi cuenta es el círculo de CW', 
   await b.click();
   await expect(page.locator('.ae-p')).toBeVisible();
 });
+
+// (9-dic, 23:00, Matías) «Todas» = un círculo con el color de cada marca de la cuenta, en el chip, los avatares y el selector.
+test('«Todas» es un círculo con el color de cada marca (no una letra ni un logo), en el chip, el menú y el selector', async ({ page }, ti) => {
+  await studio(page, ti.project.name === 'cel' ? {} : {});
+  const sel = esCel(ti) ? '.cabeza .tm-chip .tm-av' : '.tm-lado [data-tm-elegir=""] .tm-av';
+  await expect(page.locator(sel)).toHaveClass(/tm-todas/);
+  const fondo = await page.locator(sel).evaluate((e) => getComputedStyle(e).backgroundImage);
+  expect(fondo).toContain('conic-gradient');
+  for (const c of ['rgb(28, 105, 212)', 'rgb(215, 38, 61)', 'rgb(184, 151, 90)', 'rgb(245, 163, 0)']) expect(fondo).toContain(c);   // BMW, MINI, DIOR, Marketplace
+  expect(fondo).toContain('rgb(22, 88, 142)');   // Motorrad: su acento se parece al rojo de MINI, va su azul
+  await expect(page.locator(sel)).toHaveText('');
+  await expect(page.locator(sel).locator('img')).toHaveCount(0);
+  const b = await page.locator(sel).evaluate((e) => getComputedStyle(e).borderTopColor);
+  expect(b).toBe('rgb(255, 255, 255)');
+  if (esCel(ti)) await page.locator('.cabeza .tm-chip').tap(); else await page.keyboard.press('Control+k');
+  await expect(page.locator('dialog.tm-sel .tm-op').first().locator('.tm-av')).toHaveClass(/tm-todas/);
+});
+test('Con una sola marca no hay «Todas» ni tema (no hace falta)', async ({ page }, ti) => {
+  test.skip(esCel(ti), 'una vez basta');
+  await montar(page, { cambios: { panel: { marcas: { marcas: ['BMW'], uso: [], yo: 'u:7', tema: tema() } } } });
+  await page.goto('/panel/?lang=es#/inicio');
+  await expect(page.locator('.lado')).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(page.locator('.tm-todas, .tm-lado, .cabeza .tm-chip')).toHaveCount(0);
+});
+test('Panel de escucha: «Todas» también es el círculo de las marcas', async ({ page }) => {
+  const s = servidorEscucha({ datos: { ...datosDemo(), cuenta: { ...CUENTA, marcas: MARCAS, yo: 'u:7' } }, manejar: (a) => (a === 'marcas' ? { marcas: MARCAS, uso: [], yo: 'u:7', tema: tema() } : undefined) });
+  await page.route('**/functions/v1/**', s.responder);
+  await page.goto(`/escucha/#t=${'b'.repeat(32)}`);
+  await expect(page.locator('#marcaHost .tm-chip .tm-av')).toHaveClass(/tm-todas/);
+});
+
+// (9-dic, 23:00) La web de CW (portada y páginas con el asistente de CW): el mismo círculo, sin texto. Las webs de las marcas no cambian.
+test('Portada de CW: el botón del asistente es el círculo de CW, sin texto, y abre el chat', async ({ page }) => {
+  await page.route('https://creativewhisper.net/asistente/asistente.js', (r) => r.fulfill({ path: '../asistente/asistente.js', contentType: 'text/javascript' }));
+  await page.route('**/functions/v1/**', (r) => r.fulfill({ json: {} }));
+  await page.goto('/');
+  const fab = page.locator('#cw-asistente .fab');
+  await expect(fab).toBeVisible({ timeout: 15000 });
+  const r = await fab.evaluate((e) => { const s = getComputedStyle(e), q = e.getBoundingClientRect(), t = e.querySelector('.txt').getBoundingClientRect(); return { w: Math.round(q.width), h: Math.round(q.height), radio: s.borderRadius, fondo: getComputedStyle(e, '::before').backgroundImage, borde: s.borderTopColor, nombre: e.getAttribute('aria-label') || '', txt: t.width <= 1 }; });
+  const lado = page.viewportSize().width < 720 ? 56 : 60;
+  expect([r.w, r.h, r.radio, r.borde, r.txt]).toEqual([lado, lado, '50%', 'rgb(255, 255, 255)', true]);
+  for (const c of ['rgb(245, 163, 0)', 'rgb(227, 38, 54)', 'rgb(255, 215, 189)', 'rgb(62, 163, 152)', 'rgb(10, 9, 8)']) expect(r.fondo).toContain(c);
+  expect(r.nombre.length).toBeGreaterThan(3);
+  await fab.click();
+  await expect(page.locator('#cw-asistente .chat')).toBeVisible();
+});
+test('La web de una marca (otro «sitio») conserva su botón con texto', async ({ page }) => {
+  await page.route('**/functions/v1/**', (r) => r.fulfill({ json: {} }));
+  await page.setContent('<!doctype html><html lang="es"><body><script>window.CW_ASISTENTE = { sitio: "torote" };</script></body></html>');
+  await page.addScriptTag({ path: '../asistente/asistente.js' });
+  const fab = page.locator('#cw-asistente .fab');
+  await expect(fab).toBeVisible({ timeout: 15000 });
+  await expect(fab).not.toHaveClass(/circulo/);
+  expect(await fab.locator('.txt').evaluate((e) => e.getBoundingClientRect().width)).toBeGreaterThan(20);
+});
