@@ -1,6 +1,4 @@
 {
-  "nota": "Enlaces que muestran la pantalla de mantenimiento (assets/mantenimiento.js). Solo hashes SHA-256 de la clave del enlace (cli_enlaces.token_sha256), nunca la clave. 9-dic-2026 · N18: cli_enlaces 65 (demo Álvarez Barba).",
-  "hashes": [
-    "0e10bed721ef8eeb462332f1d424b2b67e99b7ef5e71acb5a0919a48ba0d21da"
-  ]
+  "nota": "Enlaces que muestran la pantalla de mantenimiento (assets/mantenimiento.js). Solo hashes SHA-256 de la clave del enlace (cli_enlaces.token_sha256), nunca la clave. 9-dic-2026 · N18: cli_enlaces 65 (demo Álvarez Barba). 10-dic-2026: lista vacía; Matías reabrió el enlace de la demo (fila 65) para que las gerencias vean lo hecho. Para volver a mostrar el mantenimiento, agregar de nuevo el hash de cli_enlaces.token_sha256.",
+  "hashes": []
 }
