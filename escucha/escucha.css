@@ -522,9 +522,16 @@ body.en-cuenta .fb-guia{display:none!important}
 .cs-prods div{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:7px 10px}.cs-prods span{display:block;font-size:12px;color:var(--suave)}
 .toast.ok{border-color:var(--lima)}
 /* Bosco, guía del panel */
-.guia-btn{position:fixed;right:18px;bottom:18px;z-index:65;display:flex;align-items:center;gap:10px;background:var(--g900);color:#fff;border-radius:999px;padding:6px 16px 6px 6px;box-shadow:0 16px 40px -12px rgba(2,31,24,.6);font-weight:800;font-size:13.5px}
-.guia-btn img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--lima);background:var(--g800)}
-.guia-btn:hover{background:var(--g800)}
+/* (B1 · 9-dic-2026, pedido de Matías) El botón de la guía es el ícono del asistente de Digital Whisper: un círculo con los colores de
+   CW (naranja, rojo, durazno, verde y negro), sin texto ni cara, borde blanco y anillo fino negro (como assets/agente-escucha.js).
+   Su texto queda como nombre (aria-label) y para lectores de pantalla. */
+.guia-btn{position:fixed;right:18px;bottom:18px;z-index:65;display:block;width:60px;height:60px;padding:0;border-radius:50%;border:3px solid #fff;background:#0A0908;overflow:hidden;box-shadow:0 0 0 1.5px #0A0908,0 14px 30px -12px rgba(10,9,8,.6);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+.guia-btn::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 0deg,#F5A300 0 20%,#E32636 0 40%,#FFD7BD 0 60%,#3EA398 0 80%,#0A0908 0 100%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.guia-btn img{display:none}
+.guia-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.guia-btn:hover{transform:scale(1.06);box-shadow:0 0 0 1.5px #0A0908,0 18px 34px -12px rgba(10,9,8,.65)}.guia-btn:hover::before{transform:rotate(72deg)}.guia-btn:active{transform:scale(.94)}
+.guia-btn:focus-visible{outline:3px solid #F5A300;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.guia-btn,.guia-btn::before{transition:none}.guia-btn:hover,.guia-btn:active,.guia-btn:hover::before{transform:none}}
 .guia{position:fixed;right:18px;bottom:18px;z-index:86;width:min(390px,calc(100vw - 24px));height:min(580px,calc(100vh - 36px));background:var(--papel);border-radius:24px;box-shadow:0 30px 80px -20px rgba(2,31,24,.55);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--linea)}
 .guia-cab{display:flex;align-items:center;gap:10px;background:var(--g900);color:#fff;padding:12px 14px}
 .guia-cab img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--lima);background:var(--g800)}
@@ -566,7 +573,7 @@ body.en-cuenta .fb-guia{display:none!important}
 .cs-t .pz-or{margin-right:2px}
 @media (max-width:760px){.cs-cab{grid-template-columns:1fr;padding:16px}.cs-der{justify-items:stretch}.cs-der img{display:none}
   .tel{width:320px;height:660px}.cs-fila{grid-template-columns:24px 70px minmax(0,1fr);gap:9px}.cs-min{width:70px}.cs-min.h{width:56px}
-  .cs-cuenta{margin-left:0;width:100%}.cs-form{grid-template-columns:1fr}.guia-btn span{display:none}.guia-btn{padding:6px}}
+  .cs-cuenta{margin-left:0;width:100%}.cs-form{grid-template-columns:1fr}.guia-btn{width:56px;height:56px}}
 
 /* Reporte */
 .reporte{white-space:pre-wrap;font-size:14.5px;line-height:1.6}

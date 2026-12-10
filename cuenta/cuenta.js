@@ -816,6 +816,7 @@ async function vArchivos() {
       ${f.origen !== "cw" ? `<span class="dr">Drive</span>` : ""}${f.en_uso ? `<span class="uso" title="Está en una pieza que todavía no se publica">En uso</span>` : ""}${puedeCambiar() && !f.pendiente ? `<label class="chk"><input type="checkbox" data-sel="${f.id}" ${ARC.sel.has(f.id) ? "checked" : ""} aria-label="Elegir este archivo"></label>` : ""}<div class="pie"><span title="${esc(f.titulo || "")}">${esc(f.pendiente ? "Subiendo…" : f.nombre || f.titulo || "")}</span></div></div>`).join("") || `<p class="ayuda">Todavía no hay archivos.</p>`}</div></div>`;
   if ($("#arcSubir")) $("#arcSubir").onclick = () => $("#elegirArchivo").click();
   if ($("#arcDrive")) $("#arcDrive").onclick = (e) => elegirEnDrive(e.target);
+  logosMarcas(s);
   // (4-dic-2026) Borrar en lote: casillas, «Seleccionar todo», contador y UNA confirmación que dice cuántos se borran y si
   // alguno está en una pieza que todavía no se publica.
   ARC.lista = r.archivos.filter((f) => !f.pendiente); for (const id of [...ARC.sel]) if (!ARC.lista.some((f) => f.id === id)) ARC.sel.delete(id);
@@ -825,6 +826,32 @@ async function vArchivos() {
     if (c) { const id = Number(c.dataset.sel); c.checked ? ARC.sel.add(id) : ARC.sel.delete(id); c.closest(".arch").classList.toggle("sel", c.checked); cuenta(); }
     if (e.target.id === "arcTodo") { ARC.sel = new Set(e.target.checked ? ARC.lista.map((f) => f.id) : []); $$("[data-sel]", s).forEach((x) => { x.checked = e.target.checked; x.closest(".arch").classList.toggle("sel", x.checked); }); cuenta(); } };
   if ($("#arcBorrar")) $("#arcBorrar").onclick = () => borrarArchivos();
+}
+// (B1 · 9-dic-2026) «Logos de las marcas»: en una cuenta con varias marcas y el color por marca encendido (config.ui.tema_marca),
+// un lugar simple para subir, cambiar o quitar el logo de cada marca. Ese logo reemplaza la letra en Studio y en el panel.
+// Queda en el almacenamiento de la cuenta y en Archivos como logo de esa marca (cuenta-cliente · marca_logo). Textos neutros
+// (ni tú ni usted) y su inglés aquí mismo (data-nt): no pasan por el diccionario.
+async function logosMarcas(s) {
+  let r; try { r = await api("marcas_logos"); } catch (x) { return; }
+  if (!r?.activo || !(r.marcas || []).length || !s.isConnected) return;
+  const L = (es, en) => (CWIdioma.idioma === "en" ? en : es), puede = puedeCambiar();
+  const fuente = (l) => (!l ? L("Sin logo: se ve la letra.", "No logo: the letter shows.") : l.fuente === "instagram" ? L("Foto de perfil de su Instagram.", "Instagram profile photo.") : L("Logo subido.", "Uploaded logo."));
+  const fila = (m) => { const c = m.colores || {}, av = m.logo?.url ? `<span class="lm-av con-logo"><img src="${esc(m.logo.url)}" alt="" class="${m.logo.ajuste === "cubrir" ? "cubrir" : ""}" decoding="async"></span>` : `<span class="lm-av" style="background:${esc(c.avatar || "#0A0908")};color:${esc(c.sobre_avatar || "#fff")}">${esc(m.inicial || "·")}</span>`;
+    return `<div class="lm-f">${av}<div class="lm-t"><b>${esc(m.marca)}</b><small>${fuente(m.logo)}</small></div>${puede ? `<div class="lm-b"><button class="btn chico" type="button" data-lm-subir="${esc(m.marca)}">${m.logo ? L("Cambiar", "Change") : L("Subir logo", "Upload logo")}</button>${m.logo?.fuente === "archivos" ? `<button class="btn chico" type="button" data-lm-quitar="${esc(m.marca)}">${L("Quitar", "Remove")}</button>` : ""}</div>` : ""}</div>`; };
+  let caja = $("#lmCaja", s);
+  if (!caja) { caja = document.createElement("div"); caja.id = "lmCaja"; caja.className = "tarjeta lm"; caja.setAttribute("data-nt", ""); s.prepend(caja); }
+  caja.innerHTML = `<h2>${L("Logos de las marcas", "Brand logos")}</h2><p class="ayuda">${L("Cada marca muestra su logo en Studio y en el panel, en lugar de la letra. PNG, SVG, WebP o JPG de menos de 300 KB; con fondo transparente se ve mejor.", "Each brand shows its logo in Studio and in the dashboard instead of the letter. PNG, SVG, WebP or JPG under 300 KB; a transparent background looks best.")}</p>
+    <div class="lm-l">${r.marcas.map(fila).join("")}</div><div id="lmAviso" role="status"></div><input type="file" id="lmArch" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden>`;
+  let cual = "";
+  caja.onclick = async (e) => {
+    const sb = e.target.closest("[data-lm-subir]"), q = e.target.closest("[data-lm-quitar]");
+    if (sb) { cual = sb.dataset.lmSubir; $("#lmArch", caja).click(); }
+    if (q) { q.disabled = true; try { const x = await api("marca_logo", { marca: q.dataset.lmQuitar, quitar: true }); r.marcas = x.marcas || r.marcas; $("#lmCaja", s).remove(); logosMarcas(s); } catch (x) { q.disabled = false; $("#lmAviso", caja).innerHTML = `<div class="aviso mal">${esc(CWError.texto(x))}</div>`; } }
+  };
+  $("#lmArch", caja).onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f || !cual) return;
+    $("#lmAviso", caja).innerHTML = `<p class="ayuda"><span class="cargando"></span>${L("Guardando el logo…", "Saving the logo…")}</p>`;
+    try { const l = await CWImagenes.logo(f); await api("marca_logo", { marca: cual, datos: l.datos }); $("#lmCaja", s)?.remove(); await logosMarcas(s); const a = $("#lmAviso", s); if (a) a.innerHTML = `<div class="aviso ok">${esc(L(`Listo: el logo de ${cual} ya se ve en Studio y en el panel.`, `Done: the ${cual} logo now shows in Studio and in the dashboard.`))}</div>`; }
+    catch (x) { $("#lmAviso", caja).innerHTML = `<div class="aviso mal" role="alert">${esc(CWError.texto(x))}</div>`; } };
 }
 const ARC = { sel: new Set(), lista: [] };
 function borrarArchivos(usoServidor) {

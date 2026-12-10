@@ -394,6 +394,14 @@ function iniciarMarcas(cu) {
   const v = Marcas.iniciar({ marcas: cu.marcas || [], quien: cu.yo || "" });
   if (v) { F.marca.clear(); F.marca.add(v); }
   Marcas.alCambiar((m) => { F.marca.clear(); if (m) F.marca.add(m); CS.posts = csDeMarca(); pintar(); if (tab === "contenido") { CS.forzar = true; pintarCS(); CS.forzar = false; } });
+  // (B1 · 9-dic) El color y el logo de cada marca (assets/tema-marca.js), solo si la cuenta lo tiene encendido (config.ui.tema_marca).
+  // En «Todas» la cabecera queda con los colores de la cuenta, como antes; con una marca, la cabecera y la franja toman los suyos.
+  if (window.TemaMarca && Marcas.varias()) llamar({ accion: "marcas" }).then((r) => {
+    if (!r?.tema?.activo) return;
+    const top = $(".top"); if (top && !top.querySelector(".tm-franja")) top.insertAdjacentHTML("afterbegin", '<div class="tm-franja" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>');
+    const cs = getComputedStyle(document.documentElement), v = (k) => cs.getPropertyValue(k).trim();
+    TemaMarca.poner(r.tema, { inicialTodas: String(cu.nombre || "·").slice(0, 1).toUpperCase(), topTodas: v("--g900") || "#14120F", contraTop: [v("--lima"), v("--lima2")] });
+  }).catch(() => {});
 }
 function sincMarca() {   // si se filtró desde la tabla, la tira lo refleja y lo recuerda
   if (!marcasListo || !Marcas.varias()) return;
