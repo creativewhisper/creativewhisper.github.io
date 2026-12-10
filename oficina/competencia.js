@@ -130,7 +130,10 @@ const Competencia = (() => {
       ${viejos.length ? `<div class="card" style="--color:var(--cw-2)"><div class="marca">Sus anuncios este mes</div><div class="sub" style="margin-top:4px">Los del mes pasado no se cargan otra vez: solo di si siguen activos. Así se sabe cuánto tiempo lleva cada uno.</div>${viejos.map(tarjetaAnuncio).join("")}</div>` : ""}
       ${c.ejemplo ? "" : `<p class="co-paso" style="margin-top:20px"><i>3</i> Cargar un anuncio nuevo</p>${formAnuncio(c)}
       <div class="card" style="--color:var(--cw-2)"><div class="marca">¿Terminaste con ${esc(c.nombre)}?</div>
-        <div class="co-acc">${revisado ? `<span class="co-gris">Revisado el ${corto(c.revisado.cuando)}${c.revisado.sin_anuncios ? " · sin anuncios activos" : ""}${c.revisado.por ? ` · ${esc(c.revisado.por)}` : ""}</span><button type="button" class="btn" data-co-marcar="pendiente">Volver a «sin revisar»</button>`
+        ${revisado && c.revisado.sin_anuncios ? "" : `<div class="co-campos co-total"><label>Anuncios activos en total (lo que muestra la biblioteca arriba de los resultados)<input class="co-in" type="number" min="0" max="100000" name="total" id="coTotal" value="${c.total_activos ?? ""}" placeholder="p. ej. 110"></label>
+          <label class="co-aprox"><input type="checkbox" id="coAprox" ${c.total_aprox || !revisado ? "checked" : ""}> Es aproximado (la biblioteca dice «~» o «más de»)</label></div>
+          <div class="co-nota">Este total es la «cantidad» del índice. Los anuncios cargados en detalle (hasta 5) dan la constancia, las versiones y la lectura.</div>`}
+        <div class="co-acc">${revisado ? `<span class="co-gris">Revisado el ${corto(c.revisado.cuando)}${c.revisado.sin_anuncios ? " · sin anuncios activos" : c.total_activos != null ? ` · ${c.total_aprox ? "~" : ""}${c.total_activos} activos en total` : ""}${c.revisado.por ? ` · ${esc(c.revisado.por)}` : ""}</span>${c.revisado.sin_anuncios ? "" : `<button type="button" class="btn" data-co-marcar="revisado">Guardar el total</button>`}<button type="button" class="btn" data-co-marcar="pendiente">Volver a «sin revisar»</button>`
           : `<button type="button" class="btn pri" data-co-marcar="revisado">Listo: revisado este mes</button><button type="button" class="btn" data-co-marcar="sin_anuncios">No tiene anuncios activos este mes</button>`}</div>
         <div class="co-nota">«Sin anuncios» cuenta como revisado: así se distingue «revisado y no hay» de «sin revisar». Un competidor sin revisar no tiene índice: no se le pone cero.</div></div>`}
       ${cierre()}</section>`;
@@ -145,7 +148,7 @@ const Competencia = (() => {
     return `<p class="co-paso" style="margin-top:20px"><i>4</i> Cerrar el mes</p>
       <div class="card" style="--color:var(--cw-2)">
         <div class="dw-scroll"><table class="dw-tabla"><thead><tr><th>Competidor</th><th class="n">Activos</th><th class="n">Nuevos</th><th class="n">Ya no están</th><th class="n">Presión <span class="co-est">estimación</span></th></tr></thead><tbody>
-        ${cs.map((c) => `<tr><td>${esc(c.nombre)} ${c.ejemplo ? EJ : ""}</td>${c.revisado ? `<td class="n">${c.activos}</td><td class="n">${c.nuevos}</td><td class="n">${c.ya_no}</td>` : `<td class="n dw-gris" colspan="3">sin revisar</td>`}<td class="n">${pres(c)}</td></tr>`).join("")}</tbody></table></div>
+        ${cs.map((c) => `<tr><td>${esc(c.nombre)} ${c.ejemplo ? EJ : ""}</td>${c.revisado ? `<td class="n">${c.total_activos != null ? `${c.total_aprox ? "~" : ""}${c.total_activos} <span class="co-gris">(${c.activos} en detalle)</span>` : c.activos}</td><td class="n">${c.nuevos}</td><td class="n">${c.ya_no}</td>` : `<td class="n dw-gris" colspan="3">sin revisar</td>`}<td class="n">${pres(c)}</td></tr>`).join("")}</tbody></table></div>
         ${ej ? `<div class="co-nota">Presión del ejemplo: cantidad ${nf(ej.indice.partes.cantidad.puntos, 1)} de 40 (${ej.indice.partes.cantidad.n} anuncios) + constancia ${nf(ej.indice.partes.constancia.puntos, 1)} de 35 (mediana de ${ej.indice.partes.constancia.mediana} días) + despliegue ${nf(ej.indice.partes.despliegue.puntos, 1)} de 25 (${ej.indice.partes.despliegue.versiones} versiones, ${ej.indice.partes.despliegue.lugares} lugares).</div>` : ""}
         ${cerrada ? `<div class="co-chk si"><i>✓</i><span>Mes cerrado el ${corto(d.revision.cerrada_en)}${d.revision.cerrada_por ? ` por ${esc(d.revision.cerrada_por)}` : ""}. La pestaña «Competencia» del cliente ya muestra esta revisión.</span></div>`
           : d.faltan.length ? d.faltan.map((x) => `<div class="co-chk no"><i></i><span>${esc(x)}</span></div>`).join("") : `<div class="co-chk si"><i>✓</i><span>Todos los competidores están revisados.</span></div>`}
@@ -231,7 +234,10 @@ const Competencia = (() => {
       return;
     }
     if ((b = t("[data-co-sigue]"))) { await hacer({ accion: "competencia_anuncio_sigue", id: Number(b.dataset.coSigue), sigue: b.dataset.v === "1" }); return; }
-    if ((b = t("[data-co-marcar]"))) { await hacer({ accion: "competencia_marcar", competidor_id: S.sel, estado: b.dataset.coMarcar }); return; }
+    if ((b = t("[data-co-marcar]"))) {
+      const est = b.dataset.coMarcar, tot = $("#coTotal")?.value ?? "";
+      if (est === "revisado" && tot === "") { alert("Escribe cuántos anuncios activos muestra la biblioteca en total."); $("#coTotal")?.focus(); return; }
+      await hacer({ accion: "competencia_marcar", competidor_id: S.sel, estado: est, ...(est === "revisado" ? { total_activos: Number(tot), total_aprox: !!$("#coAprox")?.checked } : {}) }); return; }
     if (t("[data-co-prueba]")) { await hacer({ accion: "competencia_cerrar", prueba: true }); seguir(); return; }
     if (t("[data-co-cerrar]")) { if (!confirm("¿Cerrar la revisión del mes y publicarla en Studio? Se arman las propuestas y el reporte (tarda uno o dos minutos).")) return; await hacer({ accion: "competencia_cerrar" }); seguir(); return; }
     if (t("[data-co-reabrir]")) { if (!confirm("¿Reabrir el mes? El reporte de este mes se quita hasta volver a cerrarlo.")) return; await hacer({ accion: "competencia_reabrir" }); return; }

@@ -96,3 +96,4 @@ select.co-in,input.co-in{display:block}
 .co-mes{font-size:14px;color:var(--suave)}.co-mes b{color:var(--texto)}
 html:not(.esc) .co-mes{flex:1 1 100%}
 .co-gira{border-radius:50%!important;border-color:var(--cw-2)!important;border-top-color:transparent!important;animation:co-g 1s linear infinite}@keyframes co-g{to{transform:rotate(360deg)}}
+.co-total{margin-top:10px}.co-aprox{display:flex!important;gap:8px;align-items:center;color:var(--texto)!important}
