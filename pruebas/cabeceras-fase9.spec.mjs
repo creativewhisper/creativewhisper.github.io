@@ -76,7 +76,9 @@ test('Mi cuenta: cada pestaña tiene un solo título principal y las pestañas v
   await page.goto('/cuenta/?lang=es#inicio');
   await expect(page.locator('section[data-v="inicio"] h1')).toContainText('Hola');
   for (const [v, listo] of [['inicio', 'section[data-v="inicio"] h1'], ['conexiones', '.canal'], ['archivos', '.arch'], ['plan', '#planes'], ['ajustes', '#aNombre'], ['escalar', '#qaCab'], ['ia', 'section[data-v="ia"] h2']]) {
-    await page.locator(`#tabs button[data-v="${v}"]`).click();
+    // (MC1 · 10-dic) Quién atiende y Conexiones de IA son partes de Conexiones: se llega por su subpestaña.
+    if (v === 'escalar' || v === 'ia') { await page.locator('#tabs button[data-v="conexiones"]').click(); await page.locator(`#subCon [data-sub="${v}"]`).click(); }
+    else await page.locator(`#tabs button[data-v="${v}"]`).click();
     await page.locator(listo).first().waitFor();
     expect((await titulos(page)).length, `títulos principales en «${v}»`).toBe(1);
   }

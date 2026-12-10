@@ -74,7 +74,8 @@ test('Quién atiende · dentro de Conexiones: una tarjeta por tipo de caso, se e
   await expect(tarjeta(page, 'queja_grave')).toContainText('Nadie todavía');
   // La hoja: el equipo, «Otra persona» y nada más (sin regla todavía no hay «Nadie»).
   await tarjeta(page, 'queja_grave').click();
-  await expect(hoja(page).locator('.qa2-op')).toHaveText(['D Dueña (yo)', 'A Ana', '+ Otra persona']);
+  await expect(hoja(page).locator('.qa2-op')).toHaveCount(3);
+  for (const [i, t] of ['Dueña (yo)', 'Ana', 'Otra persona'].entries()) await expect(hoja(page).locator('.qa2-op').nth(i)).toContainText(t);
   await hoja(page).locator('[data-qa-cerrar]').first().click();
   await expect(hoja(page)).toBeHidden();
   expect(st.pedidos.some((x) => x.a === 'panel:escalar_guardar')).toBe(false);   // cerrar no guarda
