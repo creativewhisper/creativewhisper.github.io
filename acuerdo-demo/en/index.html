@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- (10-dic · T1) English version of /acuerdo-demo/. Same rule: the text inside #acuerdo is what gets approved (its SHA-256);
+     if a word changes, bump data-version here and in ../index.html and approve it again in the Oficina. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6F4F0">
+<title>Confidentiality agreement · Digital Whisper</title>
+<meta name="description" content="Confidentiality agreement for the Digital Whisper demo, by Creative Whisper.">
+<link rel="alternate" hreflang="es" href="https://creativewhisper.net/acuerdo-demo/">
+<link rel="alternate" hreflang="en" href="https://creativewhisper.net/acuerdo-demo/en/">
+<link rel="icon" href="../../assets/favicon-cw.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../acuerdo.css?v=1">
+</head>
+<body>
+<header class="td-cab">
+  <span class="td-logo"><img src="../../assets/pwa/icono-192.png" alt="" width="32" height="32">Digital Whisper</span>
+  <a class="td-idioma" href="../" hreflang="es" lang="es">Español</a>
+</header>
+<main class="td-main">
+  <p class="td-borrador" id="tdBorrador" role="note"><b>Draft for review by a lawyer.</b> The <mark class="campo">highlighted</mark> details are pending confirmation.</p>
+  <article id="acuerdo" data-version="1" lang="en">
+    <h1>Confidentiality agreement</h1>
+    <p class="td-ver">Digital Whisper demo · Version 1 · December 10, 2026</p>
+
+    <h2>1. Who</h2>
+    <p>Creative Whisper (Antonio Matías Toro Andrade, Quito, Ecuador) gives you access to a demo of Digital Whisper. “You” means the person who enters with the link and the company for which they are evaluating the service. By tapping “Accept and enter” or “Accept”, you accept this agreement.</p>
+
+    <h2>2. What is confidential</h2>
+    <p>Everything you see in the demo: the Digital Whisper software, its features, screens, flows, methods, texts, designs, prices and sample data. Also anything we tell you about the service during the evaluation.</p>
+    <p>It is not confidential if it was already public through no fault of yours, if you already knew it lawfully, or if an authority requires you to disclose it. In that case, let us know first, if the law allows.</p>
+
+    <h2>3. What you may use it for</h2>
+    <p>Only to evaluate whether Digital Whisper fits your company. You may discuss it with people in your company who need to give an opinion, as long as they follow this agreement.</p>
+
+    <h2>4. What you may not do</h2>
+    <ul>
+      <li>Copy or imitate the service, its screens or its texts.</li>
+      <li>Record the screen, take screenshots or share them, or share the link, with third parties.</li>
+      <li>Reverse engineer the system or try to obtain its code or data.</li>
+      <li>Use the information to develop, commission or improve a similar product.</li>
+    </ul>
+
+    <h2>5. The link is personal</h2>
+    <p>Do not forward or publish it. If someone else in your company needs access, ask us for their own link. We may close access at any time.</p>
+
+    <h2>6. Intellectual property</h2>
+    <p>Digital Whisper, its code, design, brand and content belong to Creative Whisper. The demo gives you no license or other right, except using it to evaluate.</p>
+
+    <h2>7. Sample data, not an offer</h2>
+    <p>The data, conversations, figures and prices in the demo are samples. Nothing you see is an offer or a commitment. Service terms are agreed in writing.</p>
+
+    <h2>8. Duration</h2>
+    <p>Confidentiality lasts <mark class="campo">2 years</mark> from your acceptance, even if you stop using the demo. When the evaluation ends, delete anything you kept from it.</p>
+
+    <h2>9. If this agreement is broken</h2>
+    <p>We may close access and claim damages under the law.</p>
+
+    <h2>10. Law and jurisdiction</h2>
+    <p>This agreement is governed by the laws of Ecuador. Any dispute will be settled by the competent courts of <mark class="campo">Quito</mark>.</p>
+
+    <h2>11. Your personal data</h2>
+    <p>Controller: Antonio Matías Toro Andrade (Creative Whisper), Quito, Ecuador, <a href="mailto:hola@creativewhisper.net">hola@creativewhisper.net</a>.</p>
+    <ul>
+      <li><b>What we keep when you accept:</b> your email, the link you used (its number and the name we gave it), the version of this agreement, the date and time, and your browser type. We do not keep your IP address.</li>
+      <li><b>Why:</b> to record that you accepted, to check that the email belongs to the invited company, and to let our team know who entered.</li>
+      <li><b>Legal basis:</b> performing this agreement and our legitimate interest in protecting confidential information, under Ecuador’s Personal Data Protection Law (LOPDP).</li>
+      <li><b>How long:</b> <mark class="campo">3 years</mark> from your acceptance. Then it is deleted.</li>
+      <li><b>Shared with:</b> no one else. It is stored with Supabase, our database provider. We do not use it for advertising.</li>
+      <li><b>In your browser</b> we keep a note that you accepted, so we don’t ask again for 90 days.</li>
+      <li><b>Your rights:</b> access, correction, deletion, objection and the other LOPDP rights, by writing to <a href="mailto:hola@creativewhisper.net">hola@creativewhisper.net</a>. More in our <a href="../../privacy.html">privacy policy</a>.</li>
+    </ul>
+  </article>
+
+  <!-- Only when arriving from a demo's entry screen (shown by assets/acuerdo-demo.js). -->
+  <section class="td-aceptar" id="tdAceptar" hidden aria-labelledby="tdAceptarTit">
+    <h2 id="tdAceptarTit">Do you accept this agreement?</h2>
+    <label class="td-campo" id="tdCampo"><span>Your company email</span>
+      <input id="tdCorreo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@yourcompany.com"></label>
+    <p class="td-error" id="tdError" role="alert" hidden></p>
+    <div class="td-botones"><button type="button" class="td-pri" id="tdSi">Accept</button><button type="button" class="td-sec" id="tdVolver">Back</button></div>
+  </section>
+</main>
+<script src="../../assets/acuerdo-demo.js?v=1" data-pagina="acuerdo" data-idioma="en" defer></script>
+</body>
+</html>
