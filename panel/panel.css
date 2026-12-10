@@ -327,7 +327,7 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
   .movil-nav a.on,.movil-nav button.on{color:var(--negro);background:var(--papel)}
   .movil-nav .cnt{position:absolute;left:calc(50% + 6px);top:-5px;background:var(--naranja);color:var(--negro);border-radius:99px;font:700 10px/1 var(--f-m);font-style:normal;padding:3px 5px}
   /* Con la barra de abajo, la ayuda se abre desde ahí: el botón flotante ya no tapa el texto. */
-  body:has(.movil-nav) .ae-b{display:none!important}
+  /* (B1 · 10-dic) El círculo del asistente flota abajo a la izquierda, encima de la barra, y se mueve (assets/arrastrable.js). */
   .cont{padding-bottom:96px}
   /* La cabecera del celular cabe en 360 px: marca, Mi cuenta | Studio, campana y créditos. El idioma va en «Más». */
   body:has(.movil-nav) .cabeza #idioma{display:none}

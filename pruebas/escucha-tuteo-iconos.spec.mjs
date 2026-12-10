@@ -55,9 +55,11 @@ test('Íconos propios: la navegación, los títulos y los botones no usan emojis
 test('Un solo asistente: suelto, el panel muestra su botón; dentro de Mi cuenta, no', async ({ page }, info) => {
   await abrir(page);
   if (info.project.name === 'cel') {
-    // (8-dic) En el celular no flota (tapaba «Aprobar»): se abre desde «Ayuda», en la fila de filtros pegada arriba.
-    await expect(page.locator('#guiaBtn')).toBeHidden();
-    await page.locator('#fbGuia').click();
+    // (B1 · 10-dic, Matías) En el celular el círculo flota abajo a la izquierda (y no tapa botones); «Ayuda» ya no va en los filtros.
+    await expect(page.locator('#fbGuia')).toBeHidden();
+    await expect(page.locator('#guiaBtn')).toBeVisible();
+    expect((await page.locator('#guiaBtn').boundingBox()).x).toBeLessThan(40);
+    await page.locator('#guiaBtn').click();
     await expect(page.locator('#guia')).toBeVisible();
     await page.locator('#guiaX').click();
   } else {
