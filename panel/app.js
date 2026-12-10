@@ -971,7 +971,8 @@ window.addEventListener("hashchange", pintar);
 // Idioma y cabecera
 CWIdioma.boton($("#idioma"));
 const cabecera = () => { document.documentElement.lang = CWIdioma.idioma; $("#aClasico").textContent = t("Mi cuenta", "My account"); $("#aClasico").title = t("Plan, pagos, conexiones, archivos y ajustes", "Plan, payments, connections, files and settings"); $(".saltar").setAttribute("aria-label", t("Mi cuenta o Studio", "My account or Studio")); document.title = t("Studio · Digital Whisper", "Digital Whisper Studio"); pintarCredChip(); };
-CWIdioma.alCambiar(() => { cabecera(); window.campanaDW?.repintar(); window.campanaDW?.refrescar(); window.__novedadDW?.repintar(); pintar(); });   // (N1) la novedad y la campana cambian de idioma con la página cabecera();
+// (N1) La novedad y la campana cambian de idioma con la página.
+CWIdioma.alCambiar(() => { cabecera(); window.campanaDW?.repintar(); window.campanaDW?.refrescar(); window.__novedadDW?.repintar(); pintar(); }); cabecera();
 // El asistente, en todas las pantallas: sabe en cuál está la persona. No recibe claves.
 sb.auth.onAuthStateChange((_e, s) => { sesion = s; });
 (async () => {
