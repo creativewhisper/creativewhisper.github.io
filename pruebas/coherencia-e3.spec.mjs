@@ -69,11 +69,11 @@ test('Panel de escucha: una pieza que no pasa la revisión dice por qué y que n
   await expect(page.locator('.p-pq').first()).toContainText(PRO.find((x) => !x.ya).por_que.slice(0, 30));
   await expect(page.locator('.p-prio .idea-prio')).toBeVisible();
   await expect(page.locator('.p-lista')).toContainText('Revisión de coherencia');
-  await page.locator('#pzOk').click();
+  await page.locator('#pzOk').click(); await page.locator('#hdHoja [data-hd-crear]').click();   // (M2) la hoja del detalle
   await expect(page.locator('#pzErr')).toContainText('No preparamos esta pieza');
   await expect(page.locator('#pzErr')).toContainText('No se cobró ningún crédito.');
   await foto(page, '02-panel-pieza-descartada', info, { completa: false });
-  await page.locator('#pzOk').click();
+  await page.locator('#pzOk').click(); await page.locator('#hdHoja [data-hd-crear]').click();   // (M2) la hoja del detalle
   await expect(page.locator('.p-coh')).toContainText(/Revisión de coherencia: cumple \d de \d puntos/);
   if (!REAL) await expect(page.locator('.p-coh')).toContainText('se reescribió una vez');
   await foto(page, '03-panel-pieza-lista', info, { completa: false });
@@ -134,6 +134,7 @@ test('Studio → Aprobar: «Por qué se hizo» dice que la pieza pasó la revisi
 
 test('Studio → Mercado: cada cruce «Mercado vs. tus clientes» lleva su porqué', async ({ page }, info) => {
   await studio(page, '#/mercado');
+  await page.locator('details[data-pleg="cruce"] > summary').click();   // (M2 · 9-dic) plegado
   const x = page.locator('.mk-x .tarjeta');
   await expect(x).toHaveCount(CRUCE.cruces.length);
   await expect(x.first().locator('.mk-pqc')).toContainText('Por qué:');

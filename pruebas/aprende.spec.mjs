@@ -34,7 +34,7 @@ test('De lo que dicen a contenido: cada pieza dice por qué y cuánto cuesta, y 
   await expect(hoja).toContainText('Nada se publica sin tu aprobación');
   await expect(hoja).toContainText('revisión de texto');
   expect(s.pedidos.some((p) => p.accion === 'contenido_desde')).toBe(false);   // todavía no se gastó nada
-  await hoja.locator('#pzOk').click();
+  await hoja.locator('#pzOk').click(); await page.locator('#hdHoja [data-hd-crear]').click();   // (M2) la hoja del detalle
   await expect(hoja.locator('h3')).toHaveText('Tu pieza está por aprobar');
   await expect(hoja).toContainText('3 personas preguntaron sobre «disponibilidad»');
   const p = s.pedidos.find((x) => x.accion === 'contenido_desde');
@@ -52,7 +52,7 @@ test('Elogio → prueba social: pide el permiso; sin marcarlo, la pieza queda po
   const hoja = page.locator('#hoja');
   await expect(hoja).toContainText('No se nombra a nadie');
   await expect(hoja.locator('#pzPermiso')).not.toBeChecked();
-  await hoja.locator('#pzOk').click();
+  await hoja.locator('#pzOk').click(); await page.locator('#hdHoja [data-hd-crear]').click();   // (M2) la hoja del detalle
   await expect(hoja).toContainText('Falta confirmar: permiso para usar el comentario');
   expect(s.pedidos.find((x) => x.accion === 'contenido_desde').permiso).toBe(false);
   // Con el permiso marcado viaja el permiso.
@@ -64,7 +64,7 @@ test('Elogio → prueba social: pide el permiso; sin marcarlo, la pieza queda po
   await hoja.locator('[data-pzfmt="historia"]').click();
   await expect(hoja.locator('[data-pzfmt="historia"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(hoja).toContainText('Vertical (9:16)');
-  await hoja.locator('#pzOk').click();
+  await hoja.locator('#pzOk').click(); await page.locator('#hdHoja [data-hd-crear]').click();   // (M2) la hoja del detalle
   await expect(hoja.locator('h3')).toHaveText('Tu pieza está por aprobar');
   expect(s.pedidos.filter((x) => x.accion === 'contenido_desde').pop().permiso).toBe(true);
   expect(s.pedidos.filter((x) => x.accion === 'contenido_desde').pop().formato).toBe('historia');
@@ -73,7 +73,7 @@ test('Elogio → prueba social: pide el permiso; sin marcarlo, la pieza queda po
 test('Sin créditos no se prepara nada y se explica', async ({ page }) => {
   await abrir(page, { sinCreditos: true });
   await page.locator('#ideasBox .idea').first().locator('button').click();
-  await page.locator('#pzOk').click();
+  await page.locator('#pzOk').click(); await page.locator('#hdHoja [data-hd-crear]').click();   // (M2) la hoja del detalle
   await expect(page.locator('#pzErr')).toContainText('No te alcanzan los créditos');
   await expect(page.locator('#pzOk')).toBeEnabled();
 });
@@ -96,7 +96,7 @@ test('Reel en video: con la cuenta habilitada dice el costo antes y avisa que se
   await hoja.locator('[data-pzfmt="post"]').click();
   await expect(hoja.locator('#pzCosto')).toHaveText('3 créditos');
   await hoja.locator('[data-pzfmt="reel_video"]').click();
-  await hoja.locator('#pzOk').click();
+  await hoja.locator('#pzOk').click(); await page.locator('#hdHoja [data-hd-crear]').click();   // (M2) la hoja del detalle
   await expect(hoja.locator('h3')).toHaveText('El reel se está armando');
   expect(s.pedidos.filter((x) => x.accion === 'contenido_desde').pop().formato).toBe('reel_video');
 });

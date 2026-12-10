@@ -166,7 +166,10 @@ test('Competencia · «Pedir un post así» desde el visor abre «Crear un post�
   await studio(page);
   await page.locator('.cx-g-img').first().click();
   await page.locator('#cxVisor [data-cx-pedir-g]').click();
+  await page.locator('#hdHoja #hdDetalle').fill('en rojo');   // (M2 · 23:27) primero la hoja del detalle
+  await page.locator('#hdHoja [data-hd-crear]').click();
   await expect(page).toHaveURL(/#\/crear/);
+  await expect(page.locator('#cont textarea').first()).toHaveValue(/Detalle: en rojo/);
   await expect(page.locator('#cont textarea').first()).toHaveValue(/Edición especial inspirada en un país.*Referencia: https:\/\/www\.instagram\.com\/p\/DfqCoapDWuo\//s);
 });
 
@@ -186,6 +189,7 @@ test('Competencia · propuestas: «Aprobar» la deja aprobada, «No me interesa�
 test('Competencia · «Pedir un post así» en una propuesta usa competencia_usar y abre Crear', async ({ page }) => {
   const st = await studio(page);
   await page.locator('.cx-p2').nth(1).locator('[data-cx-usar]').click();
+  await page.locator('#hdHoja [data-hd-crear]').click();   // (M2 · 23:27) primero la hoja del detalle
   await expect(page).toHaveURL(/#\/crear/);
   expect(st.pedidos.find((p) => p.accion === 'competencia_usar')).toMatchObject({ ref: 'comp:2026-12:bmw:2', para: 'post' });
 });

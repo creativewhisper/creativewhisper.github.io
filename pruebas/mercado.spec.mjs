@@ -32,10 +32,17 @@ test('Mercado: están los dos botones, el ranking de 7, 14 y 30 días y el cruce
   const pedidos = []; await abrir(page, { pedidos });
   await expect(page.locator('#mkInvestigar')).toContainText('Investigar el mercado');
   await expect(page.locator('[data-recrear]').first()).toContainText('Recrear con mi marca');
-  await expect(page.locator('.mk-p')).toHaveCount(3);
-  await expect(page.locator('.mk-p').first()).toContainText('@marcachica');           // la cuenta chica va primero: el ranking está normalizado
-  await expect(page.locator('.mk-p').first()).toContainText(/por 1\.000 seguidores/i);
+  // (M2 · 9-dic) La cuadrícula: solo lo que tiene su «por qué» (el de hashtag llegó sin explicar y no se muestra).
+  await expect(page.locator('.mk-gi')).toHaveCount(2);
+  await expect(page.locator('.mk-gi').first()).toContainText('@marcachica');           // la cuenta chica va primero: el ranking está normalizado
+  await expect(page.locator('.mk-gi').first()).toContainText(/por 1\.000/i);
+  await expect(page.locator('.mk-gi').first()).toContainText('Se entiende en un segundo.');
+  await expect(page.locator('#mkResumen')).toContainText('La de más respuesta');
+  // El ranking detallado y el cruce, plegados.
+  await expect(page.locator('.mk-x')).toHaveCount(0);
+  await page.locator('details[data-pleg="ranking"] > summary').click();
   await expect(page.locator('.mk-p').first()).toContainText('Por qué funcionó');
+  await page.locator('details[data-pleg="cruce"] > summary').click();
   await expect(page.locator('.mk-x')).toContainText('Preguntan por el envío');
   await expect(page.locator('select[data-dias-sel] option')).toHaveText(['7 días', '14 días', '30 días']);   // (8-dic) menú desplegable
   await page.locator('select[data-dias-sel]').selectOption('30');
@@ -46,6 +53,12 @@ test('Mercado: están los dos botones, el ranking de 7, 14 y 30 días y el cruce
 
 test('Mercado: lo que viene de otras cuentas se escribe como texto y los enlaces solo van a Instagram', async ({ page }) => {
   await abrir(page);
+  await expect(page.locator('.mk-gi').first()).toBeVisible();
+  await page.locator('.mk-gi').first().locator('[data-mk-ver]').click();   // el visor: su «Ver en Instagram» también va solo a Instagram
+  const hv = await page.locator('#cxVisor a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  for (const h of hv) expect(h.startsWith('https://www.instagram.com/')).toBeTruthy();
+  await page.locator('#cxVisor .cx-v-c [data-cx-cerrar]').click();
+  await page.locator('details[data-pleg="ranking"] > summary').click();
   await expect(page.locator('.mk-p').first()).toBeVisible();
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
   expect(await page.locator('.mk-s img[src="x"]').count()).toBe(0);
@@ -76,6 +89,8 @@ test('Mercado: investigar y recrear piden al servidor; lo recreado queda por apr
 
 test('Mercado: la lista de cuentas es configurable y el asistente responde en la página', async ({ page }) => {
   const pedidos = []; await abrir(page, { pedidos });
+  await page.locator('details[data-pleg="lista"] > summary').click();   // (M2) plegado
+  await page.locator('details[data-pleg="chat"] > summary').click();
   await page.locator('#mkUsuario').fill('@nuevamarca'); await page.locator('#mkAgregar button').click();
   await expect.poll(() => pedidos.some((p) => p.a === 'lista' && p.b.agregar === '@nuevamarca')).toBeTruthy();
   await page.locator('[data-sugerida="otramarca"]').click();
@@ -95,7 +110,7 @@ test('Mercado en inglés: sin textos en español', async ({ page }) => {
   await abrir(page, { idioma: 'en', recreadas: [{ id: 8, creado: '2026-11-29T15:04:00Z', estado: 'descartada', post: null, motivo: 'Se parecía demasiado al original.', titulo: 'Other', texto: null, enlace: null, razon: null, url: null }] });
   await expect(page.locator('#mkInvestigar')).toContainText('Research the market');
   await expect(page.locator('[data-recrear]').first()).toContainText('Recreate with my brand');
-  const texto = await page.locator('#cont').evaluate((n) => { const c = n.cloneNode(true); c.querySelectorAll('.mk-pq, .ayuda, .mk-x, .mk-ch, #mkCharla').forEach((x) => { if (!x.classList.contains('mk-pie')) x.remove(); }); return c.innerText; });
+  const texto = await page.locator('#cont').evaluate((n) => { const c = n.cloneNode(true); c.querySelectorAll('.mk-pq, .mk-gi-q, .ayuda, .mk-x, .mk-ch, #mkCharla').forEach((x) => { if (!x.classList.contains('mk-pie')) x.remove(); }); return c.innerText; });
   for (const es of ['Investigar', 'Recrear', 'seguidores', 'días', 'Cuentas', 'Agregar', 'Guardar', 'Pregúntale', 'aprobación', 'Ranking por', 'viernes', 'parecía']) expect(texto, `quedó «${es}» en la versión en inglés`).not.toContain(es);
 });
 
