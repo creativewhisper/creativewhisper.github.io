@@ -140,7 +140,7 @@ const Competencia = (() => {
   }
   function cierre() {
     const d = S.d, cs = d.competidores, cerrada = d.revision?.estado === "cerrada";
-    const pres = (c) => (c.indice ? `<b>${c.indice.valor}</b> · ${c.indice.nivel}` : "—");
+    const pres = (c) => (c.indice ? `<b>${c.indice.valor}</b> · ${c.indice.nivel}${c.indice.sin_lugares ? ` <span class="co-gris">(${c.indice.reescalado ? "sin dato de lugares ni versiones" : "sin dato de lugares"})</span>` : ""}` : "—");
     const ej = cs.find((c) => c.ejemplo && c.indice);
     // El cierre (y su prueba) corre en el servidor en segundo plano: aquí se ve su estado (d.trabajo) y se sigue hasta que termine.
     const T = d.trabajo, corriendo = T?.estado === "corriendo";
