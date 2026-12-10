@@ -291,3 +291,67 @@ test.describe('computadora', () => {
     await expect.poll(() => rpc.find((x) => x.fn === 'cli_enlace_reactivar')?.cuerpo).toEqual({ p_id: 41 });
   });
 });
+
+// La conversación de prueba en vivo del 10-dic (Bataká, enlace de prueba ya revocado): esta es la respuesta real del asistente
+// (cuenta-cliente) a un error contado por el cliente; aquí se repite con la página para la captura. Lo que anotó quedó en
+// dw_comentarios (#3, tipo «error», con la última acción que falló y la hora).
+const RESPUESTA_REAL = 'Lo anoté para el equipo, con el error que me contaste al tocar «Recrear con mi marca». Si puedes, prueba de nuevo en un rato y dime si vuelve a salir el mismo mensaje, o cópiame el texto exacto del error para anotarlo también.';
+test('Conversación de prueba: el cliente cuenta un error y el asistente lo anota para el equipo', async ({ page }) => {
+  const { marcas } = await studio(page, { trato: 'tu', nov: null });
+  await page.evaluate(() => panel({ accion: 'falla' }).catch(() => {}));
+  await page.route('**/functions/v1/cuenta-cliente', async (r) => { const b = r.request().postDataJSON() || {}; if (b.accion !== 'agente') return r.fallback(); marcas.push({ agente: b }); return r.fulfill({ json: { texto: RESPUESTA_REAL } }); });
+  await page.waitForFunction(() => !!window.agenteDW);
+  await page.evaluate(() => window.agenteDW.abrir());
+  const chat = page.locator('.ae-p');
+  await chat.locator('input, textarea').first().fill('Toqué «Recrear con mi marca» en Mercado y me salió un error. No funciona.');
+  await chat.locator('input, textarea').first().press('Enter');
+  await expect(chat).toContainText('Lo anoté para el equipo, con el error');
+  await expect.poll(() => marcas.find((m) => m.agente)?.agente.ultimo_error?.accion).toBe('falla');
+  await captura(page, 'asistente-registra-error');
+});
+
+// ---------- En inglés (regla de Matías, 10-dic 00:09: todo texto nuevo en español y en inglés; también en la app del celular) ----------
+const NOV_EN = () => ({ ...NOV('ud'), destino: 'ads', titulo_en: "What's new in Studio this week", boton_en: null,
+  puntos: [{ texto: 'Toque un ad para ver su detalle.', texto_en: 'Tap an ad to see its details.', ir: 'ads' }, { texto: 'Agende una producción con fotos, videos y referencias.', texto_en: 'Book a production day with photos, videos and references.', ir: 'produccion' }, { texto: 'El asistente nuevo le dice qué hay que atender.', texto_en: 'The new assistant tells you what needs attention.', ir: 'asistente' }] });
+test('En inglés: la tarjeta y su pie salen en inglés y cambian a español junto con la página; «See what\'s new» abre su pantalla (también en el celular)', async ({ page }) => {
+  let dada = false; const marcas = [];
+  await montar(page, { cambios: { cuenta: { inicio: (_b, base) => ({ ...base, cuenta: { ...base.cuenta, trato: 'usted' }, plan: { ...base.plan, plan: 'empresas' } }) },
+    panel: { novedades: (b) => { marcas.push({ pedido: b }); const x = dada ? null : NOV_EN(); dada = true; return { novedad: x }; }, novedad_marcar: (b) => { marcas.push(b); return { ok: true }; } } } });
+  await page.goto('/panel/?lang=en#/inicio');
+  const t = tarjeta(page);
+  await expect(t).toBeVisible(ESPERA);
+  expect(marcas.find((m) => m.pedido)?.pedido.idioma, 'se pide en español y llega el inglés al lado').toBe('es');
+  await expect(t.locator('.nv-eti')).toHaveText("What's new");
+  await expect(t.locator('.nv-t')).toHaveText("What's new in Studio this week");
+  await expect(t.locator('.nv-l li').first()).toHaveText('Tap an ad to see its details.');
+  await expect(t.locator('.nv-p1')).toHaveText("We're constantly improving to adapt to your needs and improve your experience.");
+  await expect(t.locator('.nv-idea p')).toContainText('Have an idea to improve the service or change something? Write to us in the chat.');
+  await expect(t.locator('[data-nv="ver"]')).toHaveText("See what's new");
+  await expect(t.locator('.nv-btn[data-nv="despues"]')).toHaveText('Later');
+  await sinDesborde(page);
+  await captura(page, 'grande-ingles');
+  // Cambia el idioma de la página: la tarjeta pasa a español (de usted) sin volver a pedirse.
+  const cambiar = async (l) => { if (page.viewportSize().width > 500) await page.locator('#idioma').click(); else await page.evaluate((x) => CWIdioma.poner(x), l); };   // en el celular el botón del idioma vive en «Más»
+  await cambiar('es');
+  await expect(t.locator('.nv-t')).toHaveText('Lo nuevo de esta semana en Studio');
+  await expect(t.locator('.nv-p1')).toContainText('sus necesidades');
+  await expect(t.locator('[data-nv="ver"]')).toHaveText('Ver la novedad');
+  expect(marcas.filter((m) => m.pedido)).toHaveLength(1);
+  await cambiar('en');
+  await expect(t.locator('.nv-t')).toHaveText("What's new in Studio this week");
+  await t.locator('[data-nv="ver"]').click();
+  await expect(page).toHaveURL(/#\/ads/);
+  await expect(page.locator('#app')).toHaveAttribute('data-v', 'ads');
+});
+test('En inglés: la novedad menor y el pie de la campana, también en el celular', async ({ page }) => {
+  const av = { ...AV_NOV, titulo: 'Videos in Create', texto: '“Create a post” and “Recreate” now use your videos too.' };
+  await montar(page, { cambios: { panel: { novedades: { novedad: null }, avisos: { avisos: [av], no_leidos: 1, yo: { rol: 'dueno', nombre: 'Ana' }, push: { disponible: false } }, avisos_leer: { avisos: [{ ...av, leido: true }], no_leidos: 0 } } } });
+  await page.goto('/panel/?lang=en#/inicio');
+  await page.locator('#campanaHost .cp-b').click();
+  const p = page.locator('#campanaHost .cp-p');
+  await expect(p.locator('.cp-a').first()).toContainText('Videos in Create');
+  await expect(p.locator('.nv-pie')).toContainText('Have an idea to improve the service or change something?');
+  await captura(page, 'menor-campana-ingles');
+  await p.locator('.cp-a').first().click();
+  await expect(page).toHaveURL(/#\/semana/);
+});

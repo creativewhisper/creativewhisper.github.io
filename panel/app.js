@@ -79,7 +79,7 @@ async function montarNovedad() {
   if (typeof Novedades === "undefined" || !D.inicio || D.inicio.cuenta?.etapa === "alta") return;
   // A dónde lleva depende de las pantallas que tiene la cuenta (Mercado, Competencia): se espera esa respuesta, hasta 3 s.
   await Promise.race([Promise.allSettled([D.mercP, D.compP].filter(Boolean)), new Promise((ok) => setTimeout(ok, 3000))]);
-  Novedades.montar({ llamar: (c) => panel({ ...c, idioma: CWIdioma.idioma }), puede: (d) => !!destinosStudio()[d], ir: irDestino, idea: ideaChat });
+  Novedades.montar({ llamar: (c) => panel({ idioma: CWIdioma.idioma, ...c }), puede: (d) => !!destinosStudio()[d], ir: irDestino, idea: ideaChat, idioma: () => CWIdioma.idioma });
 }
 const quien = () => D.inicio?.usuario?.nombre || D.inicio?.usuario?.correo || "";
 const puede = () => D.inicio?.usuario?.rol !== "lector";
@@ -971,7 +971,7 @@ window.addEventListener("hashchange", pintar);
 // Idioma y cabecera
 CWIdioma.boton($("#idioma"));
 const cabecera = () => { document.documentElement.lang = CWIdioma.idioma; $("#aClasico").textContent = t("Mi cuenta", "My account"); $("#aClasico").title = t("Plan, pagos, conexiones, archivos y ajustes", "Plan, payments, connections, files and settings"); $(".saltar").setAttribute("aria-label", t("Mi cuenta o Studio", "My account or Studio")); document.title = t("Studio · Digital Whisper", "Digital Whisper Studio"); pintarCredChip(); };
-CWIdioma.alCambiar(() => { cabecera(); window.campanaDW?.repintar(); pintar(); }); cabecera();
+CWIdioma.alCambiar(() => { cabecera(); window.campanaDW?.repintar(); window.campanaDW?.refrescar(); window.__novedadDW?.repintar(); pintar(); });   // (N1) la novedad y la campana cambian de idioma con la página cabecera();
 // El asistente, en todas las pantallas: sabe en cuál está la persona. No recibe claves.
 sb.auth.onAuthStateChange((_e, s) => { sesion = s; });
 (async () => {

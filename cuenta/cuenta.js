@@ -415,7 +415,8 @@ if (typeof Llevar !== "undefined") Llevar.aqui("cuenta", {
 function montarCampana() {
   if (window.campanaDW || typeof Campana === "undefined" || !D?.panel?.token) return;
   window.campanaDW = Campana.montar($("#campanaHost"), { llamar: llamarPanel, abrir: abrirAviso, idioma: () => CWIdioma.idioma, base: "../", idea: ideaCuenta });
-  if (typeof Novedades !== "undefined" && D?.cuenta?.etapa !== "alta") Novedades.montar({ llamar: (c) => llamarPanel({ ...c, idioma: CWIdioma.idioma }), puede: (d) => d in DESTINOS_CUENTA, ir: irDestinoCuenta, idea: ideaCuenta });
+  if (typeof Novedades !== "undefined" && D?.cuenta?.etapa !== "alta") Novedades.montar({ llamar: (c) => llamarPanel({ idioma: CWIdioma.idioma, ...c }), puede: (d) => d in DESTINOS_CUENTA, ir: irDestinoCuenta, idea: ideaCuenta, idioma: () => CWIdioma.idioma });
+  CWIdioma.alCambiar(() => { window.__novedadDW?.repintar(); window.campanaDW?.refrescar(); });   // (N1) la novedad y la campana cambian de idioma con la página
 }
 
 // ---------- Conversaciones y Contenido: el panel de siempre, dentro de la cuenta ----------
