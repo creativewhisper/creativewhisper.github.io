@@ -37,7 +37,7 @@ const PANTALLAS = [
   { n: 'cuenta-conversaciones', u: cuenta('panel'), esperar: 'section[data-v="panel"] iframe', marco: '#vPanel:not(.oculto)' },
   { n: 'cuenta-contenido', u: cuenta('contenido'), esperar: '#piezas', marco: '#vPanel:not(.oculto)' },
   { n: 'cuenta-conexiones', u: cuenta('conexiones'), esperar: 'section[data-v="conexiones"] .canal' },
-  { n: 'cuenta-archivos', u: cuenta('archivos'), esperar: 'section[data-v="archivos"] .arch' },
+  { n: 'cuenta-archivos', u: cuenta('archivos'), esperar: 'section[data-v="archivos"] .ca-f' },
   { n: 'cuenta-plan', u: cuenta('plan'), esperar: '#planes' },
   { n: 'cuenta-ajustes', u: cuenta('ajustes'), esperar: '#datosTarjeta' },
   { n: 'cuenta-ajustes-borrar-datos', u: cuenta('ajustes'), esperar: '#datosBorrar', hacer: async (p) => { await p.locator('#datosBorrar').click(); await p.waitForSelector('#datosEscrito'); } },

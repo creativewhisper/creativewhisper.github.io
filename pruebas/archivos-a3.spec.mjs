@@ -4,7 +4,10 @@
 // archivo arrastrándolo (computadora) y con presión larga + «Mover a» (celular); subir dentro de una carpeta (queda ahí y con
 // la marca elegida); aceptar una carpeta sugerida; buscar por nombre; un solo desplazamiento; y todo en inglés sin recargar.
 // El servidor se simula con estado: no se crea, mueve ni sube nada real.
-import { test, expect } from '@playwright/test';
+import { test, expect as expectBase } from '@playwright/test';
+// Con varias pruebas a la vez la máquina va lenta: cada espera tiene hasta 15 s.
+const expect = expectBase.configure({ timeout: 15000 });
+test.describe.configure({ timeout: 120000 });
 import { archivos as base, marcas, IMG } from './archivos-a3-datos.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');

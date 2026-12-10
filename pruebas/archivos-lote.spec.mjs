@@ -66,22 +66,25 @@ async function cuenta(page, { pedidos = [], archivos, borrar = { ok: true, borra
   await page.route('**/functions/v1/agente-*', (r) => r.fulfill({ json: {} }));
   await page.goto('/cuenta/?lang=es#archivos');
 }
-test('Mi cuenta · Archivos: casillas, «Seleccionar todo», contador y una sola confirmación con cuántos se borran', async ({ page }, info) => {
+test('Mi cuenta · Archivos: casillas, «Elegir todos», contador y una sola confirmación con cuántos se borran', async ({ page }, info) => {
+  // (A3 · 10-dic) La pestaña ahora va por carpetas y por marca (cuenta/archivos.js): las casillas y la barra de lo elegido son
+  // las nuevas; el borrado en lote (una confirmación, aviso de lo que está en uso, una sola llamada) es el mismo de siempre.
   const pedidos = []; let lista = [1, 2, 3, 4].map((i) => ({ id: i, tipo: 'foto', titulo: `IMG_22${i}`, nombre: `Foto ${i}`, en_uso: i === 2 ? 1 : 0, url: IMG + `f${i}.jpg`, origen: 'cw' }));
   await cuenta(page, { pedidos, archivos: () => lista, borrar: (b) => { lista = lista.filter((f) => !b.ids.includes(f.id) || (b.solo_libres && f.en_uso)); return { ok: true, borrados: 4 - lista.length }; } });
   const s = page.locator('section[data-v="archivos"]');
-  await expect(s.locator('.arch')).toHaveCount(4);
-  await expect(s.locator('.arch').first()).toContainText('Foto 1');                          // nombre humano
+  await expect(s.locator('.ca-f')).toHaveCount(4);
+  await expect(s.locator('.ca-f').first()).toContainText('Foto 1');                          // nombre humano
   await expect(s).not.toContainText('IMG_22');
-  await expect(s.locator('.arch .uso')).toHaveCount(1);                                      // la que está en una pieza pendiente lo dice
-  await expect(s.locator('[data-borrar]')).toHaveCount(0);                                   // ya no hay «×» de uno en uno
-  await expect(page.locator('#arcBorrar')).toBeDisabled();
-  await s.locator('[data-sel="1"]').check(); await s.locator('[data-sel="3"]').check();
-  await expect(page.locator('#arcN')).toHaveText('2 elegidos');
-  await expect(page.locator('#arcBorrar')).toHaveText('Borrar 2');
-  await page.locator('#arcTodo').check();
-  await expect(page.locator('#arcN')).toHaveText('4 elegidos');
-  await page.locator('#arcBorrar').click();
+  await expect(s.locator('.ca-f .ca-uso')).toHaveCount(1);                                   // la que está en una pieza pendiente lo dice
+  await expect(s.locator('[data-borrar]')).toHaveCount(0);                                   // no hay «×» de uno en uno
+  await expect(s.locator('[data-borrar-sel]')).toHaveCount(0);                               // sin nada elegido, no hay barra
+  await s.locator('#caElegir').click();
+  await s.locator('[data-abrir="1"]').click(); await s.locator('[data-abrir="3"]').click();
+  await expect(s.locator('.ca-sel b')).toHaveText('2 elegidos');
+  await expect(s.locator('[data-borrar-sel]')).toHaveText('Borrar 2');
+  await s.locator('[data-sel-todo]').click();
+  await expect(s.locator('.ca-sel b')).toHaveText('4 elegidos');
+  await s.locator('[data-borrar-sel]').click();
   const d = page.locator('#dlg');
   await expect(d).toContainText('¿Borrar 4 archivos?');
   await expect(d.locator('#arcUso')).toContainText('1 está en una pieza que todavía no se publica');
@@ -89,8 +92,8 @@ test('Mi cuenta · Archivos: casillas, «Seleccionar todo», contador y una sola
   expect(pedidos.filter((x) => x.a === 'archivo_borrar')).toHaveLength(0);
   await d.locator('[data-lote="libres"]').click();
   await expect.poll(() => pedidos.find((x) => x.a === 'archivo_borrar')?.b).toMatchObject({ ids: [1, 2, 3, 4], solo_libres: true });
-  await expect(s.locator('.arch')).toHaveCount(1);                                           // quedó la que está en uso
-  await expect(page.locator('#arcAviso')).toContainText('Se borraron 3 archivos');
+  await expect(s.locator('.ca-f')).toHaveCount(1);                                           // quedó la que está en uso
+  await expect(page.locator('#caAviso')).toContainText('Se borraron 3 archivos');
   expect(pedidos.filter((x) => x.a === 'archivo_borrar')).toHaveLength(1);
 });
 

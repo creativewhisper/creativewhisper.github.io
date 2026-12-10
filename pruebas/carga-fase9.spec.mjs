@@ -65,7 +65,7 @@ test('Studio: al volver a una pantalla ya vista se pinta de inmediato y se pone 
 test('Las miniaturas se cargan cuando se van a ver (Aprobar, Tu marca, Archivos y Contenido)', async ({ page }) => {
   await montar(page);
   const sinDiferir = (sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getAttribute('loading') !== 'lazy' || e.getAttribute('decoding') !== 'async').map((e) => (e.getAttribute('src') || '').slice(-28)), sel);
-  for (const [u, miniaturas] of [['/panel/?lang=es#/aprobar', '.pz-t img'], ['/panel/?lang=es#/marca', '.act-l img, .rec-mini img'], ['/cuenta/?lang=es#archivos', '.arch img']]) {
+  for (const [u, miniaturas] of [['/panel/?lang=es#/aprobar', '.pz-t img'], ['/panel/?lang=es#/marca', '.act-l img, .rec-mini img'], ['/cuenta/?lang=es#archivos', '.ca-f img']]) {
     await page.goto('about:blank'); await page.goto(u); await page.locator(miniaturas).first().waitFor();
     expect(await page.locator(miniaturas).count(), `hay miniaturas en ${u}`).toBeGreaterThan(1);
     expect(await sinDiferir(miniaturas), `miniaturas sin carga diferida en ${u}`).toEqual([]);

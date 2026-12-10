@@ -174,7 +174,7 @@ window.CuentaArchivos = (() => {
     return `<div class="ca-sel" role="region" aria-label="${esc(L("Archivos elegidos", "Selected files"))}"><b>${n === 1 ? L("1 elegido", "1 selected") : L(`${n} elegidos`, `${n} selected`)}</b>
       ${conCarpetas() ? `<button type="button" class="btn chico pri" data-mover-sel aria-haspopup="menu">${L("Mover a", "Move to")} ${ico("flecha")}</button>` : ""}
       ${variasMarcas() ? `<button type="button" class="btn chico" data-marca-sel aria-haspopup="menu">${L("Marca", "Brand")} ${ico("flecha")}</button>` : ""}
-      <button type="button" class="btn chico peligro" data-borrar-sel>${L("Borrar", "Delete")}</button><span class="sp"></span><button type="button" class="btn chico fantasma" data-sel-nada>${L("Cancelar", "Cancel")}</button></div>`;
+      <button type="button" class="btn chico fantasma" data-sel-todo>${L("Elegir todos", "Select all")}</button><button type="button" class="btn chico peligro" data-borrar-sel>${L(`Borrar ${n}`, `Delete ${n}`)}</button><span class="sp"></span><button type="button" class="btn chico fantasma" data-sel-nada>${L("Cancelar", "Cancel")}</button></div>`;
   }
 
   // ---------- menús (una lista que se abre junto al botón; no es una caja con su propio desplazamiento) ----------
@@ -315,6 +315,7 @@ window.CuentaArchivos = (() => {
       if (t.closest("[data-mover-sel]")) return menu(t.closest("[data-mover-sel]"), destinos([...S.sel], (c) => mover([...S.sel], c)), L("Mover a", "Move to"));
       if (t.closest("[data-marca-sel]")) return menu(t.closest("[data-marca-sel]"), opcionesMarca((m) => ponerMarca([...S.sel], m)), L("Marca", "Brand"));
       if (t.closest("[data-borrar-sel]")) { const ids = [...S.sel]; return H.borrar(ids); }
+      if (t.closest("[data-sel-todo]")) { host.querySelectorAll(".ca-f[data-f]:not(.pend)").forEach((x) => S.sel.add(Number(x.dataset.f))); return render(); }
       if (t.closest("[data-sel-nada]")) { S.sel.clear(); S.modoSel = false; return render(); }
       if (t.closest(".ca-chk")) return;
       if ((b = t.closest("[data-abrir]"))) { if (largo.hecho) { largo.hecho = false; return; } const f = archivos().find((x) => x.id === Number(b.dataset.abrir)); if (!f) return;
