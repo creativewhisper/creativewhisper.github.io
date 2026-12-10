@@ -337,3 +337,60 @@ test('La web de una marca (otro «sitio») conserva su botón con texto', async 
   await expect(fab).not.toHaveClass(/circulo/);
   expect(await fab.locator('.txt').evaluate((e) => e.getBoundingClientRect().width)).toBeGreaterThan(20);
 });
+
+// (9-dic, 23:55, Matías) El reporte de competencia lleva el logo de la marca arriba a la derecha, sobre «Preparado por».
+import { readFileSync as leerB1 } from 'node:fs';
+const DC = JSON.parse(leerB1(new URL('./competencia-e5c-datos.json', import.meta.url)));
+async function reporte(page, o = {}) {
+  if (o.marca) await page.addInitScript((m) => { try { localStorage.setItem('dw-marca:u:7', m); } catch (e) { /* sin almacenamiento */ } }, o.marca);
+  await page.addInitScript(() => { sessionStorage.setItem('cw-cuenta-token', 'a'.repeat(32)); });
+  await page.route('**/functions/v1/agente-*', (r) => r.fulfill({ json: {} }));
+  await page.route('**/functions/v1/mercado-cliente', (r) => r.fulfill({ json: { activo: false } }));
+  await page.route('https://ejemplo.test/**', (r) => r.fulfill(logoPrueba(r.request().url())));
+  await page.route('https://scontent.cdninstagram.com/**', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.route('**/functions/v1/cuenta-cliente', async (r) => { const b = r.request().postDataJSON() || {};
+    await r.fulfill({ json: b.accion === 'inicio' ? { cuenta: { nombre: 'Álvarez Barba', etapa: 'activa', trato: 'usted', modo_demo: true }, usuario: { nombre: 'Gerencia', rol: 'dueno' }, plan: { nombre: 'Empresas', plan: 'empresas' }, plan_tope: true, conexiones: [], panel: { token: 'b'.repeat(32) }, consumo: { total: null, usados: 40, restantes: null, nivel: 'sin_tope' } }
+      : b.accion === 'arranque' ? { terminado: true, paso: 6, pasos: [] } : b.accion === 'panel_token' ? { token: 'b'.repeat(32) } : {} }); });
+  const { _nota, ...d } = DC;
+  await page.route('**/functions/v1/panel-cliente', async (r) => { const b = r.request().postDataJSON() || {};
+    if (b.accion === 'posts') return r.fulfill({ json: { posts: [], yo: { rol: 'dueno', puede_editar: true, puede_aprobar: true }, horas: null, cierre: null, producciones: [] } });
+    if (b.accion === 'marcas') return r.fulfill({ json: { marcas: MARCAS, yo: 'u:7', uso: [], tema: tema({ activo: o.activo !== false, logos: o.logos || {} }) } });
+    if (b.accion === 'avisos') return r.fulfill({ json: { avisos: [], no_leidos: 0, yo: { rol: 'dueno' }, push: { disponible: false } } });
+    if (b.accion === 'competencia_ver') return r.fulfill({ json: { ...d, reportes: [{ mes: d.mes, formal: true, numero: 1, de: 6 }] } });
+    if (b.accion === 'competencia_reporte') return r.fulfill({ json: { empresa: 'Álvarez Barba', reporte: { mes: d.mes, formal: true, numero: 1, de: 6, competidores: d.competidores, por_marca: { BMW: d.resumen.BMW, DIOR: d.resumen.DIOR }, todas: d.resumen.todas, propuestas: [], propias: d.propias, cambios: [] } } });
+    return r.fulfill({ json: {} });
+  });
+  await page.goto('/panel/?lang=es#/competencia');
+  await page.locator('[data-cx-rep]').first().click();
+  await expect(page.locator('.rp-hoja')).toBeVisible();
+}
+test('Reporte de competencia: el logo de BMW va arriba a la derecha, sobre «Preparado por», y se imprime', async ({ page }) => {
+  await reporte(page, { marca: 'BMW', logos: { BMW: 'cubrir' } });
+  await expect(page.locator('.rp-cab')).toContainText(/reporte 1 de 6/i);
+  const logo = page.locator('.rp-meta .rp-logo .tm-av');
+  await expect(logo.locator('img')).toHaveAttribute('src', /logo-prueba-BMW/);
+  const [l, p, cab] = await Promise.all([logo.boundingBox(), page.locator('.rp-meta .mono').first().boundingBox(), page.locator('.rp-cab').boundingBox()]);
+  expect(l.y + l.height).toBeLessThanOrEqual(p.y + 1);   // encima de «Preparado por»
+  expect(l.x).toBeGreaterThan(cab.x + cab.width / 2);   // a la derecha (en el celular, junto al título)
+  const h1 = await page.locator('.rp-cab h1').boundingBox();
+  expect(h1.x + h1.width <= l.x + 1 || h1.y >= l.y + l.height).toBe(true);   // no tapa el título
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.emulateMedia({ media: 'print' });
+  await expect(logo).toBeVisible();
+  expect(await logo.evaluate((e) => getComputedStyle(e).printColorAdjust || getComputedStyle(e).webkitPrintColorAdjust)).toBe('exact');
+});
+test('Reporte de competencia: sin logo va la letra; en «Todas», el círculo de las marcas', async ({ page }, ti) => {
+  test.skip(esCel(ti), 'una vez basta');
+  await reporte(page, { marca: 'DIOR' });
+  await expect(page.locator('.rp-meta .rp-logo .tm-av')).toHaveText('D');
+  await page.locator('[data-rp-cerrar]').click();
+  await page.evaluate(() => Marcas.elegir(''));
+  await page.locator('[data-cx-rep]').first().click();
+  await expect(page.locator('.rp-meta .rp-logo .tm-av')).toHaveClass(/tm-todas/);
+});
+test('Reporte de competencia sin el tema: la cabecera queda como antes', async ({ page }, ti) => {
+  test.skip(esCel(ti), 'una vez basta');
+  await reporte(page, { marca: 'BMW', activo: false });
+  await expect(page.locator('.rp-meta')).toContainText('Preparado por');
+  await expect(page.locator('.rp-logo')).toHaveCount(0);
+});

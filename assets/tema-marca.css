@@ -135,3 +135,14 @@ html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):active{transform:scale(
 html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):focus-visible{outline:3px solid #F5A300;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini),html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini)::before{transition:none}
   html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):hover,html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):active,html.tm-on body:has(> header.cabeza) .ae-b:not(.ae-mini):hover::before{transform:none}}
+
+/* (B1 · 9-dic, 23:55, Matías) El logo de la marca en el reporte de competencia, arriba a la derecha, sobre «Preparado por».
+   El mismo avatar del tema (logo subido, logo guardado o la letra; «Todas», el círculo de las marcas), más grande. Se imprime
+   con sus colores. */
+.rp-meta .rp-logo{justify-self:end;margin-bottom:12px;line-height:0}
+.tm-av.rp{--tam:72px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tm-av.rp.tm-todas{border-width:3px;box-shadow:0 0 0 1.5px #0A0908}
+/* En el celular el bloque «Preparado por» baja: el logo se queda arriba a la derecha, junto al título. */
+@media screen and (max-width:640px){.rp-cab:has(.rp-logo){position:relative}.rp-cab:has(.rp-logo)>div:first-child{padding-right:62px}
+  .rp-meta .rp-logo{position:absolute;top:26px;right:clamp(18px,5vw,48px);margin:0}.tm-av.rp{--tam:50px}}
+@media print{.rp-meta .rp-logo{justify-self:end}.tm-av.rp{--tam:64px}}
