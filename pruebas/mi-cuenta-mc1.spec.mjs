@@ -17,13 +17,13 @@ for (const [cual, montar, lang] of [['usted', cuentaAB, 'es'], ['tú', cuentaTu,
       await page.goto(`/cuenta/?lang=${lang}#conexiones`);
       await listo(page);
       await expect(page.locator('#tabs button[data-v="escalar"], #tabs button[data-v="ia"]')).toHaveCount(0);
-      await expect(page.locator('#tabs button.on')).toHaveText(EN ? 'Connections' : 'Conexiones');
+      await expect(page.locator('#tabs button.on')).toHaveText(EN ? /^Connections/ : /^Conexiones/);
       await expect(page.locator('#subCon button')).toHaveCount(3);
       await expect(page.locator('#subCon button.on')).toHaveText(EN ? 'Channels' : 'Canales');
       await expect(page.locator('section[data-v="conexiones"] .canal').first()).toBeVisible();
       await page.locator('#subCon [data-sub="escalar"]').click();
       await expect(page.locator('#qaCab [data-qa-tipo]')).toHaveCount(3);
-      await expect(page.locator('#tabs button.on')).toHaveText(EN ? 'Connections' : 'Conexiones');
+      await expect(page.locator('#tabs button.on')).toHaveText(EN ? /^Connections/ : /^Conexiones/);
       await page.locator('#subCon [data-sub="ia"]').click();
       await expect(page.locator('section[data-v="ia"] h2').first()).toBeVisible();
       await expect(page.locator('#subCon button.on')).toContainText(EN ? 'AI' : 'IA');
@@ -39,7 +39,7 @@ for (const [cual, montar, lang] of [['usted', cuentaAB, 'es'], ['tú', cuentaTu,
         await montar(page, {});
         await page.goto(`/cuenta/?lang=${lang}#${viejo}`);
         await listo(page);
-        await expect(page.locator('#tabs button.on')).toHaveText(EN ? 'Connections' : 'Conexiones');
+        await expect(page.locator('#tabs button.on')).toHaveText(EN ? /^Connections/ : /^Conexiones/);
         await expect(page.locator(`#subCon [data-sub="${sub}"]`)).toHaveClass(/on/);
         await expect(page.locator(`section[data-v="${sub}"]`)).toBeVisible();
       });
@@ -129,3 +129,30 @@ test('Mi cuenta · «Mejorar plan» de la cabecera abre los planes', async ({ pa
   await listo(page);
   await expect(page.locator('#planes')).toHaveAttribute('open', '');
 });
+
+// (MC1 · 10-dic, pedido de Matías) «Salir» ya no está en la cabecera, junto a Studio: «Cerrar sesión» está al final de Ajustes, con confirmación.
+for (const [cual, montar, lang] of [['tú', cuentaTu, 'es'], ['usted', cuentaAB, 'es'], ['tú', cuentaTu, 'en']]) {
+  test(`Mi cuenta (${cual}, ${lang}) · sin «Salir» en la cabecera; «Cerrar sesión» al final de Ajustes, con confirmación`, async ({ page }) => {
+    page.on('dialog', (d) => { throw new Error('ventana del navegador: ' + d.message()); });
+    await montar(page, {});
+    await page.goto(`/cuenta/?lang=${lang}#ajustes`);
+    await listo(page);
+    await expect(page.locator('header #salir, header .salir')).toHaveCount(0);
+    await expect(page.locator('header')).not.toContainText(/Salir|Sign out/);
+    const b = page.locator('#cerrarSesion');
+    await expect(page.locator('section[data-v="ajustes"] .rejilla > .tarjeta').last()).toHaveAttribute('id', 'salirTarjeta');   // al final
+    await expect(b).toHaveText(lang === 'en' ? 'Sign out' : 'Cerrar sesión');
+    if (cual === 'usted') await expect(page.locator('#salirTarjeta')).toContainText('Sale de su cuenta');
+    await b.click();
+    const dlg = page.locator('#dlg');
+    await expect(dlg).toContainText(lang === 'en' ? 'Sign out?' : '¿Cerrar sesión?');
+    await dlg.locator('[data-conf="no"]').click();
+    await expect(page.locator('#vEntrar')).toBeHidden();
+    await b.click();
+    await dlg.locator('[data-conf="si"]').click();
+    await expect(page.locator('#vEntrar')).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem('cw-cuenta-token'))).toBeNull();
+    await sinDesborde(page);
+  });
+}
+

@@ -14,7 +14,9 @@ const fecha = (f) => { try { return new Date(String(f).length === 10 ? f + "T12:
 // Idioma: el botón de la cabecera cambia entre español e inglés sin salir de la página; la vista abierta se vuelve a pintar.
 CWIdioma.boton($("#idioma"));
 const enlacesPublica = () => { for (const a of $$("[data-publica]")) a.href = CWIdioma.idioma === "en" ? "../digital-whisper/#solicitar" : "../susurro-digital/#solicitar"; };
-CWIdioma.alCambiar(() => { enlacesPublica(); window.campanaDW?.repintar(); if (D) { pintarMarco(); if (vista !== "permiso") ir(vista); } });
+CWIdioma.alCambiar(() => { enlacesPublica(); window.campanaDW?.repintar(); if (D) { pintarMarco(); if (vista !== "permiso") ir(vista); }
+  // (MC1 · 10-dic) El panel de adentro (Conversaciones y Contenido) cambia de idioma junto con la cuenta.
+  try { $('section[data-v="panel"] iframe')?.contentWindow?.CWIdioma?.poner(CWIdioma.idioma, false); } catch (e) { /* el panel todavía está cargando */ } });
 enlacesPublica();
 const mb = (b) => (b >= 1048576 * 1000 ? (b / 1073741824).toFixed(1) + " GB" : b >= 1048576 ? Math.round(b / 1048576) + " MB" : Math.max(0, Math.round(b / 1024)) + " KB");
 
@@ -73,7 +75,7 @@ let correoEnCurso = "";
 let agentePublico = null, yaEntro = false, porClave = false;
 function verEntrar() { tituloEntrada();
   if (!agentePublico && !yaEntro) { const T = CWIdioma.t; agentePublico = AgenteEscucha({ api: API, accion: "agente_publico", idioma: CWIdioma.idioma, titulo: "Digital Whisper", boton: T("¿Dudas? Pregúntame"), saludo: T("Hola. Si no te llega el código o todavía no tienes cuenta, te ayudo."), sugerencias: ["No me llega el código", "¿Cómo pido la prueba gratuita?"].map(T), datos: () => ({ idioma: CWIdioma.idioma }) }); }
-  for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#hPestana").hidden = true; $("#ayudaTab").hidden = true; document.body.classList.remove("ayuda-en-barra"); $("#salir").hidden = true; $("#saltar").hidden = true; $("#mejorar").hidden = true; $("#subCon").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
+  for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#hPestana").hidden = true; $("#ayudaTab").hidden = true; document.body.classList.remove("ayuda-en-barra"); $("#saltar").hidden = true; $("#mejorar").hidden = true; $("#subCon").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
 $("#fCorreo").addEventListener("submit", async (e) => {
   e.preventDefault(); const er = $("#eCorreo"); er.hidden = true;
   correoEnCurso = $("#correo").value.trim().toLowerCase();
@@ -120,8 +122,12 @@ $("#fClave").addEventListener("submit", async (e) => {
   porClave = true;
   await abrir();
 });
+const TS = { es: { t: "Cerrar sesión", tx: "Sales de tu cuenta en este dispositivo. Para volver, ingresas con tu correo y tu contraseña.", b: "Cerrar sesión", qt: "¿Cerrar sesión?", q: "Sales de tu cuenta en este dispositivo. Tu cuenta y tu asistente siguen funcionando.", no: "Cancelar" },
+  ud: { t: "Cerrar sesión", tx: "Sale de su cuenta en este dispositivo. Para volver, ingresa con su correo y su contraseña.", b: "Cerrar sesión", qt: "¿Cerrar sesión?", q: "Sale de su cuenta en este dispositivo. Su cuenta y su asistente siguen funcionando.", no: "Cancelar" },
+  en: { t: "Sign out", tx: "You leave your account on this device. To come back, sign in with your email and password.", b: "Sign out", qt: "Sign out?", q: "You leave your account on this device. Your account and your assistant keep working.", no: "Cancel" } };
+const LS = () => (CWIdioma.idioma === "en" ? TS.en : window.Usted?.activo ? TS.ud : TS.es);
 async function salir() { TOKEN = null; ss.set("cw-cuenta-token", null); ss.set("cw-cuenta-elegida", null); CUENTA = null; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } D = null; $("#fCodigo").hidden = true; $("#fCorreo").hidden = true; $("#fClave").hidden = false; verEntrar(); }
-$("#salir").onclick = salir; $("#salir2").onclick = salir;
+$("#salir2").onclick = salir;   // (MC1 · 10-dic) «Salir» ya no está en la cabecera: «Cerrar sesión» vive al final de Ajustes.
 
 // ---------- Abrir la cuenta ----------
 async function abrir() {
@@ -143,7 +149,7 @@ async function abrir() {
     // Entró con contraseña, pero esta cuenta no la acepta (hoy solo las de revisión): se dice claro en vez de volver en silencio.
     if (porClave && x.status === 401 && !TOKEN) { porClave = false; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } verEntrar(); verClave();
       $("#eClave").textContent = "No pudimos abrir tu cuenta con la contraseña. Ingresa con un código por correo."; $("#eClave").hidden = false; return; }
-    if (x.status === 403 && !TOKEN) { $("#tSinCuenta").textContent = `Entraste con ${sesion?.user?.email || "tu correo"}, pero ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita. Si te invitaron, pide que revisen cómo escribieron tu correo.`; $("#vSinCuenta").hidden = false; $("#salir").hidden = false; return; }
+    if (x.status === 403 && !TOKEN) { $("#tSinCuenta").textContent = `Entraste con ${sesion?.user?.email || "tu correo"}, pero ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita. Si te invitaron, pide que revisen cómo escribieron tu correo.`; $("#vSinCuenta").hidden = false; return; }
     // Un enlace que no abre la cuenta (vencido, o el compartido de antes): se dice por qué y se ofrece entrar con el correo.
     const porQue = TOKEN && x.status === 403 ? CWError.texto(x) : null;
     if (TOKEN) { TOKEN = null; ss.set("cw-cuenta-token", null); }
@@ -157,7 +163,7 @@ async function abrir() {
     if (!location.hash && !q.get("code") && !q.get("pago")) { ss.set("cw-volver", null); location.replace("../panel/"); return; }
     if (!$("#volverPanel")) { const v = document.createElement("a"); v.id = "volverPanel"; v.href = "../panel/"; v.className = "btn pri"; v.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:60;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)"; v.textContent = CWIdioma.idioma === "en" ? "← Back to Studio" : "← Volver a Studio"; v.addEventListener("click", () => ss.set("cw-volver", null)); document.body.appendChild(v); }
   }
-  $("#vCargando").hidden = true; $("#tabs").hidden = false; $("#salir").hidden = false; $("#saltar").hidden = false; montarCampana();
+  $("#vCargando").hidden = true; $("#tabs").hidden = false; $("#saltar").hidden = false; montarCampana();
   if (IA_PIDE) setTimeout(() => verPermiso(), 0);   // una IA pidió conectarse: primero la pantalla de permisos
   CWIdioma.sugerir(D.cuenta.idioma);   // el idioma de la cuenta, si la persona no eligió otro antes
   pintarMarco(); await despuesDeVolver();
@@ -941,6 +947,9 @@ async function vAjustes() {
   s.querySelector(".rejilla").insertAdjacentHTML("beforeend", `<div class="tarjeta c12" id="privTarjeta"><h2>Tu política de privacidad</h2><div id="privCuerpo"><span class="cargando"></span></div></div>`);
   vPrivacidad();
   if (D.usuario.rol === "dueno" && D.usuario.via === "sesion") { s.querySelector(".rejilla").insertAdjacentHTML("beforeend", `<div class="tarjeta c12" id="datosTarjeta"><h2>Tus datos</h2><div id="datosCuerpo"></div></div>`); vDatos(); }
+  // (MC1 · 10-dic, pedido de Matías) «Cerrar sesión» ya no está en la cabecera (junto a Studio): está aquí, al final, con confirmación.
+  { const L = LS(); s.querySelector(".rejilla").insertAdjacentHTML("beforeend", `<div class="tarjeta c12" id="salirTarjeta" data-nt><h2>${esc(L.t)}</h2><p class="ayuda">${esc(L.tx)}</p><div class="acciones"><button class="btn peligro" type="button" id="cerrarSesion">${esc(L.b)}</button></div></div>`);
+    $("#cerrarSesion").onclick = async () => { if (await confirmar(L.qt, L.q, L.b, L.no)) salir(); }; }
 }
 // Mejora 13 · Descargar y borrar los datos de la cuenta (ley de protección de datos de Ecuador). Solo quien es dueño, con su correo.
 function vDatos() {

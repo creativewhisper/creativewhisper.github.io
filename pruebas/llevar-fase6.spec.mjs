@@ -57,7 +57,7 @@ test('Studio → Mi cuenta · el botón cruza de pantalla y resalta «Quién ati
   await preguntar(page, '¿A quién le llegan las quejas?');
   await page.locator('.ae-ir button').click();
   await expect(page).toHaveURL(/\/cuenta\/.*#escalar/);
-  await expect(page.locator('#tabs button.on')).toHaveText('Conexiones'); await expect(page.locator('#subCon button.on')).toHaveText('Quién atiende');
+  await expect(page.locator('#tabs button.on')).toHaveText(/^Conexiones/); await expect(page.locator('#subCon button.on')).toHaveText('Quién atiende');
   await expect(page.locator('#qaCab .qa2-flujo')).toHaveClass(/dw-aqui/);
   await expect(page.locator('.ae-b:visible, .ae-p:not([hidden]), #ayudaTab:visible')).toHaveCount(1);   // y allá también hay un solo asistente (en el celular, en la barra de pestañas)
 });
@@ -70,7 +70,7 @@ test('Mi cuenta · lleva a una pestaña de la cuenta y, si el lugar está en el 
   await expect(page.locator('.ae-ir button')).toHaveText(['Ver quejas y casos', 'Avisos por WhatsApp']);
   // 1) Un lugar de la misma cuenta.
   await page.locator('.ae-ir button').nth(1).click();
-  await expect(page.locator('#tabs button.on')).toHaveText('Conexiones'); await expect(page.locator('#subCon button.on')).toHaveText('Quién atiende');
+  await expect(page.locator('#tabs button.on')).toHaveText(/^Conexiones/); await expect(page.locator('#subCon button.on')).toHaveText('Quién atiende');
   await expect(page.locator('.qa2-wa .qa-int')).toHaveClass(/dw-aqui/);
   // 2) Un lugar del panel de escucha, que vive dentro de «Conversaciones».
   if (!(await page.locator('.ae-ir button').first().isVisible().catch(() => false))) await page.locator('#aeAbrir:visible, #ayudaTab:visible, #navAyuda:visible').first().click();

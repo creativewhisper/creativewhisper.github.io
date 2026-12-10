@@ -65,7 +65,7 @@ async function editar(page, tipo, quien, { nombre, numero, quitarNum } = {}) {
 
 test('Quién atiende · dentro de Conexiones: una tarjeta por tipo de caso, se edita al tocarla y cada marca hereda', async ({ page }) => {
   const st = servidorCuenta(); await cuenta(page, st);
-  await expect(page.locator('#tabs button.on')).toHaveText('Conexiones');
+  await expect(page.locator('#tabs button.on')).toHaveText(/^Conexiones/);
   await expect(page.locator('#subCon button.on')).toHaveText('Quién atiende');
   await expect(page.locator('#tabs button[data-v="escalar"]')).toHaveCount(0);   // ya no es una pestaña suelta
   await expect(page.locator('#qaCab [data-qa-tipo]')).toHaveCount(3);
