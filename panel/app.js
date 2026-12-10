@@ -253,12 +253,16 @@ function abrirMas() {
   let d = $("#navHoja");
   if (!d) { d = document.createElement("dialog"); d.id = "navHoja"; d.className = "nav-hoja"; document.body.appendChild(d);
     d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("a, [data-cerrar]")) d.close(); }); }
-  const v = NAV_MAS[PANTALLA] || PANTALLA, resto = NAV().slice(3);
+  // (C3 · 10-dic, pedido de Matías 00:09) Lo nuevo (Mercado, Competencia) tiene que estar siempre en «Más secciones»: si la hoja se abre
+  // antes de saber si la cuenta lo tiene, se vuelve a llenar en cuanto se sabe.
+  const llenar = () => { const v = NAV_MAS[PANTALLA] || PANTALLA, resto = NAV().slice(3);
   d.setAttribute("aria-label", t("Más secciones", "More sections"));
   d.innerHTML = `<div class="nav-hoja-cab"><b>${t("Más secciones", "More sections")}</b><button type="button" class="pz-cerrar" data-cerrar aria-label="${t("Cerrar", "Close")}">✕</button></div>
     <div class="nav-hoja-l">${resto.map((x) => `<a href="#/${x[0]}" class="${v === x[0] ? "on" : ""}" ${v === x[0] ? 'aria-current="page"' : ""}><span>${x[1]}</span>${x[2]}</a>`).join("")}</div>
     <div class="nav-hoja-pie"><a class="btn chico" href="../cuenta/">${t("Ir a Mi cuenta", "Go to My account")}</a><button class="btn chico fantasma" type="button" id="navIdioma" lang="${EN() ? "es" : "en"}">${EN() ? "Ver en español" : "View in English"}</button></div>`;
-  $("#navIdioma").onclick = () => { d.close(); CWIdioma.poner(EN() ? "es" : "en"); };
+  $("#navIdioma").onclick = () => { d.close(); CWIdioma.poner(EN() ? "es" : "en"); }; };
+  llenar();
+  for (const [x, pr] of [[D.merc, D.mercP], [D.comp, D.compP]]) if (x === null && pr) pr.then(() => { if (d.open) llenar(); }, () => {});
   d.showModal();
 }
 document.addEventListener("click", (e) => {

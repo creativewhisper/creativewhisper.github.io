@@ -1,0 +1,185 @@
+/* C3 (10-dic-2026) · «Sus competidores» (columna derecha de Competencia, hoja en el celular) y el detalle por competidor compacto.
+   Un solo desplazamiento: la columna va fija con la página (sticky) y SIN desplazamiento propio; con muchos, se pliega por marca.
+   Colores del tema por marca (B1) con respaldo de Creative Whisper: --marca-ac, --marca-actx, --marca-ac-o, --marca-fondo. */
+
+/* ---------- La columna ---------- */
+.cxc-lay{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:24px;align-items:start}
+.cxc-lay.min{grid-template-columns:minmax(0,1fr) 60px}
+.cxc-main{min-width:0}
+.cxc-panel{position:sticky;top:16px;align-self:start;border:1px solid var(--linea);border-radius:16px;background:#fff;padding:14px;display:grid;gap:10px}
+.cxc-lay.min .cxc-panel{padding:10px 6px}
+.cxc-ancho{display:grid;gap:10px}
+.cxc-lay.min .cxc-ancho,.cxc-franja{display:none}
+.cxc-lay.min .cxc-franja{display:grid;justify-items:center;gap:8px}
+.cxc-pliegue{justify-self:end;width:32px;height:32px;border-radius:10px;border:1px solid var(--linea);background:var(--papel);display:grid;place-items:center;cursor:pointer;color:var(--tinta)}
+.cxc-lay.min .cxc-pliegue{justify-self:center}
+.cxc-pliegue .pz-i{width:18px;height:18px;fill:currentColor}
+.cxc-pliegue:focus-visible,.cxc-fb:focus-visible,.cxc-ir:focus-visible,.cxc-mas:focus-visible{outline:3px solid var(--marca-ac,var(--naranja));outline-offset:2px}
+.cxc-fb{width:40px;height:40px;border-radius:999px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.cxc-fb.pri{background:var(--marca-ac,var(--negro));color:var(--marca-actx,#fff)}
+.cxc-fb.pri .pz-i{width:18px;height:18px;fill:currentColor}
+.cxc-cab{display:flex;align-items:center;gap:8px}
+.cxc-cab h2{font:800 20px/1 var(--f-d);text-transform:uppercase;margin:0}
+.cxc-cnt{font:600 12px/1 var(--f-m);color:var(--gris);background:var(--papel);border-radius:999px;padding:4px 8px}
+.cxc-tope{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font:600 12px/1 var(--f-m);color:var(--gris)}
+.cxc-tope .pz-i{width:13px;height:13px;fill:currentColor}
+.cxc-tope.lleno{color:var(--marca-ac-o,var(--naranja-o))}
+.cxc-agregar{width:100%;justify-content:center}
+.cxc-vacio{margin:4px 0;color:var(--gris);font-size:14px}
+
+/* La lista */
+.cxc-l{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.cxc-f{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;border-radius:12px;padding:4px 2px 4px 4px}
+.cxc-f:hover{background:var(--marca-fondo,var(--papel))}
+.cxc-f.pausa .cxc-q b{color:var(--gris)}
+.cxc-ir{display:flex;align-items:center;gap:9px;min-width:0;border:0;background:none;padding:2px;text-align:left;cursor:pointer;color:inherit;font:inherit;border-radius:10px}
+.cxc-q{display:grid;min-width:0}
+.cxc-q b{font-size:14.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cxc-q span{font:500 11.5px/1.3 var(--f-m);color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cxc-d{display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.cxc-n{display:inline-flex;align-items:center;gap:3px;font:600 12px/1 var(--f-m);color:var(--tinta);white-space:nowrap}
+.cxc-n .pz-i{width:13px;height:13px;fill:var(--gris)}
+.cxc-n.pr{min-width:26px;height:22px;justify-content:center;border-radius:999px;background:#F1ECE3;padding:0 6px}
+.cxc-n.pr.alta{background:var(--marca-ac,var(--naranja));color:var(--marca-actx,var(--negro))}
+.cxc-n.pr.media{background:var(--marca-fondo,#FFF1D6)}
+.cxc-tag{font:600 10.5px/1 var(--f-m);letter-spacing:.03em;padding:4px 7px;border-radius:999px;background:#F1ECE3;color:var(--gris);white-space:nowrap}
+.cxc-tag.nuevo{background:var(--marca-fondo,#FFF1D6);color:var(--marca-ac-o,var(--naranja-o))}
+.cxc-tag.mal{background:#FDE7E9;color:#A31B27}
+.cxc-mas{width:30px;height:30px;border-radius:9px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--gris)}
+.cxc-mas:hover{background:#fff;color:var(--tinta)}
+.cxc-mas .pz-i{width:18px;height:18px;fill:currentColor}
+
+/* Avatar: la foto de perfil (guardada por la cuenta) o la inicial con el color de la marca */
+.cxc-av{flex:none;width:34px;height:34px;border-radius:999px;overflow:hidden;display:grid;place-items:center;background:var(--marca-ac,var(--negro));color:var(--marca-actx,#fff);font:800 15px/1 var(--f-d);border:2px solid #fff;box-shadow:0 0 0 1px var(--linea)}
+.cxc-av img{width:100%;height:100%;object-fit:cover;display:block}
+.cxc-av i{font-style:normal}
+.cxc-av.mini{width:28px;height:28px;font-size:13px}
+.cxc-av.pausa{filter:grayscale(1);opacity:.55}
+.cxc-av.suya{background:var(--negro);color:#fff}
+
+/* Plegado por marca (Todas) */
+.cxc-g{border-top:1px solid var(--linea)}
+.cxc-g>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:42px;cursor:pointer}
+.cxc-g>summary::-webkit-details-marker{display:none}
+.cxc-g>summary b{font-size:14px}
+.cxc-g>summary::after{content:"+";margin-left:6px;font:600 16px/1 var(--f-m);color:var(--gris)}
+.cxc-g[open]>summary::after{content:"–"}
+.cxc-pila{display:flex;margin-left:auto}
+.cxc-pila .cxc-av{margin-left:-8px}
+.cxc-g[open] .cxc-pila{display:none}
+.cxc-g[open]>summary .cxc-cnt{margin-left:auto}
+
+/* Menú «⋯» */
+.cxc-menu{position:absolute;right:0;top:calc(100% - 2px);z-index:40;min-width:210px;background:#fff;border:1px solid var(--linea);border-radius:12px;box-shadow:var(--sombra);padding:6px;display:grid}
+.cxc-menu button,.cxc-menu a{display:flex;align-items:center;gap:9px;padding:9px 10px;border:0;background:none;border-radius:8px;font:500 14px/1.2 var(--f-s);color:var(--tinta);text-decoration:none;cursor:pointer;text-align:left}
+.cxc-menu button:hover,.cxc-menu a:hover,.cxc-menu :focus-visible{background:var(--papel);outline:none}
+.cxc-menu .pz-i{width:16px;height:16px;fill:currentColor}
+.cxc-menu .mal{color:#A31B27}
+.cxc-solo{position:relative;margin-left:auto}
+
+/* El aviso con «Deshacer» */
+.cxc-toast{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px}
+.cxc-dh{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--marca-ac,var(--naranja));color:var(--marca-actx,var(--negro));font:700 13.5px/1 var(--f-s);padding:9px 14px;cursor:pointer}
+.cxc-dh .pz-i{width:15px;height:15px;fill:currentColor}
+
+/* ---------- Celular y pantallas medianas: el botón y la hoja desde abajo ---------- */
+.cxc-abrir b{font:600 12px/1 var(--f-m);background:var(--marca-ac,var(--negro));color:var(--marca-actx,#fff);border-radius:999px;padding:3px 7px;margin-left:2px}
+@media (min-width:1180px){.cxc-abrir{display:none}}
+@media (max-width:1179px){.cxc-lay,.cxc-lay.min{display:block}.cxc-panel{display:none}}
+.cxc-hoja{border:0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));margin:auto 0 0;width:100%;max-width:100%;max-height:none;border-radius:20px 20px 0 0;background:#fff;display:grid;gap:12px;position:fixed;inset:auto 0 0 0}
+.cxc-hoja:not([open]){display:none}
+.cxc-hoja::backdrop{background:rgba(10,9,8,.45)}
+.cxc-hoja-m{justify-self:center;width:42px;height:5px;border-radius:99px;background:var(--linea)}
+.cxc-x{position:absolute;right:12px;top:10px;width:36px;height:36px;border-radius:999px;border:0;background:var(--papel);cursor:pointer;font-size:16px}
+.cxc-hoja .cxc-cab{padding-right:44px}
+.cxc-hoja .cxc-q b{font-size:15.5px}
+.cxc-hoja .cxc-f{padding:6px 2px 6px 4px}
+.cxc-hoja .cxc-menu{right:4px}
+@media (min-width:700px){.cxc-hoja{max-width:560px;margin:auto auto 0}}
+
+/* ---------- Agregar y la captura (cuadro; abajo en el celular) ---------- */
+.cxc-dlg{border:0;border-radius:18px;padding:0;max-width:440px;width:calc(100% - 32px)}
+.cxc-dlg::backdrop{background:rgba(10,9,8,.45)}
+.cxc-form{padding:20px;display:grid;gap:12px;position:relative}
+.cxc-dlg-c{display:flex;align-items:center;gap:10px;padding-right:40px}
+.cxc-dlg-c h3{font-size:22px;margin:0}
+.cxc-dlg-c .cxc-x{top:14px;right:14px}
+.cxc-form label{display:grid;gap:5px}
+.cxc-form label>span:first-child{font:600 12px/1.2 var(--f-m);letter-spacing:.04em;text-transform:uppercase;color:var(--gris)}
+.cxc-arroba{position:relative;display:block}
+.cxc-arroba i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--gris);font-weight:600}
+.cxc-arroba .campo{padding-left:28px;width:100%}
+.cxc-opc>summary{cursor:pointer;font-size:14px;color:var(--marca-ac-o,var(--naranja-o));font-weight:600}
+.cxc-opc[open]{display:grid;gap:10px}
+.cxc-nota{margin:0;font-size:13px;line-height:1.4;color:var(--gris)}
+.cxc-err{margin:0;font-size:14px;color:#A31B27;font-weight:600}
+.cxc-dlg-b{display:flex;gap:8px;justify-content:flex-end}
+.cxc-lleno{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}
+.cxc-lleno .pz-i{width:16px;height:16px;fill:var(--gris)}
+.cxc-cambio{border:0;margin:0;padding:0;display:grid;gap:4px}
+.cxc-cambio label{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--linea);border-radius:12px;cursor:pointer}
+.cxc-cambio label:has(input:checked){border-color:var(--marca-ac,var(--naranja));background:var(--marca-fondo,#FFF8EA)}
+.cxc-cambio label span{font:500 12px/1 var(--f-m);color:var(--gris)}
+.cxc-leido{display:grid;gap:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+  .cxc-dlg{margin:auto 0 0;width:100%;max-width:100%;border-radius:20px 20px 0 0}
+  .cxc-form{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .cxc-dlg-b .btn{flex:1;justify-content:center}
+}
+
+/* ---------- El detalle por competidor, compacto (pedido de Matías del 9-dic, 23:54) ---------- */
+.cxd-l{display:grid;gap:14px}
+.cxd{border:1px solid var(--linea);border-radius:16px;background:#fff;padding:14px 16px;display:grid;gap:12px;scroll-margin-top:16px}
+.cxd.propia{background:var(--marca-fondo,var(--papel))}
+.cxd-luz{animation:cxdLuz 1.6s ease-out}
+@keyframes cxdLuz{0%{box-shadow:0 0 0 4px var(--marca-ac,var(--naranja))}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.cxd-luz{animation:none;outline:3px solid var(--marca-ac,var(--naranja))}}
+.cxd-c{display:flex;align-items:center;gap:10px;min-width:0}
+.cxd-n{display:grid;min-width:0}
+.cxd-n h3{font:800 22px/1.05 var(--f-d);text-transform:uppercase;margin:0}
+.cxd-n span{font:500 12px/1.3 var(--f-m);color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cxd-c .cxd-i{margin-left:auto}
+.cxd-c .cxd-i+.cxc-solo{margin-left:0}
+/* La línea de 5 segundos */
+.cxd-k{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:13.5px;color:var(--gris)}
+.cxd-k li{display:inline-flex;align-items:baseline;gap:5px}
+.cxd-k b{font:800 22px/1 var(--f-d);color:var(--tinta)}
+.cxd-k b.cxd-t{font:700 14px/1 var(--f-s)}
+.cxd-k .cxd-pr.alta b{color:var(--marca-ac-o,var(--naranja-o))}
+.cxd-k .cxd-0{font-weight:600;color:var(--tinta)}
+.cxd-k .cx-est{align-self:center}
+/* Sus posts, en grande */
+.cxd-posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cxd-posts .cx-g-img{aspect-ratio:4/5}
+.cxd-posts .cx-g-h{min-height:36px}
+.cxd-ads{margin:0}
+@media (max-width:560px){
+  .cxd{padding:12px}
+  .cxd-posts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .cxd .cxd-ads{display:grid;grid-template-columns:1fr;overflow:visible;padding:0}
+  .cxd .cxd-ads .cx-ad2{min-width:0;flex:none}
+}
+/* ⓘ: lo de fondo */
+.cxd-i{position:relative}
+.cxd-i>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;min-width:32px;justify-content:center;border-radius:999px;color:var(--gris)}
+.cxd-i>summary::-webkit-details-marker{display:none}
+.cxd-i>summary .pz-i{width:18px;height:18px;fill:currentColor}
+.cxd-i>summary:hover,.cxd-i[open]>summary{color:var(--tinta)}
+.cxd-c .cxd-i[open]{position:static}
+.cxd-i ul{margin:6px 0 0;padding:10px 12px 10px 26px;background:var(--papel);border-radius:12px;font-size:13px;line-height:1.45;color:var(--tinta);display:grid;gap:4px}
+.cxd-c .cxd-i ul{position:absolute;top:100%;right:0;left:0;z-index:20;box-shadow:var(--sombra);border:1px solid var(--linea);background:#fff}
+.cxd-c{position:relative}
+.cxd-i-pr>summary{justify-content:flex-start;font-weight:600;color:var(--tinta);font-size:14px}
+/* Los anuncios del competidor: 4 en la computadora y 2 en el celular; el resto con «Ver los N anuncios» (sin cajas que se desplacen) */
+.cxd .cxd-ads>.cx-ad2:nth-child(n+5){display:none}
+.cxd .cxd-ads.todos>.cx-ad2{display:flex}
+.cxd-todos{justify-self:start}
+.cxd-todos.solo-cel{display:none}
+@media (max-width:560px){
+  .cxd .cxd-ads>.cx-ad2:nth-child(n+3){display:none}
+  .cxd .cxd-ads.todos>.cx-ad2{display:flex}
+  .cxd-todos.solo-cel{display:inline-flex}
+  .cxd-n span{white-space:normal}
+}
+.cxd-g{display:flex;flex-direction:column;gap:6px;min-width:0}

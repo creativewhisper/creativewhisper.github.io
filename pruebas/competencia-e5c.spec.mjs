@@ -216,14 +216,16 @@ test('Competencia · BMW: lo mismo filtrado; MINI y DIOR dicen «Falta decidir a
   await expect(page.locator('.cx-def')).toContainText('@alvarezbarbaec');
 });
 
+// (C3 · 10-dic) El detalle es compacto (pedido de Matías del 9-dic, 23:54): los mismos datos, con el desglose detrás de ⓘ.
 test('Competencia · abajo y plegado: el detalle por competidor conserva el índice v3, la cuenta global de referencia y la nota completa', async ({ page }) => {
   await studio(page);
   await page.locator('details.cx-det summary', { hasText: 'Detalle por competidor' }).click();
-  const audi = page.locator('.cx-comp', { hasText: '@audi_ecuador' });
-  await expect(audi.locator('.cx-total')).toHaveText('110 anuncios activos en Meta (aprox.), 5 revisados en detalle.');
-  await expect(audi.locator('.pill.osc')).toContainText('sin dato de lugares');
-  await expect(audi.locator('.cx-global')).toContainText('Cuenta global @audi (para referencia)');
-  await expect(page.locator('.cx-det .cx-partes')).toContainText('Sin dato');
+  const audi = page.locator('.cxd', { hasText: '@audi_ecuador' });
+  await expect(audi.locator('.cxd-k')).toContainText('~110 anuncios activos');
+  await audi.locator('.cxd-i > summary').click();
+  await expect(audi.locator('.cxd-i ul')).toContainText('sin dato de lugares');
+  await expect(audi.locator('.cxd-i ul')).toContainText('Cuenta global @audi');
+  await expect(audi.locator('.cxd-i ul')).toContainText('5 en detalle');
   await page.locator('.cx-nota1 summary').click();
   await expect(page.locator('.cx-nota')).toContainText('Cuánto invierte la competencia en anuncios.');
   await sinDesborde(page);
