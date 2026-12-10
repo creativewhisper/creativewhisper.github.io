@@ -5,7 +5,7 @@ const API = "https://jlyrymgbykhpktabvlkl.supabase.co/functions/v1/panel-cliente
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const fmt = (n) => Number(n ?? 0).toLocaleString("es-EC");
+const fmt = (n) => Number(n ?? 0).toLocaleString(locEscucha());
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const TOKEN = ((location.hash.match(/t=([a-f0-9]+)/i) || [])[1]) || (() => { try { return sessionStorage.getItem("cw-panel-token"); } catch (e) { return null; } })();
 try { if (TOKEN) sessionStorage.setItem("cw-panel-token", TOKEN); } catch (e) {}
@@ -35,16 +35,17 @@ const diaDe = (ts) => new Date(ts - Q).toISOString().slice(0, 10);
 const horaDe = (ts) => new Date(ts - Q).getUTCHours();
 const dowDe = (ts) => (new Date(ts - Q).getUTCDay() + 6) % 7;
 const inicioDia = (ts) => { const d = new Date(ts - Q); d.setUTCHours(0, 0, 0, 0); return d.getTime() + Q; };
-const fechaCorta = (dia) => new Date(dia + "T12:00:00Z").toLocaleDateString("es-EC", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-const horaTxt = (ts) => new Date(ts).toLocaleTimeString("es-EC", { timeZone: "America/Guayaquil", hour: "numeric", minute: "2-digit" });
+const fechaCorta = (dia) => new Date(dia + "T12:00:00Z").toLocaleDateString(locEscucha(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const horaTxt = (ts) => new Date(ts).toLocaleTimeString(locEscucha(), { timeZone: "America/Guayaquil", hour: "numeric", minute: "2-digit" });
 function hace(ts) {
   const s = Math.max(0, (Date.now() - ts) / 1000);
-  if (s < 60) return "hace un momento";
-  if (s < 3600) return `hace ${Math.round(s / 60)} min`;
-  if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
-  return new Date(ts).toLocaleDateString("es-EC", { timeZone: "America/Guayaquil", day: "numeric", month: "short" }) + " · " + horaTxt(ts);
+  const en = locEscucha() === "en-US";   // (MC1 · 10-dic) también en inglés
+  if (s < 60) return en ? "just now" : "hace un momento";
+  if (s < 3600) return en ? `${Math.round(s / 60)} min ago` : `hace ${Math.round(s / 60)} min`;
+  if (s < 86400) return en ? `${Math.round(s / 3600)} h ago` : `hace ${Math.round(s / 3600)} h`;
+  return new Date(ts).toLocaleDateString(locEscucha(), { timeZone: "America/Guayaquil", day: "numeric", month: "short" }) + " · " + horaTxt(ts);
 }
-const durTxt = (min) => min < 60 ? `${Math.max(1, Math.round(min))} min` : min < 1440 ? `${(min / 60).toFixed(min < 600 ? 1 : 0).replace(".", ",")} h` : `${Math.round(min / 1440)} d`;
+const durTxt = (min) => min < 60 ? `${Math.max(1, Math.round(min))} min` : min < 1440 ? `${(min / 60).toFixed(min < 600 ? 1 : 0).replace(".", locEscucha() === "en-US" ? "." : ",")} h` : `${Math.round(min / 1440)} d`;
 function temaCaso(t) {
   const x = norm(t);
   if (/parque|cajero|fila|urbapark/.test(x)) return "parqueadero";
@@ -520,7 +521,7 @@ function serie(r) {
     if (ind != null) pts.push([xc, yi(ind), ind]);
     const nom = porHora ? `${k}:00–${Number(k) + 1}:00` : fechaCorta(k);
     barras += `<rect class="barra" x="${pl + bw * i}" y="${pt}" width="${bw}" height="${H - pt - pb}" fill="transparent" data-k="${k}" data-tip="${esc(`${nom} · ${b.n} mensajes${ind != null ? ` · índice ${ind}` : ""}${b.neg ? ` · ${b.neg} negativos` : ""}`)}"/>`;
-    if (i % cada === 0 || i === claves.length - 1) etq += `<text x="${xc}" y="${H - 8}" text-anchor="middle" font-size="11.5" font-weight="${sel ? 800 : 600}" fill="${sel ? "#043E2F" : "#56675F"}">${porHora ? k + "h" : new Date(k + "T12:00:00Z").toLocaleDateString("es-EC", { day: "numeric", month: "short", timeZone: "UTC" })}</text>`;
+    if (i % cada === 0 || i === claves.length - 1) etq += `<text x="${xc}" y="${H - 8}" text-anchor="middle" font-size="11.5" font-weight="${sel ? 800 : 600}" fill="${sel ? "#043E2F" : "#56675F"}">${porHora ? k + "h" : new Date(k + "T12:00:00Z").toLocaleDateString(locEscucha(), { day: "numeric", month: "short", timeZone: "UTC" })}</text>`;
   });
   const linea = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
   const ult = pts[pts.length - 1];
@@ -1133,7 +1134,7 @@ async function pedirQuien() {
   if (q) try { localStorage.setItem(CLAVE_QUIEN, q); } catch {}
   return q;
 }
-const numF = (n) => (n == null ? "—" : Number(n).toLocaleString("es-EC"));
+const numF = (n) => (n == null ? "—" : Number(n).toLocaleString(locEscucha()));
 // Lo nuevo de cada post: datos por confirmar, quién aprobó, cuándo sale, cómo le fue y si algo falló.
 function extraPost(p) {
   let h = "";
@@ -1161,7 +1162,7 @@ async function cargarReporteSemanal() {
     const d = await llamar({ accion: "reporte_semanal" }), r = (d.reportes || [])[0];
     if (!r) { el.innerHTML = ""; return; }
     const a = new Date(r.semana + "T12:00:00Z"), b = new Date(a.getTime() + 6 * 864e5);
-    el.innerHTML = `<details class="caja" style="margin:10px 0"${location.hash.includes("reporte") ? " open" : ""}><summary style="cursor:pointer;font-weight:700">${ico("barras")} Reporte semanal · del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString("es-EC", { month: "long", timeZone: "UTC" })}</summary>
+    el.innerHTML = `<details class="caja" style="margin:10px 0"${location.hash.includes("reporte") ? " open" : ""}><summary style="cursor:pointer;font-weight:700">${ico("barras")} Reporte semanal · del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString(locEscucha(), { month: "long", timeZone: "UTC" })}</summary>
       <div style="white-space:pre-wrap;margin-top:10px;line-height:1.5">${esc(r.texto)}</div>
       ${(r.posts || []).length ? `<div style="margin-top:12px;display:grid;gap:8px">${r.posts.map((p) => `<div style="display:flex;gap:10px;align-items:center">${p.portada ? `<img src="${esc(p.portada)}" alt="" style="width:46px;height:58px;object-fit:cover;border-radius:6px" loading="lazy" decoding="async">` : ""}<div><b>${esc(p.titulo)}</b><div class="cs-m">${esc(p.formato)} · alcance ${numF(p.alcance)} · interacciones ${numF(p.interacciones)} · guardados ${numF(p.guardados)}${p.efecto && p.efecto.cambio_pct != null ? ` · mensajes del tema ${p.efecto.cambio_pct > 0 ? "+" : ""}${p.efecto.cambio_pct} %` : ""}</div></div></div>`).join("")}</div>` : ""}
       ${d.reportes.length > 1 ? `<div class="cs-m" style="margin-top:10px">Anteriores: ${d.reportes.slice(1).map((x) => esc(x.semana)).join(" · ")}</div>` : ""}</details>`;
@@ -1171,7 +1172,7 @@ async function cargarReporteSemanal() {
     const m = await llamar({ accion: "reporte_mensual" }), x = (m.reportes || [])[0];
     if (x) {
       const f = new Date(String(x.mes).slice(0, 10) + "T12:00:00Z");
-      el.insertAdjacentHTML("beforeend", `<details class="caja" style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">${ico("calendario")} Reporte mensual · ${esc(f.toLocaleDateString("es-EC", { month: "long", year: "numeric", timeZone: "UTC" }))}</summary><div style="white-space:pre-wrap;margin-top:10px;line-height:1.5">${esc(x.texto)}</div>${m.reportes.length > 1 ? `<div class="cs-m" style="margin-top:10px">Anteriores: ${m.reportes.slice(1).map((y) => esc(String(y.mes).slice(0, 7))).join(" · ")}</div>` : ""}</details>`);
+      el.insertAdjacentHTML("beforeend", `<details class="caja" style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">${ico("calendario")} Reporte mensual · ${esc(f.toLocaleDateString(locEscucha(), { month: "long", year: "numeric", timeZone: "UTC" }))}</summary><div style="white-space:pre-wrap;margin-top:10px;line-height:1.5">${esc(x.texto)}</div>${m.reportes.length > 1 ? `<div class="cs-m" style="margin-top:10px">Anteriores: ${m.reportes.slice(1).map((y) => esc(String(y.mes).slice(0, 7))).join(" · ")}</div>` : ""}</details>`);
     }
   } catch { /* sin reporte mensual */ }
 }
@@ -1216,7 +1217,7 @@ function metaCS() {
   if (!lote) return "";
   const a = new Date(lote + "T12:00:00Z"), b = new Date(a.getTime() + 6 * 864e5), hoy = new Date(Date.now() - Q);
   const sab = new Date(hoy); sab.setUTCDate(hoy.getUTCDate() + ((6 - hoy.getUTCDay() + 7) % 7 || 7));
-  return `Semana del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString("es-EC", { month: "long", timeZone: "UTC" })} · ${cuantos(CS.posts.filter((p) => !esHist(p)).length, "post", "posts")} y ${cuantos(CS.posts.filter(esHist).length, "historia", "historias")} · próxima tanda: sábado ${sab.getUTCDate()}`;
+  return `Semana del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString(locEscucha(), { month: "long", timeZone: "UTC" })} · ${cuantos(CS.posts.filter((p) => !esHist(p)).length, "post", "posts")} y ${cuantos(CS.posts.filter(esHist).length, "historia", "historias")} · próxima tanda: sábado ${sab.getUTCDate()}`;
 }
 function pintarCS() {
   const vis = CS.visible && CS.posts.length;
@@ -1390,12 +1391,12 @@ $("#csVisor")?.addEventListener("close", () => { CS.visor = null; CS.visorForm =
 const diaQ = (iso) => new Date(new Date(iso).getTime() - Q).toISOString().slice(0, 10);
 function bloqueSemana() {
   const c = CS.cierre, pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba && p.programar_en);
-  const cuando = (iso) => new Date(iso).toLocaleDateString("es-EC", { weekday: "long", timeZone: "America/Guayaquil" }) + " a las " + new Date(iso).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Guayaquil" });
+  const cuando = (iso) => new Date(iso).toLocaleDateString(locEscucha(), { weekday: "long", timeZone: "America/Guayaquil" }) + " a las " + new Date(iso).toLocaleTimeString(locEscucha(), { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Guayaquil" });
   let plazo = "";
   if (c?.activo && c.cerrado) plazo = `<div class="cs-plazo fin">${ico("reloj")} El plazo de esta semana ya pasó. ${c.cerrado.reservas_programadas ? `Como no había publicaciones aprobadas, programamos <b>${c.cerrado.reservas_programadas} reserva${c.cerrado.reservas_programadas === 1 ? "" : "s"}</b> (una por día a las ${esc(c.hora_reserva)}).` : c.cerrado.sin_aprobar ? `Quedaron <b>${c.cerrado.sin_aprobar}</b> piezas sin aprobar: esas no se publican.` : "Todo quedó aprobado."} Todavía puedes aprobar lo que falta.</div>`;
   else if (c?.activo && c.plazo) plazo = `<div class="cs-plazo">${ico("reloj")} Tienes hasta el <b>${esc(cuando(c.plazo))}</b> para aprobar. ${c.con_reservas ? (c.reservas ? `Si no se aprueba ninguna publicación, sale una <b>reserva</b> por día a las ${esc(c.hora_reserva)} (${c.reservas} guardada${c.reservas === 1 ? "" : "s"}).` : `Guarda algunas publicaciones como <b>reserva</b>: salen (una por día) solo si nadie aprueba a tiempo.`) : "Lo que no se apruebe no se publica."}</div>`;
   const dias = new Map(); for (const p of pend) { const d = diaQ(p.programar_en); dias.set(d, (dias.get(d) || 0) + 1); }
-  const tira = [...dias.entries()].sort().map(([d, n]) => `<button class="btn btn-claro" data-cs="aprobar-dia" data-dia="${d}" title="${AP("Aprobar")} las ${n} piezas de ese día">✓ ${esc(new Date(d + "T12:00:00Z").toLocaleDateString("es-EC", { weekday: "short", day: "numeric", timeZone: "UTC" }))} · ${n}</button>`).join("");
+  const tira = [...dias.entries()].sort().map(([d, n]) => `<button class="btn btn-claro" data-cs="aprobar-dia" data-dia="${d}" title="${AP("Aprobar")} las ${n} piezas de ese día">✓ ${esc(new Date(d + "T12:00:00Z").toLocaleDateString(locEscucha(), { weekday: "short", day: "numeric", timeZone: "UTC" }))} · ${n}</button>`).join("");
   return `${plazo}${tira ? `<div class="cs-dias"><span>${AP("Aprobar un día entero")}:</span>${tira}</div>` : ""}`;
 }
 // Fase 7 · las historias diarias de la semana van juntas: se ven todas en una tira, se aprueban de un toque («todas las de la
@@ -1404,7 +1405,7 @@ const esDiaria = (p) => p.clase === "historia";
 function bloqueHistorias() {
   const hs = CS.posts.filter(esDiaria); if (!hs.length) return "";
   const pend = hs.filter((p) => ["por_revisar", "ajuste"].includes(p.estado)), lote = (pend[0] || hs[0]).lote, ok = hs.filter((p) => ["aprobado", "programado", "publicado", "publicando"].includes(p.estado)).length;
-  const dia = (p) => new Date(p.programar_en).toLocaleDateString("es-EC", { weekday: "short", timeZone: "America/Guayaquil" });
+  const dia = (p) => new Date(p.programar_en).toLocaleDateString(locEscucha(), { weekday: "short", timeZone: "America/Guayaquil" });
   return `<div class="cs-hist" id="csHist"><div class="cs-hist-cab"><div><b>${ico("celular")} Historias de la semana: ${hs.length}</b><span>${pend.length ? `${pend.length} por revisar` : "todas revisadas"}${ok ? ` · ${ok} aprobadas` : ""} · se publican solas en Instagram, cada una en su día</span></div>
     ${pend.length ? `<button class="btn btn-verde" data-cs="aprobar-historias" data-lote="${esc(lote)}">${pend.length === 1 ? AP("Aprobar la historia") : `${AP("Aprobar las")} ${pend.length} historias`}</button>` : ""}</div>
     <div class="cs-hist-tira">${hs.map((p, i) => `${i && dia(p) !== dia(hs[i - 1]) ? `<i class="cs-sep"></i>` : ""}<button type="button" class="${(ESTADO_P[p.estado] || ["", ""])[1]}" data-cs="ver" data-id="${p.id}" title="${esc(p.titulo)}"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy" decoding="async">${esc(dia(p))}</button>`).join("")}</div>
@@ -1555,7 +1556,7 @@ function pintarProd() {
   const m = new Date(Date.now() - Q + 864e5).toISOString().slice(0, 10);
   $("#prodFecha").min = m;
   const prods = CS.producciones.filter((x) => x.estado !== "cancelada");
-  $("#prodLista").innerHTML = prods.length ? `<div class="cs-prods"><b>Solicitudes enviadas</b>${prods.map((x) => `<div>${ico("video")} ${esc(new Date(x.fecha + "T12:00:00Z").toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }))} · ${esc(x.franja || "")}<span>${x.estado === "solicitada" ? "Por confirmar con Creative Whisper" : esc(x.estado)}</span></div>`).join("")}</div>` : "";
+  $("#prodLista").innerHTML = prods.length ? `<div class="cs-prods"><b>Solicitudes enviadas</b>${prods.map((x) => `<div>${ico("video")} ${esc(new Date(x.fecha + "T12:00:00Z").toLocaleDateString(locEscucha(), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }))} · ${esc(x.franja || "")}<span>${x.estado === "solicitada" ? "Por confirmar con Creative Whisper" : esc(x.estado)}</span></div>`).join("")}</div>` : "";
 }
 $("#formProd").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -1908,7 +1909,7 @@ else {
     return;
   }
   // Enlace compartido de antes: sigue abriendo hasta su fecha. Cada persona puede sacar el suyo.
-  const hasta = new Date(e.vence).toLocaleDateString("es-EC", { day: "numeric", month: "long" });
+  const hasta = new Date(e.vence).toLocaleDateString(locEscucha(), { day: "numeric", month: "long" });
   const f = franja(`<span>Este enlace compartido deja de abrir el <b>${esc(hasta)}</b>. Crea tu enlace personal: es solo tuyo y se renueva solo.</span><button id="enlaceCrear" style="border:0;border-radius:999px;padding:8px 14px;font-weight:700;background:var(--lima);color:var(--g950);cursor:pointer">Crear mi enlace</button>`);
   f.querySelector("#enlaceCrear").addEventListener("click", async () => {
     let nombre = ""; try { nombre = localStorage.getItem(typeof CLAVE_QUIEN === "string" ? CLAVE_QUIEN : "") || ""; } catch (x) {}
@@ -1918,3 +1919,6 @@ else {
     catch (x) { toastTxt(CWError.texto(x, "No se pudo crear el enlace. Inténtalo otra vez.")); }
   });
 })();
+// (MC1 · 10-dic) Inglés: assets/idioma.js traduce lo que se ve con escucha/en.js. Al cambiar de idioma (aquí o desde Mi cuenta,
+// que avisa al marco) se vuelve a pintar la pestaña abierta, así lo que arma el código (fechas, cifras, piezas) sale en el idioma nuevo.
+if (window.CWIdioma) CWIdioma.alCambiar(() => { try { if (S.cargado) irA(tab); if (CS.reels) pintarReelsCS(); if (typeof pintarRedes === "function" && S.sent) pintarRedes(); } catch (e) { /* todavía cargando */ } });

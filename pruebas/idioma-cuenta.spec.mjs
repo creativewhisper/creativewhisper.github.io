@@ -14,15 +14,14 @@ const ES = new Set(['el', 'la', 'los', 'las', 'del', 'de', 'que', 'para', 'con',
   'marcas', 'conectar', 'conexiones', 'guardar', 'cambiar', 'piezas', 'archivos', 'ajustes', 'conversaciones', 'contenido', 'pagos', 'facturas', 'planes', 'tienes', 'tiene', 'puedes', 'puede',
   'quedan', 'usados', 'atiende', 'ver', 'abrir', 'elige', 'elegir', 'sube', 'subir', 'fotos', 'videos', 'asistente', 'respuestas', 'nuevo', 'nueva', 'todas', 'todos', 'mejorar', 'pedir']);
 // Datos de las cuentas simuladas (no son la interfaz): se quitan antes de buscar.
-const DATOS = ['Café Prueba S.A.', 'Café Prueba', 'Autos Prueba', 'Ana Pérez', 'Luis Mora', 'Sofía Vera', 'Carolina Ruiz', 'Diego León', 'Marta Soto', 'Taller BMW', 'Taka', 'Bosco',
+const DATOS = ['Tres formas de pedir tu café', 'Sin azúcar también', 'El café de la mañana', 'El bajón de las 3', 'Lo que tomas a las 3 de la tarde', 'Así empieza tu día', 'Viernes de piña', 'Horario de diciembre', 'Sí hacemos envíos', 'precio de la caja de 12', 'Café Prueba S.A.', 'Café Prueba', 'Autos Prueba', 'Ana Pérez', 'Luis Mora', 'Sofía Vera', 'Carolina Ruiz', 'Diego León', 'Marta Soto', 'Taller BMW', 'Taka', 'Bosco',
   'Digital Whisper (demo)', 'Digital Whisper', 'Creative Whisper', 'cafeprueba', 'autosprueba'];
 
-// El panel de escucha (el marco de Conversaciones y Contenido) todavía se escribe solo en español: se suma a esta prueba cuando
-// tenga su inglés (MARCO = true).
-const MARCO = false;
+// El panel de escucha (el marco de Conversaciones y Contenido) también: tiene su inglés en escucha/en.js.
+const MARCO = true;
 // El texto visible de la página y de su marco (el panel de Conversaciones y Contenido), sin los mensajes del chat ni lo que escribe la gente.
 async function textoVisible(page) {
-  const fuera = '[data-idioma], [data-registro], .ae-m, .ae-ir, textarea, [data-contenido], [data-pz], .pz-t-tit, .pz-t-m, .pz-r-cap, .pz-msgs, .mu .cap, .msg .txt, .burbuja, code';
+  const fuera = '[data-idioma], [data-registro], .msg .t, .cita, #preguntas span, #conv, .g-b, #entChat .bu, .ent-cuerpo p, .tarjeta .r, .tarjeta .det, .kanban .r, #lateral .res, #reporte, #csReporte, #csVisor, #csLista .txt, .gancho, .txt, .cs-pq, .cs-nota, .cs-aj, .p-pq, .h-que, #historial, #lectura, .ae-m, .ae-ir, textarea, [data-contenido], [data-pz], .pz-t-tit, .pz-t-m, .pz-r-cap, .pz-msgs, .mu .cap, .msg .txt, .burbuja, code';
   const leer = (sel) => {
     const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let n; while ((n = w.nextNode())) {
