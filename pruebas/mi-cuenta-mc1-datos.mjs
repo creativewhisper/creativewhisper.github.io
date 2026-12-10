@@ -64,7 +64,7 @@ export async function cuentaAB(page, { rol = 'dueno', listoWA = false, cambios =
     { marca: '', tipo: 'queja_grave', usuario_id: 21, nombre: 'Carolina Ruiz', whatsapp: '+593990000021' },
     { marca: '', tipo: 'queja', usuario_id: 22, nombre: 'Diego León' },
     { marca: '', tipo: 'pregunta', usuario_id: 23, nombre: 'Marta Soto' },
-    { marca: 'BMW', tipo: 'queja_grave', usuario_id: null, nombre: 'Jefe de taller BMW' },
+    { marca: 'BMW', tipo: 'queja_grave', usuario_id: null, nombre: 'Taller BMW' },
     { marca: 'Jeep', tipo: 'pregunta', usuario_id: 22, nombre: 'Diego León' },
   ] });
   const ini = inicioBase({ rol, extra: {
@@ -92,12 +92,19 @@ const almTu = () => ({ bytes: 1300 * 1048576, limite_bytes: 5000 * 1048576, pct:
 
 export async function cuentaTu(page, { rol = 'dueno', cambios = {}, pedidos = [], sesion = true, consumo = {} } = {}) {
   const qa = quienAtiende({ marcas: [''], equipo: EQUIPO_TU, rol, reglas: [{ marca: '', tipo: 'queja_grave', usuario_id: 7, nombre: 'Ana Pérez' }] });
-  const ini = inicioBase({ rol, extra: { plan: planTu(), plan_etiqueta: 'Plan Esencial', plan_tope: false, consumo: consumoTu(consumo), almacenamiento: almTu() } });
+  // Los textos de los canales son los que manda cuenta-cliente (en inglés los traduce cuenta/en.js).
+  const cx = [
+    { canal: 'whatsapp', nombre: 'WhatsApp', estado: 'conectado', detalle: '+593 99 000 4412 · sigues usando tu app de WhatsApp Business', accion: null },
+    { canal: 'instagram', nombre: 'Instagram', estado: 'conectado', detalle: '@cafeprueba · comentarios cada 2 minutos', accion: null },
+    { canal: 'facebook', nombre: 'Página de Facebook', estado: 'sin_conectar', detalle: null, accion: 'conectar', modo: 'boton', nota: 'Conecta tu página y su Instagram para investigar tu mercado. Meta te muestra los permisos y tú eliges la página.' },
+    { canal: 'web', nombre: 'Chat en tu web', estado: 'sin_conectar', detalle: null, accion: 'codigo', modo: 'codigo' },
+  ];
+  const ini = inicioBase({ rol, extra: { plan: planTu(), plan_etiqueta: 'Plan Esencial', plan_tope: false, consumo: consumoTu(consumo), almacenamiento: almTu(), conexiones: cx } });
   const plan = () => ({ plan: planTu(), plan_etiqueta: 'Plan Esencial', plan_tope: false, consumo: consumoTu(consumo), almacenamiento: almTu(), planes: PLANES, tarifa: TARIFA, pagos_modo: 'pruebas', avisos: [], paddle: false, proveedor: 'paddle', transferencia: { activa: true, deuna: true },
     pagos: [{ id: 2, confirmado: dia(-9), creado: dia(-9), periodo_desde: dia(-9), periodo_hasta: dia(21), estado: 'aprobado', total_usd: 67.85, proveedor: 'transferencia', factura: { numero: '001-001-000000123', url: null } },
       { id: 1, confirmado: dia(-39), creado: dia(-39), periodo_desde: dia(-39), periodo_hasta: dia(-9), estado: 'aprobado', total_usd: 67.85, proveedor: 'transferencia', factura: { numero: '001-001-000000098', url: null } }] });
   const r = await montar(page, { rol, sesion, pedidos, cambios: {
-    cuenta: { inicio: ini, plan, ...(cambios.cuenta || {}) },
+    cuenta: { inicio: ini, plan, conexiones: { conexiones: cx, lectura_web: null, ventana_segura: null }, ...(cambios.cuenta || {}) },
     panel: { ...qa.manejar, ...(cambios.panel || {}) },
     api: cambios.api || {} } });
   return { ...r, qa };
