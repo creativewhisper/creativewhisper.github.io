@@ -8,7 +8,8 @@
 "use strict";
 window.Visor = (() => {
   const es = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const tx = (a, b) => (typeof window.t === "function" ? window.t(a, b) : a);
+  // t() de app.js (idioma y usted) vive en el ámbito global del panel, no en window: se busca al usarse.
+  const tx = (a, b) => (typeof t === "function" ? t(a, b) : window.CWIdioma?.idioma === "en" ? b : a);
   const portadaOk = (u) => /^https:\/\/[a-z0-9.-]+\.(cdninstagram\.com|fbcdn\.net)\//i.test(String(u || ""));
   const enlaceIGok = (u) => (/^https:\/\/www\.instagram\.com\//.test(String(u || "")) ? String(u) : null);
   const codigoIG = (u) => { const x = String(u || "").match(/^https:\/\/www\.instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})/); return x ? x[1] : null; };

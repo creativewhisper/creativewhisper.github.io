@@ -117,3 +117,28 @@ for (const plan of ['empresas', 'completo']) {
     }
   });
 }
+
+// Regla de Matías (10-dic, 00:09): todo lo nuevo en español y en inglés; cambiar el idioma cambia toda la pantalla, también el visor y la hoja.
+test('Mercado en inglés a 390: la cuadrícula, el resumen, los filtros, el visor y la hoja, sin textos en español', async ({ page }) => {
+  test.skip(page.viewportSize().width > 500, 'la pasada en inglés es en el celular');
+  const pedidos = []; await studio(page, 'empresas', pedidos);
+  await page.goto('/panel/?lang=en#/mercado');
+  await expect(page.locator('.mk-gi')).toHaveCount(3);
+  await expect(page.locator('#mkResumen')).toContainText('Top response');
+  await expect(page.locator('#mkGalT')).toHaveText('What works');
+  await expect(page.locator('.mk-fil')).toContainText('Format');
+  await expect(page.locator('.mk-gi [data-recrear="11"]')).toHaveText('Recreate with my brand');
+  await expect(page.locator('details[data-pleg="ranking"] > summary')).toContainText('Detailed ranking');
+  await page.locator('.mk-gi [data-mk-ver="11"]').click();
+  const v = page.locator('#cxVisor');
+  await expect(v.locator('.cx-v-q .mono')).toHaveText('Why it worked');
+  await expect(v.locator('[data-mk-pedir]')).toContainText('Request a post like it');
+  await expect(v).toContainText('response per 1,000 followers');
+  await v.locator('[data-recrear]').click();
+  const h = page.locator('#hdHoja');
+  await expect(h.locator('label[for="hdDetalle"]')).toContainText('Want to add any detail?');
+  await expect(h.locator('[data-hd-prod]')).toHaveText('Schedule a production');
+  await expect(h).toContainText('You can also produce something like it');
+  const textos = await page.evaluate(() => [document.querySelector('#cont').innerText, document.querySelector('#cxVisor').innerText, document.querySelector('#hdHoja').innerText].join('\n'));
+  for (const es of ['Recrear', 'Pedir un post', 'Por qué funcionó', 'Lo que funciona', 'Esta semana', 'La de más respuesta', 'Toca una', 'Formato:', 'Ranking detallado', 'Cuentas que miras', 'agregar algún detalle', 'Agendar', 'Ver en Instagram', 'interacciones']) expect(textos, `quedó «${es}» en inglés`).not.toContain(es);
+});
