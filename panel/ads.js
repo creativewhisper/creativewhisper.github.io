@@ -12,10 +12,17 @@
    dónde llega, fechas y presupuesto diario × días dentro de lo que queda del mes de la marca), se pregunta lo que falta (no
    se inventan precios ni promociones), se elige la pieza (una que ya existe o una foto de Archivos, que se arma por el camino
    de «Crear un post»), se dice el costo en créditos antes y el ad queda POR APROBAR. Nada se lanza ni se gasta.
-   El tope lo cuida el servidor (y la base); aquí solo se avisa antes. Usa los ayudantes de app.js (panel, marco, t, esc, toast). */
+   El tope lo cuida el servidor (y la base); aquí solo se avisa antes. Usa los ayudantes de app.js (panel, marco, t, esc, toast).
+   (A2, 9-dic) Al tocar la imagen o la tarjeta de cualquier ad se abre su DETALLE (un <dialog>): a pantalla completa en el
+   celular (se cierra con la X, deslizando hacia abajo o con Esc) y como panel a la derecha en la computadora. Muestra la
+   imagen grande, el texto completo, el llamado y a dónde llega, la marca, el público, el presupuesto, las fechas y, si ya
+   corre, los resultados. Si está por aprobar: «Aprobar» (ad_aprobar), «Cambiar algo» (una línea → ad_cambio, que deja el
+   pedido en el ad; no cambia nada solo) y «Descartar» (ad_descartar, con el motivo opcional). Nada sale a Meta ni gasta. */
 "use strict";
 const Ads = (() => {
   let A = null, abierto = null, resaltar = null;
+  // (A2) El detalle abierto: { id, modo: null | "cambio" | "descartar", error, grande } o null.
+  let DET = null;
   // (N3) «Crear un ad»: null = cerrado. { pedido, marca, cargando, error, r (lo que preparó el servidor), campos del borrador, pieza }.
   let N = null;
   const UD = () => A?.trato === "usted";
@@ -172,11 +179,12 @@ const Ads = (() => {
     const botones = a.estado === "por_aprobar" ? `${A.puedo?.aprobar ? `<button class="btn chico pri" type="button" data-ad-aprobar="${a.id}">${Piezas.ico("check")} ${t("Aprobar", "Approve")}</button>` : `<span class="ayuda">${t("Lo aprueba la persona dueña de la cuenta.", "The account owner approves it.")}</span>`}`
       : a.estado === "listo" ? `<button class="btn chico pri" type="button" data-ad-lanzar="${a.id}" ${(A.lanzar?.falta || []).length || a.demo ? `disabled aria-disabled="true" title="${esc(a.demo ? t("Es un ad de ejemplo: no se lanza.", "It's a sample ad: it doesn't launch.") : tt("Lanzar está apagado: mira qué falta arriba.", "Lanzar está apagado: mire qué falta arriba.", "Launching is off: see what's missing above."))}"` : ""}>${Piezas.ico("megafono")} ${t("Lanzar en pausa", "Launch paused")}</button>` : "";
     const texto = `<div class="ad-tx">${marcarConf(a.texto)}</div>${a.estado === "listo" && a.meta?.error ? `<p class="aviso mal">${esc(a.meta.error)} ${t("Al tocar otra vez «Lanzar en pausa» se sigue desde ahí.", "Tapping “Launch paused” again picks up from there.")}</p>` : ""}`;
-    return `<article class="tarjeta ad ad-${esc(a.estado)} ${resaltar === a.id ? "dw-aqui" : ""}" id="ad-${a.id}" data-ad="${a.id}" data-estado="${esc(a.estado)}">
-      ${a.imagen ? `<img class="ad-img" src="${esc(a.imagen)}" alt="" loading="lazy">` : `<div class="ad-img sin" aria-hidden="true">${Piezas.ico("megafono")}</div>`}
+    return `<article class="tarjeta ad ad-${esc(a.estado)} ${ed || !conDet() ? "" : "ad-toca"} ${resaltar === a.id ? "dw-aqui" : ""}" id="ad-${a.id}" data-ad="${a.id}" data-estado="${esc(a.estado)}">
+      ${vImgBtn(a)}
       <div class="ad-c"><div class="ad-tags"><span class="pz-or pz-or-${ok}">${Piezas.ico(ok)}${esc(on)}</span>${typeof Marcas !== "undefined" ? Marcas.etiqueta(a.marca) : ""}<span class="pill ${clEt} ad-et">${esc(nomEt)}</span>${a.demo ? EJ() : ""}</div>
         <h3>${esc(a.titulo)}</h3>
         ${vPieza(a)}
+        ${vCambioPedido(a)}
         ${ed ? vEditar(a) : `${vMeta(a)}
         ${corre ? vRes(a) : ""}
         ${a.por_que ? `<p class="ad-pq"><b>${t("Por qué", "Why")}:</b> ${esc(a.por_que)}</p>` : ""}
@@ -189,12 +197,125 @@ const Ads = (() => {
   }
   // Un descartado: corto, con su motivo.
   function vDesc(a) {
-    return `<article class="ad-desc" id="ad-${a.id}" data-ad-desc="${a.id}">${a.imagen ? `<img class="ad-img" src="${esc(a.imagen)}" alt="" loading="lazy">` : `<div class="ad-img sin" aria-hidden="true">${Piezas.ico("megafono")}</div>`}
+    return `<article class="ad-desc ${conDet() ? "ad-toca" : ""}" id="ad-${a.id}" data-ad-desc="${a.id}">${vImgBtn(a)}
       <div class="ad-c"><div class="ad-tags">${typeof Marcas !== "undefined" ? Marcas.etiqueta(a.marca) : ""}<span class="pill mal ad-et">${t("Descartado", "Discarded")}</span>${a.demo ? EJ() : ""}</div>
         <h3>${esc(a.titulo)}</h3>${vPieza(a)}
         <p><b>${t("Motivo", "Reason")}:</b> ${a.descarte_motivo ? esc(a.descarte_motivo) : `<span class="ayuda">${t("Sin motivo escrito.", "No reason written.")}</span>`}</p>
         <p class="ayuda">${a.descartado_por ? `${t("Lo descartó", "Discarded by")} ${esc(a.descartado_por)} · ` : ""}${t("Iba a ser", "It would have been")} ${usd(a.presupuesto_usd)}${a.inicio ? ` ${esc(rango(a.inicio, a.fin))}` : ""}</p></div></article>`;
   }
+  // ---------- (A2, 9-dic) El detalle de un ad ----------
+  // La imagen de la tarjeta es un botón que abre el detalle (con nombre para lectores de pantalla).
+  // Por ahora solo en cuentas en modo demo (Álvarez Barba): en las demás la tarjeta queda como antes.
+  const conDet = () => !!A?.modo_demo;
+  const vImgBtn = (a) => !conDet() ? (a.imagen ? `<img class="ad-img" src="${esc(a.imagen)}" alt="" loading="lazy">` : `<div class="ad-img sin" aria-hidden="true">${Piezas.ico("megafono")}</div>`) : `<button type="button" class="ad-img-b" data-ad-ver="${a.id}" aria-label="${esc(t(`Ver el detalle de «${a.titulo}»`, `See the details of “${a.titulo}”`))}">${a.imagen ? `<img class="ad-img" src="${esc(a.imagen)}" alt="" loading="lazy">` : `<span class="ad-img sin" aria-hidden="true">${Piezas.ico("megafono")}</span>`}<span class="ad-lupa" aria-hidden="true">${t("Ver detalle", "See details")}</span></button>`;
+  const vCambioPedido = (a) => a.cambio?.pedido ? `<p class="aviso info ad-cambio">${Piezas.ico("lapiz")} <span><b>${t("Cambio pedido", "Change requested")}:</b> «${esc(a.cambio.pedido)}»${a.cambio.por ? ` <span class="ayuda">· ${esc(a.cambio.por)}${a.cambio.en ? ` · ${esc(dia(String(a.cambio.en).slice(0, 10)))}` : ""}</span>` : ""}</span></p>` : "";
+  const buscar = (id) => (A?.ads || []).find((x) => x.id === id) || (A?.descartados || []).find((x) => x.id === id) || null;
+  // El botón que ve la persona en el ad, según a dónde llega (lo que se arma en Meta al crearlo).
+  const LLAMADO = () => ({ whatsapp: t("Enviar mensaje de WhatsApp", "Send WhatsApp message"), formulario: t("Más información (formulario)", "Learn more (form)"), web: t("Más información", "Learn more"), instagram: t("Enviar mensaje", "Send message"), messenger: t("Enviar mensaje", "Send message") });
+  function vDet(a) {
+    const [on, ok] = ORIGEN()[a.origen] || ["", "marca"], [, nomEt, clEt] = etapa(a.estado), p = a.publico || {}, corre = ["lanzado", "pausado", "terminado"].includes(a.estado);
+    const por = a.estado === "por_aprobar", d = DET || {}, o = OBJ()[a.objetivo], de = DES()[a.destino], ll = a.llamado || LLAMADO()[a.destino];
+    const diario = a.diario_usd ?? (a.dias ? Number(a.presupuesto_usd) / a.dias : null);
+    const media = a.video ? `<video class="add-img" src="${esc(a.video)}" controls playsinline preload="metadata"${a.imagen ? ` poster="${esc(a.imagen)}"` : ""}></video>`
+      : a.imagen ? `<button type="button" class="add-zoom" id="addZoom" aria-pressed="${!!d.grande}" aria-label="${esc(d.grande ? t("Ver la imagen entera", "See the whole image") : t("Acercar la imagen", "Zoom in on the image"))}"><img class="add-img ${d.grande ? "grande" : ""}" src="${esc(a.imagen)}" alt="${esc(t(`Imagen del ad «${a.titulo}»`, `Image of the ad “${a.titulo}”`))}"></button>`
+      : `<div class="add-img sin" role="img" aria-label="${t("Este ad todavía no tiene imagen", "This ad has no image yet")}">${Piezas.ico("megafono")}<span>${t("Todavía sin imagen", "No image yet")}</span></div>`;
+    const fila = (dt, dd) => dd ? `<div><dt>${dt}</dt><dd>${dd}</dd></div>` : "";
+    const datos = `<dl class="add-datos">
+      ${fila(t("Marca", "Brand"), esc(nombreMarca(a.marca)))}
+      ${fila(t("Objetivo", "Objective"), o ? esc(o) : `<span class="ayuda">${t("Sin definir", "Not set")}</span>`)}
+      ${fila(t("A dónde llega", "Where it leads"), de ? esc(de) : `<span class="ayuda">${t("Sin definir", "Not set")}</span>`)}
+      ${fila(t("Llamado", "Call to action"), ll ? `<span class="add-cta">${esc(ll)}</span>` : "")}
+      ${fila(t("Público", "Audience"), `${esc(p.texto || "")}${p.edad ? ` <span class="ayuda">(${esc(p.edad)})</span>` : ""}${p.lugar ? `<br><span class="ayuda">${esc(p.lugar)}</span>` : ""}${(p.intereses || []).length ? `<br><span class="ayuda">${esc(p.intereses.join(" · "))}</span>` : ""}`)}
+      ${fila(t("Presupuesto", "Budget"), `${diario ? `${usd(diario)} ${t("al día", "a day")} × ${a.dias} ${t("días", "days")} = ` : ""}<b>${usd(a.presupuesto_usd)}</b>`)}
+      ${fila(t("Fechas", "Dates"), a.inicio ? esc(rango(a.inicio, a.fin)) : esc(t(`${a.dias} días, sin fecha de inicio`, `${a.dias} days, no start date`)))}
+    </dl>`;
+    const res = corre ? vRes(a) : a.estado === "listo" ? `<p class="ayuda add-nota">${Piezas.ico("check")} ${tt("Aprobado: todavía no sale ni gasta. Sale solo cuando lo lances.", "Aprobado: todavía no sale ni gasta. Sale solo cuando usted lo lance.", "Approved: it isn't running or spending yet. It only goes out when you launch it.")}</p>`
+      : por ? `<p class="ayuda add-nota">${Piezas.ico("reloj")} ${tt("Todavía no sale. Aprobarlo no gasta nada: queda listo para lanzar.", "Todavía no sale. Aprobarlo no gasta nada: queda listo para lanzar.", "Not running yet. Approving it spends nothing: it becomes ready to launch.")}</p>` : "";
+    const err = d.error ? `<div class="aviso mal" role="alert">${esc(d.error)}</div>` : "";
+    let acc = "";
+    if (por && A.puedo?.editar) {
+      if (d.modo === "cambio") acc = `<form class="add-form" id="addCambioF"><label for="addCambio"><b>${tt("¿Qué quieres cambiar?", "¿Qué quiere cambiar?", "What do you want to change?")}</b></label>
+        <input class="campo" id="addCambio" maxlength="400" autocomplete="off" placeholder="${esc(t("Ej.: que diga «agende su prueba de manejo» y que empiece el lunes", "E.g.: say “book your test drive” and start on Monday"))}">
+        <p class="ayuda">${tt("Le llega al equipo con el ad. El ad queda por aprobar y no se gasta nada.", "Le llega al equipo con el ad. El ad queda por aprobar y no se gasta nada.", "It reaches the team with the ad. The ad stays to approve and nothing is spent.")}${A.puedo?.editar ? ` <button type="button" class="enlace" id="addEditarYo">${tt("Prefiero editarlo yo", "Prefiero editarlo yo", "I'd rather edit it myself")}</button>` : ""}</p>
+        ${err}<div class="ad-b"><button class="btn chico pri" type="submit">${t("Enviar el cambio", "Send the change")}</button><button class="btn chico fantasma" type="button" data-add-volver>${t("Cancelar", "Cancel")}</button></div></form>`;
+      else if (d.modo === "descartar") acc = `<form class="add-form" id="addDescF"><label for="addMotivo"><b>${tt("¿Por qué lo descartas? (opcional)", "¿Por qué lo descarta? (opcional)", "Why are you discarding it? (optional)")}</b></label>
+        <input class="campo" id="addMotivo" maxlength="300" autocomplete="off" placeholder="${esc(t("Ej.: ya no hay stock de ese modelo", "E.g.: that model is out of stock"))}">
+        <p class="ayuda">${t("No sale ni cuenta en el presupuesto. Queda en «Descartados» con su motivo.", "It never runs and doesn't count toward the budget. It stays in “Discarded” with its reason.")}</p>
+        ${err}<div class="ad-b"><button class="btn chico peligro" type="submit">${Piezas.ico("basura")} ${t("Sí, descartar", "Yes, discard")}</button><button class="btn chico fantasma" type="button" data-add-volver>${t("Cancelar", "Cancel")}</button></div></form>`;
+      else acc = `${err}<div class="add-acc">${A.puedo?.aprobar ? `<button class="btn pri" type="button" id="addAprobar">${Piezas.ico("check")} ${t("Aprobar", "Approve")}</button>` : `<span class="ayuda">${t("Lo aprueba la persona dueña de la cuenta.", "The account owner approves it.")}</span>`}
+        <button class="btn" type="button" id="addCambiar">${Piezas.ico("lapiz")} ${t("Cambiar algo", "Change something")}</button>
+        <button class="btn fantasma" type="button" id="addDescartar">${Piezas.ico("basura")} ${t("Descartar", "Discard")}</button></div>
+        ${(a.confirmar || []).length ? `<p class="aviso info">${tt("Antes de aprobar, confirma lo marcado en amarillo.", "Antes de aprobar, confirme lo marcado en amarillo.", "Before approving, confirm what's highlighted in yellow.")}</p>` : ""}`;
+    }
+    return `<div class="add-cab"><div class="add-tir" aria-hidden="true"></div><div class="ad-tags"><span class="pz-or pz-or-${ok}">${Piezas.ico(ok)}${esc(on)}</span>${typeof Marcas !== "undefined" ? Marcas.etiqueta(a.marca) : ""}<span class="pill ${clEt} ad-et">${esc(nomEt)}</span>${a.demo ? EJ() : ""}</div>
+        <button type="button" class="pz-cerrar add-x" id="addCerrar" aria-label="${t("Cerrar", "Close")}">✕</button></div>
+      <div class="add-cuerpo"><div class="add-media">${media}</div>
+        <div class="add-info"><h2 id="addTit">${esc(a.titulo)}</h2>${vPieza(a)}${vCambioPedido(a)}
+          ${acc}
+          ${res}
+          <section class="add-sec"><h3>${t("Texto del ad", "Ad copy")}</h3><div class="ad-tx">${marcarConf(a.texto)}</div></section>
+          ${datos}
+          ${a.por_que ? `<p class="ad-pq"><b>${t("Por qué", "Why")}:</b> ${esc(a.por_que)}</p>` : ""}
+          ${a.estado === "descartado" ? `<p><b>${t("Motivo", "Reason")}:</b> ${a.descarte_motivo ? esc(a.descarte_motivo) : `<span class="ayuda">${t("Sin motivo escrito.", "No reason written.")}</span>`}</p>` : ""}
+          ${a.aprobado_por && a.estado !== "por_aprobar" && a.estado !== "descartado" ? `<p class="ayuda">${t("Aprobado por", "Approved by")} ${esc(a.aprobado_por)}${a.aprobado_en ? ` · ${esc(dia(String(a.aprobado_en).slice(0, 10)))}` : ""}</p>` : ""}
+        </div></div>`;
+  }
+  function dlg() {
+    let d = document.getElementById("adDet");
+    if (!d) {
+      d = document.createElement("dialog"); d.id = "adDet"; d.className = "add"; d.setAttribute("aria-labelledby", "addTit"); document.body.appendChild(d);
+      d.addEventListener("cancel", (e) => { e.preventDefault(); cerrarDet(); });   // Esc
+      d.addEventListener("click", (e) => { if (e.target === d) cerrarDet(); });    // el fondo, fuera del panel
+      // Deslizar hacia abajo (celular): desde arriba del todo, más de 110 px, cierra.
+      let y0 = null, dy = 0;
+      d.addEventListener("touchstart", (e) => { if (d.scrollTop > 0 || e.touches.length !== 1 || e.target.closest("input,textarea,video")) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+      d.addEventListener("touchmove", (e) => { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy > 0 && d.scrollTop <= 0) { d.style.transform = `translateY(${dy}px)`; d.style.transition = "none"; } }, { passive: true });
+      d.addEventListener("touchend", () => { if (y0 == null) return; d.style.transition = ""; if (dy > 110) cerrarDet(); else d.style.transform = ""; y0 = null; dy = 0; });
+    }
+    return d;
+  }
+  let volverA = null;   // a dónde vuelve el foco al cerrar
+  function abrirDet(id, desde) {
+    const a = buscar(id); if (!a) return;
+    DET = { id, modo: null, error: null, grande: false }; volverA = desde || null;
+    const d = dlg(); pintarDet(); d.style.transform = "";
+    if (!d.open) d.showModal();
+    d.scrollTop = 0; const x = $("#addCerrar"); if (x) x.focus({ preventScroll: true });
+  }
+  function cerrarDet() {
+    DET = null; const d = document.getElementById("adDet"); if (!d) return;
+    d.style.transform = ""; if (d.open) d.close(); d.innerHTML = "";
+    if (volverA && document.contains(volverA)) volverA.focus({ preventScroll: true }); volverA = null;
+  }
+  function pintarDet() {
+    const d = document.getElementById("adDet"); if (!d || !DET) return;
+    const a = buscar(DET.id); if (!a) return cerrarDet();
+    const arriba = d.scrollTop; d.innerHTML = vDet(a); d.scrollTop = arriba; enlazarDet(a);
+  }
+  // Una acción del detalle: llama al servidor, vuelve a cargar Ads y deja el detalle abierto con el ad al día.
+  async function accionDet(b, cuerpo, ok) {
+    const fin = ocupado(b, "");
+    try { const r = await panel(cuerpo); await cargar(); abierto = null; DET = DET && { ...DET, modo: null, error: null }; toast(typeof ok === "function" ? ok(r) : ok); repintar(); pintarDet(); return r; }
+    catch (x) { fin(); if (DET) { DET.error = CWError.texto(x); pintarDet(); } return null; }
+  }
+  function enlazarDet(a) {
+    const on = (q, f) => { const b = $(q); if (b) b.onclick = f; };
+    on("#addCerrar", cerrarDet);
+    on("#addZoom", () => { DET.grande = !DET.grande; pintarDet(); const z = $("#addZoom"); if (z) z.focus({ preventScroll: true }); });
+    on("#addAprobar", (e) => accionDet(e.currentTarget, { accion: "ad_aprobar", id: a.id }, t("Aprobado: listo para lanzar. No se gastó nada.", "Approved: ready to launch. Nothing was spent.")));
+    on("#addCambiar", () => { DET.modo = "cambio"; DET.error = null; pintarDet(); const i = $("#addCambio"); if (i) i.focus(); });
+    on("#addDescartar", () => { DET.modo = "descartar"; DET.error = null; pintarDet(); const i = $("#addMotivo"); if (i) i.focus(); });
+    on("#addEditarYo", () => { const id = a.id; cerrarDet(); abierto = id; repintar(); setTimeout(() => { const f = document.querySelector(`[data-ad-form="${id}"] textarea`); if (f) { f.scrollIntoView({ block: "center", behavior: "smooth" }); f.focus({ preventScroll: true }); } }, 30); });
+    $$("#adDet [data-add-volver]").forEach((b) => (b.onclick = () => { DET.modo = null; DET.error = null; pintarDet(); }));
+    const fc = $("#addCambioF"); if (fc) fc.onsubmit = (e) => { e.preventDefault(); const v = $("#addCambio").value.trim();
+      if (v.replace(/\s/g, "").length < 3) { DET.error = tt("Escribe qué quieres cambiar.", "Escriba qué quiere cambiar.", "Write what you want to change."); pintarDet(); const i = $("#addCambio"); if (i) { i.value = v; i.focus(); } return; }
+      accionDet(fc.querySelector("button[type=submit]"), { accion: "ad_cambio", id: a.id, pedido: v }, t("Listo: el cambio quedó pedido. El ad sigue por aprobar y no se gastó nada.", "Done: the change was requested. The ad is still to approve and nothing was spent.")); };
+    const fd = $("#addDescF"); if (fd) fd.onsubmit = (e) => { e.preventDefault(); const m = $("#addMotivo").value.trim();
+      accionDet(fd.querySelector("button[type=submit]"), { accion: "ad_descartar", id: a.id, ...(m ? { motivo: m } : {}) }, t("Descartado.", "Discarded.")); };
+  }
+  // Fuera de Ads, el detalle no queda abierto.
+  window.addEventListener("hashchange", () => { if (DET && !(location.hash || "").startsWith("#/ads")) cerrarDet(); });
+
   function vEditar(a) {
     const f = (A.por_marca || []).find((x) => x.marca === (a.marca || "")) || {}, max = f.tope != null ? (f.restante ?? 0) + (a.estado === "listo" ? Number(a.presupuesto_usd) : 0) : null;
     return `<form class="ad-ed" data-ad-form="${a.id}">
@@ -340,6 +461,11 @@ const Ads = (() => {
   async function hacer(b, cuerpo, ok) { const fin = ocupado(b, ""); try { const r = await panel(cuerpo); await cargar(); abierto = null; if (ok) toast(typeof ok === "function" ? ok(r) : ok); repintar(); return r; } catch (x) { fin(); toast(CWError.texto(x)); return null; } }
   function enlazar() {
     enlazarCrear();
+    // (A2) Tocar la imagen o la tarjeta abre el detalle (no al tocar un botón, un enlace, un campo o «Ver el texto del ad»).
+    $$("[data-ad-ver]").forEach((b) => (b.onclick = () => abrirDet(Number(b.dataset.adVer), b)));
+    $$(".ad-toca").forEach((el) => (el.onclick = (e) => { if (e.target.closest("button,a,input,select,textarea,label,summary,form,details")) return; if (window.getSelection && String(window.getSelection()).length) return;
+      const id = Number(el.dataset.ad || el.dataset.adDesc); abrirDet(id, el.querySelector("[data-ad-ver]")); }));
+    if (DET) pintarDet();
     if (resaltar) { const el = $("#ad-" + resaltar); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); resaltar = null; }
     $$("[data-ads-ir]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); const s = $("#ads-" + b.dataset.adsIr); if (!s) return; const d = s.querySelector("details"); if (d) d.open = true; s.scrollIntoView({ block: "start", behavior: "smooth" }); }));
     $$("[data-ads-tope]").forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const v = f.querySelector("input").value; hacer(f.querySelector("button"), { accion: "ads_presupuesto", marca: f.dataset.adsTope, mensual_usd: v }, t("Listo: presupuesto guardado.", "Done: budget saved.")); }));
