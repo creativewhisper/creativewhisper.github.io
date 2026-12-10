@@ -1,13 +1,17 @@
-/* «Competencia» de Studio (E5b · 10-dic-2026). Diseño: encargo-fable/diseno-E5.md §3, maqueta e5-maqueta/studio-competencia.html.
-   Solo existe en la cuenta que tiene la pestaña encendida (panel-cliente → competencia_ver devuelve { activo: false } en las demás:
-   la entrada no aparece). Lo que se ve:
-   · sus publicaciones normales, que ya mide Mercado (datos reales, con su fecha);
-   · los anuncios que una persona de Creative Whisper revisa una vez al mes en las bibliotecas públicas de Meta y de Google;
-   · un índice de presión publicitaria que es una ESTIMACIÓN, nunca inversión; sin revisar no hay índice (no se pone cero);
-   · las propuestas del cierre del mes, que pasaron la revisión de coherencia (E3). «Crear este post» y «Proponer como ad» solo
-     llevan el pedido escrito a «Crear un post» o a «Crear un ad»: no crean ni lanzan nada.
-   Lo de ejemplo va cercado y con la marca «ejemplo». La marca se elige con el filtro de arriba (Marcas). Textos de usted si la cuenta
-   lo pide. Usa los ayudantes de app.js (panel, marco, t, esc, toast, ocupado, EN). */
+/* «Competencia» de Studio. E5b (10-dic-2026) la construyó; E5c (10-dic-2026) la rediseñó por pedido de Matías del 9-dic (20:17):
+   «Demasiado texto. Quisiera, como en el Mercado, ver la imagen del reel o la foto y poder verlo desde Digital Whisper».
+   Arriba, de un vistazo y sin párrafos:
+   · su marca frente a la competencia local (respuesta por cada 1.000 seguidores y publicaciones por semana) con una sola frase;
+   · lo que les funcionó este mes: las portadas de sus mejores publicaciones, tal como las guarda Mercado (Business Discovery, la
+     dirección pública de Instagram mientras está vigente, nunca la imagen). Al tocar una se abre el visor de Digital Whisper con el
+     visor oficial de Instagram (imagen, video si es reel, y el pie), los números y las acciones;
+   · sus anuncios: los que llevan más tiempo y los nuevos, con «Ver el anuncio» (Biblioteca de Meta). Las capturas no se guardan.
+     La presión publicitaria va pequeña y siempre con «estimación».
+   Con un toque: «Hacer una así con mi marca» (el Recrear de Mercado: dice cuántos créditos usa y pide confirmar), «Pedir un post así»
+   (abre «Crear un post» con la referencia escrita), y sobre las propuestas que pasaron la coherencia: «Aprobar» (Creative Whisper la
+   prepara; no cobra) o «No me interesa». Abajo y plegado: el detalle por competidor, el reporte y la nota de transparencia.
+   Solo existe en la cuenta que tiene la pestaña encendida. La marca se elige con el filtro de Studio. Textos de usted si la cuenta lo
+   pide. Usa los ayudantes de app.js (panel, mercadoApi, api, marco, t, esc, toast, ocupado, puede, quien, EN). */
 "use strict";
 const Competencia = (() => {
   let C = null, repMes = null;
@@ -84,62 +88,6 @@ const Competencia = (() => {
           return `<b>${nf(p.puntos, 1)} ${t("puntos", "points")} ${ejI ? EJ() : ""}</b>${t(`${p.versiones} versiones · ${p.lugares} lugares. Cuentan las versiones y los lugares donde corre.`, `${p.versiones} versions · ${p.lugares} placements.`)}`; })()}</div></div>` : ""}
       <p class="ayuda" style="margin:12px 0 0">${t("Baja: de 1 a 33 · Media: de 34 a 66 · Alta: de 67 a 100. Un competidor que no se ha revisado no tiene índice; no se le pone cero.", "Low: 1–33 · Medium: 34–66 · High: 67–100. A competitor not yet reviewed has no index; it is not set to zero.")}</p></div></section>`;
   }
-  function resumen(R, marca, propia) {
-    const c = R.cifras;
-    return `<section class="cx-s"><h2>${t("Resumen del mes", "Summary of the month")}${marca ? ` <span class="mono" style="margin-left:6px">${esc(marca)}</span>` : ""}</h2>
-      <div class="cifras cx-cifras">
-        <div class="cifra"><b>${c.competidores}</b><span>${marca ? t(`competidores de ${esc(marca)} que miramos`, `${esc(marca)} competitors we watch`) : t("competidores que miramos", "competitors we watch")}</span><small class="gris">${c.publicaciones} ${t("publicaciones medidas", "posts measured")}</small></div>
-        <div class="cifra"><b>${nf(c.mas_publica?.por_semana, 1)}</b><span>${c.mas_publica ? t(`publicaciones por semana: ${esc(c.mas_publica.nombre)}, la que más publica`, `posts per week: ${esc(c.mas_publica.nombre)}, the most active`) : t("publicaciones por semana", "posts per week")}</span>${c.propia ? `<small class="gris">${tt("Tu cuenta", "Su cuenta", "Your account")}: ${nf(c.propia.por_semana, 1)}</small>` : ""}</div>
-        <div class="cifra"><b>${nf(c.mas_respuesta?.i1000, 2)}</b><span>${c.mas_respuesta ? t(`interacciones por cada 1.000 seguidores: ${esc(c.mas_respuesta.nombre)}, la que más respuesta logra`, `interactions per 1,000 followers: ${esc(c.mas_respuesta.nombre)}, the most engaging`) : t("interacciones por cada 1.000 seguidores", "interactions per 1,000 followers")}</span>${c.propia ? `<small class="gris">${tt("Tu cuenta", "Su cuenta", "Your account")}: ${nf(c.propia.i1000, 2)}</small>` : ""}</div>
-        <div class="cifra ${c.anuncios_activos == null ? "vacia" : ""}"><b>${c.anuncios_activos == null ? "—" : c.anuncios_activos}</b><span>${t("anuncios activos vistos", "active ads seen")}</span><small class="${c.anuncios_activos == null ? "pend" : "gris"}">${c.anuncios_activos == null ? t("Primera revisión pendiente", "First review pending") : t(`${c.revisados} de ${c.competidores} revisados`, `${c.revisados} of ${c.competidores} reviewed`)}</small></div>
-      </div>
-      <div class="cx-res"><div class="tarjeta"><h3>${t("Lo que se ve este mes", "What shows this month")}</h3><ul class="cx-lista">${R.frases.map((f, i) => `<li><i>${i + 1}</i><span>${esc(f)}</span></li>`).join("") || `<li class="ayuda">${t("Todavía no hay publicaciones medidas.", "No measured posts yet.")}</li>`}</ul>
-        ${(C.cambios || []).length ? `<h3 style="margin-top:16px">${t("Qué cambió frente al mes anterior", "What changed since last month")}</h3><ul class="cx-lista">${C.cambios.map((f, i) => `<li><i>${i + 1}</i><span>${esc(f)}</span></li>`).join("")}</ul>` : `<p class="ayuda" style="margin:14px 0 0">${t("Desde la segunda revisión, aquí verá qué cambió frente al mes anterior.", "From the second review you will see here what changed since last month.")}</p>`}</div>
-        <div class="tarjeta cx-suya"><span class="mono">${t("Cómo leer los números", "How to read the numbers")}</span><p style="margin:0;font-size:14.5px;line-height:1.5"><b>${t("Interacciones por cada 1.000 seguidores", "Interactions per 1,000 followers")}</b> ${t("son los «me gusta» más los comentarios de una publicación, divididos para los seguidores de la cuenta. Sirve para comparar una cuenta chica con una grande. Se muestra la mediana del mes.", "are the likes plus comments of a post, divided by the account's followers. It lets a small account be compared with a big one. The monthly median is shown.")}</p>${propia ? "" : ""}<p style="margin:0;font-size:14.5px;line-height:1.5" class="ayuda">${t("Las cuentas marcadas «cuenta global» son las globales de cada marca. Las de Ecuador se agregan cuando la gerencia las confirme.", "Accounts marked «global account» are each brand's global accounts. Ecuador accounts are added once management confirms them.")}</p></div></div></section>`;
-  }
-  function funciona(R, marca, cs) {
-    const pend = cs.some((c) => !c.ejemplo && !c.revisado);
-    return `<section class="cx-s"><h2>${t("Lo que les funciona", "What works for them")}</h2>
-      <p class="ayuda">${t("Patrones que se repiten en lo que más respuesta les dio este mes. Cada uno dice en qué se apoya.", "Patterns that repeat in what got them the most response this month. Each says what it rests on.")}</p>
-      <div class="cx-func">${R.funciona.map((f) => `<article class="tarjeta cx-f"><span class="mono">${esc(f.quien)}</span><h3>${esc(f.titulo)}</h3>${f.texto ? `<p>${esc(f.texto)}</p>` : ""}<p class="cx-prueba">${esc(f.apoyo)}${f.enlace ? ` <a href="${esc(f.enlace)}" target="_blank" rel="noopener noreferrer">${f.anuncio_id ? t("Ver en la biblioteca", "View in the library") : t("Ver en Instagram", "View on Instagram")} ${ico("abrir")}</a>` : ""}</p></article>`).join("")}
-      ${pend ? `<article class="tarjeta cx-f pend" style="grid-column:1/-1"><span class="mono">${t("De sus anuncios", "From their ads")}</span><h3>${t("Aparecerá con la primera revisión", "Coming with the first review")}</h3><p class="cx-prueba">${t("La regla: un anuncio que lleva más de 30 días activo, o que tiene varias versiones, suele ser uno que le funciona. Aquí verá esos anuncios, con su mensaje, su oferta y su llamado.", "The rule: an ad running more than 30 days, or with several versions, is usually one that works. You will see those ads here.")}</p></article>` : ""}</div></section>`;
-  }
-  const PUNTOS = { a: ["Señal comprobada", "Verified signal"], b: ["Coherente con lo que dice la gente", "Consistent with what people say"], c: ["Estilo de la marca", "Brand style"], d: ["Sin datos inventados", "No made-up data"], e: ["Formato adecuado", "Right format"], f: ["No expone a ningún cliente", "Exposes no customer"], g: ["Prioridad coherente", "Consistent priority"], h: ["No nombra a la competencia", "Does not name competitors"] };
-  function propuestas(marca) {
-    const ps = (C.propuestas || []).filter((p) => !marca || p.marca === marca);
-    const nombre = esc(C.cuenta_nombre || ($("#cuentaNombre")?.textContent || "").trim() || t("su marca", "your brand"));
-    const puedeCrear = typeof Crear !== "undefined" && puede(), puedeAd = typeof Ads !== "undefined" && puede();
-    const np = C.no_pasaron?.n || 0;
-    return `<section class="cx-s"><h2>${t(`Qué podría responder ${nombre}`, `How ${nombre} could respond`)}</h2>
-      <p class="ayuda">${t("Ideas que salen de cruzar lo que hace la competencia con lo que preguntan sus clientes. Cada una pasó la revisión de coherencia antes de mostrarse. Nada se crea ni se publica sin su aprobación.", "Ideas from crossing what competitors do with what your customers ask. Each passed the consistency review before showing. Nothing is created or published without your approval.")}</p>
-      ${ps.length ? `<div class="cx-resp">${ps.map((p) => `<article class="tarjeta cx-p"><div>
-          <div class="cx-p-c">${p.marca ? `<em class="mk-tg">${esc(p.marca)}</em>` : ""}<span class="pill">${esc(FMT[p.formato] || p.formato)}</span>${p.prioridad ? `<span class="pill ${p.prioridad === "alta" ? "pend" : ""}">${t("Prioridad", "Priority")} ${esc(p.prioridad)}</span>` : ""}</div>
-          <h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p>
-          ${p.por_que ? `<div class="cx-porque"><span class="mono">${t("Por qué", "Why")}</span>${esc(p.por_que)}</div>` : ""}
-          <div class="cx-rev">${Object.entries(p.puntos || {}).filter(([, v]) => v?.ok === true).map(([k]) => `<span class="pill ok">${ico("check")} ${t(...(PUNTOS[k] || [k, k]))}</span>`).join("")}</div>
-        </div><div class="cx-p-b">${puedeCrear ? `<button class="btn chico pri" type="button" data-cx-usar="${esc(p.ref)}" data-para="post">${ico("mas")} ${t("Crear este post", "Create this post")}</button>` : ""}${puedeAd ? `<button class="btn chico" type="button" data-cx-usar="${esc(p.ref)}" data-para="ad">${ico("megafono")} ${t("Proponer como ad", "Propose as an ad")}</button>` : ""}${puede() ? `<button class="btn chico fantasma" type="button" data-cx-descartar="${esc(p.ref)}">${t("No me sirve", "Not useful")}</button>` : ""}</div></article>`).join("")}
-        ${np ? `<div class="cx-desc">${ico("escudo")}<span><b>${np === 1 ? t("1 propuesta no pasó la revisión y no se muestra.", "1 proposal did not pass the review and is not shown.") : t(`${np} propuestas no pasaron la revisión y no se muestran.`, `${np} proposals did not pass the review and are not shown.`)}</b> ${t("Las propuestas no nombran ni atacan a la competencia, y no copian sus ofertas.", "Proposals never name or attack competitors, nor copy their offers.")}</span></div>` : ""}</div>`
-        : `<div class="vacio">${C.propuestas_de ? t("No hay propuestas para esta marca este mes.", "No proposals for this brand this month.") : t("Las propuestas llegan al cerrar la primera revisión del mes. Cada una pasa la revisión de coherencia antes de mostrarse.", "Proposals arrive when the first monthly review closes. Each passes the consistency review first.")}</div>`}</section>`;
-  }
-  function sinDefinir(marca) {
-    const p = (C.propias || []).find((x) => x.marca === marca);
-    const mientras = marca === "Marketplace" ? t("En repuestos y accesorios suele pesar más la Búsqueda de Google que Instagram. Por eso la revisión mensual de Marketplace incluye el Centro de Transparencia de Google.", "In parts and accessories Google Search usually matters more than Instagram, so the Marketplace review includes the Google Ads Transparency Center.")
-      : p ? t(`Su cuenta @${esc(p.usuario)} ya se mide: ${nf(p.por_semana, 1)} publicaciones por semana y ${nf(p.i1000, 2)} interacciones por cada 1.000 seguidores (mediana, del ${dia(p.desde)} al ${dia(p.hasta)}).${p.mejor_formato ? ` Lo que más respuesta le da es el ${(FMT[p.mejor_formato.formato] || "").toLowerCase()} (${nf(p.mejor_formato.i1000, 2)}).` : ""}`, `Your account @${esc(p.usuario)} is already measured: ${nf(p.por_semana, 1)} posts per week and ${nf(p.i1000, 2)} interactions per 1,000 followers.`)
-      : t("Mientras se eligen, el resto de Studio sigue igual para esta marca.", "Meanwhile the rest of Studio stays the same for this brand.");
-    return `<section class="tarjeta cx-def"><span class="mono">${t(`Competencia de ${esc(marca)}`, `${esc(marca)} competition`)}</span><h2>${t("Falta decidir a quién mirar.", "Still to decide who to watch.")}</h2>
-      <p>${tt(`Para empezar necesitamos de 3 a 5 competidores de ${esc(marca)} en Ecuador. Puedes escribir sus nombres o sus cuentas de Instagram.`, `Para empezar necesitamos de 3 a 5 competidores de ${esc(marca)} en Ecuador. Puede escribir sus nombres o sus cuentas de Instagram.`, `To start we need 3 to 5 ${esc(marca)} competitors in Ecuador. Write their names or Instagram accounts.`)} ${t("Creative Whisper comprueba cada cuenta antes de agregarla y busca su página en las bibliotecas públicas de anuncios.", "Creative Whisper checks each account before adding it and finds its page in the public ad libraries.")}</p>
-      ${puede() ? `<form data-cx-sugerir="${esc(marca)}"><input class="campo" type="text" maxlength="500" aria-label="${t(`Competidores de ${esc(marca)}`, `${esc(marca)} competitors`)}" placeholder="${t("Nombres o cuentas, separados por comas", "Names or accounts, comma separated")}"><button class="btn pri" type="submit">${t("Enviar a Creative Whisper", "Send to Creative Whisper")}</button></form>` : ""}
-      <p class="cx-mientras"><b>${t("Mientras tanto.", "Meanwhile.")}</b> ${mientras}</p></section>`;
-  }
-  function porMarca() {
-    return `<section class="cx-s"><h2>${t("Por marca", "By brand")}</h2><p class="ayuda">${t("Cada gerencia ve lo suyo al elegir su marca arriba. Aquí, el estado de todas.", "Each brand team sees its own by choosing its brand above. Here, the status of all.")}</p>
-      <div class="tarjeta cx-tabla-c"><table class="cx-tabla apila"><thead><tr><th>${t("Marca", "Brand")}</th><th>${t("Competidores", "Competitors")}</th><th>${t("Publicaciones medidas", "Posts measured")}</th><th>${t("Anuncios", "Ads")}</th><th>${t("Quién logra más respuesta", "Most engaging")}</th></tr></thead><tbody>
-      ${lista().map((m) => { const cs = C.competidores.filter((c) => !c.ejemplo && c.marca === m), R = C.resumen?.[m];
-        if (!cs.length) return `<tr><td>${esc(m)}</td><td data-t="${t("Competidores", "Competitors")}"><span class="pill">${t("Por definir", "To decide")}</span></td><td class="n gris" data-t="${t("Publicaciones medidas", "Posts measured")}">—</td><td class="gris" data-t="${t("Anuncios", "Ads")}">—</td><td class="gris" data-t="${t("Quién logra más respuesta", "Most engaging")}">—</td></tr>`;
-        const rev = cs.filter((c) => c.revisado).length, glob = cs.every((c) => c.organico?.alcance === "global");
-        return `<tr><td>${esc(m)}</td><td data-t="${t("Competidores", "Competitors")}">${cs.length}${glob ? ` <span class="gris">· ${t("cuentas globales", "global accounts")}</span>` : ""}</td><td class="n" data-t="${t("Publicaciones medidas", "Posts measured")}">${R?.cifras?.publicaciones ?? "—"}</td><td data-t="${t("Anuncios", "Ads")}">${rev ? `${R?.cifras?.anuncios_activos ?? 0} ${t("activos", "active")}${rev < cs.length ? ` <span class="gris">· ${rev} ${t("de", "of")} ${cs.length}</span>` : ""}` : `<span class="pill pend">${t("Sin revisar", "Not reviewed")}</span>`}</td><td data-t="${t("Quién logra más respuesta", "Most engaging")}">${R?.cifras?.mas_respuesta ? `${esc(R.cifras.mas_respuesta.nombre)} · ${nf(R.cifras.mas_respuesta.i1000, 2)}` : "—"}</td></tr>`; }).join("")}
-      </tbody></table></div></section>`;
-  }
   const nota = () => `<section class="cx-s"><h2>${t("Lo que esta pestaña puede decir y lo que no", "What this tab can and cannot tell")}</h2>
     <div class="tarjeta cx-nota"><div class="cx-nota-2">
       <div class="no"><h3>${t("Lo que no se puede saber", "What cannot be known")}</h3><ul>
@@ -160,29 +108,225 @@ const Competencia = (() => {
         ${ult ? `<div class="cx-p-b"><button class="btn pri" type="button" data-cx-rep="${esc(ult.mes)}" data-imprimir="1">${ico("bajar")} ${t("Descargar en PDF", "Download as PDF")}</button></div>` : ""}</div></section>`;
   }
 
+  // =====================================================================================================================
+  // (E5c · 10-dic) Lo de arriba, de un vistazo: su marca frente a la competencia local, lo que les funcionó (con la imagen) y sus
+  // anuncios. Lo que se puede hacer va con un toque: «Hacer una así con mi marca» (el Recrear de Mercado, con el costo antes de
+  // confirmar), «Pedir un post así», «Aprobar» o «No me interesa». El detalle, la nota y el reporte quedan abajo, plegados.
+  // =====================================================================================================================
+  const nombreCuenta = () => esc((typeof D !== "undefined" && D.inicio?.cuenta?.nombre) || C?.cuenta_nombre || t("su marca", "your brand"));
+  const lista2 = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${t("y", "and")} ${xs[xs.length - 1]}`);
+  const portadaOk = (u) => /^https:\/\/[a-z0-9.-]+\.(cdninstagram\.com|fbcdn\.net)\//i.test(String(u || ""));
+  const enlaceIGok = (u) => (/^https:\/\/www\.instagram\.com\//.test(String(u || "")) ? String(u) : null);
+  const codigoIG = (u) => { const x = String(u || "").match(/^https:\/\/www\.instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})/); return x ? x[1] : null; };
+  const enlaceAd = (u) => (/^https:\/\/(www\.facebook\.com\/ads\/library\/|adstransparency\.google\.com\/)/.test(String(u || "")) ? String(u) : null);
+  const fmtIco = (g) => (g.formato === "reel" ? ico("play") : g.formato === "carrusel" ? ico("laminas") : ico("imagen"));
+  const fmtTx = (g) => (g.formato === "carrusel" && g.laminas > 1 ? t(`Carrusel · ${g.laminas}`, `Carousel · ${g.laminas}`) : FMT[g.formato] || g.formato);
+  let GAL = [];   // las publicaciones de la galería que está en pantalla (para el visor y los botones)
+
+  // Qué marcas tienen competidores reales con datos, y con cuál cuenta propia se comparan.
+  function grupos(marca) {
+    const ms = marca ? [marca] : [...new Set(C.competidores.filter((c) => !c.ejemplo && c.marca).map((c) => c.marca))];
+    return ms.map((m) => ({ marca: m, propia: (C.propias || []).find((p) => p.marca === m) || null, cs: C.competidores.filter((c) => !c.ejemplo && c.marca === m) })).filter((g) => g.cs.length);
+  }
+
+  // 1 · Su marca frente a la competencia local: dos barras (respuesta por cada 1.000 y publicaciones por semana) y una frase.
+  function frase(p, cs) {
+    const cn = cs.filter((c) => c.organico?.publicaciones);
+    if (!p || !cn.length) return "";
+    const masPub = cn.filter((c) => (c.organico.por_semana ?? 0) > (p.por_semana ?? 0)), masRes = cn.filter((c) => (c.organico.i1000 ?? 0) > (p.i1000 ?? 0)).sort((a, b) => b.organico.i1000 - a.organico.i1000);
+    const pub = !masPub.length ? [t("publica más que todos", "posts more than all of them"), 1] : masPub.length === cn.length ? [t("publica menos que todos", "posts less than all of them"), -1] : [t(`publica menos que ${lista2(masPub.map((c) => esc(c.nombre)))}`, `posts less than ${lista2(masPub.map((c) => esc(c.nombre)))}`), -1];
+    const res = !masRes.length ? [t("logra la mayor respuesta por seguidor", "gets the most response per follower"), 1] : masRes.length === cn.length ? [t("responde menos por seguidor que todos", "gets less response per follower than all of them"), -1] : [t(`logra menos respuesta por seguidor que ${lista2(masRes.map((c) => esc(c.nombre)))}`, `gets less response per follower than ${lista2(masRes.map((c) => esc(c.nombre)))}`), -1];
+    const y = pub[1] === res[1] ? t("y", "and") : t("pero", "but");
+    return `@${esc(p.usuario)} ${pub[0]}, ${y} ${res[0]}.`;
+  }
+  function barras(titulo, filas, campo, dec, nota) {
+    const max = Math.max(...filas.map((f) => Number(f[campo]) || 0), 0.0001);
+    return `<div class="cx-bar"><h3>${titulo}</h3>${nota ? `<p class="cx-bar-n">${nota}</p>` : ""}<ol>${[...filas].sort((a, b) => (b[campo] ?? -1) - (a[campo] ?? -1)).map((f) => `<li class="${f.suya ? "suya" : ""}"><span class="cx-bar-q">${f.suya ? `<b>${esc(f.nombre)}</b>` : esc(f.nombre)}</span><span class="cx-bar-b" aria-hidden="true"><i style="width:${Math.max(2, ((Number(f[campo]) || 0) / max) * 100)}%"></i></span><span class="cx-bar-v">${nf(f[campo], dec)}</span></li>`).join("")}</ol></div>`;
+  }
+  function frente(g) {
+    const p = g.propia, cn = g.cs.filter((c) => c.organico?.publicaciones);
+    if (!cn.length) return "";
+    const filas = [...(p ? [{ nombre: `@${p.usuario}`, i1000: p.i1000, por_semana: p.por_semana, suya: true }] : []), ...cn.map((c) => ({ nombre: c.nombre, i1000: c.organico.i1000, por_semana: c.organico.por_semana }))];
+    const desde = [p, ...cn.map((c) => c.organico)].filter(Boolean).map((o) => o.desde).filter(Boolean).sort()[0], hasta = [p, ...cn.map((c) => c.organico)].filter(Boolean).map((o) => o.hasta).filter(Boolean).sort().pop();
+    return `<section class="cx-s cx-frente" aria-labelledby="cxFr-${esc(g.marca)}"><div class="cx-s-c"><h2 id="cxFr-${esc(g.marca)}">${t("Su marca frente a la competencia", "Your brand vs. the competition")}</h2>${C.marcas?.length > 1 ? `<em class="mk-tg">${esc(g.marca)}</em>` : ""}</div>
+      ${p ? `<p class="cx-concl">${frase(p, cn)}</p>` : ""}
+      <div class="tarjeta cx-bars">${barras(t("Respuesta por cada 1.000 seguidores", "Response per 1,000 followers"), filas, "i1000", 2, t("«Me gusta» más comentarios, mediana del mes", "Likes plus comments, monthly median"))}${barras(t("Publicaciones por semana", "Posts per week"), filas, "por_semana", 1)}</div>
+      <p class="cx-fuente mono">${t("Instagram en Ecuador", "Instagram in Ecuador")}${desde && hasta ? ` · ${dia(desde)} – ${dia(hasta)}` : ""}${C.medido ? ` · ${t(`medido el ${dia(C.medido)}`, `measured ${dia(C.medido)}`)}` : ""}</p></section>`;
+  }
+
+  // 2 · Lo que les funcionó este mes: las imágenes de sus mejores publicaciones. Al tocar una, se abre el visor.
+  function galeria(gs) {
+    const items = gs.flatMap((g) => g.cs.flatMap((c) => ((c.organico?.galeria || []).slice(0, 2)).map((x) => ({ ...x, quien: c.nombre, usuario: c.organico.usuario, marca: c.marca, seguidores: c.organico.seguidores }))))
+      .sort((a, b) => (b.i1000 ?? 0) - (a.i1000 ?? 0)).slice(0, 8);
+    GAL = items;
+    if (!items.length) return "";
+    return `<section class="cx-s" aria-labelledby="cxGalT"><div class="cx-s-c"><h2 id="cxGalT">${t("Lo que les funcionó este mes", "What worked for them this month")}</h2><span class="cx-s-a">${t("Toque una para verla", "Tap one to view it")}</span></div>
+      <div class="cx-gal">${items.map((g, i) => `<article class="cx-g">
+        <button type="button" class="cx-g-img ${portadaOk(g.portada) ? "" : "sin"}" data-cx-ver="${i}" aria-label="${t(`Ver la publicación de ${esc(g.quien)}`, `View ${esc(g.quien)}'s post`)}">${portadaOk(g.portada) ? `<img src="${esc(g.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">` : `<span class="cx-g-sin">${fmtIco(g)}<span>${t("Ver la publicación", "View the post")}</span></span>`}
+          <span class="cx-g-f">${fmtIco(g)}${esc(fmtTx(g))}</span><span class="cx-g-r"><b>${nf(g.i1000, 1)}</b> ${t("por 1.000", "per 1,000")}</span></button>
+        <div class="cx-g-p"><b>${esc(g.quien)}</b><span>${dia(g.dia)}</span></div>
+        ${puede() ? `<button type="button" class="btn chico cx-g-h" data-cx-asi="${i}">${ico("chispa")} ${t("Hacer una así", "Make one like it")}</button>` : ""}
+      </article>`).join("")}</div>
+      <p class="cx-fuente mono">${t("Imágenes servidas por Instagram (conexión oficial). Respuesta = «me gusta» más comentarios por cada 1.000 seguidores.", "Images served by Instagram (official connection). Response = likes plus comments per 1,000 followers.")}</p></section>`;
+  }
+
+  // El visor de Digital Whisper: la imagen (o el reel) y el pie con el visor oficial de Instagram, y al lado los números y las acciones.
+  function abrirVisor(i) {
+    const g = GAL[i]; if (!g) return;
+    let d = $("#cxVisor");
+    if (!d) { d = document.createElement("dialog"); d.id = "cxVisor"; d.className = "cx-visor"; document.body.appendChild(d);
+      d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-cx-cerrar]")) d.close(); }); d.addEventListener("close", () => { d.innerHTML = ""; }); }
+    const cod = codigoIG(g.enlace), ig = enlaceIGok(g.enlace);
+    const nums = [[ico("corazon"), g.me_gusta, t("me gusta", "likes")], [ico("chat"), g.comentarios, t("comentarios", "comments")], ...(g.vistas ? [[ico("play"), g.vistas, t("reproducciones", "plays")]] : [])];
+    d.setAttribute("aria-label", t(`Publicación de ${g.quien}`, `${g.quien}'s post`));
+    d.innerHTML = `<div class="cx-v-m" ${portadaOk(g.portada) ? `style="background-image:url(&quot;${esc(g.portada)}&quot;)"` : ""}>${cod ? `<iframe src="https://www.instagram.com/p/${encodeURIComponent(cod)}/embed/captioned/" title="${t("Publicación de Instagram", "Instagram post")}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : portadaOk(g.portada) ? `<img src="${esc(g.portada)}" alt="" referrerpolicy="no-referrer">` : ""}<button type="button" class="cx-v-x" data-cx-cerrar aria-label="${t("Cerrar", "Close")}">×</button></div>
+      <div class="cx-v-d"><div class="cx-v-c"><span class="mono">${esc(g.quien)} · @${esc(g.usuario)}</span><button type="button" class="btn chico fantasma" data-cx-cerrar aria-label="${t("Cerrar", "Close")}">${t("Cerrar", "Close")}</button></div>
+        <h3>${g.tema ? esc(Mayus(g.tema)) : esc(fmtTx(g))}</h3>
+        <p class="cx-v-l">${fmtIco(g)} ${g.formato === "carrusel" && g.laminas > 1 ? t(`Carrusel de ${g.laminas} láminas`, `${g.laminas}-slide carousel`) : esc(FMT[g.formato] || g.formato)} · ${dia(g.dia)}</p>
+        <div class="cx-v-r"><b>${nf(g.i1000, 2)}</b><span>${t("de respuesta por cada 1.000 seguidores", "response per 1,000 followers")}</span></div>
+        <p class="cx-v-n">${nums.map((x) => `<span>${x[0]}${nf(x[1])} ${x[2]}</span>`).join("")}</p>
+        ${g.por_que ? `<p class="cx-v-q"><span class="mono">${t("Por qué funcionó", "Why it worked")}</span>${esc(g.por_que)}</p>` : ""}
+        <div class="cx-v-b">${puede() ? `<button type="button" class="btn pri" data-cx-asi="${i}">${ico("chispa")} ${tt("Hacer una así con mi marca", "Hacer una así con mi marca", "Make one like it with my brand")}</button>
+          <button type="button" class="btn" data-cx-pedir-g="${i}">${ico("mas")} ${t("Pedir un post así", "Request a post like it")}</button>` : ""}
+          ${ig ? `<a class="btn fantasma" href="${esc(ig)}" target="_blank" rel="noopener noreferrer">${t("Ver en Instagram", "View on Instagram")} ${ico("abrir")}</a>` : ""}</div>
+        <p class="ayuda cx-v-p">${t("La imagen, el video y el pie los muestra Instagram con su visor oficial. Digital Whisper no los guarda.", "Instagram shows the image, video and caption with its official viewer. Digital Whisper does not store them.")}</p></div>`;
+    d.querySelectorAll("[data-cx-asi]").forEach((b) => (b.onclick = () => hacerAsi(Number(b.dataset.cxAsi), b)));
+    d.querySelectorAll("[data-cx-pedir-g]").forEach((b) => (b.onclick = () => { d.close(); pedirAsi(Number(b.dataset.cxPedirG)); }));
+    d.showModal();
+  }
+
+  // «Hacer una así con mi marca»: el Recrear de Mercado (misma idea y formato, producto real, anti-copia, la revisión de la marca y el
+  // control de calidad; la pieza llega a Aprobar). Antes de confirmar dice cuántos créditos usa; sin confirmar no se pide nada.
+  let ME = null;
+  async function hacerAsi(i, b) {
+    const g = GAL[i]; if (!g || !puede()) return;
+    let fin = ocupado(b, "");
+    try { ME = await mercadoApi({ accion: "estado" }); } catch (x) { fin(); toast(CWError.texto(x)); return; }
+    fin();
+    if (!ME?.imagenes) { if ((await window.preguntar({ titulo: t("Esta cuenta no hace imágenes nuevas", "This account does not make new images"), cuerpo: `<p>${t("Puede pedir un post con esta publicación como referencia y Creative Whisper lo prepara.", "You can request a post with this post as reference and Creative Whisper prepares it.")}</p>`, botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t("Pedir un post así", "Request a post like it"), valor: "si", pri: true }] })) === "si") pedirAsi(i); return; }
+    if (ME.permiso_fotos === false) {
+      const v = await window.preguntar({ titulo: t("Permita usar la foto de su producto", "Allow using your product photo"), cuerpo: `<p>${t("Para hacerla con su producto real, la IA necesita ver la foto recortada del producto. Se envía a nuestro proveedor de imágenes (Higgsfield).", "To make it with your real product, the AI needs to see the cut-out product photo. It is sent to our image provider (Higgsfield).")}</p>`, botones: [{ texto: t("Ahora no", "Not now"), valor: "cancelar" }, { texto: t("Permitir y seguir", "Allow and continue"), valor: "si", pri: true }] });
+      if (v !== "si") return;
+      try { await api("fotos_permiso", { permitir: true }); ME.permiso_fotos = true; } catch (x) { toast(CWError.texto(x)); return; }
+    }
+    const n = Math.max(1, Number(g.laminas) || 1), img = Number(ME.tarifa?.imagen_ia || 0), pz = Number(ME.tarifa?.pieza || 0), costo = img * n + pz, minimo = img + pz;
+    const cr = (k) => (k === 1 ? t("1 crédito", "1 credit") : t(`${nf(k)} créditos`, `${nf(k)} credits`));
+    const a = window.alcanza ? window.alcanza(minimo) : { ok: true, restantes: null };
+    if (!a.ok) { await window.preguntar({ titulo: t("No le alcanzan los créditos", "Not enough credits"), cuerpo: `<p>${t(`Hacer una así usa desde ${cr(minimo)} y le quedan ${nf(a.restantes)} este mes.`, `Making one uses from ${cr(minimo)} and you have ${nf(a.restantes)} left this month.`)}</p>`, botones: [{ texto: t("Entendido", "OK"), valor: "cancelar" }] }); return; }
+    const v = await window.preguntar({ titulo: tt("Hacer una así con tu marca", "Hacer una así con su marca", "Make one like it with your brand"),
+      cuerpo: `<p>${t(`La misma idea y el mismo formato (${esc(fmtTx(g).toLowerCase())}), con su producto real y frases propias. Antes de llegar a «Aprobar» pasa el control anti-copia, la revisión de la marca y el control de calidad. Nada se publica sin su aprobación.`, `Same idea and format (${esc(fmtTx(g).toLowerCase())}), with your real product and your own lines. Before reaching «Approve» it passes the anti-copy check, the brand review and quality control. Nothing is published without your approval.`)}</p>
+        <p class="cx-costo"><b>${t(`Usa hasta ${cr(costo)}`, `Uses up to ${cr(costo)}`)}</b>: ${n > 1 ? t(`${cr(img)} por lámina (${n})`, `${cr(img)} per slide (${n})`) : t(`${cr(img)} por la imagen`, `${cr(img)} for the image`)} ${t(`y ${cr(pz)} al llegar a Aprobar. Lo que no pasa el control, no se cobra.`, `and ${cr(pz)} when it reaches Approve. What does not pass is not charged.`)}${a.restantes != null ? ` ${t(`Le quedan ${nf(a.restantes)}.`, `You have ${nf(a.restantes)} left.`)}` : ""}</p>`,
+      botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t(`Sí, hacerla · ${cr(costo)}`, `Yes, make it · ${cr(costo)}`), valor: "si", pri: true }] });
+    if (v !== "si") return;
+    fin = ocupado(b, t("Empezando…", "Starting…"));
+    try {
+      if (g.marca && typeof Marcas !== "undefined" && Marcas.varias() && Marcas.valor() !== g.marca) Marcas.elegir(g.marca);
+      const r = await mercadoApi({ accion: "recrear", post: Number(g.id), quien: quien() });
+      window.refrescarCreditos?.();
+      if (r.copia) toast(r.error || t("Salió muy parecida al original: no se propone.", "It came out too close to the original: not proposed."));
+      else if (r.ya) toast(t("Ya se está haciendo una con esta publicación. Le llegará a Aprobar.", "One is already being made from this post. It will reach Approve."));
+      else toast(t("Se está armando con su producto. Le llegará a «Aprobar» en unos minutos.", "It is being built with your product. It will reach «Approve» in a few minutes."));
+      $("#cxVisor")?.open && $("#cxVisor").close();
+    } catch (x) { toast(x.status === 402 || x.json?.limite ? t("No le alcanzan los créditos de este mes.", "Not enough credits this month.") : CWError.texto(x)); }
+    fin();
+  }
+  // «Pedir un post así»: abre «Crear un post» con la referencia escrita (no hay un campo de referencia: va en el pedido).
+  function pedirAsi(i) {
+    const g = GAL[i]; if (!g) return;
+    const que = g.tema ? `«${g.tema}»` : t(`este ${(fmtTx(g) || "").toLowerCase()}`, `this ${(fmtTx(g) || "").toLowerCase()}`);
+    const pedido = t(`Un ${g.formato === "carrusel" ? "carrusel" : g.formato === "reel" ? "reel" : "post"} como ${que}, que le funcionó a otra marca el ${dia(g.dia)}${g.gancho ? ` (gancho: ${g.gancho})` : ""}. Con nuestro producto y nuestro estilo, sin copiar su texto ni nombrar a esa marca. Referencia: ${g.enlace || ""}`,
+      `A ${g.formato} like ${que}, which worked for another brand on ${dia(g.dia)}${g.gancho ? ` (hook: ${g.gancho})` : ""}. With our product and style, without copying its text or naming that brand. Reference: ${g.enlace || ""}`);
+    if (g.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(g.marca);
+    if (typeof Crear !== "undefined") Crear.prellenar(pedido);
+    location.hash = "#/crear";
+  }
+
+  // 3 · Sus anuncios: los que llevan más tiempo y los nuevos, en tarjetas compactas. La presión publicitaria, pequeña y con «estimación».
+  function anuncios(gs) {
+    const cs = gs.flatMap((g) => g.cs).filter((c) => c.revisado);
+    const todos = cs.flatMap((c) => (c.anuncios || []).filter((a) => a.estado === "activo" && !a.ejemplo).map((a) => ({ ...a, quien: c.nombre })));
+    const pend = gs.flatMap((g) => g.cs).filter((c) => !c.revisado);
+    const vale = (x) => x && !/^ninguna$/i.test(String(x).trim());
+    if (!todos.length && !cs.length) return `<section class="cx-s"><div class="cx-s-c"><h2>${t("Sus anuncios", "Their ads")}</h2></div><div class="vacio">${t("La revisión de anuncios de este mes todavía no está hecha.", "This month's ad review is not done yet.")}</div></section>`;
+    // De a uno por competidor (para que no sean los 4 de la misma marca); entre los del mismo día, primero los que dicen oferta o llamado.
+    const variado = (xs) => { const por = new Map(); xs.forEach((a) => por.set(a.quien, [...(por.get(a.quien) || []), a])); const out = [];
+      for (let k = 0; out.length < 4 && k < 50; k++) for (const v of por.values()) if (v[k] && out.length < 4) out.push(v[k]); return out; };
+    const dice = (a) => (vale(a.oferta) ? 2 : 0) + (vale(a.llamado) ? 1 : 0);
+    const largos = variado(todos.filter((a) => a.dias >= 30).sort((a, b) => b.dias - a.dias || dice(b) - dice(a)));
+    const nuevos = variado(todos.filter((a) => a.dias < 30).sort((a, b) => String(b.activo_desde).localeCompare(String(a.activo_desde)) || dice(b) - dice(a) || b.id - a.id));
+    const tot = cs.reduce((s, c) => s + (c.total_activos ?? c.activos ?? 0), 0), aprox = cs.some((c) => c.total_aprox);
+    const tarjeta = (a) => `<article class="cx-ad2"><div class="cx-ad2-c"><b>${esc(a.quien)}</b><span class="cx-ad2-n ${a.dias >= 30 ? "largo" : ""}">${a.dias} ${t("días", "days")}</span></div>
+      <span class="cx-ad2-d">${ico("reloj")} ${t(`Activo desde el ${dia(a.activo_desde)}`, `Running since ${dia(a.activo_desde)}`)}</span>
+      <h4>${esc(a.titular)}</h4><p>${esc(a.mensaje)}</p>
+      <dl>${vale(a.oferta) ? `<div><dt>${t("Oferta", "Offer")}</dt><dd>${esc(a.oferta)}</dd></div>` : ""}${vale(a.llamado) ? `<div><dt>${t("Llamado", "Call to action")}</dt><dd>${esc(a.llamado)}</dd></div>` : ""}</dl>
+      ${enlaceAd(a.enlace) ? `<a class="btn chico" href="${esc(enlaceAd(a.enlace))}" target="_blank" rel="noopener noreferrer">${t("Ver el anuncio", "View the ad")} ${ico("abrir")}</a>` : ""}</article>`;
+    const pres = cs.filter((c) => c.indice).sort((a, b) => b.indice.valor - a.indice.valor);
+    return `<section class="cx-s" aria-labelledby="cxAdT"><div class="cx-s-c"><h2 id="cxAdT">${t("Sus anuncios", "Their ads")}</h2>${tot ? `<span class="cx-s-a">${t(`${aprox ? "~" : ""}${nf(tot)} activos en Meta entre ${cs.length === 1 ? "1 competidor" : `los ${cs.length}`}`, `${aprox ? "~" : ""}${nf(tot)} active on Meta across ${cs.length}`)}</span>` : ""}</div>
+      ${pres.length ? `<div class="cx-pmini" role="list" aria-label="${t("Presión publicitaria, estimación", "Ad pressure, estimate")}"><span class="cx-pmini-t">${t("Presión publicitaria", "Ad pressure")} <span class="cx-est">${t("estimación", "estimate")}</span></span>${pres.map((c) => `<span class="cx-pm" role="listitem" title="${t("No es lo que invierten: resume cuántos anuncios tiene y cuánto tiempo llevan.", "Not their spend: it sums up how many ads they run and for how long.")}"><b>${esc(c.nombre)}</b><i class="cx-pm-b" aria-hidden="true"><i style="width:${c.indice.valor}%"></i></i><span>${c.indice.valor} · ${esc(c.indice.nivel)}</span></span>`).join("")}</div>` : ""}
+      ${largos.length ? `<h3 class="cx-sub">${t("Los que llevan más tiempo", "Running the longest")}</h3><div class="cx-ads2">${largos.map(tarjeta).join("")}</div>` : ""}
+      ${nuevos.length ? `<h3 class="cx-sub">${t("Nuevos este mes", "New this month")}</h3><div class="cx-ads2">${nuevos.map(tarjeta).join("")}</div>` : ""}
+      ${todos.length > largos.length + nuevos.length ? `<p class="cx-fuente mono">${t(`${todos.length - largos.length - nuevos.length} anuncios más en el detalle por competidor, abajo.`, `${todos.length - largos.length - nuevos.length} more ads in the competitor detail below.`)}</p>` : ""}
+      ${pend.length ? `<p class="cx-fuente mono">${t(`Sin revisar todavía: ${lista2(pend.map((c) => esc(c.nombre)))}.`, `Not reviewed yet: ${lista2(pend.map((c) => esc(c.nombre)))}.`)}</p>` : ""}</section>`;
+  }
+
+  // 4 · Qué podría responder: las propuestas que pasaron la coherencia. «Aprobar», «Pedir un post así» o «No me interesa».
+  function respuestas(marca) {
+    const ps = (C.propuestas || []).filter((p) => !marca || p.marca === marca);
+    if (!ps.length) return `<section class="cx-s"><div class="cx-s-c"><h2>${t(`Qué podría responder ${nombreCuenta()}`, `How ${nombreCuenta()} could respond`)}</h2></div><div class="vacio">${C.propuestas_de ? t("No hay propuestas para esta marca este mes.", "No proposals for this brand this month.") : t("Las propuestas llegan con la revisión del mes.", "Proposals come with the monthly review.")}</div></section>`;
+    return `<section class="cx-s" aria-labelledby="cxPrT"><div class="cx-s-c"><h2 id="cxPrT">${t(`Qué podría responder ${nombreCuenta()}`, `How ${nombreCuenta()} could respond`)}</h2>${C.propuestas_vista_previa ? `<span class="pill">${t("Propuestas del mes, antes del cierre", "This month's proposals, before closing")}</span>` : ""}</div>
+      <div class="cx-resp2">${ps.map((p) => `<article class="tarjeta cx-p2 ${p.aprobada ? "ok" : ""}" data-ref="${esc(p.ref)}"><div class="cx-p-c">${C.marcas?.length > 1 && p.marca ? `<em class="mk-tg">${esc(p.marca)}</em>` : ""}<span class="pill">${esc(FMT[p.formato] || p.formato)}</span>${p.prioridad === "alta" ? `<span class="pill pend">${t("Prioridad alta", "High priority")}</span>` : ""}<span class="pill ok" title="${t("Pasó los 8 puntos de la revisión de coherencia, incluido que no nombra a la competencia ni copia sus ofertas.", "Passed the 8 consistency checks, including not naming competitors or copying their offers.")}">${ico("escudo")} ${t("Revisada", "Reviewed")}</span></div>
+        <h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p>${p.por_que ? `<p class="cx-p2-q">${ico("senal")} ${esc(p.por_que)}</p>` : ""}
+        <div class="cx-p2-b">${p.aprobada ? `<span class="cx-p2-ok">${ico("check")} ${t("Aprobada: Creative Whisper la prepara y le llega a «Aprobar».", "Approved: Creative Whisper prepares it and it reaches «Approve».")}</span>`
+          : puede() ? `<button class="btn chico pri" type="button" data-cx-aprobar="${esc(p.ref)}">${ico("check")} ${t("Aprobar", "Approve")}</button><button class="btn chico" type="button" data-cx-usar="${esc(p.ref)}" data-para="post">${ico("mas")} ${t("Pedir un post así", "Request a post like it")}</button><button class="btn chico fantasma" type="button" data-cx-descartar="${esc(p.ref)}">${t("No me interesa", "Not interested")}</button>` : ""}</div></article>`).join("")}</div>
+      ${C.no_pasaron?.n ? `<p class="cx-fuente mono">${ico("escudo")} ${C.no_pasaron.n === 1 ? t("1 propuesta no pasó la revisión y no se muestra.", "1 proposal did not pass the review and is not shown.") : t(`${C.no_pasaron.n} propuestas no pasaron la revisión y no se muestran.`, `${C.no_pasaron.n} proposals did not pass the review and are not shown.`)}</p>` : ""}</section>`;
+  }
+
+  // Marca sin competidores: una frase y un solo botón para proponerlos.
+  function porDefinir(marca) {
+    const p = (C.propias || []).find((x) => x.marca === marca);
+    return `<section class="tarjeta cx-def"><span class="mono">${t(`Competencia de ${esc(marca)}`, `${esc(marca)} competition`)}</span><h2>${t("Falta decidir a quién mirar.", "Still to decide who to watch.")}</h2>
+      <p>${tt(`Dinos de 3 a 5 competidores de ${esc(marca)} en Ecuador y empezamos a mirarlos.`, `Díganos de 3 a 5 competidores de ${esc(marca)} en Ecuador y empezamos a mirarlos.`, `Tell us 3 to 5 ${esc(marca)} competitors in Ecuador and we start watching them.`)}</p>
+      ${puede() ? `<button class="btn pri" type="button" data-cx-proponer="${esc(marca)}">${t("Proponer competidores", "Suggest competitors")}</button>` : ""}
+      ${p ? `<p class="cx-fuente mono">@${esc(p.usuario)} · ${nf(p.por_semana, 1)} ${t("publicaciones por semana", "posts per week")} · ${nf(p.i1000, 2)} ${t("de respuesta por cada 1.000", "response per 1,000")}</p>` : marca === "Marketplace" ? `<p class="cx-fuente mono">${t("En repuestos pesa más la Búsqueda de Google: su revisión incluirá el Centro de Transparencia de Google.", "In parts, Google Search matters more: its review will include the Google Ads Transparency Center.")}</p>` : ""}</section>`;
+  }
+  async function proponer(marca, b) {
+    const v = await window.preguntar({ titulo: t(`Competidores de ${marca}`, `${marca} competitors`), cuerpo: `<label class="mono" for="cxSugTx">${t("Nombres o cuentas de Instagram, separados por comas", "Names or Instagram accounts, comma separated")}</label><textarea id="cxSugTx" class="campo" rows="3" maxlength="500"></textarea><p class="ayuda">${t("Creative Whisper comprueba cada cuenta antes de agregarla.", "Creative Whisper checks each account before adding it.")}</p>`,
+      botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t("Enviar", "Send"), valor: "si", pri: true }] });
+    const tx = ($("#cxSugTx")?.value || "").trim();
+    if (v !== "si" || !tx) return;
+    const fin = ocupado(b, ""); try { await panel({ accion: "competencia_sugerir", marca, texto: tx }); toast(t("Enviado. Creative Whisper comprueba cada cuenta y le avisa.", "Sent. Creative Whisper checks each account and lets you know.")); } catch (x) { toast(CWError.texto(x)); } fin();
+  }
+
+  // Abajo y plegado: el detalle por competidor, la nota (una línea con «más información») y el reporte.
+  function plegados(marca, gs) {
+    const reales = gs.flatMap((g) => g.cs), ejemplo = C.competidores.filter((c) => c.ejemplo && (!marca || c.marca === marca));
+    const sinReal = !reales.some((c) => c.revisado);
+    const propias = gs.map((g) => g.propia).filter(Boolean);
+    return `<div class="cx-pleg">
+      ${reales.length ? `<details class="cx-det"><summary><span>${t("Detalle por competidor", "Competitor detail")}</span><span class="cx-det-a">${reales.length} ${t("competidores", "competitors")}</span></summary>
+        ${presion([...reales, ...(sinReal ? ejemplo : [])])}${propias.map(tarjetaPropia).join("")}${reales.map(tarjetaComp).join("")}${sinReal ? ejemplo.map(tarjetaEjemplo).join("") : ""}</details>` : ""}
+      <details class="cx-det"><summary><span>${t("El reporte del mes", "The monthly report")}</span><span class="cx-det-a">${(C.reportes || []).length ? t("listo para descargar", "ready to download") : t("sale al cerrar el mes", "comes when the month closes")}</span></summary>${reporte(marca)}</details>
+      <div class="cx-nota1">${ico("candado")}<span>${t("Solo vemos lo público: no se puede saber cuánto invierte la competencia ni qué resultados tienen sus anuncios.", "We only see what is public: competitors' ad spend and results cannot be known.")}</span><details><summary>${t("Más información", "More information")}</summary>${nota()}</details></div></div>`;
+  }
+
   function vista() {
     const cab = (der = "") => `<div class="cab"><div><span class="mono">${tt("Tu competencia", "Su competencia", "Your competition")} · ${mesTx(C?.mes || new Date().toISOString().slice(0, 7))}</span><h1>${tt("Qué hace tu competencia.", "Qué hace su competencia.", "What your competition does.")}</h1></div>${der}</div>`;
     if (!C || C.error) return marco("competencia", cab() + `<div class="aviso mal" role="alert">${esc(C?.error || t("No se pudo cargar.", "It could not be loaded."))}</div>`);
     if (!C.activo) return marco("competencia", cab() + `<div class="vacio">${t("Esta sección no está activa en esta cuenta.", "This section is not active on this account.")}</div>`);
-    const marca = marcaAct(), cs = C.competidores.filter((c) => !marca || c.marca === marca);
-    const reales = cs.filter((c) => !c.ejemplo), ejemplo = cs.filter((c) => c.ejemplo);
-    const R = marca ? C.resumen?.[marca] : C.resumen?.todas;
+    const marca = marcaAct(), gs = grupos(marca);
     const ult = (C.reportes || [])[0];
     const der = ult ? `<div class="der"><button class="btn chico" type="button" data-cx-rep="${esc(ult.mes)}">${ico("bajar")} ${t("Descargar el reporte", "Download the report")}</button></div>` : "";
-    const medido = C.medido ? t(`Publicaciones: medidas el ${dia(C.medido)}.`, `Posts: measured ${dia(C.medido)}.`) : t("Publicaciones: todavía sin medir.", "Posts: not measured yet.");
-    const revAll = reales.length && reales.every((c) => c.revisado), revAlg = reales.some((c) => c.revisado);
-    const origen = `<div class="cx-origen"><div><span class="pill ok">${ico("check")} ${t("Al día", "Up to date")}</span><span><b>${medido}</b>${R?.cifras ? t(`${R.cifras.publicaciones} publicaciones de ${reales.filter((c) => c.organico).length} cuentas, leídas con la conexión oficial de Instagram.`, `${R.cifras.publicaciones} posts from ${reales.filter((c) => c.organico).length} accounts, read through the official Instagram connection.`) : ""}</span></div>
-      <div>${revAll ? `<span class="pill ok">${ico("check")} ${t("Revisado", "Reviewed")}</span>` : `<span class="pill pend">${revAlg ? t("En curso", "In progress") : t("Pendiente", "Pending")}</span>`}<span><b>${revAll ? t(`Anuncios: revisados en ${mesTx(C.mes)}.`, `Ads: reviewed in ${mesTx(C.mes)}.`) : revAlg ? t("Anuncios: la revisión del mes está en curso.", "Ads: this month's review is in progress.") : t("Anuncios: falta la primera revisión.", "Ads: first review pending.")}</b>${t("La hace una persona una vez al mes en las bibliotecas públicas de Meta y de Google.", "A person does it once a month in Meta's and Google's public libraries.")}</span></div></div>`;
-    let cuerpo = "";
-    if (marca && !reales.length) cuerpo = sinDefinir(marca) + nota() + reporte(marca);
+    const rev = gs.flatMap((g) => g.cs).filter((c) => c.revisado).map((c) => c.revisado.cuando).sort().pop();
+    const linea = `<p class="cx-fuente mono cx-top">${C.medido ? t(`Instagram: medido el ${dia(C.medido)}`, `Instagram: measured ${dia(C.medido)}`) : t("Instagram: sin medir", "Instagram: not measured")} · ${rev ? t(`Anuncios: revisados el ${dia(rev)}`, `Ads: reviewed ${dia(rev)}`) : t("Anuncios: revisión pendiente", "Ads: review pending")}</p>`;
+    let cuerpo;
+    if (marca && !gs.length) { GAL = []; cuerpo = porDefinir(marca) + plegados(marca, gs); }
     else {
-      const propia = marca ? (C.propias || []).find((p) => p.marca === marca) : null;
-      cuerpo = origen + (marca ? "" : porMarca()) + (R ? resumen(R, marca, propia) : "") + presion(cs) +
-        `<section class="cx-s"><h2>${t("Competidor por competidor", "Competitor by competitor")}</h2><p class="ayuda">${tt("De cada uno, sus publicaciones normales y sus anuncios. Primero va tu propia cuenta, para comparar.", "De cada uno, sus publicaciones normales y sus anuncios. Primero va su propia cuenta, para comparar.", "For each: their regular posts and their ads. Your own account goes first, to compare.")}</p>
-          ${(marca ? [propia].filter(Boolean) : (C.propias || []).filter((p) => C.competidores.some((c) => !c.ejemplo && c.marca === p.marca))).map(tarjetaPropia).join("")}${reales.map(tarjetaComp).join("")}${ejemplo.map(tarjetaEjemplo).join("")}</section>` +
-        (R ? funciona(R, marca, cs) : "") + propuestas(marca) + (marca ? "" : lista().filter((m) => !C.competidores.some((c) => !c.ejemplo && c.marca === m)).map((m) => `<div class="cx-mini-def"><b>${esc(m)}</b> · ${t("falta decidir a quién mirar.", "still to decide who to watch.")} <button type="button" class="enlace-btn" data-cx-marca="${esc(m)}">${t("Proponer competidores", "Suggest competitors")}</button></div>`).join("")) + nota() + reporte(marca);
+      const faltan = marca ? [] : lista().filter((m) => !C.competidores.some((c) => !c.ejemplo && c.marca === m));
+      cuerpo = linea + gs.map(frente).join("") + galeria(gs) + anuncios(gs) + respuestas(marca)
+        + (faltan.length ? `<section class="cx-s cx-faltan"><div class="cx-s-c"><h2>${t("Otras marcas", "Other brands")}</h2></div><ul>${faltan.map((m) => `<li><b>${esc(m)}</b><span>${t("Falta decidir a quién mirar.", "Still to decide who to watch.")}</span>${puede() ? `<button type="button" class="btn chico" data-cx-proponer="${esc(m)}">${t("Proponer competidores", "Suggest competitors")}</button>` : ""}</li>`).join("")}</ul></section>` : "")
+        + plegados(marca, gs);
     }
-    return marco("competencia", cab(der) + `<p class="ayuda cx-fil">${t("La marca se elige arriba.", "Choose the brand above.")}</p>` + cuerpo + `<p class="ayuda cx-pie">${ico("candado")} ${t("De otras cuentas guardamos solo números públicos, su enlace público, las fechas y nuestra lectura de cada anuncio. Nada se publica sin su aprobación.", "From other accounts we keep only public numbers, their public link, dates and our reading of each ad. Nothing is published without your approval.")}</p>`);
+    return marco("competencia", cab(der) + cuerpo);
   }
 
   // ---------- El reporte del mes: hoja para imprimir o guardar como PDF ----------
@@ -212,17 +356,20 @@ const Competencia = (() => {
   }
 
   function enlazar() {
+    $$("[data-cx-ver]").forEach((b) => (b.onclick = () => abrirVisor(Number(b.dataset.cxVer))));
+    // Una portada que Instagram ya no sirve (venció) se cambia por el ícono, sin romper la tarjeta (como en Mercado).
+    $$(".cx-g-img img").forEach((im) => { const q = () => { const p = im.parentNode; p.classList.add("sin"); im.remove(); p.insertAdjacentHTML("afterbegin", `<span class="cx-g-sin">${ico("imagen")}<span>${t("Ver la publicación", "View the post")}</span></span>`); }; if (im.complete && !im.naturalWidth) q(); else im.onerror = q; });
+    $$("#cont [data-cx-asi]").forEach((b) => (b.onclick = () => hacerAsi(Number(b.dataset.cxAsi), b)));
+    $$("[data-cx-aprobar]").forEach((b) => (b.onclick = async () => {
+      const fin = ocupado(b, ""); try { await panel({ accion: "competencia_aprobar", ref: b.dataset.cxAprobar }); C.propuestas = (C.propuestas || []).map((p) => (p.ref === b.dataset.cxAprobar ? { ...p, aprobada: true } : p)); toast(t("Aprobada. Creative Whisper la prepara y le llega a «Aprobar».", "Approved. Creative Whisper prepares it and it reaches «Approve».")); pintar(); } catch (x) { fin(); toast(CWError.texto(x)); } }));
     $$("[data-cx-usar]").forEach((b) => (b.onclick = async () => {
       const fin = ocupado(b, ""); try { const r = await panel({ accion: "competencia_usar", ref: b.dataset.cxUsar, para: b.dataset.para });
         if (r.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(r.marca);
         if (r.para === "ad" && typeof Ads !== "undefined" && Ads.pedir) { Ads.pedir(r.pedido, r.marca); location.hash = "#/ads"; }
         else { Crear.prellenar(r.pedido); location.hash = "#/crear"; } } catch (x) { fin(); toast(CWError.texto(x)); } }));
     $$("[data-cx-descartar]").forEach((b) => (b.onclick = async () => {
-      const motivo = prompt(tt("¿Por qué no te sirve? (opcional)", "¿Por qué no le sirve? (opcional)", "Why is it not useful? (optional)"), ""); if (motivo === null) return;
-      const fin = ocupado(b, ""); try { await panel({ accion: "competencia_descartar", ref: b.dataset.cxDescartar, motivo }); C.propuestas = (C.propuestas || []).filter((p) => p.ref !== b.dataset.cxDescartar); toast(t("Listo: no se le volverá a mostrar.", "Done: it won't be shown again.")); pintar(); } catch (x) { fin(); toast(CWError.texto(x)); } }));
-    $$("form[data-cx-sugerir]").forEach((f) => (f.onsubmit = async (e) => {
-      e.preventDefault(); const i = f.querySelector("input"), b = f.querySelector("button"); if (!i.value.trim()) { i.focus(); return; }
-      const fin = ocupado(b, ""); try { await panel({ accion: "competencia_sugerir", marca: f.dataset.cxSugerir, texto: i.value.trim() }); i.value = ""; toast(t("Enviado. Creative Whisper comprueba cada cuenta y le avisa.", "Sent. Creative Whisper checks each account and lets you know.")); } catch (x) { toast(CWError.texto(x)); } fin(); }));
+      const fin = ocupado(b, ""); try { await panel({ accion: "competencia_descartar", ref: b.dataset.cxDescartar, motivo: "" }); C.propuestas = (C.propuestas || []).filter((p) => p.ref !== b.dataset.cxDescartar); toast(t("Listo: no se le volverá a mostrar.", "Done: it won't be shown again.")); pintar(); } catch (x) { fin(); toast(CWError.texto(x)); } }));
+    $$("[data-cx-proponer]").forEach((b) => (b.onclick = () => proponer(b.dataset.cxProponer, b)));
     $$("[data-cx-rep]").forEach((b) => (b.onclick = () => abrirReporte(b.dataset.cxRep, b.dataset.imprimir === "1")));
     $$("[data-cx-marca]").forEach((b) => (b.onclick = () => { if (typeof Marcas !== "undefined") Marcas.elegir(b.dataset.cxMarca); }));
   }
