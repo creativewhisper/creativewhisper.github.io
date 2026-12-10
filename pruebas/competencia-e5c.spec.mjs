@@ -136,17 +136,18 @@ test('Competencia · al tocar una imagen se abre el visor de Digital Whisper con
 test('Competencia · «Hacer una así con mi marca» dice los créditos antes de confirmar; cancelar no pide nada y confirmar usa el Recrear de Mercado (simulado)', async ({ page }) => {
   const st = await studio(page);
   await page.locator('.cx-g').first().locator('[data-cx-asi]').click();
-  const d = page.locator('#stDialogo');
+  const d = page.locator('#hdHoja');   // (R2 · 9-dic) la hoja «¿Desea agregar algún detalle?»
   await expect(d).toBeVisible();
   await expect(d.locator('h3')).toHaveText('Hacer una así con su marca');
+  await expect(d).toContainText('¿Desea agregar algún detalle?');
   await expect(d).toContainText('Usa hasta 21 créditos');          // carrusel de 9 láminas: 2 × 9 + 3
   await expect(d).toContainText('pasa el control anti-copia');
   await captura(page, 'despues-03-hacer-una-asi-costo', false);
-  await d.locator('button', { hasText: 'Cancelar' }).click();
+  await d.locator('.hd-bot button', { hasText: 'Cancelar' }).click();
   expect(st.mercado.filter((b) => b.accion === 'recrear').length, 'sin confirmar no se pide nada').toBe(0);
   // Confirmar (con la respuesta simulada): la llamada es el Recrear de Mercado con la publicación elegida.
   await page.locator('.cx-g').first().locator('[data-cx-asi]').click();
-  await d.locator('button', { hasText: 'Sí, hacerla' }).click();
+  await d.locator('[data-hd-crear]').click();
   await expect.poll(() => st.mercado.filter((b) => b.accion === 'recrear').length).toBe(1);
   expect(st.mercado.find((b) => b.accion === 'recrear')).toMatchObject({ post: 1576 });
   await expect(page.locator('.toast')).toContainText('Le llegará a «Aprobar»');

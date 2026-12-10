@@ -140,7 +140,7 @@ test('Mercado: lo recreado como carrusel dice cuántas láminas tiene y que las 
   await expect(page.getByText('Carrusel · 5 láminas')).toBeVisible();
   await expect(page.getByText('Terminando las láminas…')).toBeVisible();
   await page.locator('.mk-p').first().locator('[data-recrear]').click();
-  await page.locator('dialog#stDialogo button[value="si"]').click();   // primero se confirma el costo
+  await page.locator('dialog#hdHoja [data-hd-crear]').click();   // primero se confirma el costo (R2: en la hoja del detalle)
   await expect(page.getByText('Se está armando un carrusel de 5 láminas', { exact: false })).toBeVisible();
 });
 
@@ -178,11 +178,11 @@ test('Créditos: recrear dice el costo antes de gastar y se puede cancelar', asy
   const b = page.locator('[data-recrear]').first();
   await expect(b).toContainText('hasta 23 créditos');
   await b.click();
-  const d = page.locator('dialog#stDialogo');
+  const d = page.locator('dialog#hdHoja');   // (R2 · 9-dic) la hoja «¿Quieres agregar algún detalle?» con el costo
   await expect(d).toContainText('carrusel de 5 láminas'); await expect(d).toContainText('Te quedan 260');
-  await d.locator('button[value="cancelar"]').click();
+  await d.locator('.hd-bot button', { hasText: 'Cancelar' }).click();
   expect(pedidos.includes('mercado:recrear')).toBe(false);
-  await b.click(); await d.locator('button[value="si"]').click();
+  await b.click(); await d.locator('[data-hd-crear]').click();
   await expect.poll(() => pedidos.includes('mercado:recrear')).toBe(true);
 });
 
@@ -203,7 +203,7 @@ test('Recrear: sin permiso para usar la foto del producto, lo pide antes de gast
   await expect(d).toContainText('Permite usar la foto de tu producto');
   await d.locator('button[value="si"]').click();
   await expect.poll(() => pedidos.includes('cuenta:fotos_permiso:true')).toBe(true);
-  await expect(d).toContainText('carrusel de 5 láminas');
+  await expect(page.locator('dialog#hdHoja')).toContainText('carrusel de 5 láminas');
 });
 
 test('Studio: volver a pintar la misma pantalla no recarga las imágenes ni repite la animación (sin parpadeo)', async ({ page }) => {

@@ -213,15 +213,20 @@ const Competencia = (() => {
     const cr = (k) => (k === 1 ? t("1 crédito", "1 credit") : t(`${nf(k)} créditos`, `${nf(k)} credits`));
     const a = window.alcanza ? window.alcanza(minimo) : { ok: true, restantes: null };
     if (!a.ok) { await window.preguntar({ titulo: t("No le alcanzan los créditos", "Not enough credits"), cuerpo: `<p>${t(`Hacer una así usa desde ${cr(minimo)} y le quedan ${nf(a.restantes)} este mes.`, `Making one uses from ${cr(minimo)} and you have ${nf(a.restantes)} left this month.`)}</p>`, botones: [{ texto: t("Entendido", "OK"), valor: "cancelar" }] }); return; }
-    const v = await window.preguntar({ titulo: tt("Hacer una así con tu marca", "Hacer una así con su marca", "Make one like it with your brand"),
-      cuerpo: `<p>${t(`La misma idea y el mismo formato (${esc(fmtTx(g).toLowerCase())}), con su producto real y frases propias. Antes de llegar a «Aprobar» pasa el control anti-copia, la revisión de la marca y el control de calidad. Nada se publica sin su aprobación.`, `Same idea and format (${esc(fmtTx(g).toLowerCase())}), with your real product and your own lines. Before reaching «Approve» it passes the anti-copy check, the brand review and quality control. Nothing is published without your approval.`)}</p>
-        <p class="cx-costo"><b>${t(`Usa hasta ${cr(costo)}`, `Uses up to ${cr(costo)}`)}</b>: ${n > 1 ? t(`${cr(img)} por lámina (${n})`, `${cr(img)} per slide (${n})`) : t(`${cr(img)} por la imagen`, `${cr(img)} for the image`)} ${t(`y ${cr(pz)} al llegar a Aprobar. Lo que no pasa el control, no se cobra.`, `and ${cr(pz)} when it reaches Approve. What does not pass is not charged.`)}${a.restantes != null ? ` ${t(`Le quedan ${nf(a.restantes)}.`, `You have ${nf(a.restantes)} left.`)}` : ""}</p>`,
-      botones: [{ texto: t("Cancelar", "Cancel"), valor: "cancelar" }, { texto: t(`Sí, hacerla · ${cr(costo)}`, `Yes, make it · ${cr(costo)}`), valor: "si", pri: true }] });
-    if (v !== "si") return;
+    // (R2 · 9-dic) Antes de crear, la hoja «¿Desea agregar algún detalle?»: miniatura, campo opcional, el costo y «Crear» / «Cancelar».
+    // Un reel en una cuenta Empresas ofrece además «Agendar una producción» (abre Producción con la referencia y el detalle).
+    const conProd = g.formato === "reel" && HojaDetalle.ofreceProduccion();
+    const v = await HojaDetalle.abrir({ titulo: tt("Hacer una así con tu marca", "Hacer una así con su marca", "Make one like it with your brand"),
+      img: portadaOk(g.portada) ? g.portada : "", sub: [g.quien, fmtTx(g), g.tema].filter(Boolean).join(" · "), produccion: conProd,
+      cuerpo: `<p>${t(`La misma idea y el mismo formato (${esc(fmtTx(g).toLowerCase())}), con su producto real y frases propias. Antes de llegar a «Aprobar» pasa el control anti-copia, la revisión de la marca y el control de calidad. Nada se publica sin su aprobación.`, `Same idea and format (${esc(fmtTx(g).toLowerCase())}), with your real product and your own lines. Before reaching «Approve» it passes the anti-copy check, the brand review and quality control. Nothing is published without your approval.`)}</p>`,
+      costo: `<p class="cx-costo"><b>${t(`Usa hasta ${cr(costo)}`, `Uses up to ${cr(costo)}`)}</b>: ${n > 1 ? t(`${cr(img)} por lámina (${n})`, `${cr(img)} per slide (${n})`) : t(`${cr(img)} por la imagen`, `${cr(img)} for the image`)} ${t(`y ${cr(pz)} al llegar a Aprobar. Lo que no pasa el control, no se cobra.`, `and ${cr(pz)} when it reaches Approve. What does not pass is not charged.`)}${a.restantes != null ? ` ${t(`Le quedan ${nf(a.restantes)}.`, `You have ${nf(a.restantes)} left.`)}` : ""}</p>`,
+      crear: conProd ? t(`Hacer una foto o carrusel · ${cr(costo)}`, `Make a photo or carousel · ${cr(costo)}`) : t(`Crear · ${cr(costo)}`, `Create · ${cr(costo)}`) });
+    if (!v) return;
+    if (v.accion === "produccion") { $("#cxVisor")?.open && $("#cxVisor").close(); if (g.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(g.marca); return void HojaDetalle.aProduccion({ enlace: g.enlace || "", portada: portadaOk(g.portada) ? g.portada : "", detalle: v.detalle, de: "competencia", titulo: g.quien || "", tema: g.tema || "", marca: g.marca || "" }); }
     fin = ocupado(b, t("Empezando…", "Starting…"));
     try {
       if (g.marca && typeof Marcas !== "undefined" && Marcas.varias() && Marcas.valor() !== g.marca) Marcas.elegir(g.marca);
-      const r = await mercadoApi({ accion: "recrear", post: Number(g.id), quien: quien() });
+      const r = await mercadoApi({ accion: "recrear", post: Number(g.id), quien: quien(), ...(v.detalle ? { detalle: v.detalle } : {}) });
       window.refrescarCreditos?.();
       if (r.copia) toast(r.error || t("Salió muy parecida al original: no se propone.", "It came out too close to the original: not proposed."));
       else if (r.ya) toast(t("Ya se está haciendo una con esta publicación. Le llegará a Aprobar.", "One is already being made from this post. It will reach Approve."));
