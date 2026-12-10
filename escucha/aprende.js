@@ -136,9 +136,19 @@ function elegirFormato(pf) {
 }
 async function prepararPieza() {
   const a = HOJA.acc, x = a?.idea, b = $("#pzOk"); if (!x || !b || b.disabled) return;
+  // (M2 · 9-dic, regla de Matías 23:27) Antes de preparar, la hoja de Studio (../panel/detalle.js): «¿Desea agregar algún detalle?» (va a
+  // contenido_desde como dato) y, en las cuentas Empresas, «Agendar una producción» con el insight como referencia.
+  let detalle = "";
+  if (window.HojaDetalle) {
+    const v = await HojaDetalle.abrir({ titulo: "Hacer contenido con esto", img: "", sub: x.titulo || "", produccion: typeof produccionCS === "function" && produccionCS(),
+      cuerpo: `<p>${esc(x.porque || "")}</p>`, crear: "Preparar la pieza" });
+    if (!v) return;
+    if (v.accion === "produccion") { if (typeof cerrarHoja === "function") cerrarHoja(); return void agendarDesdeCS({ enlace: "", que: `Una producción sobre «${x.titulo}»${x.pregunta ? ` (lo que preguntan: ${x.pregunta})` : ""}`, detalle: v.detalle }); }
+    detalle = v.detalle;
+  }
   b.disabled = true; b.innerHTML = `${ico("actualizar", "gira")} Escribiendo la pieza…`; $("#pzErr").classList.add("oculto");
   try {
-    const r = await llamar({ accion: "contenido_desde", tipo: x.tipo, ids: x.ids, pregunta: x.pregunta, tema: x.tema, permiso: !!$("#pzPermiso")?.checked, ...(HOJA.fmt ? { formato: HOJA.fmt } : {}), desde: "panel", quien: typeof quienAprueba === "function" ? quienAprueba(false) : "" });
+    const r = await llamar({ accion: "contenido_desde", tipo: x.tipo, ids: x.ids, pregunta: x.pregunta, tema: x.tema, permiso: !!$("#pzPermiso")?.checked, ...(HOJA.fmt ? { formato: HOJA.fmt } : {}), ...(detalle ? { detalle } : {}), desde: "panel", quien: typeof quienAprueba === "function" ? quienAprueba(false) : "" });
     if (r.reel_video) {
       HOJA.tipo = "pieza-lista";
       abrirHoja(`${cabHoja(`${ico("check")} En marcha`, "El reel se está armando", esc(x.titulo))}

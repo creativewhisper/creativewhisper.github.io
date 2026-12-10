@@ -1269,11 +1269,37 @@ document.addEventListener("change", async (e) => {
 });
 function pintarReelsCS() { const z = $("#csReels"); if (z) z.innerHTML = Piezas.reelsHtml(CS.reels, { hacer: true }); }
 // «Hacer uno así» deja el pedido escrito y abre «Crear un post» en Studio (el reel se arma con tu video).
-function hacerReelCS(id, idea) {
+// (M2 · 9-dic, regla de Matías 23:27) «Hacer uno así» abre la hoja de Studio (../panel/detalle.js): el detalle va escrito en el pedido
+// y, en las cuentas Empresas, «Agendar una producción» llena el formulario de producción de ESTE panel (la acción agendar_produccion de
+// siempre, con la referencia y el detalle): quien entra con el enlace del panel puede no tener Studio.
+async function hacerReelCS(id, idea) {
   const r = CS.reels || {}, x = (idea ? r.ideas : r.reels || []).find((y) => y.id === Number(id)); if (!x) return;
-  try { sessionStorage.setItem("cw-crear-pedido", Piezas.pedidoReel(r, x, idea)); } catch (e) { /* sin almacenamiento */ }
+  let det = "";
+  if (window.HojaDetalle) {
+    const v = await HojaDetalle.abrir({ titulo: "Hacer uno así", img: idea ? "" : x.portada || "", sub: idea ? x.titulo || "" : [x.tema, x.cuenta ? "@" + x.cuenta : ""].filter(Boolean).join(" · "), produccion: produccionCS(),
+      cuerpo: `<p>${usted() ? "Lo llevamos a «Crear un post» de Studio con este reel como referencia. Se hace con su video, su producto y su tono." : "Lo llevamos a «Crear un post» de Studio con este reel como referencia. Se hace con tu video, tu producto y tu tono."}</p>`, crear: "Seguir en Crear un post" });
+    if (!v) return;
+    if (v.accion === "produccion") return agendarDesdeCS({ enlace: idea ? "" : x.enlace || "", que: `Un reel como «${x.tema || x.titulo || "esta referencia"}»${x.cuenta ? ` de @${x.cuenta}` : ""}, con nuestro producto`, detalle: v.detalle });
+    det = v.detalle;
+  }
+  try { sessionStorage.setItem("cw-crear-pedido", Piezas.pedidoReel(r, x, idea) + (det ? `\nDetalle: ${det}` : "")); } catch (e) { /* sin almacenamiento */ }
   (window.top || window).location.href = new URL("../panel/#/crear", location.href).href;
 }
+const usted = () => S.cuenta?.trato === "usted";
+// «Agendar una producción» solo en las cuentas Empresas (S.cuenta.plan_codigo lo manda panel-cliente) y si este panel tiene el formulario.
+function produccionCS() { return S.cuenta?.plan_codigo === "empresas" && !!$("#formProd"); }
+// Lleva la referencia y el detalle al formulario «Agendar día de producción» de este panel. Se envía con agendar_produccion, como siempre.
+function agendarDesdeCS(ref) {
+  CS.prodRef = { enlaces: /^https:\/\//.test(ref.enlace || "") ? [ref.enlace] : [], detalles: String(ref.detalle || "").slice(0, 1200) };
+  irA("contenido");
+  setTimeout(() => {
+    const t = $("#prodIdea"); if (t) t.value = [ref.que, ref.detalle ? `Detalle: ${ref.detalle}` : ""].filter(Boolean).join(". ").slice(0, 600);
+    $("#prodRefNota")?.remove();
+    $("#formProd")?.insertAdjacentHTML("afterbegin", `<p class="cs-nota" id="prodRefNota">${usted() ? "Viene de «Hacer contenido»: ya pusimos la referencia y su detalle. Elija la fecha y envíelo." : "Viene de «Hacer contenido»: ya pusimos la referencia y su detalle. Elige la fecha y envíalo."}</p>`);
+    $("#cajaProd")?.scrollIntoView({ behavior: "smooth", block: "center" }); $("#prodFecha")?.focus({ preventScroll: true });
+  }, 120);
+}
+window.agendarDesdeCS = agendarDesdeCS; window.produccionCS = produccionCS;
 async function editarTextoCS(p) {
   const tx = await Piezas.pedirTexto({ titulo: "Corrige el texto", ayuda: "Reemplaza cada [confirmar: …] por el dato correcto, o bórralo si no aplica.", valor: p.texto || "", largo: true, max: 2200, boton: "Guardar el texto" });
   if (tx == null) return;
@@ -1535,7 +1561,9 @@ $("#formProd").addEventListener("submit", async (e) => {
   e.preventDefault();
   const b = e.target.querySelector("button[type=submit]"); b.disabled = true;
   try {
-    await llamar({ accion: "agendar_produccion", fecha: $("#prodFecha").value, franja: $("#prodFranja").value, idea: $("#prodIdea").value, contacto: $("#prodContacto").value });
+    const ref = CS.prodRef || null;   // (M2) la referencia y el detalle de la hoja, si viene de ahí
+    await llamar({ accion: "agendar_produccion", fecha: $("#prodFecha").value, franja: $("#prodFranja").value, idea: $("#prodIdea").value, contacto: $("#prodContacto").value, ...(ref ? { ...(ref.enlaces.length ? { enlaces: ref.enlaces } : {}), ...(ref.detalles ? { detalles: ref.detalles } : {}) } : {}) });
+    CS.prodRef = null; $("#prodRefNota")?.remove();
     toastTxt("Listo: Creative Whisper recibió tu pedido y te confirma la fecha"); e.target.reset(); await cargarPosts(true);
   } catch (x) { toastTxt(CWError.texto(x, "No se pudo enviar. Inténtalo otra vez.")); }
   b.disabled = false;

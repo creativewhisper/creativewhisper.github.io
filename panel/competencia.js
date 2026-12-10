@@ -116,8 +116,6 @@ const Competencia = (() => {
   const nombreCuenta = () => esc((typeof D !== "undefined" && D.inicio?.cuenta?.nombre) || C?.cuenta_nombre || t("su marca", "your brand"));
   const lista2 = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${t("y", "and")} ${xs[xs.length - 1]}`);
   const portadaOk = (u) => /^https:\/\/[a-z0-9.-]+\.(cdninstagram\.com|fbcdn\.net)\//i.test(String(u || ""));
-  const enlaceIGok = (u) => (/^https:\/\/www\.instagram\.com\//.test(String(u || "")) ? String(u) : null);
-  const codigoIG = (u) => { const x = String(u || "").match(/^https:\/\/www\.instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})/); return x ? x[1] : null; };
   const enlaceAd = (u) => (/^https:\/\/(www\.facebook\.com\/ads\/library\/|adstransparency\.google\.com\/)/.test(String(u || "")) ? String(u) : null);
   const fmtIco = (g) => (g.formato === "reel" ? ico("play") : g.formato === "carrusel" ? ico("laminas") : ico("imagen"));
   const fmtTx = (g) => (g.formato === "carrusel" && g.laminas > 1 ? t(`Carrusel · ${g.laminas}`, `Carousel · ${g.laminas}`) : FMT[g.formato] || g.formato);
@@ -171,28 +169,21 @@ const Competencia = (() => {
   }
 
   // El visor de Digital Whisper: la imagen (o el reel) y el pie con el visor oficial de Instagram, y al lado los números y las acciones.
+  // (M2 · 9-dic) El visor vive en visor.js (Visor.abrir) y lo comparte Mercado: aquí solo se pasan los datos y los botones.
   function abrirVisor(i) {
     const g = GAL[i]; if (!g) return;
-    let d = $("#cxVisor");
-    if (!d) { d = document.createElement("dialog"); d.id = "cxVisor"; d.className = "cx-visor"; document.body.appendChild(d);
-      d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-cx-cerrar]")) d.close(); }); d.addEventListener("close", () => { d.innerHTML = ""; }); }
-    const cod = codigoIG(g.enlace), ig = enlaceIGok(g.enlace);
-    const nums = [[ico("corazon"), g.me_gusta, t("me gusta", "likes")], [ico("chat"), g.comentarios, t("comentarios", "comments")], ...(g.vistas ? [[ico("play"), g.vistas, t("reproducciones", "plays")]] : [])];
-    d.setAttribute("aria-label", t(`Publicación de ${g.quien}`, `${g.quien}'s post`));
-    d.innerHTML = `<div class="cx-v-m" ${portadaOk(g.portada) ? `style="background-image:url(&quot;${esc(g.portada)}&quot;)"` : ""}>${cod ? `<iframe src="https://www.instagram.com/p/${encodeURIComponent(cod)}/embed/captioned/" title="${t("Publicación de Instagram", "Instagram post")}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : portadaOk(g.portada) ? `<img src="${esc(g.portada)}" alt="" referrerpolicy="no-referrer">` : ""}<button type="button" class="cx-v-x" data-cx-cerrar aria-label="${t("Cerrar", "Close")}">×</button></div>
-      <div class="cx-v-d"><div class="cx-v-c"><span class="mono">${esc(g.quien)} · @${esc(g.usuario)}</span><button type="button" class="btn chico fantasma" data-cx-cerrar aria-label="${t("Cerrar", "Close")}">${t("Cerrar", "Close")}</button></div>
-        <h3>${g.tema ? esc(Mayus(g.tema)) : esc(fmtTx(g))}</h3>
-        <p class="cx-v-l">${fmtIco(g)} ${g.formato === "carrusel" && g.laminas > 1 ? t(`Carrusel de ${g.laminas} láminas`, `${g.laminas}-slide carousel`) : esc(FMT[g.formato] || g.formato)} · ${dia(g.dia)}</p>
-        <div class="cx-v-r"><b>${nf(g.i1000, 2)}</b><span>${t("de respuesta por cada 1.000 seguidores", "response per 1,000 followers")}</span></div>
-        <p class="cx-v-n">${nums.map((x) => `<span>${x[0]}${nf(x[1])} ${x[2]}</span>`).join("")}</p>
-        ${g.por_que ? `<p class="cx-v-q"><span class="mono">${t("Por qué funcionó", "Why it worked")}</span>${esc(g.por_que)}</p>` : ""}
-        <div class="cx-v-b">${puede() ? `<button type="button" class="btn pri" data-cx-asi="${i}">${ico("chispa")} ${tt("Hacer una así con mi marca", "Hacer una así con mi marca", "Make one like it with my brand")}</button>
-          <button type="button" class="btn" data-cx-pedir-g="${i}">${ico("mas")} ${t("Pedir un post así", "Request a post like it")}</button>` : ""}
-          ${ig ? `<a class="btn fantasma" href="${esc(ig)}" target="_blank" rel="noopener noreferrer">${t("Ver en Instagram", "View on Instagram")} ${ico("abrir")}</a>` : ""}</div>
-        <p class="ayuda cx-v-p">${t("La imagen, el video y el pie los muestra Instagram con su visor oficial. Digital Whisper no los guarda.", "Instagram shows the image, video and caption with its official viewer. Digital Whisper does not store them.")}</p></div>`;
-    d.querySelectorAll("[data-cx-asi]").forEach((b) => (b.onclick = () => hacerAsi(Number(b.dataset.cxAsi), b)));
-    d.querySelectorAll("[data-cx-pedir-g]").forEach((b) => (b.onclick = () => { d.close(); pedirAsi(Number(b.dataset.cxPedirG)); }));
-    d.showModal();
+    Visor.abrir({ etiqueta: t(`Publicación de ${g.quien}`, `${g.quien}'s post`), cabeza: `${esc(g.quien)} · @${esc(g.usuario)}`, titulo: g.tema ? esc(Mayus(g.tema)) : esc(fmtTx(g)),
+      ico: g.formato === "reel" ? "play" : g.formato === "carrusel" ? "laminas" : "imagen",
+      linea: `${g.formato === "carrusel" && g.laminas > 1 ? t(`Carrusel de ${g.laminas} láminas`, `${g.laminas}-slide carousel`) : esc(FMT[g.formato] || g.formato)} · ${dia(g.dia)}`,
+      resp: { valor: nf(g.i1000, 2), texto: t("de respuesta por cada 1.000 seguidores", "response per 1,000 followers") },
+      nums: [[ico("corazon"), nf(g.me_gusta), t("me gusta", "likes")], [ico("chat"), nf(g.comentarios), t("comentarios", "comments")], ...(g.vistas ? [[ico("play"), nf(g.vistas), t("reproducciones", "plays")]] : [])],
+      por_que: g.por_que ? esc(g.por_que) : "", enlace: g.enlace, portada: g.portada,
+      botones: puede() ? `<button type="button" class="btn pri" data-cx-asi="${i}">${ico("chispa")} ${tt("Hacer una así con mi marca", "Hacer una así con mi marca", "Make one like it with my brand")}</button>
+          <button type="button" class="btn" data-cx-pedir-g="${i}">${ico("mas")} ${t("Pedir un post así", "Request a post like it")}</button>` : "",
+      enlazar: (d) => {
+        d.querySelectorAll("[data-cx-asi]").forEach((b) => (b.onclick = () => hacerAsi(Number(b.dataset.cxAsi), b)));
+        d.querySelectorAll("[data-cx-pedir-g]").forEach((b) => (b.onclick = () => pedirAsi(Number(b.dataset.cxPedirG))));
+      } });
   }
 
   // «Hacer una así con mi marca»: el Recrear de Mercado (misma idea y formato, producto real, anti-copia, la revisión de la marca y el
@@ -215,14 +206,14 @@ const Competencia = (() => {
     if (!a.ok) { await window.preguntar({ titulo: t("No le alcanzan los créditos", "Not enough credits"), cuerpo: `<p>${t(`Hacer una así usa desde ${cr(minimo)} y le quedan ${nf(a.restantes)} este mes.`, `Making one uses from ${cr(minimo)} and you have ${nf(a.restantes)} left this month.`)}</p>`, botones: [{ texto: t("Entendido", "OK"), valor: "cancelar" }] }); return; }
     // (R2 · 9-dic) Antes de crear, la hoja «¿Desea agregar algún detalle?»: miniatura, campo opcional, el costo y «Crear» / «Cancelar».
     // Un reel en una cuenta Empresas ofrece además «Agendar una producción» (abre Producción con la referencia y el detalle).
-    const conProd = g.formato === "reel" && HojaDetalle.ofreceProduccion();
+    const conProd = HojaDetalle.ofreceProduccion();   // (M2 · regla de Matías 23:27) cualquier referencia, solo en Empresas
     const v = await HojaDetalle.abrir({ titulo: tt("Hacer una así con tu marca", "Hacer una así con su marca", "Make one like it with your brand"),
       img: portadaOk(g.portada) ? g.portada : "", sub: [g.quien, fmtTx(g), g.tema].filter(Boolean).join(" · "), produccion: conProd,
       cuerpo: `<p>${t(`La misma idea y el mismo formato (${esc(fmtTx(g).toLowerCase())}), con su producto real y frases propias. Antes de llegar a «Aprobar» pasa el control anti-copia, la revisión de la marca y el control de calidad. Nada se publica sin su aprobación.`, `Same idea and format (${esc(fmtTx(g).toLowerCase())}), with your real product and your own lines. Before reaching «Approve» it passes the anti-copy check, the brand review and quality control. Nothing is published without your approval.`)}</p>`,
       costo: `<p class="cx-costo"><b>${t(`Usa hasta ${cr(costo)}`, `Uses up to ${cr(costo)}`)}</b>: ${n > 1 ? t(`${cr(img)} por lámina (${n})`, `${cr(img)} per slide (${n})`) : t(`${cr(img)} por la imagen`, `${cr(img)} for the image`)} ${t(`y ${cr(pz)} al llegar a Aprobar. Lo que no pasa el control, no se cobra.`, `and ${cr(pz)} when it reaches Approve. What does not pass is not charged.`)}${a.restantes != null ? ` ${t(`Le quedan ${nf(a.restantes)}.`, `You have ${nf(a.restantes)} left.`)}` : ""}</p>`,
-      crear: conProd ? t(`Hacer una foto o carrusel · ${cr(costo)}`, `Make a photo or carousel · ${cr(costo)}`) : t(`Crear · ${cr(costo)}`, `Create · ${cr(costo)}`) });
+      crear: conProd && g.formato === "reel" ? t(`Hacer una foto o carrusel · ${cr(costo)}`, `Make a photo or carousel · ${cr(costo)}`) : t(`Crear · ${cr(costo)}`, `Create · ${cr(costo)}`) });
     if (!v) return;
-    if (v.accion === "produccion") { $("#cxVisor")?.open && $("#cxVisor").close(); if (g.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(g.marca); return void HojaDetalle.aProduccion({ enlace: g.enlace || "", portada: portadaOk(g.portada) ? g.portada : "", detalle: v.detalle, de: "competencia", titulo: g.quien || "", tema: g.tema || "", marca: g.marca || "" }); }
+    if (v.accion === "produccion") { $("#cxVisor")?.open && $("#cxVisor").close(); if (g.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(g.marca); return void HojaDetalle.aProduccion({ enlace: g.enlace || "", portada: portadaOk(g.portada) ? g.portada : "", detalle: v.detalle, de: "competencia", formato: g.formato, titulo: g.quien || "", tema: g.tema || "", marca: g.marca || "" }); }
     fin = ocupado(b, t("Empezando…", "Starting…"));
     try {
       if (g.marca && typeof Marcas !== "undefined" && Marcas.varias() && Marcas.valor() !== g.marca) Marcas.elegir(g.marca);
@@ -236,11 +227,17 @@ const Competencia = (() => {
     fin();
   }
   // «Pedir un post así»: abre «Crear un post» con la referencia escrita (no hay un campo de referencia: va en el pedido).
-  function pedirAsi(i) {
+  async function pedirAsi(i) {
     const g = GAL[i]; if (!g) return;
+    // (M2 · regla de Matías 23:27) Antes, la hoja: el detalle y, en Empresas, «Agendar una producción».
+    const v = await HojaDetalle.abrir({ titulo: t("Pedir un post así", "Request a post like it"), img: portadaOk(g.portada) ? g.portada : "", sub: [g.quien, fmtTx(g), g.tema].filter(Boolean).join(" · "), produccion: HojaDetalle.ofreceProduccion(),
+      cuerpo: `<p>${t("Lo llevamos a «Crear un post» con esta publicación como referencia, sin copiar su texto ni nombrar a esa marca.", "We take it to «Create a post» with this post as reference, without copying its text or naming that brand.")}</p>`, crear: t("Seguir en Crear un post", "Continue in Create a post") });
+    if (!v) return;
+    Visor.cerrar();
+    if (v.accion === "produccion") { if (g.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(g.marca); return void HojaDetalle.aProduccion({ enlace: g.enlace || "", portada: portadaOk(g.portada) ? g.portada : "", detalle: v.detalle, de: "competencia", formato: g.formato, titulo: g.quien || "", tema: g.tema || "", marca: g.marca || "" }); }
     const que = g.tema ? `«${g.tema}»` : t(`este ${(fmtTx(g) || "").toLowerCase()}`, `this ${(fmtTx(g) || "").toLowerCase()}`);
     const pedido = t(`Un ${g.formato === "carrusel" ? "carrusel" : g.formato === "reel" ? "reel" : "post"} como ${que}, que le funcionó a otra marca el ${dia(g.dia)}${g.gancho ? ` (gancho: ${g.gancho})` : ""}. Con nuestro producto y nuestro estilo, sin copiar su texto ni nombrar a esa marca. Referencia: ${g.enlace || ""}`,
-      `A ${g.formato} like ${que}, which worked for another brand on ${dia(g.dia)}${g.gancho ? ` (hook: ${g.gancho})` : ""}. With our product and style, without copying its text or naming that brand. Reference: ${g.enlace || ""}`);
+      `A ${g.formato} like ${que}, which worked for another brand on ${dia(g.dia)}${g.gancho ? ` (hook: ${g.gancho})` : ""}. With our product and style, without copying its text or naming that brand. Reference: ${g.enlace || ""}`) + (v.detalle ? `\n${t("Detalle", "Detail")}: ${v.detalle}` : "");
     if (g.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(g.marca);
     if (typeof Crear !== "undefined") Crear.prellenar(pedido);
     location.hash = "#/crear";
@@ -368,7 +365,14 @@ const Competencia = (() => {
     $$("[data-cx-aprobar]").forEach((b) => (b.onclick = async () => {
       const fin = ocupado(b, ""); try { await panel({ accion: "competencia_aprobar", ref: b.dataset.cxAprobar }); C.propuestas = (C.propuestas || []).map((p) => (p.ref === b.dataset.cxAprobar ? { ...p, aprobada: true } : p)); toast(t("Aprobada. Creative Whisper la prepara y le llega a «Aprobar».", "Approved. Creative Whisper prepares it and it reaches «Approve».")); pintar(); } catch (x) { fin(); toast(CWError.texto(x)); } }));
     $$("[data-cx-usar]").forEach((b) => (b.onclick = async () => {
-      const fin = ocupado(b, ""); try { const r = await panel({ accion: "competencia_usar", ref: b.dataset.cxUsar, para: b.dataset.para });
+      // (M2 · regla de Matías 23:27) La propuesta también pasa por la hoja: el detalle y, en Empresas, «Agendar una producción» (la
+      // referencia es la propuesta).
+      const pr = (C.propuestas || []).find((p) => p.ref === b.dataset.cxUsar);
+      const h = await HojaDetalle.abrir({ titulo: t("Pedir un post así", "Request a post like it"), img: "", sub: pr?.titulo || "", produccion: HojaDetalle.ofreceProduccion(),
+        cuerpo: `<p>${t("Lo llevamos a «Crear un post» con esta propuesta escrita.", "We take it to «Create a post» with this proposal written in.")}</p>`, crear: t("Seguir en Crear un post", "Continue in Create a post") });
+      if (!h) return;
+      if (h.accion === "produccion") { if (pr?.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(pr.marca); return void HojaDetalle.aProduccion({ enlace: "", portada: "", detalle: [pr?.texto, h.detalle].filter(Boolean).join(" · "), de: "competencia", formato: "idea", titulo: pr?.titulo || "", tema: pr?.titulo || "", marca: pr?.marca || "" }); }
+      const fin = ocupado(b, ""); try { const r0 = await panel({ accion: "competencia_usar", ref: b.dataset.cxUsar, para: b.dataset.para }), r = h.detalle ? { ...r0, pedido: `${r0.pedido || ""}\n${t("Detalle", "Detail")}: ${h.detalle}` } : r0;
         if (r.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(r.marca);
         if (r.para === "ad" && typeof Ads !== "undefined" && Ads.pedir) { Ads.pedir(r.pedido, r.marca); location.hash = "#/ads"; }
         else { Crear.prellenar(r.pedido); location.hash = "#/crear"; } } catch (x) { fin(); toast(CWError.texto(x)); } }));

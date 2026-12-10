@@ -1,0 +1,27 @@
+/* Studio → Mercado con el formato visual de Competencia (M2 · 9-dic-2026, pedido de Matías a las 23:18).
+   La cuadrícula, el visor y lo plegado usan las clases de competencia.css (.cx-gal, .cx-g, .cx-visor, .cx-det). Aquí solo va lo propio
+   de Mercado. Colores de la marca elegida con las variables del tema (B1): --marca-ac, --marca-actx, --marca-ac-o y --marca-fondo,
+   siempre con el respaldo de Creative Whisper. Un solo desplazamiento: nada aquí tiene scroll propio. */
+.mk-res{font-size:clamp(19px,2.1vw,26px);font-weight:700;line-height:1.25;margin:2px 0 6px;max-width:58ch;text-wrap:balance}
+.mk-fuente{margin:0 0 14px}
+.mk-fil{margin:0 0 16px}
+.mk-gal{margin-top:2px}
+.mk-gi .cx-g-img{aspect-ratio:4/5}
+.mk-gi-q{margin:0;font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mk-gi .btn{justify-content:center;width:100%;margin-top:auto}
+.mk-gi .btn.pri,.cx-visor .cx-v-b .btn.pri{background:var(--marca-ac,var(--naranja));border-color:var(--marca-ac,var(--naranja));color:var(--marca-actx,var(--negro))}
+.mk-gi .cx-g-r b{font-size:20px}
+.mk-gal .cx-g{gap:7px}
+/* Lo plegado: una fila por bloque, sin párrafos a la vista. El título de cada sección va en el resumen. */
+.mk-plegados{display:grid;gap:10px;margin:26px 0 8px}
+.mk-pleg>summary{font-size:15px}
+.mk-pleg>summary .cx-det-a{font:500 12px/1.3 var(--f-m);color:var(--gris);margin-left:auto;margin-right:12px;text-align:right}
+.mk-pleg[open]{padding-bottom:14px}
+.mk-pleg>.mk-s:first-of-type>h2:first-child{display:none}
+.mk-pleg .mk-s{margin-top:8px}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:640px){
+  .mk-gi-q{font-size:12.5px}
+  .mk-gi .btn{font-size:12.5px;padding-left:8px;padding-right:8px;white-space:normal;line-height:1.2}
+  .mk-res{font-size:19px}
+}

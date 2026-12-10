@@ -1,0 +1,9 @@
+/* (M2 · 9-dic-2026) La hoja «¿Desea agregar algún detalle?» de Studio (../panel/detalle.js y detalle.css) dentro del panel de escucha.
+   Aquí solo lo que el panel de escucha no trae: los grises y los botones .btn.chico / .pri / .osc de Studio, con los colores de este panel. */
+.hd-hoja{--gris:var(--suave,#56675F);--gris2:#8A978F;--naranja:var(--lima,#61AD30);font-family:inherit}
+.hd-hoja .btn{border:1.5px solid var(--linea);background:#fff;color:var(--tinta);cursor:pointer;font-weight:700}
+.hd-hoja .btn.chico{min-height:40px;padding:0 16px;font-size:14px}
+.hd-hoja .btn.pri{background:var(--lima,#61AD30);border-color:var(--lima,#61AD30);color:var(--g950,#021F18)}
+.hd-hoja .btn.osc{background:var(--g900,#032B21);border-color:var(--g900,#032B21);color:#fff}
+.hd-hoja .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.hd-hoja .ayuda{color:var(--suave,#56675F)}

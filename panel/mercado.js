@@ -10,7 +10,10 @@
    lleva su marca (o «General») y su alcance, y se cambian ahí mismo. Sirve para cualquier cuenta con varias marcas.
    (7-dic-2026) «Recrear como video»: en cada reel del ranking, para los planes Completo y Empresas y las cuentas «sin tope»
    (los demás ven «Disponible en el plan Completo»). Antes de pedir se ve el costo y lo que queda del mes; después, cada paso,
-   el video grande, «Descargar» y «Mandar a Aprobar». Si no pasa el control de calidad no se cobra: «Usarla igual» o «Descartar». */
+   el video grande, «Descargar» y «Mandar a Aprobar». Si no pasa el control de calidad no se cobra: «Usarla igual» o «Descartar».
+   (M2 · 9-dic-2026) Con el formato de Competencia: una o dos frases arriba, la cuadrícula grande con filtros en menús, el visor de
+   Digital Whisper (visor.js) y las acciones de un toque; lo demás plegado. Toda publicación que se ve trae su «por qué funcionó».
+   Todo botón de recrear o parecido abre la hoja del detalle (detalle.js) y, en Empresas, «Agendar una producción». */
 "use strict";
 const Mercado = (() => {
   const API_M = () => SUPABASE_URL + "/functions/v1/mercado-cliente";   // app.js se carga después: se lee al usarlo
@@ -33,6 +36,9 @@ const Mercado = (() => {
   // (9-dic, N16) «Estilo de referencia»: la guía de estilo de cada marca (de las publicaciones de sus cuentas oficiales).
   let EST = null, estMarca = "", estCorre = false, estAviso = "", estFondo = false;
   let REELS = [], RINFO = null, reelFoco = null;   // (7-dic) reels en video: los de la cuenta y lo que permite su plan este mes
+  // (M2 · 9-dic) La cuadrícula: filtros de esta pantalla (cuenta, hashtag y formato; la marca es la de Studio) y lo plegado abierto.
+  let filC = "", filH = "", filF = (() => { const g = window.Filtro ? Filtro.recordar("mk-formato") : ""; return ["foto", "carrusel", "reel"].includes(g) ? g : ""; })();
+  const abiertos = new Set();
   async function m(cuerpo, otra = true) {
     if (cuerpo.accion === "recreadas" && verTodas) cuerpo = { ...cuerpo, todas: true };
     if (CON_FILTRO.includes(cuerpo.accion)) cuerpo = { ...filtro(), ...cuerpo, ver_marca: marcaSel(), ver_alcance: alcance };
@@ -92,29 +98,30 @@ const Mercado = (() => {
   const codigoIG = (u) => { const x = String(u || "").match(/^https:\/\/www\.instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})/); return x ? x[1] : null; };
   const portadaOk = (u) => /^https:\/\/[a-z0-9.-]+\.(cdninstagram\.com|fbcdn\.net)\//i.test(String(u || ""));
   const ICONO = { VIDEO: Piezas.ico("play"), CAROUSEL_ALBUM: Piezas.ico("laminas"), IMAGE: Piezas.ico("imagen") };   // (Fase 9) antes ▶ ▦ ◼, que en varios teléfonos salen como emoji
-  function verAqui(enlace) {
-    const c = codigoIG(enlace); if (!c) { window.open(enlaceIG(enlace), "_blank", "noopener"); return; }
-    let d = $("#mkVer");
-    if (!d) { d = document.createElement("dialog"); d.id = "mkVer"; d.className = "mk-ver"; document.body.appendChild(d);
-      d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-cerrar]")) d.close(); }); d.addEventListener("close", () => { d.innerHTML = ""; }); }
-    d.innerHTML = `<div class="mk-ver-cab"><b>${t("Post de Instagram", "Instagram post")}</b><span class="sp"></span><a class="btn chico fantasma" href="${enlaceIG(enlace)}" target="_blank" rel="noopener noreferrer">${t("Abrir en Instagram", "Open in Instagram")} ${Piezas.ico("abrir")}</a><button type="button" class="btn chico" data-cerrar>${t("Cerrar", "Close")}</button></div>
-      <iframe src="https://www.instagram.com/p/${encodeURIComponent(c)}/embed/captioned/" title="${t("Post de Instagram", "Instagram post")}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-    d.showModal();
-  }
-
   function tarjeta(p, i) {
     const a = p.analisis, de = p.cuenta ? "@" + p.cuenta : "#" + (p.hashtag || "");
     const portada = portadaOk(p.portada) ? `<img src="${esc(p.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">` : "";
     return `<article class="mk-p tarjeta"><div class="mk-n" aria-hidden="true">${i + 1}</div>
-      <button type="button" class="mk-portada ${portada ? "" : "sin"}" data-ver="${enlaceIG(p.enlace)}" aria-label="${t("Ver el post aquí", "View the post here")}">${portada}<span class="mk-ic" aria-hidden="true">${ICONO[p.tipo] || ICONO.IMAGE}</span><span class="mk-vt">${t("Ver aquí", "View here")}</span></button><div class="mk-c">
+      <button type="button" class="mk-portada ${portada ? "" : "sin"}" data-mk-ver="${Number(p.id)}" aria-label="${t("Ver el post aquí", "View the post here")}">${portada}<span class="mk-ic" aria-hidden="true">${ICONO[p.tipo] || ICONO.IMAGE}</span><span class="mk-vt">${t("Ver aquí", "View here")}</span></button><div class="mk-c">
       <div class="mk-l1"><b>${esc(de)}</b>${p.puntaje != null ? `<span class="pill ok" title="${t("Me gusta más dos veces los comentarios, por cada 1.000 seguidores", "Likes plus twice the comments, per 1,000 followers")}">${esc(String(p.puntaje).replace(".", t(",", ".")))} ${t("por 1.000 seguidores", "per 1,000 followers")}</span>` : ""}
         <span class="mono mk-nums">${cifrasIG(p)}</span></div>
       <div class="mono mk-l2">${esc(fecha(p.publicado))} · ${esc(EN() ? DIA[p.dia] || p.dia : p.dia)} ${String(Number(p.hora) || 0).padStart(2, "0")}:00${p.seguidores ? ` · ${num(p.seguidores)} ${t("seguidores", "followers")}` : ""}${p.alcance ? ` <span class="mk-tg">${etiquetaDe(p)}</span>` : ""}</div>
       ${a ? `<div class="chips mk-ch"><span>${esc(t(...(FMT[a.formato] || [a.formato, a.formato])))}</span><span>${esc(a.tema)}</span><span>${t("Gancho", "Hook")}: ${esc(a.gancho)}</span></div>
-        <p class="mk-pq"><b>${t("Por qué funcionó", "Why it worked")}:</b> ${esc(a.por_que)}</p><p class="ayuda">${t("Qué se ve", "What you see")}: ${esc(a.escena)}</p>` : `<p class="ayuda">${p.cuenta && E?.imagenes ? t("Sin explicación todavía: si la recreas, primero la analizamos.", "No explanation yet: if you recreate it, we analyse it first.") : t("Sin explicación todavía: sale en la próxima investigación.", "No explanation yet: it comes with the next research.")}</p>`}
-      <div class="mk-b"><button class="btn chico" type="button" data-ver="${enlaceIG(p.enlace)}">${t("Ver aquí", "View here")}</button><a class="btn chico fantasma" href="${enlaceIG(p.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver en Instagram", "View on Instagram")} ${Piezas.ico("abrir")}</a>
+        <p class="mk-pq"><b>${t("Por qué funcionó", "Why it worked")}:</b> ${esc(a.por_que)}</p>${a.escena ? `<p class="ayuda">${t("Qué se ve", "What you see")}: ${esc(a.escena)}</p>` : ""}` : ""}
+      <div class="mk-b"><button class="btn chico" type="button" data-mk-ver="${Number(p.id)}">${t("Ver aquí", "View here")}</button><a class="btn chico fantasma" href="${enlaceIG(p.enlace)}" target="_blank" rel="noopener noreferrer">${t("Ver en Instagram", "View on Instagram")} ${Piezas.ico("abrir")}</a>
         ${p.cuenta && esReel(p) && RINFO?.encendido && puede() ? botonReel(p) : ""}
-        ${p.cuenta && E?.imagenes && puede() ? (alcanza(costoRecrear()).ok ? `<button class="btn chico pri" type="button" data-recrear="${Number(p.id)}">${t("Recrear con mi marca", "Recreate with my brand")}${costoRecrear() ? ` · ${Number(p.laminas) > 1 ? t("hasta ", "up to ") : ""}${creditos(costoRecrearN(Number(p.laminas) || 1))}` : ""}</button>` : `<a class="btn chico pri" href="${PLAN}" title="${t("No te alcanzan los créditos de este mes", "Not enough credits this month")}">${Piezas.ico("subir")} ${t("Mejorar plan para recrear", "Upgrade to recreate")}</a>`) : ""}</div></div></article>`;
+        ${botonRecrear(p)}</div></div></article>`;
+  }
+  // (M2 · 9-dic) «Recrear con mi marca» en TODAS las publicaciones, también las de hashtag (antes solo las de cuentas).
+  // Si la cuenta no hace imágenes nuevas, «Pedir un post así» (lleva la referencia a «Crear un post»). En la cuadrícula el botón es
+  // corto (el costo se ve en el visor y en la hoja, antes de confirmar).
+  function botonRecrear(p, grande = false, corto = false) {
+    if (!puede()) return "";
+    const c = grande ? "btn pri" : "btn chico pri";
+    if (!E?.imagenes) return `<button class="${grande ? "btn" : "btn chico"}" type="button" data-mk-pedir="${Number(p.id)}">${Piezas.ico("mas")} ${t("Pedir un post así", "Request a post like it")}</button>`;
+    if (!alcanza(costoRecrear()).ok) return `<a class="${c}" href="${PLAN}" title="${t("No te alcanzan los créditos de este mes", "Not enough credits this month")}">${Piezas.ico("subir")} ${t("Mejorar plan para recrear", "Upgrade to recreate")}</a>`;
+    const cuesta = costoRecrear() && !corto ? ` · ${Number(p.laminas) > 1 ? t("hasta ", "up to ") : ""}${creditos(costoRecrearN(Number(p.laminas) || 1))}` : "";
+    return `<button class="${c}" type="button" data-recrear="${Number(p.id)}">${grande ? Piezas.ico("chispa") + " " : ""}${t("Recrear con mi marca", "Recreate with my brand")}${cuesta}</button>`;
   }
   // ---------- Recrear como video (7-dic-2026) ----------
   const esReel = (p) => p.tipo === "VIDEO" || p.producto_tipo === "REELS" || ["reel", "video"].includes(p.analisis?.formato);
@@ -329,13 +336,6 @@ const Mercado = (() => {
       ${hsVis.map((h) => vEditar(h, "hashtag")).join("")}
       ${puede() ? `<form id="mkHash" class="mk-f"><label for="mkTags" class="mono">${t(`Hashtags (hasta ${E?.limite?.hashtags || 3})`, `Hashtags (up to ${E?.limite?.hashtags || 3})`)}</label><input id="mkTags" type="text" value="${esc((E?.hashtags || []).map((h) => "#" + h).join(" "))}" maxlength="240" autocomplete="off" autocapitalize="none">${selMarca("mkHsMarca", marcaSel())}${selAlcance("mkHsAlcance", alcance)}<button class="btn chico" type="submit">${t("Guardar", "Save")}</button></form><p class="ayuda">${t("Los hashtags nuevos toman la marca y el alcance que elijas aquí.", "New hashtags take the brand and scope you choose here.")}</p>` : ""}</section>`;
   }
-  // (7-dic) Los filtros de esta pantalla: la marca (de la tira de arriba) y el alcance.
-  function vFiltros() {
-    // (8-dic · N7, pedido de Matías) Los filtros de Mercado, resumidos en menús desplegables en una fila (filtros.js): el alcance y
-    // el periodo del ranking. La marca se elige en la tira de arriba, como en todo Studio.
-    return `<div class="mk-fil fsel-fila" role="group" aria-label="${t("Filtros", "Filters")}">${Filtro.html({ etiqueta: t("Alcance", "Scope"), opciones: [["", t("Todo", "All")], ["ecuador", t("Ecuador", "Ecuador")], ["global", t("Global", "Global")]], valor: alcance, attrs: "data-alcance-sel" })}${Filtro.html({ etiqueta: t("Periodo", "Period"), opciones: [7, 14, 30].map((d) => [d, `${d} ${t("días", "days")}`]), valor: dias, attrs: "data-dias-sel", act: false, clase: "fsel-fijo" })}
-      ${varias() ? `<span class="ayuda">${t("Marca", "Brand")}: <b>${esc(marcaSel() || t("Todas", "All"))}</b> · ${t("se elige arriba", "chosen above")}</span>` : ""}</div>`;
-  }
   function vChat() {
     return `<section class="mk-s"><h2>${t("Pregúntale a tu asistente", "Ask your assistant")}</h2><div id="mkCharla" class="mk-ch2" aria-live="polite">${charla.map((c) => `<p class="${c.role === "user" ? "yo" : "el"}">${esc(c.content)}</p>`).join("")}</div>
       <form id="mkPreguntar" class="mk-f"><label for="mkPregunta" class="mono">${t("Tu pregunta", "Your question")}</label><input id="mkPregunta" type="text" maxlength="300" placeholder="${t("¿Qué me conviene recrear esta semana?", "What should I recreate this week?")}" autocomplete="off"><button class="btn chico osc" type="submit">${t("Preguntar", "Ask")}</button></form></section>`;
@@ -399,17 +399,158 @@ const Mercado = (() => {
     } catch (x) { estAviso = msj(CWError.texto(x)); }
     finally { estCorre = false; estFondo = false; guardaBorrador(); pintar(); }
   }
+  // =====================================================================================================================
+  // (M2 · 9-dic-2026) Mercado con el formato visual de Competencia. Pedido de Matías (23:18): «la pestaña de Mercado la quiero como
+  // la de Competencia: la parte de contenido donde se ven los posts en grande». Arriba, una o dos frases de lo que funciona; una
+  // cuadrícula de imágenes grandes con filtros en menús (marca, cuenta, hashtag y formato); al tocar, el visor de Digital Whisper
+  // (visor.js, el mismo de Competencia) con «Por qué funcionó», «Recrear con mi marca» y «Pedir un post así». Toda publicación que se
+  // muestra trae su «por qué» (el servidor solo devuelve las explicadas). Lo demás queda plegado abajo, en un solo desplazamiento.
+  // =====================================================================================================================
+  const fmtDe = (p) => { const f = p.analisis?.formato || (p.tipo === "CAROUSEL_ALBUM" ? "carrusel" : p.tipo === "VIDEO" ? "reel" : "foto"); return f === "video" ? "reel" : f; };
+  const FMT_PL = { foto: ["fotos", "photos"], carrusel: ["carruseles", "carousels"], reel: ["reels", "reels"] };
+  const deDonde = (p) => (p.cuenta ? "@" + p.cuenta : "#" + (p.hashtag || ""));
+  const inter = (p) => Number(p.me_gusta ?? 0) + 2 * Number(p.comentarios ?? 0);
+  const decimal = (n, d = 1) => (n == null ? "—" : Number(n).toLocaleString(EN() ? "en-US" : "es-EC", { minimumFractionDigits: d, maximumFractionDigits: d }));
+  function todosR() { return [...(R?.cuentas || []), ...(R?.hashtags || [])].filter((p) => p.analisis?.por_que); }
+  function filtrados() {
+    return todosR().filter((p) => (!filC || p.cuenta === filC) && (!filH || (!p.cuenta && p.hashtag === filH)) && (!filF || fmtDe(p) === filF));
+  }
+  // Una o dos frases, sin modelo: el formato que más se repite entre las mejores y la que más respuesta tuvo.
+  function resumen() {
+    const xs = todosR(); if (!xs.length) return "";
+    const cs = (R?.cuentas || []).filter((p) => p.analisis?.por_que), top = cs.slice(0, 12).length ? cs.slice(0, 12) : xs.slice(0, 12);
+    const cuenta = {}; top.forEach((p) => { const f = fmtDe(p); cuenta[f] = (cuenta[f] || 0) + 1; });
+    const [f, k] = Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0] || [];
+    const cuando = dias === 7 ? t("Esta semana", "This week") : t(`En los últimos ${dias} días`, `In the last ${dias} days`);
+    const uno = f && FMT_PL[f] && top.length > 1 && k > 1 ? t(`${cuando} funcionan más los ${FMT_PL[f][0]}: ${k} de las ${top.length} mejores.`, `${cuando} ${FMT_PL[f][1]} work best: ${k} of the top ${top.length}.`) : "";
+    const m = cs[0] || xs[0], tema = m.analisis?.tema ? `«${esc(m.analisis.tema)}»` : esc(t(...(FMT[fmtDe(m)] || ["publicación", "post"])).toLowerCase());
+    const dos = m.puntaje != null ? t(`La de más respuesta: ${tema} de ${esc(deDonde(m))}, con ${decimal(m.puntaje)} por cada 1.000 seguidores.`, `Top response: ${tema} by ${esc(deDonde(m))}, ${decimal(m.puntaje)} per 1,000 followers.`)
+      : t(`La de más respuesta: ${tema} en ${esc(deDonde(m))}.`, `Top response: ${tema} on ${esc(deDonde(m))}.`);
+    return [uno, dos].filter(Boolean).join(" ");
+  }
+  function vResumen() {
+    const fr = resumen(), u = E?.ultima;
+    const fuente = ["Instagram", dias === 7 ? t("últimos 7 días", "last 7 days") : t(`últimos ${dias} días`, `last ${dias} days`), u?.estado === "lista" ? t(`investigado el ${cuando(u.terminado || u.creado)}`, `researched ${cuando(u.terminado || u.creado)}`) : ""].filter(Boolean).join(" · ");
+    return `${fr ? `<p class="mk-res" id="mkResumen">${fr}</p>` : ""}<p class="cx-fuente mono mk-fuente">${esc(fuente)}${(u?.avisos || []).length && u?.estado === "lista" ? ` · ${t("avisos", "notes")}: ${esc(u.avisos.slice(0, 2).join("; "))}` : ""}</p>`;
+  }
+  // Filtros en menús desplegables (regla de Matías): marca (la misma de Studio), cuenta, hashtag, formato, periodo y alcance.
+  function vFiltros() {
+    const cs = [...new Set((R?.cuentas || []).filter((p) => p.analisis?.por_que).map((p) => p.cuenta).filter(Boolean))];
+    const hs = [...new Set((R?.hashtags || []).filter((p) => p.analisis?.por_que).map((p) => p.hashtag).filter(Boolean))];
+    if (filC && !cs.includes(filC)) filC = ""; if (filH && !hs.includes(filH)) filH = "";
+    return `<div class="mk-fil fsel-fila" role="group" aria-label="${t("Filtros", "Filters")}">
+      ${varias() ? Filtro.html({ etiqueta: t("Marca", "Brand"), opciones: [["", t("Todas", "All")], ...Marcas.lista().map((m) => [m, m])], valor: marcaSel(), attrs: "data-mk-marca" }) : ""}
+      ${cs.length ? Filtro.html({ etiqueta: t("Cuenta", "Account"), opciones: [["", t("Todas", "All")], ...cs.map((c) => [c, "@" + c])], valor: filC, attrs: "data-mk-cuenta" }) : ""}
+      ${hs.length ? Filtro.html({ etiqueta: t("Hashtag", "Hashtag"), opciones: [["", t("Todos", "All")], ...hs.map((h) => [h, "#" + h])], valor: filH, attrs: "data-mk-hashtag" }) : ""}
+      ${Filtro.html({ etiqueta: t("Formato", "Format"), opciones: [["", t("Todos", "All")], ["foto", t("Foto", "Photo")], ["carrusel", t("Carrusel", "Carousel")], ["reel", "Reel"]], valor: filF, attrs: "data-mk-formato" })}
+      ${Filtro.html({ etiqueta: t("Periodo", "Period"), opciones: [7, 14, 30].map((d) => [d, `${d} ${t("días", "days")}`]), valor: dias, attrs: "data-dias-sel", act: false, clase: "fsel-fijo" })}
+      ${Filtro.html({ etiqueta: t("Alcance", "Scope"), opciones: [["", t("Todo", "All")], ["ecuador", t("Ecuador", "Ecuador")], ["global", t("Global", "Global")]], valor: alcance, attrs: "data-alcance-sel" })}</div>`;
+  }
+  function vGaleria() {
+    const xs = filtrados(), hay = todosR().length, sinEx = Number(R?.sin_explicar) || 0;
+    const nota = sinEx ? `<p class="cx-fuente mono">${t(`${sinEx === 1 ? "1 publicación más se explica" : `${sinEx} publicaciones más se explican`} en la próxima investigación: solo mostramos las que tienen su «por qué».`, `${sinEx} more ${sinEx === 1 ? "post is" : "posts are"} explained in the next research: we only show posts with their «why».`)}</p>` : "";
+    if (!xs.length) return `<section class="mk-s" aria-labelledby="mkGalT"><h2 id="mkGalT" class="vh">${t("Lo que funciona", "What works")}</h2><div class="vacio">${hay ? t("Nada con estos filtros. Prueba con otro formato o con «Todas».", "Nothing with these filters. Try another format or «All».") : hayFiltro() ? t(`Sin publicaciones de ${nombreFiltro()} en este periodo. Investiga este filtro o elige más días.`, `No ${nombreFiltro()} posts in this period. Research this filter or choose more days.`) : t("Sin publicaciones en este periodo. Investiga el mercado o elige más días.", "No posts in this period. Research the market or choose more days.")}</div>${nota}</section>`;
+    return `<section class="mk-s" aria-labelledby="mkGalT"><div class="cx-s-c"><h2 id="mkGalT">${t("Lo que funciona", "What works")}</h2><span class="cx-s-a">${t("Toca una para verla", "Tap one to view it")}</span></div>
+      <div class="cx-gal mk-gal">${xs.map((p) => { const f = fmtDe(p), por = portadaOk(p.portada), ic = f === "reel" ? Piezas.ico("play") : f === "carrusel" ? Piezas.ico("laminas") : Piezas.ico("imagen");
+        const ft = f === "carrusel" && Number(p.laminas) > 1 ? t(`Carrusel · ${Number(p.laminas)}`, `Carousel · ${Number(p.laminas)}`) : t(...(FMT[f] || [f, f]));
+        return `<article class="cx-g mk-gi" data-id="${Number(p.id)}">
+        <button type="button" class="cx-g-img ${por ? "" : "sin"}" data-mk-ver="${Number(p.id)}" aria-label="${esc(t(`Ver la publicación de ${deDonde(p)}`, `View ${deDonde(p)}'s post`))}">${por ? `<img src="${esc(p.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">` : `<span class="cx-g-sin">${ic}<span>${t("Ver la publicación", "View the post")}</span></span>`}
+          <span class="cx-g-f">${ic}${esc(ft)}</span><span class="cx-g-r">${p.puntaje != null ? `<b>${decimal(p.puntaje)}</b> ${t("por 1.000", "per 1,000")}` : `<b>${num(inter(p))}</b> ${t("interacciones", "interactions")}`}</span></button>
+        <div class="cx-g-p"><b>${esc(deDonde(p))}</b><span>${esc(fecha(p.publicado))}</span></div>
+        <p class="mk-gi-q">${esc(p.analisis.por_que)}</p>
+        ${botonRecrear(p, false, true)}</article>`; }).join("")}</div>${nota}
+      <p class="cx-fuente mono">${t("Imágenes servidas por Instagram (conexión oficial). Respuesta = «me gusta» más dos veces los comentarios por cada 1.000 seguidores; en los hashtags no se sabe el tamaño de la cuenta: van las interacciones.", "Images served by Instagram (official connection). Response = likes plus twice the comments per 1,000 followers; for hashtags the account size is unknown: interactions are shown.")}</p></section>`;
+  }
+  // El visor (el de Competencia, visor.js) con los números, «Por qué funcionó» y las acciones de un toque.
+  function abrirVisor(id) {
+    const p = todosR().find((x) => Number(x.id) === Number(id)); if (!p) return;
+    const a = p.analisis || {}, f = fmtDe(p);
+    Visor.abrir({ etiqueta: t(`Publicación de ${deDonde(p)}`, `${deDonde(p)}'s post`), cabeza: `${esc(deDonde(p))}${p.marca ? ` · ${esc(p.marca)}` : ""}`, titulo: esc(a.tema ? a.tema[0].toUpperCase() + a.tema.slice(1) : t(...(FMT[f] || [f, f]))),
+      ico: f === "reel" ? "play" : f === "carrusel" ? "laminas" : "imagen",
+      linea: `${f === "carrusel" && Number(p.laminas) > 1 ? t(`Carrusel de ${Number(p.laminas)} láminas`, `${Number(p.laminas)}-slide carousel`) : esc(t(...(FMT[f] || [f, f])))} · ${esc(fecha(p.publicado))}${a.gancho ? ` · ${t("gancho", "hook")}: ${esc(a.gancho)}` : ""}`,
+      resp: p.puntaje != null ? { valor: decimal(p.puntaje, 2), texto: t("de respuesta por cada 1.000 seguidores", "response per 1,000 followers") } : { valor: num(inter(p)), texto: t("interacciones (en un hashtag no se sabe el tamaño de la cuenta)", "interactions (account size is unknown for a hashtag)") },
+      nums: [[Piezas.ico("corazon"), num(p.me_gusta), t("me gusta", "likes")], [Piezas.ico("chat"), num(p.comentarios), t("comentarios", "comments")], ...(p.vistas ? [[Piezas.ico("play"), num(p.vistas), t("reproducciones", "plays")]] : [])],
+      por_que: esc(a.por_que || ""), enlace: p.enlace, portada: p.portada,
+      botones: puede() ? `${botonRecrear(p, true)}${E?.imagenes ? `<button type="button" class="btn" data-mk-pedir="${Number(p.id)}">${Piezas.ico("mas")} ${t("Pedir un post así", "Request a post like it")}</button>` : ""}` : "",
+      enlazar: (d) => {
+        d.querySelectorAll("[data-recrear]").forEach((b) => (b.onclick = () => recrearPost(Number(b.dataset.recrear), b)));
+        d.querySelectorAll("[data-mk-pedir]").forEach((b) => (b.onclick = () => pedirAsi(Number(b.dataset.mkPedir))));
+      } });
+  }
+  // «Pedir un post así»: la hoja (detalle y, en Empresas, «Agendar una producción») y después «Crear un post» con la referencia escrita.
+  async function pedirAsi(id) {
+    const p = todosR().find((x) => Number(x.id) === Number(id)); if (!p) return;
+    const a = p.analisis || {}, f = fmtDe(p), que = a.tema ? `«${a.tema}»` : t("esta publicación", "this post");
+    const v = await HojaDetalle.abrir({ titulo: t("Pedir un post así", "Request a post like it"), img: portadaOk(p.portada) ? p.portada : "", sub: `${deDonde(p)}${a.tema ? ` · ${a.tema}` : ""}`, produccion: HojaDetalle.ofreceProduccion(),
+      cuerpo: `<p>${t("Lo llevamos a «Crear un post» con esta publicación como referencia, sin copiar su texto ni nombrar a esa marca.", "We take it to «Create a post» with this post as reference, without copying its text or naming that brand.")}</p>`, crear: t("Seguir en Crear un post", "Continue in Create a post") });
+    if (!v) return;
+    Visor.cerrar();
+    if (p.marca && varias()) Marcas.elegir(p.marca);
+    if (v.accion === "produccion") return void HojaDetalle.aProduccion({ enlace: p.enlace || "", portada: portadaOk(p.portada) ? p.portada : "", detalle: v.detalle, de: "mercado", formato: f, titulo: deDonde(p), tema: a.tema || "", marca: p.marca || "" });
+    const pedido = t(`Un ${f === "carrusel" ? "carrusel" : f === "reel" ? "reel" : "post"} como ${que}, que funcionó en ${deDonde(p)} el ${fecha(p.publicado)}${a.gancho ? ` (gancho: ${a.gancho})` : ""}. Con nuestro producto y nuestro estilo, sin copiar su texto ni nombrar a esa marca. Referencia: ${p.enlace || ""}`,
+      `A ${f === "carrusel" ? "carousel" : f} like ${que}, which worked on ${deDonde(p)} on ${fecha(p.publicado)}${a.gancho ? ` (hook: ${a.gancho})` : ""}. With our product and style, without copying its text or naming that brand. Reference: ${p.enlace || ""}`) + (v.detalle ? `\n${t("Detalle", "Detail")}: ${v.detalle}` : "");
+    if (typeof Crear !== "undefined") Crear.prellenar(pedido);
+    location.hash = "#/crear";
+  }
+  // Lo demás, plegado. El contenido de cada bloque se pinta solo cuando está abierto (al abrirlo se pinta ahí mismo, sin pedir nada).
+  const PLEG = { ranking: () => vRanking(), cruce: () => vCruce(), estilo: () => vEstilo(), lista: () => vLista(), chat: () => vChat() };
+  const pleg = (k, titulo, meta, hay = true) => (hay ? `<details class="cx-det mk-pleg" data-pleg="${k}" ${abiertos.has(k) ? "open" : ""}><summary><span>${titulo}</span><span class="cx-det-a">${meta}</span></summary>${abiertos.has(k) ? PLEG[k]() : ""}</details>` : "");
+  function vRanking() {
+    const lista = R?.cuentas || [], hs = R?.hashtags || [];
+    if (!lista.length && !hs.length) return "";
+    return `<section class="mk-s"><h2>${t("Ranking", "Ranking")}</h2><p class="ayuda">${t("Ordenado por interacciones por cada 1.000 seguidores: así una cuenta chica compite con una grande.", "Sorted by interactions per 1,000 followers, so a small account can compete with a big one.")}</p>${lista.map(tarjeta).join("")}</section>
+      ${hs.length ? `<section class="mk-s"><h2>${t("Por hashtag", "By hashtag")}</h2><p class="ayuda">${t("Aquí no se conoce el tamaño de la cuenta: se ordena por interacciones.", "Account size is unknown here: sorted by interactions.")}</p>${hs.map(tarjeta).join("")}</section>` : ""}`;
+  }
   function vista() {
     guardaBorrador();
-    const lista = R?.cuentas || [], hs = R?.hashtags || [];
+    const nCu = (E?.cuentas || []).filter((c) => c.activo).length, nRk = (R?.cuentas || []).length + (R?.hashtags || []).length, cru = E?.ultima?.cruce?.cruces?.length || 0;
+    const u = E?.ultima, aviso = !u || u.estado !== "lista" ? vUltima() : "";
     return marco("mercado", `<div class="cab"><div><span class="mono">${t("Tu mercado", "Your market")}</span><h1>${t("Qué funciona allá afuera.", "What works out there.")}</h1></div>
       <div class="der">${puede() ? (alcanza(Number(E?.tarifa?.investigacion || 0)).ok ? `<button class="btn pri" id="mkInvestigar" type="button" ${corriendo() ? "disabled" : ""}>${Piezas.ico("lupa")} ${hayFiltro() ? t(`Investigar ${nombreFiltro()}`, `Research ${nombreFiltro()}`) : t("Investigar el mercado", "Research the market")}${Number(E?.tarifa?.investigacion) ? ` · ${creditos(Number(E.tarifa.investigacion))}` : ""}</button>` : `<a class="btn pri" href="${PLAN}">${Piezas.ico("subir")} ${t("Mejorar plan para investigar", "Upgrade to research")}</a>`) + `${E?.referencias ? `<button class="btn osc" id="mkReferencia" type="button" aria-expanded="${refAbierta}" aria-controls="mkRef">${Piezas.ico("chispa")} ${t("Recrear algo que me gustó", "Recreate something I liked")}</button>` : ""}` : ""}</div></div>
-      ${vFiltros()}${vReferencia()}${vUltima()}${vIdeas()}
-      <section class="mk-s"><h2>${t("Ranking", "Ranking")}</h2><p class="ayuda">${t("Ordenado por interacciones por cada 1.000 seguidores: así una cuenta chica compite con una grande.", "Sorted by interactions per 1,000 followers, so a small account can compete with a big one.")}</p>
-        ${lista.length ? lista.map(tarjeta).join("") : `<div class="vacio">${hayFiltro() ? t(`Sin publicaciones de ${nombreFiltro()} en este periodo. Investiga este filtro o elige más días.`, `No ${nombreFiltro()} posts in this period. Research this filter or choose more days.`) : t("Sin publicaciones en este periodo. Investiga el mercado o elige más días.", "No posts in this period. Research the market or choose more days.")}</div>`}</section>
-      ${hs.length ? `<section class="mk-s"><h2>${t("Por hashtag", "By hashtag")}</h2><p class="ayuda">${t("Aquí no se conoce el tamaño de la cuenta: se ordena por interacciones.", "Account size is unknown here: sorted by interactions.")}</p>${hs.map(tarjeta).join("")}</section>` : ""}
-      ${vCruce()}${vReels()}${vRecreadas()}${vEstilo()}${vLista()}${vChat()}
+      ${vResumen()}${vFiltros()}${vReferencia()}${aviso}
+      ${vGaleria()}
+      ${vReels()}${vRecreadas()}${vIdeas()}
+      <div class="cx-pleg mk-plegados">
+        ${pleg("ranking", t("Ranking detallado", "Detailed ranking"), t(`${nRk} publicaciones`, `${nRk} posts`), nRk > 0)}
+        ${pleg("cruce", t("Mercado vs. tus clientes", "Market vs. your customers"), cru ? t(`${cru} oportunidades`, `${cru} opportunities`) : hayFiltro() ? esc(nombreFiltro()) : "", cru > 0 || hayFiltro())}
+        ${pleg("estilo", t("Estilo de referencia", "Reference style"), (EST?.marcas || []).length ? t(`${EST.marcas.length} marcas`, `${EST.marcas.length} brands`) : "", (EST?.marcas || []).length > 0)}
+        ${pleg("lista", t("Cuentas que miras", "Accounts you follow"), t(`${nCu} cuentas · ${(E?.hashtags || []).length} hashtags`, `${nCu} accounts · ${(E?.hashtags || []).length} hashtags`))}
+        ${pleg("chat", t("Pregúntale a tu asistente", "Ask your assistant"), "")}
+      </div>
       <p class="ayuda mk-pie">${Piezas.ico("candado")} ${t("De otras cuentas guardamos solo números y su enlace público, con fecha. De una referencia que subes guardamos solo el enlace y nuestro análisis: la captura se borra al terminar. Se recrea la idea, nunca la pieza. Nada se publica sin tu aprobación.", "From other accounts we keep only numbers and their public link, with the date. From a reference you upload we keep only the link and our analysis: the screenshot is deleted when we finish. We recreate the idea, never the piece. Nothing is published without your approval.")}</p>`);
+  }
+  // Recrear: primero el permiso de la foto (si falta) y el costo; si no alcanza, «Mejorar plan». Nada se gasta antes de confirmar.
+  // (M2) Una sola función para la cuadrícula, el visor y el ranking detallado; vale también para las publicaciones de hashtag.
+  async function recrearPost(id, b) {
+    const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(msj(CWError.texto(x))); } finally { fin(); guardaBorrador(); pintar(); } };
+      const p = [...(R?.cuentas || []), ...(R?.hashtags || [])].find((x) => Number(x.id) === Number(id));
+      const n = Math.max(1, Number(p?.laminas) || 1), img = Number(E?.tarifa?.imagen_ia || 0), pz = Number(E?.tarifa?.pieza || 0), costo = costoRecrearN(n), minimo = costoRecrearN(1);
+      if (E?.imagenes && E.permiso_fotos === false && !(await pedirPermiso())) return;
+      const a = alcanza(minimo);
+      if (!a.ok) return void sinCreditos(t("Recrear", "Recreating"), minimo, a.restantes);
+      const k = a.restantes != null && a.restantes < costo && img > 0 ? Math.max(1, Math.min(n, Math.floor((a.restantes - pz) / img))) : n;
+      // (R2 · 9-dic) Antes de crear se abre la hoja «¿Quieres agregar algún detalle?» con la miniatura, el campo opcional y el costo.
+      // Si es un reel y la cuenta es Empresas, la hoja ofrece también «Agendar una producción» (el video con IA sigue apagado).
+      const conProd = HojaDetalle.ofreceProduccion();   // (M2 · regla de Matías 23:27) cualquier referencia, solo en Empresas
+      const v = await HojaDetalle.abrir({ titulo: n > 1 ? t(`Recrear este carrusel de ${n} láminas`, `Recreate this ${n}-slide carousel`) : t("Recrear esta publicación", "Recreate this post"),
+        img: portadaOk(p?.portada) ? p.portada : "", sub: p ? `${deDonde(p)}${p.analisis?.tema ? ` · ${p.analisis.tema}` : ""}` : "", produccion: conProd,
+        cuerpo: `<p>${t("Hacemos el mismo formato con tu producto real y frases propias. Llega a «Aprobar»: nada se publica sin ti.", "We make the same format with your real product and your own lines. It goes to «Approve»: nothing is published without you.")}</p>`,
+        costo: `<p>${t(`Usa hasta ${creditos(costo)}: ${creditos(img)} por lámina que pase el control de calidad y ${creditos(pz)} al llegar a tu cola. Lo que no pasa, no se cobra.`, `Uses up to ${creditos(costo)}: ${creditos(img)} per slide that passes quality control and ${creditos(pz)} when it reaches your queue. What does not pass is not charged.`)}${a.restantes != null ? " " + t(`Te quedan ${a.restantes}.`, `You have ${a.restantes} left.`) : ""}</p>
+          <p class="ayuda">${t(`Si una imagen no pasa el control, la pedimos otra vez: cada intento extra que tampoco pase usa ${creditos(img)}. Lo que falla por el proveedor no se cobra.`, `If an image doesn't pass the check we request it again: each extra attempt that also fails uses ${creditos(img)}. Provider failures are not charged.`)}</p>
+          ${k < n ? `<p class="aviso info">${t(`Te alcanza para ${k} de ${n} láminas: se hace con esas.`, `You have enough for ${k} of ${n} slides: it will be made with those.`)} <a href="${PLAN}">${t("Mejorar plan", "Upgrade plan")}</a></p>` : ""}`,
+        crear: conProd && p && esReel(p) ? t("Hacer una foto o carrusel con esta idea", "Make a photo or carousel with this idea") : t("Crear", "Create") });
+      if (!v) return;
+      if (v.accion === "produccion") { Visor.cerrar(); if (p?.marca && varias()) Marcas.elegir(p.marca); return void HojaDetalle.aProduccion({ enlace: p?.enlace || "", portada: portadaOk(p?.portada) ? p.portada : "", detalle: v.detalle, de: "mercado", formato: p ? fmtDe(p) : "", titulo: p ? deDonde(p) : "", tema: p?.analisis?.tema || "", marca: p?.marca || "" }); }
+      await hacer(b, t("Creando…", "Creating…"), async () => {
+      let r;
+      try { r = await m({ accion: "recrear", post: Number(id), quien: quien(), ...(v.detalle ? { detalle: v.detalle } : {}) }); }
+      catch (x) {
+        if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) recrearPost(id, b); return; }
+        if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Recrear", "Recreating"), minimo, alcanza(0).restantes);
+        throw x;
+      }
+      window.refrescarCreditos?.();
+      Visor.cerrar(); if (r.copia) toast(msj(r.error)); else toast(Number(r.laminas) > 1 ? t(`Se está armando un carrusel de ${Number(r.laminas)} láminas con tu producto: tarda unos minutos. Lo verás abajo.`, `Building a ${Number(r.laminas)}-slide carousel with your product: it takes a few minutes. You'll see it below.`) : t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); });
   }
   function enlazar() {
     const hacer = async (b, tx, f) => { const fin = ocupado(b, tx); try { await f(); } catch (x) { toast(CWError.texto(x)); } finally { fin(); guardaBorrador(); pintar(); } };
@@ -438,47 +579,38 @@ const Mercado = (() => {
     const fc = $("#mkEdCancelar"); if (fc) fc.onclick = () => { editando = null; pintar(); };
     $$("[data-hquitar]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { E = await m({ accion: "lista", hashtag_quitar: b.dataset.hquitar }); })));
     { const sd = $("select[data-dias-sel]"); if (sd) sd.onchange = () => { const v = [7, 14, 30].includes(Number(sd.value)) ? Number(sd.value) : 7; sd.disabled = true; hacer(null, "", async () => { dias = v; Filtro.recordar("mk-dias", dias === 7 ? null : dias); R = await m({ accion: "ranking", dias }); }); }; }
-    $$("[data-ver]").forEach((b) => (b.onclick = () => verAqui(b.dataset.ver)));
+    // (M2) Tocar una publicación (la imagen de la cuadrícula o «Ver aquí» del ranking) abre el visor de Digital Whisper.
+    $$("#cont [data-mk-ver]").forEach((b) => (b.onclick = () => abrirVisor(Number(b.dataset.mkVer))));
+    $$("#cont [data-mk-pedir]").forEach((b) => (b.onclick = () => pedirAsi(Number(b.dataset.mkPedir))));
+    // Los filtros de la cuadrícula (en esta pantalla) y la marca (la misma de toda Studio).
+    { const s = $("select[data-mk-marca]"); if (s) s.onchange = () => { filC = ""; filH = ""; Marcas.elegir(s.value); }; }
+    { const s = $("select[data-mk-cuenta]"); if (s) s.onchange = () => { filC = s.value; if (filC) filH = ""; guardaBorrador(); pintar(); }; }
+    { const s = $("select[data-mk-hashtag]"); if (s) s.onchange = () => { filH = s.value; if (filH) filC = ""; guardaBorrador(); pintar(); }; }
+    { const s = $("select[data-mk-formato]"); if (s) s.onchange = () => { filF = ["foto", "carrusel", "reel"].includes(s.value) ? s.value : ""; Filtro.recordar("mk-formato", filF || null); guardaBorrador(); pintar(); }; }
+    // Lo plegado se queda como la persona lo dejó; al abrir un bloque se pinta ahí mismo.
+    $$("details[data-pleg]").forEach((d) => (d.ontoggle = () => { const k = d.dataset.pleg;
+      if (!d.open) { abiertos.delete(k); return; }
+      if (abiertos.has(k)) return; abiertos.add(k);
+      d.insertAdjacentHTML("beforeend", PLEG[k] ? PLEG[k]() : ""); enlazar(); }));
     // Una portada que Instagram ya no sirve (venció) se cambia por el ícono, sin romper la tarjeta.
     $$(".mk-portada img").forEach((im) => { const q = () => { im.parentNode.classList.add("sin"); im.remove(); }; if (im.complete && !im.naturalWidth) q(); else im.onerror = q; });
+    $$(".mk-gal .cx-g-img img").forEach((im) => { const q = () => { const p = im.parentNode; p.classList.add("sin"); im.remove(); p.insertAdjacentHTML("afterbegin", `<span class="cx-g-sin">${Piezas.ico("imagen")}<span>${t("Ver la publicación", "View the post")}</span></span>`); }; if (im.complete && !im.naturalWidth) q(); else im.onerror = q; });
     // Recrear: primero el permiso de la foto (si falta) y el costo; si no alcanza, «Mejorar plan». Nada se gasta antes de confirmar.
-    $$("[data-recrear]").forEach((b) => (b.onclick = async () => {
-      const p = [...(R?.cuentas || []), ...(R?.hashtags || [])].find((x) => Number(x.id) === Number(b.dataset.recrear));
-      const n = Math.max(1, Number(p?.laminas) || 1), img = Number(E?.tarifa?.imagen_ia || 0), pz = Number(E?.tarifa?.pieza || 0), costo = costoRecrearN(n), minimo = costoRecrearN(1);
-      if (E?.imagenes && E.permiso_fotos === false && !(await pedirPermiso())) return;
-      const a = alcanza(minimo);
-      if (!a.ok) return void sinCreditos(t("Recrear", "Recreating"), minimo, a.restantes);
-      const k = a.restantes != null && a.restantes < costo && img > 0 ? Math.max(1, Math.min(n, Math.floor((a.restantes - pz) / img))) : n;
-      // (R2 · 9-dic) Antes de crear se abre la hoja «¿Quieres agregar algún detalle?» con la miniatura, el campo opcional y el costo.
-      // Si es un reel y la cuenta es Empresas, la hoja ofrece también «Agendar una producción» (el video con IA sigue apagado).
-      const conProd = !!p && esReel(p) && HojaDetalle.ofreceProduccion();
-      const v = await HojaDetalle.abrir({ titulo: n > 1 ? t(`Recrear este carrusel de ${n} láminas`, `Recreate this ${n}-slide carousel`) : t("Recrear esta publicación", "Recreate this post"),
-        img: portadaOk(p?.portada) ? p.portada : "", sub: p?.cuenta ? `@${p.cuenta}${p.analisis?.tema ? ` · ${p.analisis.tema}` : ""}` : "", produccion: conProd,
-        cuerpo: `<p>${t("Hacemos el mismo formato con tu producto real y frases propias. Llega a «Aprobar»: nada se publica sin ti.", "We make the same format with your real product and your own lines. It goes to «Approve»: nothing is published without you.")}</p>`,
-        costo: `<p>${t(`Usa hasta ${creditos(costo)}: ${creditos(img)} por lámina que pase el control de calidad y ${creditos(pz)} al llegar a tu cola. Lo que no pasa, no se cobra.`, `Uses up to ${creditos(costo)}: ${creditos(img)} per slide that passes quality control and ${creditos(pz)} when it reaches your queue. What does not pass is not charged.`)}${a.restantes != null ? " " + t(`Te quedan ${a.restantes}.`, `You have ${a.restantes} left.`) : ""}</p>
-          <p class="ayuda">${t(`Si una imagen no pasa el control, la pedimos otra vez: cada intento extra que tampoco pase usa ${creditos(img)}. Lo que falla por el proveedor no se cobra.`, `If an image doesn't pass the check we request it again: each extra attempt that also fails uses ${creditos(img)}. Provider failures are not charged.`)}</p>
-          ${k < n ? `<p class="aviso info">${t(`Te alcanza para ${k} de ${n} láminas: se hace con esas.`, `You have enough for ${k} of ${n} slides: it will be made with those.`)} <a href="${PLAN}">${t("Mejorar plan", "Upgrade plan")}</a></p>` : ""}`,
-        crear: conProd ? t("Hacer una foto o carrusel con esta idea", "Make a photo or carousel with this idea") : t("Crear", "Create") });
-      if (!v) return;
-      if (v.accion === "produccion") return void HojaDetalle.aProduccion({ enlace: p?.enlace || "", portada: portadaOk(p?.portada) ? p.portada : "", detalle: v.detalle, de: "mercado", titulo: p?.cuenta ? `@${p.cuenta}` : "", tema: p?.analisis?.tema || "" });
-      await hacer(b, t("Creando…", "Creating…"), async () => {
-      let r;
-      try { r = await m({ accion: "recrear", post: Number(b.dataset.recrear), quien: quien(), ...(v.detalle ? { detalle: v.detalle } : {}) }); }
-      catch (x) {
-        if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) b.click(); return; }
-        if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Recrear", "Recreating"), minimo, alcanza(0).restantes);
-        throw x;
-      }
-      window.refrescarCreditos?.();
-      if (r.copia) toast(r.error); else toast(Number(r.laminas) > 1 ? t(`Se está armando un carrusel de ${Number(r.laminas)} láminas con tu producto: tarda unos minutos. Lo verás abajo.`, `Building a ${Number(r.laminas)}-slide carousel with your product: it takes a few minutes. You'll see it below.`) : t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); }); }));
+    $$("#cont [data-recrear]").forEach((b) => (b.onclick = () => recrearPost(Number(b.dataset.recrear), b)));
     $$("[data-detalle]").forEach((b) => (b.onclick = () => verDetalle(Number(b.dataset.detalle))));
     // --- Recrear como video (7-dic): primero el guion (sin gasto) y el costo; nada se pide hasta confirmar ---
     $$("[data-reel-video]").forEach((b) => (b.onclick = async () => {
       if (E?.permiso_fotos === false && !(await pedirPermiso())) return;
       const post = Number(b.dataset.reelVideo), costo = costoReel(), a = alcanza(costo);
       if (!a.ok) return void sinCreditos(t("Recrear como video", "Recreating as video"), costo, a.restantes);
+      // (M2 · regla de Matías 23:27) Primero la hoja: el detalle (llega al guion como dato) y, en Empresas, «Agendar una producción».
+      const p = [...(R?.cuentas || []), ...(R?.hashtags || [])].find((x) => Number(x.id) === post);
+      const h = await HojaDetalle.abrir({ titulo: t("Recrear como video", "Recreate as video"), img: portadaOk(p?.portada) ? p.portada : "", sub: p ? `${deDonde(p)}${p.analisis?.tema ? ` · ${p.analisis.tema}` : ""}` : "", produccion: HojaDetalle.ofreceProduccion(),
+        cuerpo: `<p>${t("Primero armamos el guion (no se cobra) y te mostramos el costo antes de hacer el video.", "First we write the script (free) and show you the cost before making the video.")}</p>`, crear: t("Ver el guion", "See the script") });
+      if (!h) return;
+      if (h.accion === "produccion") return void HojaDetalle.aProduccion({ enlace: p?.enlace || "", portada: portadaOk(p?.portada) ? p.portada : "", detalle: h.detalle, de: "mercado", formato: "reel", titulo: p ? deDonde(p) : "", tema: p?.analisis?.tema || "", marca: p?.marca || "" });
       let r; const fin = ocupado(b, t("Armando el guion…", "Writing the script…"));
-      try { r = await m({ accion: "reel_plan", post, quien: quien() }); }
+      try { r = await m({ accion: "reel_plan", post, quien: quien(), ...(h.detalle ? { detalle: h.detalle } : {}) }); }
       catch (x) { fin(); if (x.json?.pide_permiso) { E.permiso_fotos = false; if (await pedirPermiso()) b.click(); return; } if (x.status === 402 || x.json?.limite) return void sinCreditos(t("Recrear como video", "Recreating as video"), costo, alcanza(0).restantes); if (x.json?.cupo) RINFO = { ...RINFO, ...x.json.cupo }; toast(msj(CWError.texto(x))); return pintar(); }
       fin();
       if (r.copia) return void toast(msj(r.error));
@@ -533,11 +665,11 @@ const Mercado = (() => {
       const pedir = async () => {
         if (refDet != null) return refDet;
         let host = ""; try { host = enlace ? new URL(enlace).hostname.replace(/^www\./, "") : ""; } catch (x) { /* nada */ }
-        const conProd = /instagram\.com\/(reels?|tv)\/|tiktok\.com\/|youtube\.com\/|youtu\.be\//i.test(enlace) && HojaDetalle.ofreceProduccion();
+        const esVideo = /instagram\.com\/(reels?|tv)\/|tiktok\.com\/|youtube\.com\/|youtu\.be\//i.test(enlace), conProd = HojaDetalle.ofreceProduccion();   // (M2 · 23:27) cualquier referencia, solo Empresas
         const v = await HojaDetalle.abrir({ titulo: t("Recrear algo que me gustó", "Recreate something I liked"), img: refImagen?.vista || "", sub: host || (refImagen ? t("Tu captura", "Your screenshot") : ""), produccion: conProd,
           cuerpo: `<p>${t("Armamos una pieza nueva con tu producto y tu tono. Se recrea la idea, nunca la pieza. Llega a «Aprobar»: nada se publica sin ti.", "We build a new piece with your product and your voice. We recreate the idea, never the piece. It goes to «Approve»: nothing is published without you.")}</p>`,
-          costo: costoRecrear() ? `<p>${t(`Si la pieza llega a tu cola usa ${creditos(costoRecrear())}; si no se propone, no se cobra.`, `If the piece reaches your queue it uses ${creditos(costoRecrear())}; if it is not proposed, it is not charged.`)}</p>` : "", crear: conProd ? t("Hacer una foto o carrusel con esta idea", "Make a photo or carousel with this idea") : t("Crear", "Create") });
-        if (v?.accion === "produccion") { HojaDetalle.aProduccion({ enlace, portada: "", detalle: v.detalle, de: "referencia", titulo: host, tema: "" }); return null; }
+          costo: costoRecrear() ? `<p>${t(`Si la pieza llega a tu cola usa ${creditos(costoRecrear())}; si no se propone, no se cobra.`, `If the piece reaches your queue it uses ${creditos(costoRecrear())}; if it is not proposed, it is not charged.`)}</p>` : "", crear: conProd && esVideo ? t("Hacer una foto o carrusel con esta idea", "Make a photo or carousel with this idea") : t("Crear", "Create") });
+        if (v?.accion === "produccion") { HojaDetalle.aProduccion({ enlace, portada: "", detalle: v.detalle, de: "referencia", formato: esVideo ? "reel" : "idea", titulo: host, tema: "" }); return null; }
         return v ? (refDet = v.detalle) : null;
       };
       pedir().then((detalle) => { if (detalle == null) return;
@@ -548,9 +680,19 @@ const Mercado = (() => {
         .finally(() => { fin(); pintar(); if (refError) $("#mkRefErr")?.scrollIntoView({ block: "nearest" }); else vigilar(); }); }); };
     // --- Ideas del día ---
     const bI = $("#mkIdear"); if (bI) bI.onclick = () => idear();
-    $$("[data-idea]").forEach((b) => (b.onclick = () => hacer(b, b.dataset.hacer === "crear" ? t("Creando…", "Creating…") : "", async () => { const id = Number(b.dataset.idea), que = b.dataset.hacer;
-      await m({ accion: "idea", id, hacer: que, quien: quien() }); const i = (IDEAS?.ideas || []).find((x) => x.id === id); if (i) i.estado = que === "crear" ? "usada" : que === "guardar" ? "guardada" : "descartada";
-      if (que === "crear") { toast(t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); } })));
+    $$("[data-idea]").forEach((b) => (b.onclick = async () => { const id = Number(b.dataset.idea), que = b.dataset.hacer;
+      // (M2 · regla de Matías 23:27) «Crear con mi producto» abre la hoja: el detalle y, en Empresas, «Agendar una producción».
+      let det = "";
+      if (que === "crear") { const i0 = (IDEAS?.ideas || []).find((x) => x.id === id);
+        const h = await HojaDetalle.abrir({ titulo: t("Crear con mi producto", "Create with my product"), img: "", sub: i0?.titulo || "", produccion: HojaDetalle.ofreceProduccion(),
+          cuerpo: `<p>${t("Armamos una foto con tu producto y el texto de la idea. Llega a «Aprobar»: nada se publica sin ti.", "We build a photo with your product and the idea's text. It goes to «Approve»: nothing is published without you.")}</p>`,
+          costo: costoRecrear() ? `<p>${t(`Si llega a tu cola usa ${creditos(costoRecrear())}; si no se propone, no se cobra.`, `If it reaches your queue it uses ${creditos(costoRecrear())}; if it is not proposed, it is not charged.`)}</p>` : "" });
+        if (!h) return;
+        if (h.accion === "produccion") return void HojaDetalle.aProduccion({ enlace: i0?.fuente?.enlace || "", portada: "", detalle: h.detalle, de: "mercado", formato: ["foto", "carrusel", "reel"].includes(i0?.formato) ? i0.formato : "idea", titulo: i0?.titulo || "", tema: i0?.tema || "" });
+        det = h.detalle; }
+      hacer(b, que === "crear" ? t("Creando…", "Creating…") : "", async () => {
+      await m({ accion: "idea", id, hacer: que, quien: quien(), ...(det ? { detalle: det } : {}) }); const i = (IDEAS?.ideas || []).find((x) => x.id === id); if (i) i.estado = que === "crear" ? "usada" : que === "guardar" ? "guardada" : "descartada";
+      if (que === "crear") { toast(t("Se está armando con tu producto. La verás abajo.", "Building it with your product. You'll see it below.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); } }); }));
     vigilar();
   }
   const soltarImagen = () => { if (refImagen?.vista) { try { URL.revokeObjectURL(refImagen.vista); } catch (x) { /* nada */ } } refImagen = null; };
