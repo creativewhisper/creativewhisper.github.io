@@ -100,10 +100,13 @@ test('Ctrl/⌘ + K abre «Cambiar de marca» con buscador; Alt + número cambia 
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Escape');
   await expect(sel).toBeHidden();
-  // Escribiendo en un campo, Alt + número no se lleva la tecla.
-  await page.goto('/panel/?lang=es#/crear');
-  const campo = page.locator('textarea, input[type=text]').first();
-  if (await campo.count()) { await campo.focus(); await page.keyboard.press('Alt+1'); await expect(page.locator('html')).toHaveAttribute('data-tm-marca', 'todas'); }
+  // Escribiendo en un campo (el buscador del selector), Alt + número no se lleva la tecla.
+  await page.keyboard.press('Control+k');
+  await expect(sel.locator('.tm-q')).toBeFocused();
+  await page.keyboard.press('Alt+1');
+  await page.waitForTimeout(300);
+  await expect(page.locator('html')).toHaveAttribute('data-tm-marca', 'todas');
+  await expect(sel).toBeVisible();
 });
 
 test('Celular: el chip de arriba abre el selector con un toque; el avatar de abajo, con un toque largo; todo cabe en 360 px', async ({ page }, ti) => {
