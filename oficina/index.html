@@ -160,6 +160,7 @@ details{margin-top:8px} summary{color:var(--suave);font-size:13px;cursor:pointer
 .salud-in.corto{flex:0 0 96px}
 </style>
 <link rel="stylesheet" href="competencia.css?v=2">
+<link rel="stylesheet" href="voz.css?v=1">
 </head>
 <body>
 <div class="franja"></div>
@@ -197,7 +198,8 @@ details{margin-top:8px} summary{color:var(--suave);font-size:13px;cursor:pointer
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
 <script src="../assets/mfa.js"></script>
-<script src="competencia.js?v=3"></script>
+<script src="competencia.js?v=4"></script>
+<script src="voz.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <script>
 "use strict";
@@ -664,10 +666,13 @@ async function llamarFn(fn, cuerpo) {
 const INDUSTRIAS_BIB = [["bebidas", "Bebidas"], ["ropa_deportiva", "Ropa deportiva"], ["cuidado_personal", "Cuidado personal"], ["automotriz", "Automotriz"]];
 let bibCargadas = 0;
 // (E5b, 10-dic) Biblioteca tiene dos modos: «Industria» (lo de siempre) y «Competencia» (la carga mensual de la pestaña de Studio, competencia.js).
-const segBib = (m) => `<div class="co-barra"><div class="esc-seg co-seg-bib" role="group" aria-label="Biblioteca"><button type="button" data-bib-modo="industria" aria-pressed="${m === "industria"}">Industria</button><button type="button" data-bib-modo="competencia" aria-pressed="${m === "competencia"}">Competencia</button></div></div>`;
+// (K1, 10-dic) Y un tercero, «Voz de captions» (voz.js).
+const segBib = (m) => `<div class="co-barra"><div class="esc-seg co-seg-bib" role="group" aria-label="Biblioteca"><button type="button" data-bib-modo="industria" aria-pressed="${m === "industria"}">Industria</button><button type="button" data-bib-modo="competencia" aria-pressed="${m === "competencia"}">Competencia</button><button type="button" data-bib-modo="voz" aria-pressed="${m === "voz"}">Voz de captions</button></div></div>`;
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-bib-modo]"); if (!b) return; guardar("cw-bib-modo", b.dataset.bibModo); pintarBiblioteca(); });
 function pintarBiblioteca() {
   if (leer("cw-bib-modo", "industria") === "competencia" && typeof Competencia !== "undefined") return Competencia.mostrar();
+  // (K1, 10-dic) «Voz de captions»: aprender la voz de cada marca, el interruptor y rehacer los pies por revisar (voz.js).
+  if (leer("cw-bib-modo", "industria") === "voz" && typeof VozCaptions !== "undefined") return VozCaptions.mostrar();
   $("#cuerpo").innerHTML = segBib("industria") + `<div class="card" style="--color:var(--cw-2)"><div class="marca">Biblioteca de industria</div>
     <div class="sub" style="margin-top:4px">Sube una pieza que funcionó en otra marca de la industria. Solo se guarda el análisis (qué gancho, qué escena, qué llamado): ni la imagen ni el texto completo. Los enlaces de redes no se leen; usa captura o pega el texto.</div>
     <form id="bibForm" style="margin-top:10px;display:grid;gap:8px" autocomplete="off">

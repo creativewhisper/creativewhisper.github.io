@@ -161,7 +161,7 @@ const Competencia = (() => {
       </div>`;
   }
   function html() {
-    const seg = `<div class="esc-seg co-seg-bib" role="group" aria-label="Biblioteca"><button type="button" data-bib-modo="industria" aria-pressed="false">Industria</button><button type="button" data-bib-modo="competencia" aria-pressed="true">Competencia</button></div>`;
+    const seg = `<div class="esc-seg co-seg-bib" role="group" aria-label="Biblioteca"><button type="button" data-bib-modo="industria" aria-pressed="false">Industria</button><button type="button" data-bib-modo="competencia" aria-pressed="true">Competencia</button><button type="button" data-bib-modo="voz" aria-pressed="false">Voz de captions</button></div>`;
     const sel = `<label class="co-sel">Cliente <select data-co-cuenta>${(S.cuentas || []).map((c) => `<option value="${esc(c.id)}" ${c.id === S.cuenta ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>`;
     if (!S.d) return `<div class="co-barra">${seg}${sel}</div><div class="card" style="--color:var(--cw-2)"><div class="sub">${S.error ? "No se pudo cargar: " + esc(S.error) : "Cargando…"}</div></div>`;
     const d = S.d, reales = d.competidores.filter((c) => !c.ejemplo), rev = reales.filter((c) => c.revisado).length;

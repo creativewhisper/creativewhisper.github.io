@@ -1,0 +1,24 @@
+/* Oficina → Biblioteca → Voz de captions (K1 · 10-dic-2026). Solo lo nuevo (prefijo «vz-»); lo demás sale de oficina.css y
+   competencia.css (co-barra, co-sel, co-nota, co-grupo, etq). */
+.vz-pasos{font-size:13px;color:var(--suave);margin:-4px 0 12px;line-height:1.45}
+.vz-grid{display:grid;grid-template-columns:1fr;gap:0 16px;align-items:start}
+html.esc .vz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vz-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.vz-acc .btn{flex:1 1 200px;min-height:44px}
+.vz-resumen{font-size:15px;line-height:1.45;margin-top:8px}
+.vz-datos{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--suave)}
+.vz-datos b{color:var(--texto);font-weight:600;margin-right:4px}
+.vz-mas{margin-top:10px;border-top:1px solid var(--linea);padding-top:8px}
+.vz-mas summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--cw-2);min-height:32px;display:flex;align-items:center}
+.vz-guia{display:grid;gap:4px;font-size:14px;line-height:1.45;margin-top:6px}
+.vz-sub{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin:12px 0 6px}
+.vz-pie{background:var(--tarjeta-2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;margin-bottom:8px;overflow-wrap:anywhere}
+.vz-h{color:var(--cw-2);font-size:13px;margin-top:6px}
+.vz-nota{font-size:12px;color:var(--suave);margin-top:6px}
+.vz-error{margin-top:10px;font-size:13px;color:var(--rojo,#E3120B);line-height:1.4}
+.vz-ad{border-top:1px solid var(--linea);padding:10px 0}
+.vz-ad:first-of-type{border-top:0}
+.vz-ad-t{font-weight:600;font-size:14px;margin-bottom:6px;overflow-wrap:anywhere}
+.vz-dos{display:grid;grid-template-columns:1fr;gap:0 10px}
+html.esc .vz-dos{grid-template-columns:1fr 1fr}
+.vz-marca .etq,.vz-int .etq{letter-spacing:0;text-transform:none}
