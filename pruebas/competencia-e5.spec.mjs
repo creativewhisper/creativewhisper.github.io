@@ -114,12 +114,12 @@ test('Studio · MINI todavía sin competidores: «Falta decidir a quién mirar»
   await captura(page, '04-studio-competencia-dior-por-definir');
 });
 
-test('Studio · índice v2: «110 anuncios activos en Meta (aprox.), 1 revisado en detalle» y la cantidad usa ese total', async ({ page }) => {
+test('Studio · índice v3: «110 anuncios activos en Meta (aprox.), 1 revisado en detalle» y la cantidad usa ese total', async ({ page }) => {
   // Anuncio REAL de Audi cargado el 10-dic desde la revisión de R1 (Biblioteca de Meta, id 1471208815038029).
   const AD = { id: 40, competidor_id: 2, fuente: 'meta', enlace: 'https://www.facebook.com/ads/library/?id=1471208815038029', formato: 'otro', lugares: [], versiones: null, activo_desde: '2026-07-03', visto_primero: '2026-12-10', visto_ultimo: '2026-12-10', terminado: null, dias: 160, nuevo: true, estado: 'activo', titular: 'Audi Q8', mensaje: 'Invita a cotizar el Q8 y nombra sus 4 showrooms.', oferta: '', llamado: 'Cotizar', ejemplo: false };
   const orig = D.competidores[1];
-  D.competidores[1] = { ...orig, revisado: { cuando: '2026-12-10', por: 'Matías', sin_anuncios: false }, total_activos: 110, total_aprox: true, anuncios: [AD], activos: 1, nuevos: 1, mas_antiguo: 160, versiones: 1,
-    indice: { valor: 60, nivel: 'media', version: 2, partes: { cantidad: { puntos: 40, n: 110, total: true, detalle: 1 }, constancia: { puntos: 35, mediana: 160 }, despliegue: { puntos: 0.75, versiones: 1, lugares: 0 } } } };
+  D.competidores[1] = { ...orig, revisado: { cuando: '2026-12-10', por: 'Matías', sin_anuncios: false }, total_activos: 110, total_aprox: true, anuncios: [AD], activos: 1, nuevos: 1, mas_antiguo: 160, versiones: 0, versiones_conocidas: 0,
+    indice: { valor: 100, nivel: 'alta', version: 3, sin_lugares: true, reescalado: true, partes: { cantidad: { puntos: 40, n: 110, total: true, detalle: 1 }, constancia: { puntos: 35, mediana: 160 }, despliegue: { puntos: null, modo: 'sin_dato', versiones: 0, con_versiones: 0, lugares: 0, con_lugares: 0, detalle: 1 } } } };
   try {
     await studio(page);
     await elegirMarca(page, 'BMW');
@@ -127,6 +127,10 @@ test('Studio · índice v2: «110 anuncios activos en Meta (aprox.), 1 revisado 
     await expect(audi.locator('.cx-total')).toHaveText('110 anuncios activos en Meta (aprox.), 1 revisados en detalle.');
     await expect(audi.locator('.cx-kv b').nth(3)).toHaveText('~110');
     await expect(page.locator('.cx-partes')).toContainText('110 anuncios activos en la biblioteca');
+    // (v3) Sin lugares ni versiones confirmados: «sin dato», no suma ni resta, y el índice se reescala.
+    await expect(audi.locator('.pill.osc')).toContainText('sin dato de lugares');
+    await expect(page.locator('.cx-partes')).toContainText('Sin dato');
+    await expect(audi.locator('.cx-kv span').nth(5)).toHaveText('versiones: sin dato');
   } finally { D.competidores[1] = orig; }
 });
 
