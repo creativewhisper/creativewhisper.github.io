@@ -55,6 +55,11 @@ window.CuentaArchivos = (() => {
     if (!m) return `<span class="ca-av ca-todas ${clase}" aria-hidden="true">${marcas().slice(0, 4).map((x) => `<i style="background:${esc(colores(x.marca).avatar)}"></i>`).join("")}</span>`;
     return `<span class="ca-av ${clase}${d?.logo?.url ? " con-logo" : ""}" style="--av:${esc(c.avatar)};--avtx:${esc(c.sobre_avatar)}" aria-hidden="true" data-letra="${esc(letra)}">${d?.logo?.url ? `<img src="${esc(d.logo.url)}" alt="" decoding="async" class="${d.logo.ajuste === "cubrir" ? "cubrir" : ""}">` : esc(letra)}</span>`;
   }
+  // Lo que responde el servidor de Archivos, también en inglés (la sección no pasa por el diccionario).
+  const ERR_EN = { "Esa carpeta ya no existe.": "That folder no longer exists.", "Falta el nombre de la carpeta.": "The folder needs a name.", "Ya hay una carpeta con ese nombre.": "There is already a folder with that name.",
+    "Esa marca no está en la cuenta.": "That brand is not in the account.", "Elige al menos un archivo.": "Choose at least one file.", "No se pudo mover.": "It could not be moved.", "No se pudo cambiar la marca.": "The brand could not be changed.",
+    "No se pudo crear la carpeta.": "The folder could not be created.", "No se pudo cambiar la carpeta.": "The folder could not be changed.", "No se pudo borrar la carpeta.": "The folder could not be deleted.", "Esa sugerencia ya no aplica.": "That suggestion no longer applies." };
+  function errTx(x) { const m = window.CWError ? CWError.texto(x) : String(x?.message || x || ""); if (!EN()) return L(m, m); return ERR_EN[m] || (window.CWIdioma?.t ? CWIdioma.t(m) : m); }
   const nombreMarca = (m) => (m === SIN ? L("Sin marca", "No brand") : m || L("Todas", "All"));
 
   // ---------- pintar ----------
@@ -198,7 +203,7 @@ window.CuentaArchivos = (() => {
   // ---------- acciones ----------
   async function llamar(accion, datos, ok) {
     try { const j = await H.api(accion, datos); if (ok) S.aviso = `<div class="aviso ok">${esc(typeof ok === "function" ? ok(j) : ok)}</div>`; await recargar(); return j; }
-    catch (x) { const a = host.querySelector("#caAviso"); if (a) a.innerHTML = `<div class="aviso mal" role="alert">${esc(window.CWError ? CWError.texto(x) : x.message)}</div>`; return null; }
+    catch (x) { const a = host.querySelector("#caAviso"); if (a) a.innerHTML = `<div class="aviso mal" role="alert">${esc(errTx(x))}</div>`; return null; }
   }
   async function recargar() { await H.recargar(); }
   const cuantos = (n) => (n === 1 ? L("1 archivo", "1 file") : L(`${n} archivos`, `${n} files`));
@@ -229,7 +234,7 @@ window.CuentaArchivos = (() => {
           if (moverIds?.length && id) { await H.api("archivos_mover", { ids: moverIds, carpeta_id: id }); S.sel.clear(); }
           S.aviso = `<div class="aviso ok">${esc(moverIds?.length ? L(`Carpeta «${nombre}» creada con ${cuantos(moverIds.length)}.`, `Folder «${nombre}» created with ${cuantos(moverIds.length)}.`) : L(`Carpeta «${nombre}» creada.`, `Folder «${nombre}» created.`))}</div>`; }
         H.cerrar(); await recargar();
-      } catch (x) { btn.disabled = false; const er = f.querySelector("#caDlgErr"); er.hidden = false; er.textContent = window.CWError ? CWError.texto(x) : x.message; } };
+      } catch (x) { btn.disabled = false; const er = f.querySelector("#caDlgErr"); er.hidden = false; er.textContent = errTx(x); } };
   }
   async function borrarCarpeta(c) {
     const n = c.n ?? archivos().filter((f) => Number(f.carpeta_id) === c.id).length;
@@ -279,7 +284,7 @@ window.CuentaArchivos = (() => {
           await H.api("archivo_confirmar", { id: u.id });
         } else throw new Error(L("Ese tipo de archivo no se puede subir.", "That file type can't be uploaded."));
         ok++;
-      } catch (x) { mal.push(`${f.name}: ${window.CWError ? CWError.texto(x) : x.message}`); if (x.status === 402) break; }
+      } catch (x) { mal.push(`${f.name}: ${errTx(x)}`); if (x.status === 402) break; }
     }
     const donde = S.carpeta ? carpetaDe(S.carpeta)?.nombre : "";
     S.aviso = (ok ? `<div class="aviso ok">${esc(L(`${ok === 1 ? "1 archivo guardado" : `${ok} archivos guardados`}${donde ? ` en «${donde}»` : ""}.`, `${ok} file(s) saved${donde ? ` in «${donde}»` : ""}.`))}</div>` : "") + (mal.length ? `<div class="aviso mal">${mal.map(esc).join("<br>")}</div>` : "");

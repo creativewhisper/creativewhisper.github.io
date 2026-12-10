@@ -38,6 +38,10 @@ const Crear = (() => {
   let OP = null, sel = [], desc = "", modo = "propio", prods = [], formato = "post", nOp = 1, escena = null, escenaCarga = false, subiendoProd = false, subiendo = false, armando = null, aviso = null;
   // (N3) El selector de Archivos (abierto o no) y si la foto o la portada del video lleva el texto de la marca encima.
   let archAbierto = false, conTexto = true, archCarga = null;
+  // (A3 · 10-dic) Las mismas carpetas de Mi cuenta → Archivos: se filtra por carpeta («Todas», cada carpeta, «Sin carpeta»).
+  // El mapa (carpetas y en cuál está cada archivo) se pide una vez al abrir; sin carpetas no se ve nada nuevo.
+  let CARP = null, archCarp = "";
+  const cargarCarpetas = () => { if (CARP || typeof api !== "function") return; CARP = { carpetas: [], medios: {} }; api("archivo_carpetas").then((r) => { CARP = { carpetas: r.carpetas || [], medios: r.medios || {} }; if (archAbierto) pintar(); }).catch(() => {}); };
   // (Fase 6) La marca del post nuevo: por defecto, la del filtro de arriba. null = todavía no la tocó en esta pantalla.
   let marcaCr = null, marcaPend = "";
   // (Fase 7) ¿Ad u orgánico? Si es ad, el monto y los días, dentro de lo que queda del mes de la marca (el servidor lo vuelve a revisar).
@@ -186,9 +190,14 @@ const Crear = (() => {
   }
   // (N3) Lo que ya está en Archivos (de la marca elegida): fotos y videos que se tocan para sumarlos al post.
   function vArchivos() {
-    const as = OP?.archivos || []; if (!archAbierto || !as.length) return "";
+    const todos = OP?.archivos || []; if (!archAbierto || !todos.length) return "";
     const m = marcaEl();
-    return `<div class="cr-arch" id="crArchivos2" role="group" aria-label="${t("Tus Archivos", "Your Files")}"><div class="cr-arch-t"><b>${t("Tus Archivos", "Your Files")}${m ? ` · ${esc(m)}` : ""}</b><span class="ayuda">${t("Toca para sumar o quitar. Lo de Archivos no se borra.", "Tap to add or remove. Nothing in Files is deleted.")}</span><button type="button" class="btn chico" id="crArchCerrar">${t("Listo", "Done")}</button></div>
+    // (A3) Carpetas con algo de lo que se puede elegir aquí (de esta marca).
+    const carpDe = (a) => Number(CARP?.medios?.[a.id] || 0), cs = (CARP?.carpetas || []).filter((c) => todos.some((a) => carpDe(a) === c.id));
+    if (archCarp && archCarp !== "0" && !cs.some((c) => String(c.id) === archCarp)) archCarp = "";
+    const as = !archCarp ? todos : todos.filter((a) => (archCarp === "0" ? !carpDe(a) : String(carpDe(a)) === archCarp));
+    const chips = cs.length ? `<div class="cr-arch-c" role="group" aria-label="${t("Carpetas", "Folders")}">${[["", t("Todas", "All")], ...cs.map((c) => [String(c.id), c.nombre]), ...(todos.some((a) => !carpDe(a)) ? [["0", t("Sin carpeta", "No folder")]] : [])].map(([v, n]) => `<button type="button" class="chip-c" data-arch-carp="${esc(v)}" aria-pressed="${archCarp === v}">${esc(n)}</button>`).join("")}</div>` : "";
+    return `<div class="cr-arch" id="crArchivos2" role="group" aria-label="${t("Tus Archivos", "Your Files")}"><div class="cr-arch-t"><b>${t("Tus Archivos", "Your Files")}${m ? ` · ${esc(m)}` : ""}</b><span class="ayuda">${t("Toca para sumar o quitar. Lo de Archivos no se borra.", "Tap to add or remove. Nothing in Files is deleted.")}</span><button type="button" class="btn chico" id="crArchCerrar">${t("Listo", "Done")}</button></div>${chips}
       <div class="cr-gal">${as.map((a) => { const i = sel.findIndex((x) => x.archivo && Number(x.id) === Number(a.id)), v = a.tipo === "video", img = v ? a.portada?.url : a.url, carga = archCarga === Number(a.id);
         return `<button type="button" class="cr-p cr-a ${i >= 0 ? "on" : ""}" data-arch="${Number(a.id)}" aria-pressed="${i >= 0}" title="${esc(a.nombre || "")}" ${archCarga && !carga ? "disabled" : ""}>${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<span class="cr-p-sin cr-a-v" aria-hidden="true"></span>`}${v ? `<span class="cr-a-play" aria-hidden="true">${carga ? `<span class="cargando"></span>` : Piezas.ico("play")}</span>` : ""}<span class="cr-p-n">${v ? `${t("Video", "Video")} · ` : ""}${esc(a.nombre || "")}</span>${i >= 0 ? `<i aria-hidden="true">${v ? "✓" : i + 1}</i>` : ""}</button>`; }).join("")}</div></div>`;
   }
@@ -300,7 +309,8 @@ const Crear = (() => {
     if (!$("#crCrear")) return;
     $("#crDesc").oninput = () => { desc = $("#crDesc").value; };
     $("#crElegir").onclick = () => $("#crArchivos").click();
-    const ba = $("#crArch"); if (ba) ba.onclick = () => { guarda(); archAbierto = !archAbierto; pintar(); };
+    const ba = $("#crArch"); if (ba) ba.onclick = () => { guarda(); archAbierto = !archAbierto; if (archAbierto) cargarCarpetas(); pintar(); };
+    $$("[data-arch-carp]").forEach((b) => (b.onclick = () => { guarda(); archCarp = b.dataset.archCarp; pintar(); }));
     const bc = $("#crArchCerrar"); if (bc) bc.onclick = () => { guarda(); archAbierto = false; pintar(); };
     $$("[data-arch]").forEach((b) => (b.onclick = () => elegirArchivo(Number(b.dataset.arch))));
     const ct = $("#crConTexto"); if (ct) ct.onchange = () => { conTexto = ct.checked; };

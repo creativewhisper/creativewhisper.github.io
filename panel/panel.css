@@ -743,3 +743,7 @@ body.rp-abierto{overflow:hidden}
 }
 @keyframes add-sube{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.add[open]{animation:none}.add,.ad-toca{transition:none}}
+/* (A3 · 10-dic) «Crear un post» → elegir de Archivos: las carpetas de Mi cuenta → Archivos como filtro. */
+.cr-arch-c{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.cr-arch-c .chip-c{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--linea,#E6DCCD);background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cr-arch-c .chip-c[aria-pressed=true]{background:var(--marca-ac,var(--naranja,#F5A300));border-color:var(--marca-ac,var(--naranja,#F5A300));color:var(--marca-actx,#0A0908)}
+@media (max-width:719px){.cr-arch-c .chip-c{min-height:44px}}
