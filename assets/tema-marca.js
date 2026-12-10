@@ -39,13 +39,24 @@ window.TemaMarca = (() => {
   const legible = (c) => { let x = c; for (let i = 0; i < 20 && Math.min(ratio(x, "#FFFFFF"), ratio(x, "#FAF8F4")) < 4.5; i++) x = mezcla(x, "#000000", 0.08); return x; };
 
   const datos = (m) => {
-    if (!m) return { marca: "", nombre: t("Todas", "All"), inicial: O.inicialTodas || "·", colores: CW, logo: T?.todas?.logo || null };
+    if (!m) return { marca: "", nombre: t("Todas", "All"), inicial: O.inicialTodas || "·", colores: CW, logo: null, todas: true };
     const d = (T?.marcas || []).find((x) => x.marca === m) || {};
     return { marca: m, nombre: m, inicial: d.inicial || m.slice(0, 1).toUpperCase(), colores: d.colores || CW, logo: d.logo || null };
   };
-  // El avatar: el logo (si hay) o la letra, con el color de la marca.
+  // (9-dic, 23:00, Matías) «Todas» es un círculo con el color principal de cada marca de la cuenta (degradado cónico, como el
+  // ícono del asistente). El principal es el acento de la marca; si se parece demasiado a uno ya usado, va su color de avatar.
+  const distancia = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+  function coloresTodas() {
+    const usados = [];
+    for (const m of lista()) { const c = datos(m).colores, op = [c.principal, c.acento, c.avatar, ...(c.paleta || [])].filter((x) => /^#[0-9a-f]{6}$/i.test(x || ""));
+      usados.push(op.find((x) => usados.every((u) => distancia(u, x) >= 40)) || op[0] || CW.acento); }
+    return usados;
+  }
+  const conicaTodas = () => { const cs = coloresTodas(), n = cs.length || 1; return `conic-gradient(from 0deg,${cs.map((c, i) => `${c} ${((i * 100) / n).toFixed(2)}% ${(((i + 1) * 100) / n).toFixed(2)}%`).join(",")})`; };
+  // El avatar: el logo (si hay) o la letra, con el color de la marca; «Todas», el círculo de las marcas.
   function avatar(m, clase = "") {
     const d = datos(m), c = d.colores, tx = sobre(c.avatar, c.sobre_avatar);
+    if (d.todas && lista().length >= 2) return `<span class="tm-av tm-todas ${clase}" style="--todas:${conicaTodas()}" aria-hidden="true" data-letra="${esc(d.inicial)}"></span>`;
     const img = d.logo?.url ? `<img src="${esc(d.logo.url)}" alt="" decoding="async" class="${d.logo.ajuste === "cubrir" ? "cubrir" : "contener"}">` : "";
     return `<span class="tm-av ${clase}${img ? " con-logo" : ""}" style="--av:${c.avatar};--avtx:${tx}" aria-hidden="true" data-letra="${esc(d.inicial)}">${img || esc(d.inicial)}</span>`;
   }

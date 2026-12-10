@@ -26,6 +26,9 @@ html.tm-on.tm-quieto{transition:none}
 .tm-av img.cubrir{object-fit:cover}
 .tm-av img.contener{object-fit:contain;padding:14%}
 .tm-av.chico{--tam:26px}
+/* «Todas»: un círculo con el color de cada marca (degradado cónico), borde blanco y anillo fino negro, como el ícono del asistente. */
+.tm-av.tm-todas{background:var(--todas,#0A0908);border:2px solid #fff;box-shadow:0 0 0 1px #0A0908}
+.tm-av.tm-todas.chico,.tm-av.tm-todas.nav{border-width:1.5px}
 .tm-av.nav{--tam:26px}
 
 /* ---------- el chip de la cabecera ---------- */
