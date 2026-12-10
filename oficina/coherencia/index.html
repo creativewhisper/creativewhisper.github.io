@@ -112,12 +112,12 @@ function resumenHtml() {
   const pct = (x) => (x.de ? Math.round((x.ok / x.de) * 100) + " %" : "—");
   const letras = Object.keys(NOMBRE).filter((l) => r.por_punto?.[l]);
   return `<div class="card"><h2>${esc(mesTxt(D.mes))} <small>todo lo evaluado ese mes</small></h2>
-    <div class="rejilla"><div class="kpi"><b>${r.evaluadas}</b><span>Evaluadas</span></div><div class="kpi"><b>${r.pasaron}</b><span>Pasaron a la primera</span></div><div class="kpi"><b>${r.rehechas}</b><span>Rehechas una vez</span></div><div class="kpi"><b>${r.descartadas}</b><span>Descartadas</span></div></div>
+    <div class="rejilla"><div class="kpi"><b>${r.evaluadas}</b><span>Evaluadas</span></div><div class="kpi"><b>${r.pasaron}</b><span>Pasaron a la primera</span></div><div class="kpi"><b>${r.rehechas}</b><span>Rehechas una vez</span></div><div class="kpi"><b>${r.descartadas}</b><span>No pasaron</span></div></div>
     ${letras.length ? `<table><thead><tr><th>Punto de la rúbrica</th><th>Cumplen</th><th>De</th><th>%</th></tr></thead><tbody>${letras.map((l) => `<tr><td>${l}) ${esc(NOMBRE[l])}</td><td class="n">${r.por_punto[l].ok}</td><td class="n">${r.por_punto[l].de}</td><td class="n"><b>${pct(r.por_punto[l])}</b></td></tr>`).join("")}</tbody></table>` : ""}</div>`;
 }
 function itemHtml(it) {
   const ev = it.evaluacion, p = ev.propuesta || {}, s = ev.senal || {}, pts = ev.puntos || {};
-  const ver = ev.veredicto === "pasa" ? (ev.intento >= 2 ? ["rehecha", "Pasó al segundo intento"] : ["pasa", "Pasó"]) : ["descartada", "Descartada"];
+  const ver = ev.veredicto === "pasa" ? (ev.intento >= 2 ? ["rehecha", "Pasó al segundo intento"] : ["pasa", "Pasó"]) : ["descartada", ev.origen === "retro" ? "No pasaría hoy" : "Descartada"];
   const corr = it.correccion || {}, edit = abierta === it.id;
   const punto = (l) => { const n = pts[l] || {}, c = corr[l]; return `<li><span class="marca ${n.ok === true ? "si" : n.ok === false ? "no" : "nd"}" aria-label="${n.ok === true ? "cumple" : n.ok === false ? "no cumple" : "sin evaluar"}">${n.ok === true ? "✓" : n.ok === false ? "✕" : "–"}</span><div><b>${l}) ${esc(NOMBRE[l] || l)}</b><small>${esc(n.motivo || "")}</small>
       ${c ? `<small style="color:var(--durazno)">Tu corrección: en realidad ${c.ok ? "sí cumple" : "no cumple"}.</small>` : ""}${edit && typeof n.ok === "boolean" ? `<label><input type="checkbox" data-corr="${l}"> Mal evaluado: en realidad ${n.ok ? "NO cumple" : "SÍ cumple"}</label>` : ""}</div></li>`; };
