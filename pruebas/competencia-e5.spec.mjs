@@ -134,6 +134,19 @@ test('Studio · índice v3: «110 anuncios activos en Meta (aprox.), 1 revisado 
   } finally { D.competidores[1] = orig; }
 });
 
+test('Studio · competencia local: la cuenta de Ecuador manda y la global queda como referencia', async ({ page }) => {
+  // Números REALES de @audi_ecuador no se tienen aquí: se usan los de la global como si fueran locales solo para ver el formato.
+  const orig = D.competidores[1];
+  D.competidores[1] = { ...orig, organico: { ...orig.organico, usuario: 'audi_ecuador', alcance: 'ecuador', seguidores: 41802 }, organico_global: { usuario: 'audi', alcance: 'global', seguidores: 6333471, publicaciones: 33, por_semana: 8.25, i1000: 1.15 } };
+  try {
+    await studio(page);
+    await elegirMarca(page, 'BMW');
+    const audi = page.locator('.cx-comp', { hasText: '@audi_ecuador' });
+    await expect(audi.locator('.cx-cta').first()).toContainText('@audi_ecuador · Ecuador');
+    await expect(audi.locator('.cx-global')).toContainText('Cuenta global @audi (para referencia)');
+  } finally { D.competidores[1] = orig; }
+});
+
 test('Studio · una propuesta: «Crear este post» lleva el pedido a Crear y «No me sirve» la quita', async ({ page }) => {
   const st = await studio(page, { propuestas: [PROPUESTA, { ...PROPUESTA, ref: 'comp:2026-12:bmw:2', titulo: 'Otra de prueba' }] });
   page.on('dialog', (d) => d.accept('no aplica'));
