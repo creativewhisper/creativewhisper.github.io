@@ -388,9 +388,15 @@ function abrirAviso(a) {
   else if (v === "casos") { ir("panel"); if (d.caso) enPanel("caso", d.caso); }
   else if (v === "plan") ir("plan");
   else if (v === "canales") ir("conexiones");
+  else if (d.novedad) irDestinoCuenta(v);   // (N1) una novedad de la campana
   else if (v === "crear" || v === "mercado" || v === "ads") location.href = "../panel/#/" + v;
   else ir("inicio");
 }
+// (N1 · 9-dic) Novedades: la tarjeta de la novedad grande también al entrar a Mi cuenta (una vez por persona). Lo de Studio se abre en Studio.
+const DESTINOS_CUENTA = { inicio: () => ir("inicio"), aprobar: () => ir("contenido"), canales: () => ir("conexiones"), asistente: () => window.agenteCuenta?.abrir(),
+  ...Object.fromEntries(["crear", "mercado", "ads", "competencia", "produccion", "semana", "marca", "estado"].map((v) => [v, () => { location.href = "../panel/#/" + v; }])), marcas: () => { location.href = "../panel/#/inicio"; } };
+function irDestinoCuenta(v) { (DESTINOS_CUENTA[v] || DESTINOS_CUENTA.inicio)(); }
+function ideaCuenta(saludo) { const a = window.agenteCuenta; if (!a) return; if (a.idea) a.idea(saludo); else a.abrir(); }
 // (Fase 6) El asistente lleva al lugar exacto. Lo del panel de escucha está dentro de «Conversaciones»: se abre y se le pide al
 // panel que resalte (se insiste hasta que termine de cargar).
 if (typeof Llevar !== "undefined") Llevar.aqui("cuenta", {
@@ -408,7 +414,8 @@ if (typeof Llevar !== "undefined") Llevar.aqui("cuenta", {
 });
 function montarCampana() {
   if (window.campanaDW || typeof Campana === "undefined" || !D?.panel?.token) return;
-  window.campanaDW = Campana.montar($("#campanaHost"), { llamar: llamarPanel, abrir: abrirAviso, idioma: () => CWIdioma.idioma, base: "../" });
+  window.campanaDW = Campana.montar($("#campanaHost"), { llamar: llamarPanel, abrir: abrirAviso, idioma: () => CWIdioma.idioma, base: "../", idea: ideaCuenta });
+  if (typeof Novedades !== "undefined" && D?.cuenta?.etapa !== "alta") Novedades.montar({ llamar: (c) => llamarPanel({ ...c, idioma: CWIdioma.idioma }), puede: (d) => d in DESTINOS_CUENTA, ir: irDestinoCuenta, idea: ideaCuenta });
 }
 
 // ---------- Conversaciones y Contenido: el panel de siempre, dentro de la cuenta ----------
@@ -1191,9 +1198,10 @@ function agente() {
     sugerencias: [...(puedeCambiar() ? ["Necesito un post para mañana"] : []), "¿Cómo conecto mi WhatsApp?", "¿Mi IA me ayuda a conectar?", "¿Cómo conecto mi IA?", "¿Qué es un crédito?"].map(T),
     filtro: (texto) => (/\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de la API. Revócala en Conexiones de IA y crea otra; las claves nunca se comparten en un chat.")
       : /\b(?:EAA|IGAA|IGQV)[A-Za-z0-9_-]{10,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de Meta. Genera otra en Meta y pégala solo en los campos protegidos (con el enlace seguro que te da tu IA, o en tu alta).") : null),
-    datos: () => ({ idioma: CWIdioma.idioma, ...(TOKEN ? { t: TOKEN } : CUENTA ? { cuenta: CUENTA } : {}) }), cabeceras: () => (sesion && !TOKEN ? { authorization: "Bearer " + sesion.access_token } : {}) });
+    datos: () => ({ idioma: CWIdioma.idioma, pantalla: "mi-cuenta", ...(TOKEN ? { t: TOKEN } : CUENTA ? { cuenta: CUENTA } : {}) }), cabeceras: () => (sesion && !TOKEN ? { authorization: "Bearer " + sesion.access_token } : {}) });
   // (Fase 9) En el celular la ayuda se abre desde la barra de pestañas: el botón flotante tapaba textos y botones.
   if (CWIdioma.idioma !== "en") window.Usted?.asistente();
+  window.agenteCuenta = ag;   // (N1) para abrirlo desde una novedad («Escríbenos en el chat»)
   if (ag && ag.abrir) { $("#ayudaTab").hidden = false; $("#ayudaTab").onclick = () => ag.abrir(); document.body.classList.add("ayuda-en-barra"); }
 }
 // El panel avisa cuando su enlace de sesión venció: se le da uno nuevo y se vuelve a abrir, sin que la persona haga nada.

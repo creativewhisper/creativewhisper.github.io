@@ -1,0 +1,48 @@
+/* Oficina · Novedades y Comentarios de clientes (N1 · 9-dic-2026). Tema oscuro de la Oficina. */
+.nv-cab{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.nv-cab p{margin:0;flex:1 1 320px;color:var(--suave);font-size:14px}
+.nv-cab .btn{flex:0 0 auto}
+.nv-of .acciones,.com-c .acciones,.nv-ed .acciones{flex-wrap:wrap}
+.nv-of .acciones .btn,.com-c .acciones .btn{flex:1 1 auto}
+.nv-est{padding:2px 8px;border-radius:999px;background:var(--tarjeta-2);color:var(--texto);letter-spacing:.02em;text-transform:none;font-weight:700}
+.nv-est.nv-publicada,.nv-est.nv-resuelto{background:rgba(62,163,152,.22);color:#7FD6CB}
+.nv-est.nv-borrador,.nv-est.nv-nuevo{background:rgba(245,163,0,.2);color:#FFCC66}
+.nv-num{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px;color:var(--suave)}
+.nv-num b{color:var(--texto);font-size:18px;margin-right:4px}
+.nv-tipo{padding:2px 8px;border-radius:6px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px;background:var(--tarjeta-2)}
+.nv-tipo.t-error{background:#E3120B;color:#fff}.nv-tipo.t-duda{background:#F5A300;color:#0A0908}.nv-tipo.t-consejo{background:#3EA398;color:#0A0908}
+.nv-filtros{display:flex;flex-wrap:wrap;gap:8px}
+.nv-filtros select,.nv-ed select,.nv-ed input{border-radius:10px;border:1px solid var(--linea);background:var(--tarjeta-2);color:var(--texto);padding:9px 10px;font-size:15px;min-height:42px;max-width:100%}
+.nv-ed h4{margin:16px 0 6px;font-size:14px}.nv-ed h4 small{color:var(--suave);font-weight:500}
+.nv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.nv-g label,.nv-tri label{display:grid;gap:4px;font-size:12.5px;color:var(--suave);font-weight:600}
+.nv-g label[hidden]{display:none}
+.nv-tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.nv-tri input{width:100%}
+.nv-pto{border-top:1px solid var(--linea);padding-top:10px;margin-top:10px;display:grid;grid-template-columns:22px 1fr;gap:8px}
+.nv-pto>b{color:var(--suave);padding-top:22px}.nv-pto>.nv-g{grid-column:2;margin-top:0}
+.nv-resp{margin-top:14px}.nv-chk{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:14px}
+.nv-chk input{width:20px;height:20px;flex:none;margin-top:1px}
+.com-conv{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.com-conv div{max-width:86%;padding:8px 11px;border-radius:12px;background:var(--tarjeta-2);white-space:pre-wrap;font-size:14px}
+.com-conv div.yo{align-self:flex-end;background:#2A2520}
+.com-conv small{display:block;color:var(--suave);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+/* Ver como cliente */
+.nv-prev{position:fixed;inset:0;z-index:200;background:rgba(10,9,8,.78);display:grid;place-items:center;padding:16px;overflow:auto}
+.nv-prev-in{background:var(--tarjeta);border-radius:18px;padding:16px;max-width:1100px;width:100%;color:var(--texto)}
+.nv-prev-cab{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.nv-prev-cab b{margin-right:auto;font-size:17px}
+.nv-prev-cab .btn{flex:0 0 auto}
+.nv-seg{display:inline-flex;border:1px solid var(--linea);border-radius:10px;overflow:hidden}
+.nv-seg button{padding:9px 12px;font-weight:700;font-size:14px;color:var(--suave);background:transparent;min-height:40px}
+.nv-seg button[aria-pressed="true"]{background:var(--cw-2);color:var(--cw)}
+.nv-prev-nota{color:var(--suave);font-size:13px;margin:10px 0}
+.nv-marcos{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.nv-marcos figure{margin:0}.nv-marcos figcaption{font-size:12px;color:var(--suave);margin-bottom:6px;font-weight:700}
+.nv-m{overflow:hidden;border-radius:12px;border:1px solid var(--linea);background:#F4F1EC}
+.nv-m iframe{border:0;transform-origin:0 0;display:block}
+.nv-m.pc{width:601px;height:352px}.nv-m.pc iframe{transform:scale(.44)}
+.nv-m.cel{width:195px;height:422px}.nv-m.cel iframe{transform:scale(.5)}
+@media (max-width:700px){.nv-m.pc{width:328px;height:192px}.nv-m.pc iframe{transform:scale(.24)}}
+/* La barra lateral de la computadora: íconos de las dos secciones nuevas */
+html.esc nav button[data-tab="nov"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E")}
+html.esc nav button[data-tab="com"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E")}

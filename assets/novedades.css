@@ -1,0 +1,53 @@
+/* Novedades de Digital Whisper (N1 · 9-dic-2026). Ver assets/novedades.js.
+   Colores: los del tema de la marca de B1 (--marca-ac, --marca-actx, --marca-fondo, --marca-ac-o) con respaldo en la paleta de CW.
+   No es modal y no tapa el ícono del asistente: en la compu va arriba a la derecha, bajo la cabecera; en el celular, arriba,
+   dejando libres la barra de abajo (donde vive el asistente) y la esquina de abajo. */
+.nv{--nv-ac:var(--marca-ac,#F5A300);--nv-actx:var(--marca-actx,#0A0908);--nv-aco:var(--marca-ac-o,#8A4A00);--nv-fondo:var(--marca-fondo,#FFF6EC);
+  position:fixed;z-index:66;top:76px;right:24px;width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 190px);overflow:auto;overscroll-behavior:contain;
+  background:#fff;color:#0A0908;border:1px solid #E7E1D6;border-radius:20px;box-shadow:0 26px 60px -22px rgba(10,9,8,.45),0 2px 0 rgba(10,9,8,.03);
+  font:400 15px/1.45 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;animation:nv-entra .35s cubic-bezier(.2,.7,.2,1)}
+.nv *{box-sizing:border-box}
+@keyframes nv-entra{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nv{animation:none}}
+.nv-franja{display:flex;height:6px;border-radius:20px 20px 0 0;overflow:hidden}
+.nv-franja i{flex:1;background:var(--nv-ac)}
+.nv-franja i:nth-child(2){background:var(--tm-c2,#E3120B)}.nv-franja i:nth-child(3){background:var(--tm-c3,#FFD7BD)}.nv-franja i:nth-child(4){background:var(--tm-c4,#3EA398)}.nv-franja i:nth-child(5){background:#0A0908}
+html:not(.tm-on) .nv-franja i:first-child{background:#F5A300}
+.nv-x{position:absolute;top:12px;right:10px;width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#6B6259;font-size:17px;cursor:pointer}
+.nv-x:hover{background:#FAF8F4}
+.nv-cuerpo{padding:14px 20px 16px}
+.nv-eti{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;background:var(--nv-fondo);color:var(--nv-aco);font:700 11.5px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.nv-t{margin:0 40px 10px 0;font:800 27px/1.02 "Big Shoulders Display","Anton","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;outline:none}
+.nv-img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin:4px 0 12px;background:#FAF8F4}
+.nv-l{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.nv-l li{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.nv-l li[hidden]{display:none}
+.nv-pt{flex:none;width:9px;height:9px;margin-top:7px;border-radius:3px;background:var(--nv-ac);transform:rotate(45deg)}
+.nv-mas{margin:10px 0 0;padding:6px 0;border:0;background:none;color:var(--nv-aco);font:600 14px/1.2 inherit;text-decoration:underline;cursor:pointer;min-height:36px}
+.nv-bot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.nv-btn{flex:1 1 auto;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid #D9D1C4;background:#fff;color:#0A0908;font:700 15px/1.1 inherit;cursor:pointer}
+.nv-btn:hover{background:#FAF8F4}
+.nv-btn.pri{flex:2 1 auto;background:var(--nv-ac);border-color:var(--nv-ac);color:var(--nv-actx)}
+.nv-btn.pri:hover{filter:brightness(.96)}
+.nv-btn:focus-visible,.nv-x:focus-visible,.nv-mas:focus-visible,.nv-lnk:focus-visible,.nv-burbuja:focus-visible{outline:3px solid #F5A300;outline-offset:2px}
+/* El pie: fijo en cada novedad. El círculo es el mismo ícono del asistente (B1, assets/agente-escucha.js), más chico. */
+.nv-pie{border-top:1px solid #EFE9DF;background:#FAF8F4;padding:12px 20px 14px;border-radius:0 0 20px 20px;font-size:13.5px;line-height:1.4;color:#3D3731}
+.nv-pie p{margin:0}
+.nv-p1{color:#6B6259}
+.nv-idea{display:flex;align-items:center;gap:12px;margin-top:10px}
+.nv-burbuja{position:relative;flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:3px solid #fff;background:#0A0908;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1.5px #0A0908,0 8px 18px -10px rgba(10,9,8,.55);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.nv-burbuja::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 0deg,#F5A300 0 20%,#E32636 0 40%,#FFD7BD 0 60%,#3EA398 0 80%,#0A0908 0 100%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.nv-burbuja:hover{transform:scale(1.06)}.nv-burbuja:hover::before{transform:rotate(72deg)}
+@media (prefers-reduced-motion:reduce){.nv-burbuja,.nv-burbuja::before{transition:none}.nv-burbuja:hover,.nv-burbuja:hover::before{transform:none}}
+.nv-lnk{border:0;background:none;padding:0;color:var(--nv-aco);font:700 13.5px/1.4 inherit;text-decoration:underline;cursor:pointer}
+/* El pie dentro de la campana (novedades menores). */
+.cp .nv-pie.cp-pie{--nv-aco:#8A4A00;border-radius:0 0 18px 18px;padding:10px 14px 12px;font-size:12.5px}
+.cp .nv-pie.cp-pie .nv-burbuja{width:36px;height:36px}
+@media (max-width:860px){.cp .nv-pie.cp-pie .nv-burbuja{width:44px;height:44px}}
+/* Celular: arriba, a lo ancho, dejando libres la barra de abajo y la esquina del asistente. */
+@media (max-width:719px){
+  .nv{top:62px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 62px - 104px);border-radius:18px}
+  .nv-cuerpo{padding:12px 16px 14px}.nv-pie{padding:10px 16px 12px}
+  .nv-t{font-size:24px}
+  .nv-x{width:44px;height:44px;top:10px;right:6px}
+}

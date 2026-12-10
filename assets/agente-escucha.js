@@ -15,6 +15,8 @@
 (function () {
   "use strict";
   window.AgenteEscucha = function (o) {
+    // (N1 · 9-dic) unaVez: datos que viajan solo en el próximo mensaje (p. ej. { modo: "idea" } al abrir desde el pie de una novedad).
+    var unaVez = null;
     var chat = [], abierto = false, tarea = null, EN = String(o.idioma || "").toLowerCase().indexOf("en") === 0;
     var L = EN ? { boton: "Questions? Ask me", titulo: "Assistant", cerrar: "Close", ph: "Type your question", tu: "Your question", enviar: "Send", nota: "Automated assistant. Do not type passwords, codes or card details here.", saludo: "Hi. How can I help?", falla: "I could not answer just now. Please try again in a moment.", red: "I could not answer just now. Check your connection and try again.",
         hablar: "Talk to the agent", colgar: "End the call", permiso: "To talk by voice, your browser will ask for permission to use your microphone. It is only used while this conversation is open.", sinMic: "Without the microphone we will keep going in writing. Type your question below.", sinVoz: "Voice is not available right now. Let's keep going in writing.", conectando: "Connecting…", escucho: "I'm listening. Speak whenever you like.", fin: "The call ended. You can keep typing here.", plegar: "Hide", tarda: "On it… this can take up to a minute." }
@@ -138,7 +140,8 @@
       // (N4) Preparar una pieza tarda: a los 7 segundos se dice, para que no parezca que se colgó.
       var lento = setTimeout(function () { if (espera.textContent === "…") espera.textContent = L.tarda; }, 7000);
       try {
-        var r = await fetch(o.api, { method: "POST", headers: Object.assign({ "content-type": "application/json" }, o.cabeceras ? o.cabeceras() : {}), body: JSON.stringify(Object.assign({ accion: o.accion, idioma: EN ? "en" : "es", mensajes: chat.slice(-10) }, window.Llevar ? { llevar: 1 } : {}, tarea ? { tarea: tarea } : {}, o.datos ? o.datos() : {})) });
+        var r = await fetch(o.api, { method: "POST", headers: Object.assign({ "content-type": "application/json" }, o.cabeceras ? o.cabeceras() : {}), body: JSON.stringify(Object.assign({ accion: o.accion, idioma: EN ? "en" : "es", mensajes: chat.slice(-10) }, unaVez || {}, window.Llevar ? { llevar: 1 } : {}, tarea ? { tarea: tarea } : {}, o.datos ? o.datos() : {})) });
+        unaVez = null;
         var j = await r.json().catch(function () { return {}; });
         clearTimeout(lento);
         // (N4) La propuesta en curso (qué se va a preparar y su costo) vuelve en el mensaje siguiente: el «sí» crea eso y nada más.
@@ -159,7 +162,9 @@
     if (FIJO) { window.addEventListener("resize", lado); if (ancho() && guarda.get() !== "si") abrir(true, true); }
     f.onsubmit = function (ev) { ev.preventDefault(); var v = i.value; i.value = ""; enviar(v); };
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && abierto && !(FIJO && ancho())) abrir(false); });
-    return { abrir: function () { abrir(true); }, cerrar: function () { abrir(false); }, preguntar: function (q) { abrir(true); enviar(q); }, decir: function (t) { if (!m.childNodes.length) { burbuja("el", o.saludo || L.saludo); } burbuja("el", String(t)); }, hablar: hablar,
+    return { abrir: function () { abrir(true); }, cerrar: function () { abrir(false); },
+      // (N1) Abre el chat listo para dejar una idea: dice el saludo dado y el próximo mensaje va con { modo: "idea" } (se anota como consejo).
+      idea: function (saludo) { unaVez = { modo: "idea" }; abrir(true); burbuja("el", String(saludo || "")); }, preguntar: function (q) { abrir(true); enviar(q); }, decir: function (t) { if (!m.childNodes.length) { burbuja("el", o.saludo || L.saludo); } burbuja("el", String(t)); }, hablar: hablar,
       // quitar(): retira este agente de la página (para cambiarlo por otro, por ejemplo al entrar a la cuenta).
       quitar: function () { try { abrir(false); } catch (e) {} b.remove(); p.remove(); css.remove(); } };
   };

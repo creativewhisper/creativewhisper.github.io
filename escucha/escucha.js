@@ -148,7 +148,8 @@ async function llamar(cuerpo) {
   const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: TOKEN, ...cuerpo }) });
   const j = await r.json().catch(() => ({}));
   if (r.status === 404) throw Object.assign(new Error("enlace"), { enlace: true });
-  if (!r.ok) throw Object.assign(new Error(j.error || "HTTP " + r.status), { status: r.status, json: j });   // (E3) la respuesta viaja con el error (p. ej. «descartada»)
+  if (!r.ok) { if (cuerpo.accion !== "guia") window.DWUltimoError = { funcion: "panel-cliente", accion: String(cuerpo.accion || "").slice(0, 60), estado: r.status, error: String(j.error || "").slice(0, 300), hora: new Date().toISOString() };   // (N1) contexto técnico si la persona cuenta un error
+    throw Object.assign(new Error(j.error || "HTTP " + r.status), { status: r.status, json: j }); }   // (E3) la respuesta viaja con el error (p. ej. «descartada»)
   return j;
 }
 function ver(id) { for (const v of ["vCargando", "vError", "vSuspendida", "vPanel"]) $("#" + v).classList.toggle("oculto", v !== id); if (id === "vPanel") montarCampana(); }
@@ -1760,10 +1761,18 @@ function montarCampana() {
       const d = a?.destino || {}, v = d.v;
       if (v === "aprobar") { irA("contenido"); if (d.post) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("post", d.post) || ++n > 40) clearInterval(t); }, 400); } }
       else if (v === "casos") { irA(d.bandeja === "atender" ? "atender" : "casos"); if (d.caso) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("caso", d.caso) || ++n > 40) clearInterval(t); }, 400); } }
+      else if (d.novedad) irDestinoPanel(v);   // (N1) una novedad de la campana
       else if (v === "plan" || v === "canales" || v === "crear" || v === "mercado" || v === "ads") location.href = v === "plan" ? "../cuenta/#plan" : v === "canales" ? "../cuenta/#conexiones" : "../panel/#/" + v;
     },
+    idea: ideaGuia,
   });
+  // (N1 · 9-dic) La novedad grande también sale aquí (enlaces de panel: una vez por enlace). Lo que es de Studio no existe en este
+  // panel: el botón lleva a lo equivalente (Aprobar → Contenido; el asistente → la guía) o no se muestra.
+  if (typeof Novedades !== "undefined") Novedades.montar({ llamar, puede: (d) => d in DESTINOS_PANEL, ir: irDestinoPanel, idea: ideaGuia });
 }
+const DESTINOS_PANEL = { aprobar: "contenido", inicio: "resumen", asistente: "guia" };
+function irDestinoPanel(v) { const t = DESTINOS_PANEL[v]; if (t === "guia") abrirGuia(); else if (t) irA(t); }
+function ideaGuia(saludo) { abrirGuia(); GUIA.idea = true; burbuja("assistant", saludo); setTimeout(() => $("#guiaTxt")?.focus(), 60); }
 const avisarCuenta = (abierta) => { if (EN_CUENTA) try { window.parent.postMessage({ cw: "panel-guia", abierta }, location.origin); } catch (x) {} };
 function abrirGuia() {
   $("#guia").classList.remove("oculto"); $("#guiaBtn").classList.add("oculto"); avisarCuenta(true);
@@ -1777,7 +1786,8 @@ async function preguntarGuia(txt) {
   txt = txt.trim(); if (!txt || GUIA.ocupado) return;
   GUIA.ocupado = true; $("#guiaSug").innerHTML = ""; burbuja("user", txt); GUIA.hist.push({ role: "user", content: txt });
   const esc2 = document.createElement("div"); esc2.className = "g-b bo esc"; esc2.innerHTML = "<i></i><i></i><i></i>"; $("#guiaMsgs").appendChild(esc2); $("#guiaMsgs").scrollTop = 1e6;
-  try { const r = await llamar({ accion: "guia", historial: GUIA.hist.slice(-12), contexto: contextoGuia(), ...(typeof Llevar !== "undefined" ? { llevar: 1 } : {}) }); esc2.remove(); burbuja("assistant", r.texto || "…"); GUIA.hist.push({ role: "assistant", content: r.texto || "" }); }
+  const idea = GUIA.idea; GUIA.idea = false;   // (N1) abierto desde «¿Tienes una idea…?»: este mensaje se anota como consejo
+  try { const r = await llamar({ accion: "guia", historial: GUIA.hist.slice(-12), contexto: contextoGuia(), ...(idea ? { modo: "idea" } : {}), ...(window.DWUltimoError ? { ultimo_error: window.DWUltimoError } : {}), ...(typeof Llevar !== "undefined" ? { llevar: 1 } : {}) }); esc2.remove(); burbuja("assistant", r.texto || "…"); GUIA.hist.push({ role: "assistant", content: r.texto || "" }); }
   catch (e) { esc2.remove(); burbuja("assistant", "Uy, no pude responder ahora. ¿Lo intentamos de nuevo?"); GUIA.hist.pop(); }
   GUIA.ocupado = false;
 }
@@ -1839,6 +1849,8 @@ async function hablarGuia() {
         ir_a: mover((p) => irA(p.pestana)),
         filtrar: mover((p) => accionGuia("filtro", `${p.dimension}=${p.valor}`)),
         accion: mover((p) => accionGuia("accion", p.nombre)),
+        // (N1) La voz también anota dudas, errores y consejos para el equipo (llegan a la Oficina).
+        comentario_registrar: (p) => { llamar({ accion: "comentario_registrar", tipo: p?.tipo, texto: p?.texto, donde: p?.donde || "Panel · voz", pantalla: tab, ...(window.DWUltimoError ? { ultimo_error: window.DWUltimoError } : {}) }).catch(() => {}); return "ok"; },
       },
       onConnect: () => estVoz("Te escucho · toca el micrófono para terminar"),
       onDisconnect: () => finVoz(),
