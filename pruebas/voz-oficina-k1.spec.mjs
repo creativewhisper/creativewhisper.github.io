@@ -60,7 +60,7 @@ test('Oficina · Voz de captions: la guía por marca, aprender una marca, encend
   await page.locator('[data-bib-modo="voz"]').first().click();
   const raiz = page.locator('[data-vz-raiz]');
   await expect(raiz.locator('.vz-marca')).toHaveCount(5);
-  await expect(raiz).toContainText('Apagada');
+  await expect(raiz.locator('.vz-int .etq')).toHaveText('Apagada');
   await expect(raiz.locator('.vz-marca').first()).toContainText('de tú');
   await expect(raiz.locator('.vz-marca').first()).toContainText('el juez acertó 4 de 8 (50 %');
   await expect(raiz).toContainText('No hay una conexión de Instagram para leer.');            // el error de la última corrida de Motorrad
@@ -77,7 +77,8 @@ test('Oficina · Voz de captions: la guía por marca, aprender una marca, encend
   await expect(page.locator('[data-vz-aprender="MINI"]')).toBeDisabled();
   // Encender y rehacer.
   await page.locator('[data-vz-interruptor="encender"]').click();
-  await expect(raiz).toContainText('Encendida');
+  await expect(raiz.locator('.vz-int .etq')).toHaveText('Encendida');
+  await expect.poll(() => st.pedidos.filter((p) => p.accion === 'voz_admin_interruptor').length).toBe(1);
   expect(st.pedidos.find((p) => p.accion === 'voz_admin_interruptor')).toMatchObject({ empresa_id: 'e-ab', encender: true });
   await expect(page.locator('[data-vz-rehacer]')).toBeEnabled();
   await page.locator('[data-vz-rehacer]').click();
