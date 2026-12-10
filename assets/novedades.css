@@ -17,6 +17,7 @@ html:not(.tm-on) .nv-franja i:first-child{background:#F5A300}
 .nv-x:hover{background:#FAF8F4}
 .nv-cuerpo{padding:14px 20px 16px}
 .nv-eti{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;background:var(--nv-fondo);color:var(--nv-aco);font:700 11.5px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.nv .nv-t:focus,.nv .nv-t:focus-visible{outline:none!important;box-shadow:none!important}   /* el foco va al título para lectores de pantalla; no es un control */
 .nv-t{margin:0 40px 10px 0;font:800 27px/1.02 "Big Shoulders Display","Anton","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;outline:none}
 .nv-img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin:4px 0 12px;background:#FAF8F4}
 .nv-l{list-style:none;margin:0;padding:0;display:grid;gap:9px}

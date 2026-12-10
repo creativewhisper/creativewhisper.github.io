@@ -242,10 +242,12 @@ test('Oficina → Novedades: borrador y publicada con sus números; «Ver como c
   await expect(pc.locator('.nv-p1')).toContainText('sus necesidades');
   await expect(pc.locator('.nv-l')).toContainText('Agende una producción');
   await expect(cel.locator('section.nv')).toBeVisible();
+  await page.waitForTimeout(process.env.CAPTURAS ? 3500 : 0);   // las fuentes del marco
   await captura(page, 'oficina-ver-como-cliente-usted');
   await pv.locator('[data-pv-k="tu"]').click(); await pv.locator('[data-pv-e="false"]').click();
   await expect(pc.locator('.nv-p1')).toContainText('tus necesidades');
   await expect(pc.locator('.nv-l')).not.toContainText('producción');
+  await page.waitForTimeout(process.env.CAPTURAS ? 3500 : 0);   // las fuentes del marco
   await captura(page, 'oficina-ver-como-cliente-tu-suscripcion');
   await pv.locator('[data-pv-cerrar]').click();
   // Publicar: si no confirma, no se llama nada; si confirma, solo dw_novedad_publicar (la base exige la sesión de admin).
