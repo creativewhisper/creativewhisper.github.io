@@ -21,7 +21,9 @@ const Produccion = (() => {
   function soltarArch() { for (const a of refArch) if (a.vista) { try { URL.revokeObjectURL(a.vista); } catch (e) { /* nada */ } } refArch = []; }
   // Desde la hoja de «Recrear» (Mercado o Competencia): la referencia (enlace y miniatura del reel) y el detalle ya escritos.
   function prellenar(ref = {}) {
-    const que = ref.tema ? t(`Un reel como «${ref.tema}»${ref.titulo ? ` de ${ref.titulo}` : ""}, con nuestro producto`, `A reel like “${ref.tema}”${ref.titulo ? ` by ${ref.titulo}` : ""}, with our product`) : t(`Un reel como esta referencia${ref.titulo ? ` (${ref.titulo})` : ""}, con nuestro producto`, `A reel like this reference${ref.titulo ? ` (${ref.titulo})` : ""}, with our product`);
+    // (M2 · 9-dic) Desde cualquier referencia (regla de Matías 23:27): «formato» dice qué se produce (reel por defecto, como antes).
+    const UN = { foto: ["Una foto", "A photo"], carrusel: ["Un carrusel", "A carousel"], idea: ["Una producción", "A production"] }[ref.formato] || ["Un reel", "A reel"];
+    const que = ref.tema ? t(`${UN[0]} como «${ref.tema}»${ref.titulo ? ` de ${ref.titulo}` : ""}, con nuestro producto`, `${UN[1]} like “${ref.tema}”${ref.titulo ? ` by ${ref.titulo}` : ""}, with our product`) : t(`${UN[0]} como esta referencia${ref.titulo ? ` (${ref.titulo})` : ""}, con nuestro producto`, `${UN[1]} like this reference${ref.titulo ? ` (${ref.titulo})` : ""}, with our product`);
     borrador = { ...(borrador || {}), que: borrador?.que || que, detalles: ref.detalle || borrador?.detalles || "", ...(ref.marca ? { marca: ref.marca } : {}) };
     if (ref.enlace && enlaceOk(ref.enlace) && !refEnl.some((x) => x.url === ref.enlace)) refEnl = [{ url: ref.enlace, de: ref.de || null, portada: miniOk(ref.portada) ? ref.portada : "" }, ...refEnl].slice(0, 6);
     desde = ref.de || "recrear";

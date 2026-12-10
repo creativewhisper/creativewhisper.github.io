@@ -6,7 +6,9 @@
    Si se deja vacío, todo funciona igual que antes. El detalle viaja como `detalle` a mercado-cliente, que lo trata como un dato
    (lo limpia, lo corta a 300 caracteres y nunca cambia las reglas: anti-copia, filtro, marca y topes siguen iguales).
    Studio todavía no tiene nota de voz en Aprobar, así que la hoja no lleva botón de voz.
-   (9-dic, 21:42) Si la referencia es un video o un reel y la cuenta es Empresas, la hoja ofrece además «Agendar una producción»
+   (M2 · 9-dic, 23:27, regla de Matías) TODO botón de recrear o parecido abre esta hoja, y en las cuentas Empresas ofrece «Agendar una
+   producción» para CUALQUIER referencia (foto, carrusel o reel); en las de suscripción no aparece.
+   (9-dic, 21:42, R2) Antes solo si la referencia era un video o un reel y la cuenta Empresas: «Agendar una producción»
    (`produccion: true`): devuelve { accion: "produccion", detalle } y quien llama abre Producción ya llena.
    Uso: const r = await HojaDetalle.abrir({ titulo, img, sub, cuerpo, costo, crear, produccion }); r === null → canceló;
    si no, r.detalle y r.accion ("crear" o "produccion"). */
@@ -37,7 +39,7 @@ window.HojaDetalle = (() => {
           <div class="hd-pie-tx"><span class="ayuda">${es(tx("Si lo dejas vacío, se hace igual.", "Si lo deja vacío, se hace igual.", "Leave it empty and it is made the same way."))}</span><span class="mono hd-cuenta" aria-live="polite">0/${MAX}</span></div>
           ${o.costo ? `<div class="hd-costo">${o.costo}</div>` : ""}
         </div>
-        ${o.produccion ? `<div class="hd-prod"><span class="ayuda">${es(tx("Es un video: también puedes grabar uno así con el equipo de Creative Whisper.", "Es un video: también puede grabar uno así con el equipo de Creative Whisper.", "It is a video: you can also shoot one like it with the Creative Whisper crew."))}</span>
+        ${o.produccion ? `<div class="hd-prod"><span class="ayuda">${es(tx("También puedes producir algo así con el equipo de Creative Whisper: lo grabamos o fotografiamos con tu producto.", "También puede producir algo así con el equipo de Creative Whisper: lo grabamos o fotografiamos con su producto.", "You can also produce something like it with the Creative Whisper crew: we shoot it with your product."))}</span>
           <button type="button" class="btn chico osc" data-hd-prod>${es(tx("Agendar una producción", "Agendar una producción", "Schedule a production"))}</button></div>` : ""}
         <div class="hd-bot"><button type="button" class="btn chico" data-hd-cancelar>${es(tx("Cancelar", "Cancelar", "Cancel"))}</button>
           <button type="submit" class="btn chico pri" value="crear" data-hd-crear>${es(o.crear || tx("Crear", "Crear", "Create"))}</button></div></form>`;

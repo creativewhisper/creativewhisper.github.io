@@ -27,3 +27,14 @@ export async function bajarTodo(page) {
 }
 // Pedidos a Meta (píxel): no puede haber ninguno antes del permiso.
 export function vigilarMeta(context) { const vistos = []; context.on('request', (q) => { if (/facebook\.(com|net)|fbevents|fbcdn/.test(q.url())) vistos.push(q.url().slice(0, 100)); }); return vistos; }
+
+// (M2 · 9-dic) Studio → Mercado deja plegados el ranking detallado, el cruce, el estilo de referencia, las cuentas y el asistente.
+// Las pruebas que los usan los abren con esto (si la pantalla no tiene uno de ellos, lo salta).
+export async function abrirPlegados(page, claves = ['ranking', 'cruce', 'estilo', 'lista', 'chat']) {
+  await page.locator('.mk-plegados').first().waitFor({ timeout: 20_000 }).catch(() => {});
+  for (const k of claves) {   // un bloque puede aparecer un poco después (el estilo llega cuando ya se conocen las marcas)
+    const d = page.locator(`details[data-pleg="${k}"]`);
+    await d.first().waitFor({ timeout: 8_000 }).catch(() => {});
+    if (await d.count() && !(await d.first().evaluate((x) => x.open))) await d.first().locator('summary').click();
+  }
+}

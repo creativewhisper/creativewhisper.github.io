@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
-const post = (id, extra = {}) => ({ id, cuenta: 'marcachica', hashtag: null, enlace: `https://www.instagram.com/p/AbC${id}/`, tipo: 'IMAGE', publicado: '2026-11-27T18:00:00Z', me_gusta: 1200, comentarios: 40, vistas: null, seguidores: 9000, puntaje: 140, dia: 'viernes', hora: 13, analisis: null, ...extra });
+const post = (id, extra = {}) => ({ id, cuenta: 'marcachica', hashtag: null, enlace: `https://www.instagram.com/p/AbC${id}/`, tipo: 'IMAGE', publicado: '2026-11-27T18:00:00Z', me_gusta: 1200, comentarios: 40, vistas: null, seguidores: 9000, puntaje: 140, dia: 'viernes', hora: 13, analisis: { formato: 'foto', tema: 'lata fría', gancho: 'pregunta', escena: 'una lata', por_que: 'Se entiende en un segundo.', idea: 'mostrar el producto' }, ...extra });
 const manual = { id: 501, lote: '2026-11-30', formato: 'Post', titulo: 'Lanzamiento maracuyá', origen: 'manual', clase: 'post', estado: 'por_revisar', programar_en: '2026-12-04T18:00:00Z', slides: ['https://ejemplo.test/a.jpg'], texto: 'Nuevo sabor.', senal: { id: 'PEDIDO' }, por_que: 'Lo pediste tú.', codigo: null };
 
 async function abrir(page, { hash = '#/inicio', pedidos = [], posts = [], opciones = { ia: false, productos: [], max_fotos: 10 }, rol = 'admin', recreadas = [], mercado = {} } = {}) {
@@ -37,19 +37,26 @@ test('Studio: se llama Studio y la cabecera lleva a «Mi cuenta»', async ({ pag
   await expect(page.locator('aside.lado a[href="#/crear"]')).toBeAttached();
 });
 
-test('Mercado: cada post muestra su portada de Instagram y «Ver aquí» lo abre dentro del panel', async ({ page }) => {
+test('Mercado: cada post muestra su portada de Instagram y al tocarla se abre el visor de Digital Whisper', async ({ page }) => {
   await abrir(page, { hash: '#/mercado' });
-  await expect(page.locator('.mk-p')).toHaveCount(2);
-  await expect(page.locator('.mk-p').first().locator('.mk-portada img')).toHaveAttribute('src', /cdninstagram\.com/);
+  // (M2 · 9-dic) La cuadrícula en grande, como Competencia.
+  await expect(page.locator('.mk-gi')).toHaveCount(2);
+  await expect(page.locator('.mk-gi').first().locator('.cx-g-img img')).toHaveAttribute('src', /cdninstagram\.com/);
   // Una dirección que no es de Instagram no se pinta: queda el ícono.
-  await expect(page.locator('.mk-p').nth(1).locator('.mk-portada img')).toHaveCount(0);
-  await expect(page.locator('.mk-p').nth(1).locator('.mk-portada')).toHaveClass(/sin/);
-  await page.locator('.mk-p').first().locator('.mk-b [data-ver]').click();
-  const d = page.locator('dialog#mkVer');
+  await expect(page.locator('.mk-gi').nth(1).locator('.cx-g-img img')).toHaveCount(0);
+  await expect(page.locator('.mk-gi').nth(1).locator('.cx-g-img')).toHaveClass(/sin/);
+  await page.locator('.mk-gi').first().locator('[data-mk-ver]').click();
+  const d = page.locator('dialog#cxVisor');
   await expect(d).toBeVisible();
   await expect(d.locator('iframe')).toHaveAttribute('src', 'https://www.instagram.com/p/AbC11/embed/captioned/');
-  await d.locator('[data-cerrar]').click();
+  await expect(d.locator('.cx-v-q')).toContainText('Se entiende en un segundo.');
+  await d.locator('.cx-v-c [data-cx-cerrar]').click();
   await expect(d).toBeHidden();
+  // El ranking detallado sigue, plegado: su «Ver aquí» abre el mismo visor.
+  await page.locator('details[data-pleg="ranking"] > summary').click();
+  await expect(page.locator('.mk-p')).toHaveCount(2);
+  await page.locator('.mk-p').first().locator('.mk-b [data-mk-ver]').click();
+  await expect(d).toBeVisible();
 });
 
 test('Crear un post: con su foto tal cual llega al servidor y queda en «Aprobar»', async ({ page }) => {
@@ -78,16 +85,19 @@ test('Crear un post: quien solo puede leer no ve el formulario', async ({ page }
   await expect(page.locator('aside.lado a[href="#/crear"]')).toHaveCount(0);
 });
 
-test('Mercado: cualquier post de una cuenta de la lista se puede recrear, aunque no tenga explicación todavía', async ({ page }) => {
+test('Mercado: toda publicación que se muestra trae su «por qué» y se puede recrear, también las de hashtag (M2)', async ({ page }) => {
   await abrir(page);
   await page.route('**/functions/v1/mercado-cliente', async (r) => { const b = r.request().postDataJSON() || {};
     const j = b.accion === 'estado' ? { activo: true, imagenes: true, cuentas: [], hashtags: [], sugeridas: [], productos: [{ id: 1, nombre: 'Lata' }], tarifa: {}, ultima: null }
-      : b.accion === 'ranking' ? { dias: 7, total: 2, cuentas: [post(21), post(22, { cuenta: null, hashtag: 'energydrink' })], hashtags: [] } : b.accion === 'recreadas' ? { recreadas: [], referencias: [] } : {};
+      : b.accion === 'ranking' ? { dias: 7, total: 3, sin_explicar: 4, cuentas: [post(21), post(23, { analisis: null })], hashtags: [post(22, { cuenta: null, hashtag: 'energydrink', seguidores: null, puntaje: null })] } : b.accion === 'recreadas' ? { recreadas: [], referencias: [] } : {};
     await r.fulfill({ json: j }); });
   await page.goto('/panel/?lang=es&x=1#/mercado');
-  await expect(page.locator('.mk-p').first().locator('[data-recrear]')).toBeVisible();          // sin explicación, pero de una cuenta
-  await expect(page.locator('.mk-p').first()).toContainText('si la recreas, primero la analizamos');
-  await expect(page.locator('.mk-p').nth(1).locator('[data-recrear]')).toHaveCount(0);           // de un hashtag: no se recrea
+  await expect(page.locator('.mk-gi')).toHaveCount(2);                                            // la que llegó sin «por qué» no se muestra
+  await expect(page.locator('.mk-gi').first()).toContainText('Se entiende en un segundo.');
+  await expect(page.locator('#cont')).not.toContainText('Sin explicación');
+  await expect(page.locator('#cont')).toContainText('4 publicaciones más se explican en la próxima investigación');
+  await expect(page.locator('.mk-gi').nth(1)).toContainText('#energydrink');
+  await expect(page.locator('.mk-gi').nth(1).locator('[data-recrear]')).toBeVisible();           // de un hashtag: también se recrea
 });
 
 test('Aprobar: un dato «[confirmar…]» se corrige ahí mismo y lo creado por la cuenta también puede pedir un cambio', async ({ page }) => {
@@ -139,7 +149,7 @@ test('Mercado: lo recreado como carrusel dice cuántas láminas tiene y que las 
   await page.goto('/panel/?lang=es&x=2#/mercado');
   await expect(page.getByText('Carrusel · 5 láminas')).toBeVisible();
   await expect(page.getByText('Terminando las láminas…')).toBeVisible();
-  await page.locator('.mk-p').first().locator('[data-recrear]').click();
+  await page.locator('.mk-gi').first().locator('[data-recrear]').click();
   await page.locator('dialog#hdHoja [data-hd-crear]').click();   // primero se confirma el costo (R2: en la hoja del detalle)
   await expect(page.getByText('Se está armando un carrusel de 5 láminas', { exact: false })).toBeVisible();
 });
@@ -176,8 +186,9 @@ test('Créditos: recrear dice el costo antes de gastar y se puede cancelar', asy
   const pedidos = await conCreditos(page, ok);
   await page.goto('/panel/?lang=es#/mercado');
   const b = page.locator('[data-recrear]').first();
-  await expect(b).toContainText('hasta 23 créditos');
+  await expect(b).toContainText('Recrear con mi marca');   // (M2) en la cuadrícula el botón es corto; el costo va en la hoja y en el visor
   await b.click();
+  await expect(page.locator('dialog#hdHoja .hd-costo')).toContainText('Usa hasta 23 créditos');
   const d = page.locator('dialog#hdHoja');   // (R2 · 9-dic) la hoja «¿Quieres agregar algún detalle?» con el costo
   await expect(d).toContainText('carrusel de 5 láminas'); await expect(d).toContainText('Te quedan 260');
   await d.locator('.hd-bot button', { hasText: 'Cancelar' }).click();

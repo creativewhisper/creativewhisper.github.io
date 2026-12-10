@@ -12,7 +12,7 @@ const ESPANOL = /[áéíóúñ¿¡]/;
 test('Sin emojis como ícono: Studio, Mi cuenta y el panel usan íconos propios', async ({ page, isMobile }) => {
   test.setTimeout(120_000);
   await montar(page, { sesion: true });
-  const pantallas = [['/panel/?lang=es#/inicio', '.cifras'], ['/panel/?lang=es#/mercado', '.mk-p'], ['/panel/?lang=es#/semana', '#semGuardar'], ['/panel/?lang=es#/marca', '#app[data-v="marca"] h1'], ['/panel/?lang=es#/canales', '#app[data-v="canales"] .fila-c'], ['/panel/?lang=es#/estado', '#app[data-v="estado"] .tbl'],
+  const pantallas = [['/panel/?lang=es#/inicio', '.cifras'], ['/panel/?lang=es#/mercado', '.mk-gi'], ['/panel/?lang=es#/semana', '#semGuardar'], ['/panel/?lang=es#/marca', '#app[data-v="marca"] h1'], ['/panel/?lang=es#/canales', '#app[data-v="canales"] .fila-c'], ['/panel/?lang=es#/estado', '#app[data-v="estado"] .tbl'],
     ['/cuenta/?lang=es#conexiones', '.canal'], ['/cuenta/?lang=es#archivos', '.arch'], ['/cuenta/?lang=es#ia', 'section[data-v="ia"] h2'], [`/escucha/#t=${T}`, '#famBox .fam']];
   for (const [u, listo] of pantallas) {
     await page.goto('about:blank'); await page.goto(u); await page.locator(listo).first().waitFor(); await page.waitForTimeout(500);

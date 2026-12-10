@@ -149,6 +149,7 @@ test('Reels con alcance (Studio): salen del Mercado y «Hacer uno así» deja el
   const z = page.locator('#pzReels .pz-reels');
   await expect(z).toContainText('Reels con alcance'); await expect(z).toContainText('1,5 M vistas');
   await z.locator('[data-pzreel="33"]').click();
+  await page.locator('#hdHoja [data-hd-crear]').click();   // (M2 · 23:27) primero la hoja del detalle
   await expect(page).toHaveURL(/#\/crear$/);
   await expect(page.locator('#crDesc')).toHaveValue(/Un reel sobre festival de motor/);
 });

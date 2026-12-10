@@ -839,8 +839,17 @@ function enlazarArranque(n) {
 // «Hacer uno así» deja escrito el pedido en «Crear un post» (el reel se arma con tu video).
 function enlazarReels() {
   const r = AV.reels; if (!r) return;
-  $$("[data-pzreel]").forEach((b) => (b.onclick = () => { const x = (r.reels || []).find((y) => y.id === Number(b.dataset.pzreel)); if (x && typeof Crear !== "undefined") { Crear.prellenar(Piezas.pedidoReel(r, x, false)); location.hash = "#/crear"; } }));
-  $$("[data-pzidea]").forEach((b) => (b.onclick = () => { const x = (r.ideas || []).find((y) => y.id === Number(b.dataset.pzidea)); if (x && typeof Crear !== "undefined") { Crear.prellenar(Piezas.pedidoReel(r, x, true)); location.hash = "#/crear"; } }));
+  // (M2 · 9-dic, regla de Matías 23:27) Antes, la hoja de R2: el detalle (va escrito en el pedido) y, en Empresas, «Agendar una producción».
+  const hacer = async (x, idea) => {
+    if (!x || typeof Crear === "undefined") return;
+    const v = typeof HojaDetalle === "undefined" ? { accion: "crear", detalle: "" } : await HojaDetalle.abrir({ titulo: t("Hacer uno así", "Make one like this"), img: idea ? "" : x.portada || "", sub: idea ? x.titulo || "" : [x.tema, x.cuenta ? "@" + x.cuenta : ""].filter(Boolean).join(" · "), produccion: HojaDetalle.ofreceProduccion(),
+      cuerpo: `<p>${t("Lo llevamos a «Crear un post» con este reel como referencia. Se hace con tu video, tu producto y tu tono.", "We take it to «Create a post» with this reel as reference. Made with your video, product and tone.")}</p>`, crear: t("Seguir en Crear un post", "Continue in Create a post") });
+    if (!v) return;
+    if (v.accion === "produccion") return void HojaDetalle.aProduccion({ enlace: idea ? "" : x.enlace || "", portada: idea ? "" : x.portada || "", detalle: v.detalle, de: "mercado", formato: "reel", titulo: idea ? "" : x.cuenta ? "@" + x.cuenta : "", tema: x.tema || x.titulo || "" });
+    Crear.prellenar(Piezas.pedidoReel(r, x, idea) + (v.detalle ? `\n${t("Detalle", "Detail")}: ${v.detalle}` : "")); location.hash = "#/crear";
+  };
+  $$("[data-pzreel]").forEach((b) => (b.onclick = () => hacer((r.reels || []).find((y) => y.id === Number(b.dataset.pzreel)), false)));
+  $$("[data-pzidea]").forEach((b) => (b.onclick = () => hacer((r.ideas || []).find((y) => y.id === Number(b.dataset.pzidea)), true)));
 }
 function enlazar(v) {
   const on = (s, f) => { const b = $(s); if (b) b.onclick = f; };

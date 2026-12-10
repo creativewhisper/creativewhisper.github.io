@@ -12,7 +12,7 @@ test('Mercado · una cuenta de demostración no ve «Ideas del día» vacía pid
   await montar(page, { cambios: { cuenta: { inicio: cuentaDe({ modo_demo: true, trato: 'usted' }) }, mercado: { ideas: SIN_CONEXION } } });
   await page.goto('/panel/?lang=es#/mercado');
   await expect(page.locator('#app[data-v="mercado"] h1')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Ranking' })).toBeVisible();          // la pantalla terminó de pintarse
+  await expect(page.getByRole('heading', { name: 'Lo que funciona' })).toBeVisible();          // la pantalla terminó de pintarse (M2: la cuadrícula)
   await expect(page.locator('#mkIdeasT')).toHaveCount(0);
   await expect(page.locator('#app')).not.toContainText(/Conect[ae] (tu|su) Instagram en «Canales»/);
 });

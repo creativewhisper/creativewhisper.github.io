@@ -3,6 +3,7 @@
 // Completo»; el reel muestra cada paso, después el video grande, «Descargar» y «Mandar a Aprobar»; si no pasa el control no se
 // cobra y se elige «Usarla igual» o «Descartar». Las respuestas del servidor se simulan: no se genera ningún video.
 import { test, expect } from '@playwright/test';
+import { abrirPlegados } from './util.mjs';
 
 const MALO = '<img src=x onerror="window.__xss=1">';
 const info = (x = {}) => ({ encendido: true, creditos: 63, segundos: 15, permitido: true, sin_tope: false, tope: 2, usados: 0, intentos: 0, quedan: 2, motivo: null, plan: 'completo', ...x });
@@ -35,6 +36,7 @@ async function abrir(page, { idioma = 'es', pedidos = [], rv = info(), reels = [
   await page.route('https://ejemplo.test/**', (r) => r.fulfill({ status: 200, body: '', contentType: r.request().url().includes('.jpg') ? 'image/jpeg' : 'video/mp4' }));
   await page.route('**/functions/v1/agente-*', (r) => r.fulfill({ json: {} }));
   await page.goto(`/panel/?lang=${idioma}#/mercado`);
+  await abrirPlegados(page, ['ranking']);   // (M2) el botón «Recrear como video» vive en el ranking detallado, plegado
 }
 
 test('Reels en video: el botón dice el costo y lo que queda del mes, solo en los reels', async ({ page }) => {
@@ -48,6 +50,7 @@ test('Reels en video: el botón dice el costo y lo que queda del mes, solo en lo
 test('Reels en video: antes de pedir se ve el guion y el costo; cancelar no pide nada y confirmar empieza', async ({ page }) => {
   const pedidos = []; await abrir(page, { pedidos });
   await page.locator('[data-reel-video]').click();
+  await page.locator('dialog#hdHoja [data-hd-crear]').click();   // (M2 · 23:27) primero la hoja del detalle; vacío, igual que antes
   const d = page.locator('dialog#stDialogo');
   await expect(d).toContainText('Toma 1 · 5 s · «El calor no avisa»');
   await expect(d).toContainText('Cierre de tu marca · «Pídela hoy»');
@@ -59,6 +62,7 @@ test('Reels en video: antes de pedir se ve el guion y el costo; cancelar no pide
   expect(pedidos.filter((p) => p.a === 'reel_empezar')).toHaveLength(0);
   expect(pedidos.find((p) => p.a === 'reel_plan').b.post).toBe(11);
   await page.locator('[data-reel-video]').click();
+  await page.locator('dialog#hdHoja [data-hd-crear]').click();
   await page.locator('dialog#stDialogo button[value="si"]').click();
   await expect.poll(() => pedidos.find((p) => p.a === 'reel_empezar')?.b).toMatchObject({ accion: 'reel_empezar', id: 40 });
 });

@@ -53,7 +53,7 @@ test('Panel de escucha · cada filtro dice lo elegido («Canal: WhatsApp») y se
 test('Studio · Mercado: alcance y periodo son menús que dicen lo elegido y se recuerdan', async ({ page }) => {
   const { pedidos } = await montar(page);
   await page.goto('/panel/?lang=es#/mercado');
-  await page.waitForSelector('.mk-p');
+  await page.waitForSelector('.mk-gi');
   const alc = page.locator('select[data-alcance-sel]'), dias = page.locator('select[data-dias-sel]');
   await expect(alc.locator('option')).toHaveText(['Todo', 'Ecuador', 'Global']);
   await expect(dias.locator('option')).toHaveText(['7 días', '14 días', '30 días']);
@@ -64,7 +64,7 @@ test('Studio · Mercado: alcance y periodo son menús que dicen lo elegido y se 
   await expect(page.locator('.fsel', { has: page.locator('select[data-alcance-sel]') })).toHaveClass(/act/);
   expect(pedidos.filter((x) => x === 'mercado:ranking').length).toBeGreaterThan(1);
   await page.reload();
-  await page.waitForSelector('.mk-p');
+  await page.waitForSelector('.mk-gi');
   await expect(page.locator('select[data-alcance-sel]')).toHaveValue('ecuador');
   await expect(page.locator('select[data-dias-sel]')).toHaveValue('30');
 });

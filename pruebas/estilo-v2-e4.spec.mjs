@@ -7,6 +7,7 @@
 //   · una guía v1 (sin señas ni muestra) se ve igual que antes; todo lo del servidor va como texto; inglés y celular.
 // Las respuestas del servidor se simulan: no se llama a Instagram ni a la IA.
 import { test, expect } from '@playwright/test';
+import { abrirPlegados } from './util.mjs';
 
 const MALO = process.env.CAPTURAS ? '' : '<img src=x onerror="window.__xss=1">';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -61,6 +62,7 @@ async function studio(page, { idioma = 'es', pedidos = [], rol = 'dueno', trato 
     else if (b.accion === 'estilo_investigar') { status = 202; guardado.marcas = guardado.marcas.map((x) => (x.marca === b.marca ? { ...x, investigando: true } : x)); j = { ok: true, en_curso: true, marca: b.marca }; }
     await r.fulfill({ status, json: j }); });
   await page.goto(`/panel/?lang=${idioma}#/mercado`);
+  await abrirPlegados(page, ['estilo']);   // (M2) plegado
 }
 
 test('Guía v2: cuántas publicaciones se miraron, las señas del control y lo que se midió', async ({ page }) => {

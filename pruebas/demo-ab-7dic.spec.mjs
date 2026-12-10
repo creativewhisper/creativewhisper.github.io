@@ -6,6 +6,7 @@
 // Las respuestas del servidor se simulan: no se llama a Instagram, a la IA ni a ninguna cuenta real.
 import { test, expect } from '@playwright/test';
 import { servidor as servidorEscucha } from './sentimiento-datos.mjs';
+import { abrirPlegados } from './util.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const MARCAS = ['BMW', 'MINI', 'DIOR'];
@@ -58,6 +59,7 @@ async function studio(page, st, hash = '#/mercado') {
   await page.route('**/functions/v1/panel-cliente', st.manejarPanel);
   await page.route('**/functions/v1/mercado-cliente', st.manejarMercado);
   await page.goto(`/panel/?lang=es${hash}`);
+  if (hash === '#/mercado') await abrirPlegados(page, ['ranking', 'cruce', 'lista']);   // (M2) plegado
 }
 const ultimo = (st, a) => [...st.pedidos].reverse().find((p) => p.a === a)?.b;
 
