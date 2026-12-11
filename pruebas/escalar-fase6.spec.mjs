@@ -227,6 +227,11 @@ test('Caso · si nadie lo atiende, «Yo lo atiendo» lo deja marcado y se puede 
   await page.locator('[data-caso="32"] .r').click();
   await expect(page.locator('#escQuien')).toHaveText('Nadie lo atiende todavía');
   await expect(page.locator('#escBox [data-esc="config"]')).toBeVisible();
+  // (MC1 · 10-dic) Con el panel solo, «Elegir quién atiende» abre aquí mismo el «Quién atiende» de Mi cuenta (el módulo compartido).
+  await page.locator('#escBox [data-esc="config"]').click();
+  await expect(page.locator('#qaVentana #qaCab')).toBeVisible();
+  await page.locator('#qaVentana [data-qa-vcerrar]').click();
+  await expect(page.locator('#qaVentana')).toBeHidden();
   await page.locator('#escBox [data-esc="tomar"]').click();
   await expect(page.locator('#escQuien')).toHaveText('Dueña');
   expect(s.pedidos.find((x) => x.accion === 'caso_atender')).toMatchObject({ caso: 32 });
