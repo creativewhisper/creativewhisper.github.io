@@ -994,7 +994,7 @@ function senales() {
   const zonas = {};
   for (const c of cs) { const k = `${c.zona || "sin zona"}|${c._tema}`; const z = zonas[k] ??= { zona: c.zona || null, tema: c._tema, area: c.area, n: 0, abiertas: 0, ejemplo: c.resumen }; z.n++; if (c.estado !== "resuelto") z.abiertas++; }
   const textos = (f, n) => { const s = new Set(), out = []; for (const x of [...m].sort((a, b) => b._ts - a._ts)) { if (!f(x) || !x.x || x.x.length < 12 || s.has(x.x)) continue; s.add(x.x); out.push(x.x.slice(0, 160)); if (out.length >= n) break; } return out; };
-  const franjas = top(m, (x) => (x._h >= 9 && x._h <= 21 ? `${["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][x._dow]} ${x._h}:00` : null), 4);
+  const franjas = top(m, (x) => (x._h >= 9 && x._h <= 21 ? `${(locEscucha() === "en-US" ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] : ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"])[x._dow]} ${x._h}:00` : null), 4);
   return {
     periodo: S.dias === 1 ? "hoy" : `últimos ${S.dias} días`, filtros: filtrosTxt(), incluye_historico_de_ejemplo: !!(S.demo && S.cuenta?.modo_demo),
     mensajes: m.length, mensajes_periodo_anterior: mp.length, conversaciones: new Set(m.map((x) => x.z)).size,
@@ -1183,7 +1183,10 @@ const CS = { posts: [], cargado: false, visible: false, sel: new Set(), redes: f
 try { const g = JSON.parse(localStorage.getItem("cw-contenido-vista") || "{}"); if (["tablero", "calendario", "lista"].includes(g.modo)) CS.modo = g.modo; if (["dia", "tipo", "estado"].includes(g.orden)) CS.orden = g.orden; if (["gente", "mercado", "tuyo", "marca"].includes(g.filtro)) CS.filtro = g.filtro; } catch (x) { /* sin almacenamiento */ }
 let csGenerado = false;
 try { csGenerado = sessionStorage.getItem("cw-cs-gen") === "1"; } catch (e) {}
-const fechaPost = (ts) => { const d = new Date(Date.parse(ts) - Q); return `${DIAS_L[d.getUTCDay()]} ${d.getUTCDate()} ${["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.getUTCMonth()]} · ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`; };
+const fechaPost = (ts) => { const d = new Date(Date.parse(ts) - Q), hm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  // (MC1 · 11-dic) En inglés: «Saturday, Dec 12 · 13:00» (antes el día y el mes salían siempre en español).
+  if (locEscucha() === "en-US") return `${d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" })} · ${hm}`;
+  return `${DIAS_L[d.getUTCDay()]} ${d.getUTCDate()} ${["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][d.getUTCMonth()]} · ${hm}`; };
 const esHist = (p) => p.formato === "Historia";
 function senalTxt(s) {
   if (!s || !S.cargado) return "";
@@ -1218,6 +1221,7 @@ function metaCS() {
   if (!lote) return "";
   const a = new Date(lote + "T12:00:00Z"), b = new Date(a.getTime() + 6 * 864e5), hoy = new Date(Date.now() - Q);
   const sab = new Date(hoy); sab.setUTCDate(hoy.getUTCDate() + ((6 - hoy.getUTCDay() + 7) % 7 || 7));
+  if (locEscucha() === "en-US") return `Week of ${b.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })} ${a.getUTCDate()}–${b.getUTCDate()} · ${cuantos(CS.posts.filter((p) => !esHist(p)).length, "post", "posts")} and ${cuantos(CS.posts.filter(esHist).length, "story", "stories")} · next batch: Saturday ${sab.getUTCDate()}`;   // (MC1 · 11-dic)
   return `Semana del ${a.getUTCDate()} al ${b.getUTCDate()} de ${b.toLocaleDateString(locEscucha(), { month: "long", timeZone: "UTC" })} · ${cuantos(CS.posts.filter((p) => !esHist(p)).length, "post", "posts")} y ${cuantos(CS.posts.filter(esHist).length, "historia", "historias")} · próxima tanda: sábado ${sab.getUTCDate()}`;
 }
 function pintarCS() {
@@ -1339,7 +1343,7 @@ function pintarVisorCS() {
   const enCurso = c.vista?.en_curso ? `<div class="cs-aj" role="status"><span class="cargando"></span> Estamos rehaciendo la imagen.<span>Tarda un par de minutos y pasa por el control de calidad.</span></div>` : "";
   d.innerHTML = `<div class="pz-v-cab">${Piezas.etiqueta(p, false)}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${typeof Marcas !== "undefined" ? Marcas.selectorPieza(p, CS.yo?.puede_editar !== false) : ""}${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}<button class="pz-v-x" type="button" data-csv="cerrar" aria-label="Cerrar">✕</button></div>
     <div class="pz-v-c"><div class="pz-v-media">${media}</div><div>
-      <p class="pz-v-tx">${conConfirmar(p.texto)}</p><p class="pz-ayuda">${p.programar_en ? `${esc(fechaPost(p.programar_en))} · ${esc(p.red || "Instagram")}` : "Sin fecha (reserva)"}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""}</p>
+      <p class="pz-v-tx">${conConfirmar(p.texto)}</p><p class="pz-ayuda">${p.programar_en ? `${esc(fechaPost(p.programar_en))} · ${esc(p.red || "Instagram")}` : locEscucha() === "en-US" ? "No date (backup)" : "Sin fecha (reserva)"}${p.slides.length > 1 ? ` · ${p.slides.length} ${locEscucha() === "en-US" ? "slides" : "láminas"}` : ""}</p>
       ${conf ? `<p class="cs-nota">Falta confirmar: ${p.confirmar.map((x) => `<b>${esc(x)}</b>`).join(", ")}. Corrige el texto y después ya se puede aprobar.</p>` : ""}
       <div class="pz-v-acc">${pend ? `<button class="pz-btn ${conf ? "" : "pri"}" data-csv="aprobar" ${conf ? 'disabled title="Primero corrige el dato por confirmar"' : ""}>${AP("Aprobar")}</button>` : ""}${p.estado === "aprobado" ? `<button class="pz-btn" data-csv="reabrir">Deshacer</button>` : ""}
         ${["por_revisar", "ajuste", "aprobado"].includes(p.estado) && !p.prueba ? `<button class="pz-btn" data-csv="cambio">Pedir cambio</button>` : ""}${["por_revisar", "ajuste", "aprobado"].includes(p.estado) && p.programar_en && !p.prueba ? `<button class="pz-btn" data-csv="fecha">Cambiar día y hora</button>` : ""}
@@ -1425,7 +1429,7 @@ function filaPost(p) {
     <img class="cs-min ${esHist(p) ? "h" : ""}" src="${esc(p.slides[0] || "")}" alt="${CS.modo === "lista" ? "" : "Abrir grande"}" loading="lazy" data-cs="${CS.modo === "lista" ? "ver" : "abrir"}" data-id="${p.id}" decoding="async">
     <div class="cs-info">
       <div class="cs-t">${Piezas.etiqueta(p)}${typeof Marcas !== "undefined" ? Marcas.etiqueta(p.marca) : ""}<b>${esc(p.titulo)}</b><span class="tag ${cl}">${et}</span>${p.opcion?.de > 1 ? `<span class="tag">Opción ${Number(p.opcion.n)} de ${Number(p.opcion.de)}</span>` : ""}</div>
-      <div class="cs-m">${esc(p.formato)}${p.slides.length > 1 ? ` · ${p.slides.length} láminas` : ""} · ${esc(fechaPost(p.programar_en))}</div>
+      <div class="cs-m">${esc(locEscucha() === "en-US" ? CWIdioma.t(p.formato) : p.formato)}${p.slides.length > 1 ? ` · ${p.slides.length} ${locEscucha() === "en-US" ? "slides" : "láminas"}` : ""} · ${esc(fechaPost(p.programar_en))}</div>
       ${sen ? `<div class="cs-sen">${esc(sen)}</div>` : ""}<div class="cs-pq">${esc(p.por_que || "")}</div>
       ${p.nota_cw && p.estado !== "aprobado" ? `<div class="cs-nota">${ico("idea")} Antes de publicar: ${esc(p.nota_cw)}</div>` : ""}
       ${v2}${aj}${cambioHtml(p)}${prog}${extraPost(p)}
