@@ -21,6 +21,17 @@ const irA = async (page, y, espera = 1500) => {
 // La caja que ocupa una escena fijada (con su espacio de scroll) o, sin animación, la sección misma.
 const cajaDe = (page, sel) => page.evaluate((sel) => { const s = document.querySelector(sel), c = s.parentElement.classList.contains('pin-spacer') ? s.parentElement : s, r = c.getBoundingClientRect(); return { top: r.top + scrollY, alto: r.height, fijada: c !== s }; }, sel);
 
+// (Matías, 11-dic 14:58) El círculo del asistente va abajo a la derecha: esa esquina queda libre. Devuelve lo que la pisa (un cuadro de
+// 88 × 88): el ícono grande de Digital Whisper, o un botón, enlace o campo de la página. No cuenta el asistente ni los botones flotantes.
+const enLaEsquina = (page) => page.evaluate(() => {
+  const z = { l: innerWidth - 88, t: innerHeight - 88, r: innerWidth, b: innerHeight }, flota = (e) => e.closest('.ae-b, .ae-p, #cw-asistente, .fab, .cw-ck, .cw-arr-volver, .sx-chip');
+  return [...document.querySelectorAll('.disc, .dw-disc, main a, main button, main input, main select, .cue')].filter((e) => !flota(e) && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0.05).filter((e) => {
+    const r = e.getBoundingClientRect(); if (!r.width) return false;
+    if (e.matches('.disc, .dw-disc')) { const cx = r.left + r.width / 2, cy = r.top + r.height / 2, rad = e.offsetWidth / 2 * 1.19 * (window.gsap ? +window.gsap.getProperty(e, 'scale') || 1 : 1); return Math.hypot(Math.max(z.l - cx, 0, cx - z.r), Math.max(z.t - cy, 0, cy - z.b)) < rad; }
+    return r.right > z.l && r.bottom > z.t && r.left < z.r && r.top < z.b;
+  }).map((e) => e.className || e.tagName);
+});
+
 for (const [ruta, idioma] of [['/susurro-digital/', 'es'], ['/digital-whisper/', 'en']]) {
   test.describe(`Digital Whisper · ${ruta}`, () => {
     test.use({ locale: loc(idioma) });
@@ -66,6 +77,7 @@ for (const [ruta, idioma] of [['/susurro-digital/', 'es'], ['/digital-whisper/',
       }));
       let e = await estado();
       expect(e.copia).toBe('visible'); expect(e.franjas.every((a) => a > 100), 'al inicio ninguna franja ha entrado').toBe(true); expect(e.giro).toBe(0);
+      expect(await enLaEsquina(page), 'la esquina de abajo a la derecha queda libre para el asistente').toEqual([]);
       await expect(page.locator('h1')).toBeInViewport();
       // a media escena: la primera franja («Responde») ya cubre la pantalla, la portada se fue y la página sigue fijada
       await irA(page, c.top + (c.alto - vh) * 0.24);
@@ -73,11 +85,13 @@ for (const [ruta, idioma] of [['/susurro-digital/', 'es'], ['/digital-whisper/',
       expect(e.copia).toBe('hidden'); expect(e.franjas[0]).toBeLessThan(0); expect(e.franjas[3]).toBeGreaterThan(100); expect(e.giro).not.toBe(0);
       expect(Math.abs(e.arriba), 'fijada').toBeLessThan(2);
       await expect(page.locator('.strp .p-title').first()).toBeInViewport();
+      expect(await enLaEsquina(page), 'esquina libre a media escena').toEqual([]);
       // al final: las cuatro franjas entraron y «cómo se entra» está pintado
       await irA(page, c.top + (c.alto - vh) * 0.99);
       e = await estado();
       expect(e.franjas.every((a) => a < 0)).toBe(true); expect(Math.min(...e.palabras)).toBeGreaterThan(0.95);
       await expect(page.locator('#entrada a[href="#conversar"]')).toBeInViewport();
+      expect(await enLaEsquina(page), 'esquina libre al final de la escena').toEqual([]);
       // y de vuelta arriba: todo como al principio
       await irA(page, 0, 1900);
       e = await estado();
@@ -178,6 +192,7 @@ for (const [ruta, idioma, destino] of [['/es/', 'es', '/susurro-digital/'], ['/'
       f = await fondo(page); expect(f.pagina).toBe(BLANCO); expect(f.blanco, 'el blanco cubre toda la pantalla').toBe(true); expect(f.negro).toBe(false); expect(f.claro).toBe(true);
       const boton = page.locator('.case-copy a.btn');
       await expect(boton).toBeVisible(); await expect(boton).toBeInViewport();
+      expect(await enLaEsquina(page), 'la esquina de abajo a la derecha queda libre para el asistente').toEqual([]);
       expect(new URL(await boton.getAttribute('href'), page.url()).pathname).toBe(destino);
       await expect(page.locator('.case-copy h2')).toHaveText(/Digital\s*Whisper/i);
       // el texto, la barra de arriba y los botones se leen sobre blanco
