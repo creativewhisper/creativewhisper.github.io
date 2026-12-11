@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- (9-dic · N18) De primero: un enlace en mantenimiento no deja arrancar la página. Ver assets/mantenimiento.js. -->
 <script src="../assets/mantenimiento.js?v=1" data-pagina="escucha"></script>
+<!-- (10-dic · I1) «Instalar Digital Whisper»: antes del código de la página (el evento del navegador y la sesión en la app instalada). -->
+<script src="../assets/instalar.js?v=1"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#032B21">
 <link rel="manifest" href="../manifest-dw.webmanifest">
@@ -12,6 +14,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Digital Whisper">
 <title>Digital Whisper · Panel de gerencia</title>
+<link rel="icon" href="../assets/pwa/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../assets/pwa/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="../assets/pwa/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- (Fase 9) El servidor de la cuenta: la conexión se abre mientras baja la página, para que el primer pedido no la espere. -->
@@ -238,7 +243,7 @@
 <script src="../panel/detalle.js?v=2"></script>
 <script src="vivo.js?v=1"></script>
 <script src="../assets/llevar.js?v=3"></script>
-<script src="../assets/campana.js?v=5"></script>
+<script src="../assets/campana.js?v=6"></script>
 <script src="../assets/equipo.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
 <script src="escucha.js?v=12"></script>

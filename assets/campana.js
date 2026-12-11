@@ -27,9 +27,13 @@ const Campana = (() => {
   const cuando = (iso, L) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 1 ? L.ahora : m < 60 ? L.min(m) : m < 1440 ? L.h(Math.round(m / 60)) : m < 2880 ? L.ayer : L.d(Math.round(m / 1440)); };
 
   // «Instalar la app»: el navegador avisa una sola vez; se guarda para cuando se abra la campana.
-  let instalar = null; const oyentes = new Set();
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instalar = e; oyentes.forEach((f) => f()); });
-  window.addEventListener("appinstalled", () => { instalar = null; oyentes.forEach((f) => f()); });
+  // (10-dic · I1) Si la página trae assets/instalar.js («Instalar Digital Whisper»), se usa ESE evento: uno solo para toda la página.
+  let instalar = null; const oyentes = new Set(), ID = window.InstalarDW;
+  if (ID) { instalar = ID.evento(); ID.alCambiar(() => { instalar = ID.evento(); oyentes.forEach((f) => f()); }); }
+  else {
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instalar = e; oyentes.forEach((f) => f()); });
+    window.addEventListener("appinstalled", () => { instalar = null; oyentes.forEach((f) => f()); });
+  }
   const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const instalada = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
   const b64aU8 = (s) => { const t = s.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(t + "=".repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0)); };
@@ -106,7 +110,7 @@ const Campana = (() => {
       if (!c) return; const k = c.dataset.cp, l = L();
       if (k === "cerrar") cerrarP();
       else if (k === "todo") { (S.avisos || []).forEach((x) => (x.leido = true)); S.no = 0; pintarB(); pintarP(); llamar({ accion: "avisos_leer", todos: true }).then(aplicar).catch(() => {}); }
-      else if (k === "instalar" && instalar) { instalar.prompt(); await instalar.userChoice?.catch(() => {}); instalar = null; pintarP(); }
+      else if (k === "instalar" && instalar) { if (ID) await ID.instalar(); else { instalar.prompt(); await instalar.userChoice?.catch(() => {}); } instalar = null; pintarP(); }
       else if (k === "activar") {
         c.disabled = true;
         try {
