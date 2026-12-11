@@ -128,7 +128,7 @@
   else if (pagina === "escucha") clave = (hash.match(/t=([a-f0-9]+)/i) || [])[1] || ss.get("cw-panel-token");
   if (!clave || !/^[a-f0-9]{16,64}$/i.test(clave)) return;
 
-  const CSS = `html.cw-acuerdo-espera body{visibility:hidden}
+  const CSS = `html.cw-acuerdo-espera:not(.cw-mant) body{visibility:hidden}
 html.cw-acuerdo,html.cw-acuerdo body{margin:0;min-height:100%;background:#F6F4F0!important;overflow:auto!important}
 html.cw-acuerdo body>:not(#cwAcuerdo){display:none!important}
 #cwAcuerdo{position:fixed;inset:0;z-index:2147483646;overflow:auto;display:flex;flex-direction:column;background:#F6F4F0;color:#1A1917;font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}

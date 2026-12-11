@@ -6,14 +6,13 @@
        · el interruptor «Pedir el acuerdo al entrar» (la base no deja encenderlo sin texto aprobado y sin dominios);
        · los dominios (o correos completos) permitidos;
        · quién entró: correo, fecha, enlace (número y persona) y versión.
-   - Para ti: las tarjetas «Entró a la demo de …» (tarjeta.aviso = 'acuerdo_demo') llevan un solo botón «Visto», que las cierra
-     sin pedir trabajo a ningún agente.
+   - Para ti: las tarjetas «Entró a la demo de …» (a nombre de guardia, con tarjeta.aviso = 'acuerdo_demo') llevan un solo botón
+     «Visto», que las cierra (estado hecho) sin pedir trabajo a ningún agente.
    Todo va por la base con la sesión de la oficina (funciones demo_acuerdo_*, que exigen es_admin()). Lo que escribieron los
    visitantes (correo, navegador) se muestra escapado: son datos. */
 (() => {
   "use strict";
   if (typeof sb === "undefined" || typeof esc !== "function") return;
-  try { NOMBRES.acuerdo_demo = "Acuerdo de la demo"; } catch (e) { /* sin nombres */ }
   const cuerpo = document.getElementById("cuerpo"); if (!cuerpo) return;
   const aviso = (m) => { try { toast(m); } catch (e) { alert(m); } };
   const cuando = (f) => { if (!f) return "—"; try { return new Date(f).toLocaleString("es-EC", { timeZone: "America/Guayaquil", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return String(f); } };

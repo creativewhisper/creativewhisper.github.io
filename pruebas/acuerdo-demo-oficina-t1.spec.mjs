@@ -53,7 +53,7 @@ test('Acuerdo de la demo en la Oficina: aprobar el texto, abogado, dominios, int
 
 test('Para ti: la tarjeta de quien entró a la demo lleva solo «Visto» y no pide trabajo a ningún agente', async ({ page }) => {
   const llamadas = await montar(page);
-  const tarjeta = { id: 991, de_agente: 'acuerdo_demo', asunto: 'Demo de Centro Comercial Los Ríos: entró gerencia@empresa.ec', contenido: 'Aceptó el acuerdo.', historial: null, estado: 'requiere_aprobacion', tipo: 'alerta', creado_en: '2026-12-09T20:00:00Z',
+  const tarjeta = { id: 991, de_agente: 'guardia', asunto: 'Demo de Centro Comercial Los Ríos: entró gerencia@empresa.ec', contenido: 'Aceptó el acuerdo.', historial: null, estado: 'requiere_aprobacion', tipo: 'alerta', creado_en: '2026-12-09T20:00:00Z',
     tarjeta: { tipo: 'decision', aviso: 'acuerdo_demo', resumen: 'Entró a la demo de Centro Comercial Los Ríos: gerencia@empresa.ec', por_que: 'Aceptó el acuerdo v1 con el enlace #65.', urgencia: 'puede_esperar' } };
   await page.route(/\/rest\/v1\/tablero_agentes/, (r) => {
     if (r.request().method() !== 'GET') { llamadas.push({ tabla: 'tablero_agentes', metodo: r.request().method(), filtro: new URL(r.request().url()).search, cuerpo: r.request().postData() }); return r.fulfill({ status: 204, body: '' }); }
