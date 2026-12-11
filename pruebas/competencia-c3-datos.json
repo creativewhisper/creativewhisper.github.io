@@ -1,0 +1,1909 @@
+{
+ "_nota": "C3 (10-dic): competencia-e5c-datos.json (lo que devolvió competencia_vista para AB el 10-dic) más Ducati y Harley-Davidson tal como los devolvió competencia_vista el 10-dic (sin anuncios; portadas simuladas) y «gestion» armada con la misma forma que devuelve panel-cliente (C3).",
+ "mes": "2026-12-01",
+ "trato": "usted",
+ "activo": true,
+ "modo_demo": true,
+ "marcas": [
+  "BMW",
+  "MINI",
+  "BMW Motorrad",
+  "DIOR",
+  "Marketplace"
+ ],
+ "medido": "2026-12-10",
+ "cambios": [],
+ "reportes": [],
+ "revisado": null,
+ "revision": {
+  "estado": "abierta",
+  "revisados": 4,
+  "cerrada_en": null,
+  "cerrada_por": null,
+  "indice_version": 2
+ },
+ "propuestas_de": "2026-12-01",
+ "propuestas_vista_previa": true,
+ "indice_version": 3,
+ "reportes_al_ano": 6,
+ "reporte_cada_meses": 2,
+ "no_pasaron": {
+  "n": 1,
+  "lista": [
+   {
+    "ref": "comp:2026-12:bmw:1",
+    "marca": "BMW",
+    "motivo": "Sale de una señal real: La señal son felicitaciones por el iX3 en Cumbayá; la propuesta trata del «BMW M3», otro modelo que no sale de esa evidencia.",
+    "titulo": "BMW M3 · líneas que se reconocen"
+   }
+  ]
+ },
+ "propuestas": [
+  {
+   "ref": "comp:2026-12:bmw:3",
+   "marca": "BMW",
+   "senal": {
+    "resumen": "25 mensajes de clientes: elogio sobre «atención y experiencia»"
+   },
+   "texto": "Foto del BMW recién entregado: carrocería limpia, luz de tarde, riñón doble al frente. Pie: El primer arranque se recuerda. Cada BMW empieza su camino así. #BMW",
+   "puntos": {
+    "a": {
+     "ok": true
+    },
+    "b": {
+     "ok": true
+    },
+    "c": {
+     "ok": true
+    },
+    "d": {
+     "ok": true
+    },
+    "e": {
+     "ok": true
+    },
+    "f": {
+     "ok": true
+    },
+    "g": {
+     "ok": true
+    },
+    "h": {
+     "ok": true
+    }
+   },
+   "titulo": "BMW · el momento de la entrega",
+   "formato": "foto",
+   "intento": 1,
+   "por_que": "Sale de 25 mensajes de clientes y 1 publicación del mercado.",
+   "aprobada": false,
+   "prioridad": "alta"
+  },
+  {
+   "ref": "comp:2026-12:bmw:2",
+   "marca": "BMW",
+   "senal": {
+    "resumen": "31 mensajes de clientes: pregunta sobre «cita de taller»"
+   },
+   "texto": "Carrusel de cinco láminas, una por dato: placa, modelo, kilometraje y servicio; la última cierra con que un asesor confirma día y hora. Pie corto y neutro: «Agendar la cita, en cuatro datos. Un asesor confirma día y hora.» #BMW",
+   "puntos": {
+    "a": {
+     "ok": true
+    },
+    "b": {
+     "ok": true
+    },
+    "c": {
+     "ok": true
+    },
+    "d": {
+     "ok": true
+    },
+    "e": {
+     "ok": true
+    },
+    "f": {
+     "ok": true
+    },
+    "g": {
+     "ok": true
+    },
+    "h": {
+     "ok": true
+    }
+   },
+   "titulo": "Taller oficial · cómo agendar la cita",
+   "formato": "carrusel",
+   "intento": 2,
+   "por_que": "Sale de 30 mensajes de clientes.",
+   "aprobada": false,
+   "prioridad": "alta"
+  }
+ ],
+ "propias": [
+  {
+   "marca": "DIOR",
+   "usuario": "alvarezbarbaec",
+   "alcance": "ecuador",
+   "seguidores": 16150,
+   "medido": "2026-12-08",
+   "error": null,
+   "en_mercado": true,
+   "publicaciones": 11,
+   "desde": "2026-11-16",
+   "hasta": "2026-12-03",
+   "por_semana": 4.28,
+   "i1000": 1.67,
+   "formatos": {
+    "foto": 2,
+    "reel": 7,
+    "carrusel": 2
+   },
+   "i1000_formato": {
+    "foto": 1.39,
+    "reel": 2.79,
+    "carrusel": 0.99
+   },
+   "mejor_formato": {
+    "i1000": 2.79,
+    "formato": "reel"
+   },
+   "galeria": [
+    {
+     "id": 401,
+     "dia": "2026-11-16",
+     "tema": "Lanzamiento de perfume masculino",
+     "tipo": "VIDEO",
+     "i1000": 3.59,
+     "enlace": "https://www.instagram.com/reel/Dfzya22K5Q5/",
+     "gancho": "Producto héroe en escenario épico al atardecer",
+     "vistas": 1453,
+     "formato": "reel",
+     "laminas": null,
+     "por_que": "Un paisaje dramático y una paleta azul-violeta cuidada hacen que el frasco parezca imponente y transmiten la idea de naturaleza salvaje sin necesidad de explicarla.",
+     "me_gusta": 58,
+     "comentarios": 0
+    },
+    {
+     "id": 393,
+     "dia": "2026-11-27",
+     "tema": "Navidad de lujo",
+     "tipo": "VIDEO",
+     "i1000": 3.28,
+     "enlace": "https://www.instagram.com/reel/DgOV-D0hxTU/",
+     "gancho": "invitación a entrar en un lugar mágico",
+     "vistas": 1077,
+     "formato": "reel",
+     "laminas": null,
+     "por_que": "Convierte la fachada de la marca en un objeto comestible y festivo; el contraste de luz cálida sobre fondo oscuro da lujo, curiosidad y ganas de entrar.",
+     "me_gusta": 49,
+     "comentarios": 4
+    },
+    {
+     "id": 398,
+     "dia": "2026-11-20",
+     "tema": "Evento de maquillaje",
+     "tipo": "VIDEO",
+     "i1000": 3.03,
+     "enlace": "https://www.instagram.com/reel/Df9wNXWK3wl/",
+     "gancho": "invitación directa con texto sobre fondo negro",
+     "vistas": 20774,
+     "formato": "reel",
+     "laminas": null,
+     "por_que": "Una invitación sobria y exclusiva, con fecha, lugar y reserva por mensaje, genera expectativa y lleva a una acción concreta aunque haya pocos likes.",
+     "me_gusta": 48,
+     "comentarios": 1
+    },
+    {
+     "id": 399,
+     "dia": "2026-11-19",
+     "tema": "Perfume de lujo, concentraciones",
+     "tipo": "VIDEO",
+     "i1000": 2.79,
+     "enlace": "https://www.instagram.com/reel/Df7stN0svzA/",
+     "gancho": "pregunta intrigante con subtítulo sobre un detalle sensorial",
+     "vistas": 1027,
+     "formato": "reel",
+     "laminas": null,
+     "por_que": "El primer plano íntimo y la pregunta curiosa generan intriga, y la presencia de una figura famosa da prestigio, aunque el alcance fue modesto.",
+     "me_gusta": 45,
+     "comentarios": 0
+    }
+   ]
+  },
+  {
+   "marca": "BMW",
+   "usuario": "bmw.ecuador",
+   "alcance": "ecuador",
+   "seguidores": 28889,
+   "medido": "2026-12-10",
+   "error": null,
+   "en_mercado": true,
+   "publicaciones": 26,
+   "desde": "2026-11-10",
+   "hasta": "2026-12-08",
+   "por_semana": 6.28,
+   "i1000": 0.61,
+   "formatos": {
+    "foto": 14,
+    "reel": 5,
+    "carrusel": 7
+   },
+   "i1000_formato": {
+    "foto": 0.42,
+    "reel": 0.59,
+    "carrusel": 0.93
+   },
+   "mejor_formato": {
+    "i1000": 0.93,
+    "formato": "carrusel"
+   },
+   "galeria": [
+    {
+     "id": 366,
+     "dia": "2026-11-26",
+     "tema": "Teaser de lanzamiento SUV",
+     "tipo": "IMAGE",
+     "i1000": 7.06,
+     "enlace": "https://www.instagram.com/p/DgNX52NB-rt/",
+     "gancho": "teaser de lanzamiento con misterio",
+     "vistas": null,
+     "formato": "foto",
+     "laminas": null,
+     "por_que": "Mostrar solo siluetas y luces rojas sobre fondo negro crea intriga y expectativa, y el mensaje corto invita a esperar el lanzamiento.",
+     "me_gusta": 202,
+     "comentarios": 2
+    },
+    {
+     "id": 388,
+     "dia": "2026-11-10",
+     "tema": "Servicio posventa de confianza",
+     "tipo": "VIDEO",
+     "i1000": 5.26,
+     "enlace": "https://www.instagram.com/reel/DfkwKffkzjX/",
+     "gancho": "emoción de tranquilidad y confianza",
+     "vistas": 21876,
+     "formato": "reel",
+     "laminas": null,
+     "por_que": "Una persona real y cercana transmite experiencia y calma en el propio concesionario, y el texto apela a una emoción concreta: dejar el auto en buenas manos.",
+     "me_gusta": 138,
+     "comentarios": 14
+    },
+    {
+     "id": 370,
+     "dia": "2026-11-24",
+     "tema": "Adelanto de nuevo SUV",
+     "tipo": "CAROUSEL_ALBUM",
+     "i1000": 4.88,
+     "enlace": "https://www.instagram.com/p/DgIVqixhQ97/",
+     "gancho": "anuncio teaser de próximo lanzamiento",
+     "vistas": null,
+     "formato": "carrusel",
+     "laminas": 3,
+     "por_que": "Genera expectativa al mostrar el diseño como boceto artístico antes del lanzamiento, y los colores de marca contrastados hacen que el vehículo destaque.",
+     "me_gusta": 139,
+     "comentarios": 2
+    },
+    {
+     "id": 379,
+     "dia": "2026-11-18",
+     "tema": null,
+     "tipo": "IMAGE",
+     "i1000": 3.25,
+     "enlace": "https://www.instagram.com/p/Df5OlbHzNqq/",
+     "gancho": null,
+     "vistas": null,
+     "formato": "foto",
+     "laminas": null,
+     "por_que": null,
+     "me_gusta": 94,
+     "comentarios": 0
+    }
+   ]
+  }
+ ],
+ "resumen": {
+  "BMW": {
+   "cifras": {
+    "propia": {
+     "i1000": 0.61,
+     "usuario": "bmw.ecuador",
+     "por_semana": 6.28
+    },
+    "revisados": 4,
+    "mas_publica": {
+     "nombre": "Mercedes-Benz",
+     "por_semana": 4.59
+    },
+    "competidores": 4,
+    "mas_respuesta": {
+     "i1000": 4.76,
+     "nombre": "Porsche"
+    },
+    "publicaciones": 53,
+    "anuncios_aprox": true,
+    "anuncios_activos": 155
+   },
+   "frases": [
+    "A 2 de 4 competidores el formato que más respuesta les da es el carrusel.",
+    "Porsche logra la mayor respuesta: 4,76 interacciones por cada 1.000 seguidores, frente a 0,61 de @bmw.ecuador.",
+    "@bmw.ecuador publica más que todos: 6,3 veces por semana; le sigue Mercedes-Benz con 4,6."
+   ],
+   "funciona": [
+    {
+     "apoyo": "Mercedes-Benz: 0,59 con carrusel · Porsche: 5,10 con carrusel",
+     "quien": "En 2 de 4 competidores",
+     "texto": "Comparando la respuesta por seguidor de cada formato, el carrusel sale primero.",
+     "enlace": null,
+     "titulo": "El carrusel es lo que más respuesta les da"
+    },
+    {
+     "apoyo": "12 nov · carrusel · 11,21 por cada 1.000 seguidores",
+     "quien": "Porsche",
+     "texto": "El contraste del auto plateado con la tierra roja es muy llamativo, y la historia de pieza única con detalles ocultos invita a deslizar el carrusel.",
+     "enlace": "https://www.instagram.com/p/DfqCoapDWuo/",
+     "titulo": "Edición especial inspirada en un país",
+     "post_id": 1576
+    },
+    {
+     "apoyo": "11 nov · foto · 9,41 por cada 1.000 seguidores",
+     "quien": "Volvo",
+     "texto": "La imagen del auto en movimiento en un entorno elegante transmite sofisticación, y el texto apela a la protección familiar, un deseo que el público valora.",
+     "enlace": "https://www.instagram.com/p/DfielqApi-U/",
+     "titulo": "Lanzamiento de SUV híbrido",
+     "post_id": 1535
+    },
+    {
+     "apoyo": "Activo desde el 22 jun",
+     "quien": "Audi",
+     "texto": "«All New Audi Q5»: Video del nuevo Audi Q5.",
+     "enlace": "https://www.facebook.com/ads/library/?id=4613847318837468",
+     "titulo": "Un anuncio que lleva 170 días",
+     "anuncio_id": 23
+    },
+    {
+     "apoyo": "Activo desde el 3 jul",
+     "quien": "Audi",
+     "texto": "«Audi Q8»: Invita a cotizar el Q8 y nombra sus 4 showrooms.",
+     "enlace": "https://www.facebook.com/ads/library/?id=1471208815038029",
+     "titulo": "Un anuncio que lleva 159 días",
+     "anuncio_id": 21
+    }
+   ]
+  },
+  "DIOR": {
+   "cifras": {
+    "propia": {
+     "i1000": 1.67,
+     "usuario": "alvarezbarbaec",
+     "por_semana": 4.28
+    },
+    "revisados": 0,
+    "mas_publica": null,
+    "competidores": 0,
+    "mas_respuesta": null,
+    "publicaciones": 0,
+    "anuncios_aprox": false,
+    "anuncios_activos": null
+   },
+   "frases": [],
+   "funciona": []
+  },
+  "todas": {
+   "cifras": {
+    "propia": null,
+    "revisados": 4,
+    "mas_publica": {
+     "nombre": "Mercedes-Benz",
+     "por_semana": 4.59
+    },
+    "competidores": 4,
+    "mas_respuesta": {
+     "i1000": 4.76,
+     "nombre": "Porsche"
+    },
+    "publicaciones": 53,
+    "anuncios_aprox": true,
+    "anuncios_activos": 155
+   },
+   "frases": [
+    "A 2 de 4 competidores el formato que más respuesta les da es el carrusel.",
+    "Porsche logra la mayor respuesta: 4,76 interacciones por cada 1.000 seguidores.",
+    "Mercedes-Benz es el que más publica: 4,6 veces por semana."
+   ],
+   "funciona": [
+    {
+     "apoyo": "Mercedes-Benz: 0,59 con carrusel · Porsche: 5,10 con carrusel",
+     "quien": "En 2 de 4 competidores",
+     "texto": "Comparando la respuesta por seguidor de cada formato, el carrusel sale primero.",
+     "enlace": null,
+     "titulo": "El carrusel es lo que más respuesta les da"
+    },
+    {
+     "apoyo": "12 nov · carrusel · 11,21 por cada 1.000 seguidores",
+     "quien": "Porsche",
+     "texto": "El contraste del auto plateado con la tierra roja es muy llamativo, y la historia de pieza única con detalles ocultos invita a deslizar el carrusel.",
+     "enlace": "https://www.instagram.com/p/DfqCoapDWuo/",
+     "titulo": "Edición especial inspirada en un país",
+     "post_id": 1576
+    },
+    {
+     "apoyo": "11 nov · foto · 9,41 por cada 1.000 seguidores",
+     "quien": "Volvo",
+     "texto": "La imagen del auto en movimiento en un entorno elegante transmite sofisticación, y el texto apela a la protección familiar, un deseo que el público valora.",
+     "enlace": "https://www.instagram.com/p/DfielqApi-U/",
+     "titulo": "Lanzamiento de SUV híbrido",
+     "post_id": 1535
+    },
+    {
+     "apoyo": "Activo desde el 22 jun",
+     "quien": "Audi",
+     "texto": "«All New Audi Q5»: Video del nuevo Audi Q5.",
+     "enlace": "https://www.facebook.com/ads/library/?id=4613847318837468",
+     "titulo": "Un anuncio que lleva 170 días",
+     "anuncio_id": 23
+    },
+    {
+     "apoyo": "Activo desde el 3 jul",
+     "quien": "Audi",
+     "texto": "«Audi Q8»: Invita a cotizar el Q8 y nombra sus 4 showrooms.",
+     "enlace": "https://www.facebook.com/ads/library/?id=1471208815038029",
+     "titulo": "Un anuncio que lleva 159 días",
+     "anuncio_id": 21
+    }
+   ]
+  }
+ },
+ "competidores": [
+  {
+   "id": 1,
+   "marca": "BMW",
+   "nombre": "Mercedes-Benz",
+   "ejemplo": false,
+   "ya_no": 0,
+   "nuevos": 5,
+   "activos": 5,
+   "versiones": 2,
+   "mas_antiguo": 8,
+   "total_aprox": true,
+   "por_confirmar": 0,
+   "total_activos": 22,
+   "versiones_conocidas": 1,
+   "revisado": {
+    "por": "Matías (revisión del 9-dic)",
+    "cuando": "2026-12-09",
+    "sin_anuncios": false
+   },
+   "indice": {
+    "nivel": "media",
+    "valor": 42,
+    "version": 3,
+    "reescalado": true,
+    "sin_lugares": true,
+    "partes": {
+     "cantidad": {
+      "n": 22,
+      "total": true,
+      "puntos": 27.18,
+      "detalle": 5
+     },
+     "constancia": {
+      "puntos": 4.67,
+      "mediana": 8
+     },
+     "despliegue": {
+      "modo": "sin_dato",
+      "puntos": null,
+      "detalle": 5,
+      "lugares": 0,
+      "versiones": 10,
+      "con_lugares": 0,
+      "con_versiones": 1
+     }
+    }
+   },
+   "meta_biblioteca": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=EC&media_type=all&view_all_page_id=627455004004393",
+   "google_transparencia": "https://adstransparency.google.com/?region=EC&domain=mercedes-benz.com.ec",
+   "organico_global": {
+    "i1000": 1.09,
+    "medido": "2026-12-08",
+    "alcance": "global",
+    "usuario": "mercedesbenz",
+    "por_semana": 17.77,
+    "seguidores": 39081336,
+    "publicaciones": 33
+   },
+   "anuncios": [
+    {
+     "id": 18,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=1804271407322264",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "video",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Video del concesionario de la marca en Cuenca.",
+     "titular": "Concesionario en Cuenca",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    },
+    {
+     "id": 26,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=4821708591378201",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "carrusel",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Carrusel de 6 láminas con los atributos del Clase C 200 y el GLA.",
+     "titular": "Clase C 200 y GLA",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    },
+    {
+     "id": 24,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=1787190315679844",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "Ninguna",
+     "ejemplo": false,
+     "formato": "video",
+     "llamado": "Ver detalles",
+     "lugares": [
+      "facebook",
+      "instagram",
+      "messenger",
+      "audience_network",
+      "threads"
+     ],
+     "mensaje": "Video de marca por los 140 años, sin oferta.",
+     "titular": "140 años de innovación",
+     "versiones": 2,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    },
+    {
+     "id": 12,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=2108385939878700",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "Cotizar",
+     "lugares": [],
+     "mensaje": "Anuncio del GLC 200 Avantgarde para pedir cotización.",
+     "titular": "GLC 200 Avantgarde",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    },
+    {
+     "id": 25,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=4637364909927435",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "Cotizar",
+     "lugares": [],
+     "mensaje": "Anuncio del GLE 400e híbrido para pedir cotización.",
+     "titular": "GLE 400e híbrido",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    }
+   ],
+   "organico": {
+    "usuario": "mercedesbenzecuadoroficial",
+    "alcance": "ecuador",
+    "seguidores": 35680,
+    "medido": "2026-12-10",
+    "error": null,
+    "en_mercado": true,
+    "publicaciones": 19,
+    "desde": "2026-11-10",
+    "hasta": "2026-12-08",
+    "por_semana": 4.59,
+    "i1000": 0.39,
+    "formatos": {
+     "foto": 6,
+     "reel": 4,
+     "carrusel": 9
+    },
+    "i1000_formato": {
+     "foto": 0.36,
+     "reel": 0.42,
+     "carrusel": 0.59
+    },
+    "mejor_formato": {
+     "i1000": 0.59,
+     "formato": "carrusel"
+    },
+    "galeria": [
+     {
+      "id": 1551,
+      "dia": "2026-11-24",
+      "tema": null,
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 6.22,
+      "enlace": "https://www.instagram.com/p/DgI-CtalqSJ/",
+      "gancho": null,
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 9,
+      "por_que": null,
+      "me_gusta": 222,
+      "comentarios": 0
+     },
+     {
+      "id": 1557,
+      "dia": "2026-11-14",
+      "tema": null,
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 1.93,
+      "enlace": "https://www.instagram.com/p/Dfuel28gcK4/",
+      "gancho": null,
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 4,
+      "por_que": null,
+      "me_gusta": 68,
+      "comentarios": 1
+     },
+     {
+      "id": 1547,
+      "dia": "2026-11-30",
+      "tema": null,
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 1.54,
+      "enlace": "https://www.instagram.com/p/DgYk1RQoZ0W/",
+      "gancho": null,
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 5,
+      "por_que": null,
+      "me_gusta": 54,
+      "comentarios": 1
+     },
+     {
+      "id": 1549,
+      "dia": "2026-11-27",
+      "tema": null,
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 0.92,
+      "enlace": "https://www.instagram.com/p/DgP86wSia9e/",
+      "gancho": null,
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 2,
+      "por_que": null,
+      "me_gusta": 31,
+      "comentarios": 2
+     }
+    ]
+   },
+   "pausado": false,
+   "en_revision": true,
+   "entra_desde": null,
+   "origen": "oficina"
+  },
+  {
+   "id": 2,
+   "marca": "BMW",
+   "nombre": "Audi",
+   "ejemplo": false,
+   "ya_no": 0,
+   "nuevos": 5,
+   "activos": 5,
+   "versiones": 0,
+   "mas_antiguo": 170,
+   "total_aprox": true,
+   "por_confirmar": 0,
+   "total_activos": 110,
+   "versiones_conocidas": 0,
+   "revisado": {
+    "por": "Matías (revisión del 9-dic)",
+    "cuando": "2026-12-09",
+    "sin_anuncios": false
+   },
+   "indice": {
+    "nivel": "alta",
+    "valor": 100,
+    "version": 3,
+    "reescalado": true,
+    "sin_lugares": true,
+    "partes": {
+     "cantidad": {
+      "n": 110,
+      "total": true,
+      "puntos": 40,
+      "detalle": 5
+     },
+     "constancia": {
+      "puntos": 35,
+      "mediana": 159
+     },
+     "despliegue": {
+      "modo": "sin_dato",
+      "puntos": null,
+      "detalle": 5,
+      "lugares": 0,
+      "versiones": 0,
+      "con_lugares": 0,
+      "con_versiones": 0
+     }
+    }
+   },
+   "meta_biblioteca": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=EC&media_type=all&view_all_page_id=834286703440592",
+   "google_transparencia": "https://adstransparency.google.com/?region=EC&domain=audi.com.ec",
+   "organico_global": {
+    "i1000": 1.15,
+    "medido": "2026-12-08",
+    "alcance": "global",
+    "usuario": "audi",
+    "por_semana": 8.25,
+    "seguidores": 6333471,
+    "publicaciones": 33
+   },
+   "anuncios": [
+    {
+     "id": 23,
+     "dias": 170,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=4613847318837468",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "video",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Video del nuevo Audi Q5.",
+     "titular": "All New Audi Q5",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-06-22"
+    },
+    {
+     "id": 21,
+     "dias": 159,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=1471208815038029",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "Cotizar",
+     "lugares": [],
+     "mensaje": "Invita a cotizar el Q8 y nombra sus 4 showrooms.",
+     "titular": "Audi Q8",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-07-03"
+    },
+    {
+     "id": 14,
+     "dias": 159,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=37010310015282679",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Anuncio del Audi Q3.",
+     "titular": "Audi Q3",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-07-03"
+    },
+    {
+     "id": 17,
+     "dias": 159,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=27328480723501854",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "Garantía y cargador incluidos",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Eléctrico Q6 e-tron con garantía y cargador incluidos.",
+     "titular": "Audi Q6 e-tron",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-07-03"
+    },
+    {
+     "id": 9,
+     "dias": 149,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=1039825922346248",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "Garantía de 5 años",
+     "ejemplo": false,
+     "formato": "video",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Video del Q7 que destaca la garantía de 5 años.",
+     "titular": "Audi Q7",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-07-13"
+    }
+   ],
+   "organico": {
+    "usuario": "audi_ecuador",
+    "alcance": "ecuador",
+    "seguidores": 41802,
+    "medido": "2026-12-10",
+    "error": null,
+    "en_mercado": true,
+    "publicaciones": 7,
+    "desde": "2026-11-14",
+    "hasta": "2026-12-06",
+    "por_semana": 2.13,
+    "i1000": 0.98,
+    "formatos": {
+     "foto": 2,
+     "reel": 4,
+     "carrusel": 1
+    },
+    "i1000_formato": {
+     "foto": 0.73,
+     "reel": 1.11,
+     "carrusel": 0.98
+    },
+    "mejor_formato": {
+     "i1000": 1.11,
+     "formato": "reel"
+    },
+    "galeria": [
+     {
+      "id": 1540,
+      "dia": "2026-11-18",
+      "tema": null,
+      "tipo": "VIDEO",
+      "i1000": 1.6,
+      "enlace": "https://www.instagram.com/reel/Df3K2uVj4J1/",
+      "gancho": null,
+      "vistas": 2332,
+      "formato": "reel",
+      "laminas": null,
+      "por_que": null,
+      "me_gusta": 66,
+      "comentarios": 1
+     },
+     {
+      "id": 1542,
+      "dia": "2026-11-14",
+      "tema": null,
+      "tipo": "VIDEO",
+      "i1000": 1.29,
+      "enlace": "https://www.instagram.com/reel/Dfs7EZsnNTY/",
+      "gancho": null,
+      "vistas": 1463,
+      "formato": "reel",
+      "laminas": null,
+      "por_que": null,
+      "me_gusta": 53,
+      "comentarios": 1
+     },
+     {
+      "id": 1539,
+      "dia": "2026-11-18",
+      "tema": null,
+      "tipo": "IMAGE",
+      "i1000": 1.15,
+      "enlace": "https://www.instagram.com/p/Df48DQTCpig/",
+      "gancho": null,
+      "vistas": null,
+      "formato": "foto",
+      "laminas": null,
+      "por_que": null,
+      "me_gusta": 48,
+      "comentarios": 0
+     },
+     {
+      "id": 1536,
+      "dia": "2026-12-06",
+      "tema": null,
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 0.98,
+      "enlace": "https://www.instagram.com/p/Dgln8H9CHA8/",
+      "gancho": null,
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 3,
+      "por_que": null,
+      "me_gusta": 40,
+      "comentarios": 1
+     }
+    ]
+   },
+   "pausado": false,
+   "en_revision": true,
+   "entra_desde": null,
+   "origen": "oficina"
+  },
+  {
+   "id": 3,
+   "marca": "BMW",
+   "nombre": "Porsche",
+   "ejemplo": false,
+   "ya_no": 0,
+   "nuevos": 5,
+   "activos": 5,
+   "versiones": 0,
+   "mas_antiguo": 97,
+   "total_aprox": true,
+   "por_confirmar": 0,
+   "total_activos": 7,
+   "versiones_conocidas": 0,
+   "revisado": {
+    "por": "Matías (revisión del 9-dic)",
+    "cuando": "2026-12-09",
+    "sin_anuncios": false
+   },
+   "indice": {
+    "nivel": "media",
+    "valor": 58,
+    "version": 3,
+    "reescalado": true,
+    "sin_lugares": true,
+    "partes": {
+     "cantidad": {
+      "n": 7,
+      "total": true,
+      "puntos": 18.02,
+      "detalle": 5
+     },
+     "constancia": {
+      "puntos": 25.67,
+      "mediana": 44
+     },
+     "despliegue": {
+      "modo": "sin_dato",
+      "puntos": null,
+      "detalle": 5,
+      "lugares": 0,
+      "versiones": 0,
+      "con_lugares": 0,
+      "con_versiones": 0
+     }
+    }
+   },
+   "meta_biblioteca": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=EC&media_type=all&view_all_page_id=1303743932813569",
+   "google_transparencia": null,
+   "organico_global": {
+    "i1000": 3.21,
+    "medido": "2026-12-08",
+    "alcance": "global",
+    "usuario": "porsche",
+    "por_semana": 7.75,
+    "seguidores": 33715912,
+    "publicaciones": 31
+   },
+   "anuncios": [
+    {
+     "id": 11,
+     "dias": 97,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=26693225177042576",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Anuncia una nueva etapa de la marca en Ecuador.",
+     "titular": "Nueva era de Porsche en Ecuador",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-09-03"
+    },
+    {
+     "id": 20,
+     "dias": 48,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=3847315668764067",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Presenta a Euroautos como nuevo importador oficial.",
+     "titular": "Euroautos, nuevo importador",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-10-22"
+    },
+    {
+     "id": 15,
+     "dias": 44,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=980325588470027",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Presenta a Euroautos como nuevo importador oficial (otra pieza).",
+     "titular": "Euroautos, nuevo importador",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-10-26"
+    },
+    {
+     "id": 10,
+     "dias": 22,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=2428302787703213",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Presenta a Euroautos como nuevo importador oficial (otra pieza).",
+     "titular": "Euroautos, nuevo importador",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-11-17"
+    },
+    {
+     "id": 19,
+     "dias": 7,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=1544866970787883",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Anuncio del taller oficial de la marca.",
+     "titular": "Taller oficial (Service Factory)",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-02"
+    }
+   ],
+   "organico": {
+    "usuario": "porsche_ecuador",
+    "alcance": "ecuador",
+    "seguidores": 5888,
+    "medido": "2026-12-10",
+    "error": null,
+    "en_mercado": true,
+    "publicaciones": 16,
+    "desde": "2026-11-11",
+    "hasta": "2026-12-08",
+    "por_semana": 4,
+    "i1000": 4.76,
+    "formatos": {
+     "foto": 1,
+     "reel": 1,
+     "carrusel": 14
+    },
+    "i1000_formato": {
+     "foto": 4.76,
+     "reel": 3.74,
+     "carrusel": 5.1
+    },
+    "mejor_formato": {
+     "i1000": 5.1,
+     "formato": "carrusel"
+    },
+    "galeria": [
+     {
+      "id": 1576,
+      "dia": "2026-11-12",
+      "tema": "Edición especial inspirada en un país",
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 11.21,
+      "enlace": "https://www.instagram.com/p/DfqCoapDWuo/",
+      "gancho": "edición única ligada a un aniversario y un lugar",
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 9,
+      "por_que": "El contraste del auto plateado con la tierra roja es muy llamativo, y la historia de pieza única con detalles ocultos invita a deslizar el carrusel.",
+      "me_gusta": 66,
+      "comentarios": 0
+     },
+     {
+      "id": 1575,
+      "dia": "2026-11-17",
+      "tema": "Coche deportivo clásico",
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 10.7,
+      "enlace": "https://www.instagram.com/p/Df2OuMhFiCk/",
+      "gancho": "Frase poética que da por hecho que el coche es conocido",
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 5,
+      "por_que": "El encuadre cinematográfico entre follaje, con colores cálidos y un clásico reconocible, apela a los fans del motor y transmite nostalgia y estilo.",
+      "me_gusta": 62,
+      "comentarios": 1
+     },
+     {
+      "id": 1564,
+      "dia": "2026-12-01",
+      "tema": "Clásicos emparejados",
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 10.02,
+      "enlace": "https://www.instagram.com/p/DgasiI5paD2/",
+      "gancho": "escasez y suerte: encontrar dos iguales juntos",
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 8,
+      "por_que": "La simetría de los dos coches y el fondo nostálgico apelan a los fans, y el texto convierte el hallazgo en un momento raro y emotivo.",
+      "me_gusta": 59,
+      "comentarios": 0
+     },
+     {
+      "id": 1563,
+      "dia": "2026-12-03",
+      "tema": "Sueños navideños adultos",
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 9.34,
+      "enlace": "https://www.instagram.com/p/DgfqNaCj73I/",
+      "gancho": "frase aspiracional que apela a la nostalgia",
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 2,
+      "por_que": "El contraste del verde sobre el rojo navideño y un mensaje emotivo sobre seguir soñando conectan el producto con la nostalgia de la infancia.",
+      "me_gusta": 55,
+      "comentarios": 0
+     }
+    ]
+   },
+   "pausado": false,
+   "en_revision": true,
+   "entra_desde": null,
+   "origen": "oficina"
+  },
+  {
+   "id": 4,
+   "marca": "BMW",
+   "nombre": "Volvo",
+   "ejemplo": false,
+   "ya_no": 0,
+   "nuevos": 5,
+   "activos": 5,
+   "versiones": 6,
+   "mas_antiguo": 8,
+   "total_aprox": true,
+   "por_confirmar": 0,
+   "total_activos": 16,
+   "versiones_conocidas": 3,
+   "revisado": {
+    "por": "Matías (revisión del 9-dic)",
+    "cuando": "2026-12-09",
+    "sin_anuncios": false
+   },
+   "indice": {
+    "nivel": "media",
+    "valor": 42,
+    "version": 3,
+    "reescalado": false,
+    "sin_lugares": true,
+    "partes": {
+     "cantidad": {
+      "n": 16,
+      "total": true,
+      "puntos": 24.56,
+      "detalle": 5
+     },
+     "constancia": {
+      "puntos": 4.67,
+      "mediana": 8
+     },
+     "despliegue": {
+      "modo": "versiones",
+      "puntos": 12.5,
+      "detalle": 5,
+      "lugares": 0,
+      "versiones": 10,
+      "con_lugares": 0,
+      "con_versiones": 3
+     }
+    }
+   },
+   "meta_biblioteca": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=EC&media_type=all&view_all_page_id=1171166042755610",
+   "google_transparencia": "https://adstransparency.google.com/?region=EC&domain=volvoecuador.com.ec",
+   "organico_global": {
+    "i1000": 1.29,
+    "medido": "2026-12-08",
+    "alcance": "global",
+    "usuario": "volvocars",
+    "por_semana": 4.43,
+    "seguidores": 1882019,
+    "publicaciones": 19
+   },
+   "anuncios": [
+    {
+     "id": 16,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=2545352795950882",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "Una noche en Mashpi Lodge",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Anuncio del XC90 que incluye una noche en Mashpi Lodge.",
+     "titular": "XC90 y una noche en Mashpi Lodge",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    },
+    {
+     "id": 8,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=1681143350225985",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "Beneficios de lanzamiento",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "EX40 eléctrico con beneficios de lanzamiento.",
+     "titular": "EX40 eléctrico",
+     "versiones": 2,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    },
+    {
+     "id": 7,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=2292125038407627",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Anuncio del XC60 híbrido enchufable.",
+     "titular": "XC60 híbrido enchufable",
+     "versiones": 2,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    },
+    {
+     "id": 22,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=1649143516690527",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "video",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Video que anuncia el regreso de la marca a Ecuador.",
+     "titular": "Volvo regresa a Ecuador",
+     "versiones": null,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    },
+    {
+     "id": 13,
+     "dias": 8,
+     "nuevo": true,
+     "enlace": "https://www.facebook.com/ads/library/?id=1118940717647057",
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "",
+     "ejemplo": false,
+     "formato": "otro",
+     "llamado": "",
+     "lugares": [],
+     "mensaje": "Anuncio del EC40 eléctrico.",
+     "titular": "EC40 eléctrico",
+     "versiones": 2,
+     "lugares_ok": false,
+     "activo_desde": "2026-12-01"
+    }
+   ],
+   "organico": {
+    "usuario": "volvocar.ecuador",
+    "alcance": "ecuador",
+    "seguidores": 3295,
+    "medido": "2026-12-10",
+    "error": null,
+    "en_mercado": true,
+    "publicaciones": 11,
+    "desde": "2026-11-11",
+    "hasta": "2026-12-09",
+    "por_semana": 2.66,
+    "i1000": 3.64,
+    "formatos": {
+     "foto": 7,
+     "reel": 4,
+     "carrusel": 0
+    },
+    "i1000_formato": {
+     "foto": 4.25,
+     "reel": 3.49,
+     "carrusel": null
+    },
+    "mejor_formato": {
+     "i1000": 4.25,
+     "formato": "foto"
+    },
+    "galeria": [
+     {
+      "id": 1535,
+      "dia": "2026-11-11",
+      "tema": "Lanzamiento de SUV híbrido",
+      "tipo": "IMAGE",
+      "i1000": 9.41,
+      "enlace": "https://www.instagram.com/p/DfielqApi-U/",
+      "gancho": "Beneficio emocional (proteger a quienes llevas contigo)",
+      "vistas": null,
+      "formato": "foto",
+      "laminas": null,
+      "por_que": "La imagen del auto en movimiento en un entorno elegante transmite sofisticación, y el texto apela a la protección familiar, un deseo que el público valora.",
+      "me_gusta": 31,
+      "comentarios": 0
+     },
+     {
+      "id": 1534,
+      "dia": "2026-11-14",
+      "tema": "Tipos de pasajero",
+      "tipo": "IMAGE",
+      "i1000": 7.59,
+      "enlace": "https://www.instagram.com/p/Dfuek_Igias/",
+      "gancho": "pregunta directa de identidad al lector",
+      "vistas": null,
+      "formato": "foto",
+      "laminas": null,
+      "por_que": "Invita a identificarse con un rol divertido y reconocible, y el diagrama limpio hace que se lea rápido y se comparta o comente con amigos.",
+      "me_gusta": 25,
+      "comentarios": 0
+     },
+     {
+      "id": 1532,
+      "dia": "2026-11-20",
+      "tema": "Experiencia de manejo SUV",
+      "tipo": "VIDEO",
+      "i1000": 6.07,
+      "enlace": "https://www.instagram.com/reel/Df97ajQjBZn/",
+      "gancho": "pantalla dividida con dos puntos de vista contrastados",
+      "vistas": 733,
+      "formato": "reel",
+      "laminas": null,
+      "por_que": "Contrasta la vista interior con la exterior y transmite calma y estilo con imágenes cuidadas; la invitación a comentar facilita pedir información.",
+      "me_gusta": 18,
+      "comentarios": 2
+     },
+     {
+      "id": 1529,
+      "dia": "2026-12-01",
+      "tema": null,
+      "tipo": "IMAGE",
+      "i1000": 5.77,
+      "enlace": "https://www.instagram.com/p/DgY3GbOoTSa/",
+      "gancho": null,
+      "vistas": null,
+      "formato": "foto",
+      "laminas": null,
+      "por_que": null,
+      "me_gusta": 18,
+      "comentarios": 1
+     }
+    ]
+   },
+   "pausado": false,
+   "en_revision": true,
+   "entra_desde": null,
+   "origen": "oficina"
+  },
+  {
+   "id": 5,
+   "marca": "BMW",
+   "nombre": "Competidor de ejemplo",
+   "ejemplo": true,
+   "ya_no": 0,
+   "nuevos": 3,
+   "activos": 3,
+   "versiones": 7,
+   "mas_antiguo": 64,
+   "total_aprox": false,
+   "por_confirmar": 0,
+   "total_activos": null,
+   "versiones_conocidas": 3,
+   "revisado": {
+    "por": "ejemplo",
+    "cuando": "2026-12-09",
+    "sin_anuncios": false
+   },
+   "indice": {
+    "nivel": "media",
+    "valor": 48,
+    "version": 3,
+    "reescalado": false,
+    "sin_lugares": false,
+    "partes": {
+     "cantidad": {
+      "n": 3,
+      "total": false,
+      "puntos": 12.02,
+      "detalle": 3
+     },
+     "constancia": {
+      "puntos": 24.5,
+      "mediana": 42
+     },
+     "despliegue": {
+      "modo": "completo",
+      "puntos": 11.25,
+      "detalle": 3,
+      "lugares": 3,
+      "versiones": 7,
+      "con_lugares": 3,
+      "con_versiones": 3
+     }
+    }
+   },
+   "meta_biblioteca": null,
+   "google_transparencia": null,
+   "organico": null,
+   "organico_global": null,
+   "anuncios": [
+    {
+     "id": 3,
+     "dias": 64,
+     "nuevo": true,
+     "enlace": null,
+     "estado": "activo",
+     "fuente": "google",
+     "oferta": "Revisión de 20 puntos sin costo",
+     "ejemplo": true,
+     "formato": "texto",
+     "llamado": "Agendar cita",
+     "lugares": [
+      "google_busqueda"
+     ],
+     "mensaje": "Mantenimiento con repuestos originales.",
+     "titular": "Taller autorizado en Quito",
+     "versiones": 1,
+     "lugares_ok": true,
+     "activo_desde": "2026-10-06"
+    },
+    {
+     "id": 1,
+     "dias": 42,
+     "nuevo": true,
+     "enlace": null,
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "Financiamiento a 60 meses (sin cifra a la vista)",
+     "ejemplo": true,
+     "formato": "video",
+     "llamado": "Enviar mensaje de WhatsApp",
+     "lugares": [
+      "facebook",
+      "instagram"
+     ],
+     "mensaje": "Un SUV familiar: espacio y seguridad para el día a día.",
+     "titular": "Espacio para toda la familia",
+     "versiones": 4,
+     "lugares_ok": true,
+     "activo_desde": "2026-10-28"
+    },
+    {
+     "id": 2,
+     "dias": 12,
+     "nuevo": true,
+     "enlace": null,
+     "estado": "activo",
+     "fuente": "meta",
+     "oferta": "Ninguna",
+     "ejemplo": true,
+     "formato": "carrusel",
+     "llamado": "Más información",
+     "lugares": [
+      "instagram"
+     ],
+     "mensaje": "Lanzamiento de un modelo eléctrico, lámina por lámina.",
+     "titular": "Llegó el nuevo eléctrico",
+     "versiones": 2,
+     "lugares_ok": true,
+     "activo_desde": "2026-11-27"
+    }
+   ],
+   "pausado": false,
+   "en_revision": true,
+   "entra_desde": null,
+   "origen": "oficina"
+  },
+  {
+   "id": 15,
+   "nota": "Distribuidor autorizado de Ducati en Quito y Cuenca.",
+   "marca": "BMW Motorrad",
+   "ya_no": 0,
+   "indice": {
+    "nivel": "sin anuncios",
+    "valor": 0,
+    "partes": {
+     "cantidad": {
+      "n": 0,
+      "puntos": 0
+     },
+     "constancia": {
+      "puntos": 0,
+      "mediana": 0
+     },
+     "despliegue": {
+      "modo": "sin_anuncios",
+      "puntos": 0,
+      "lugares": 0,
+      "versiones": 0
+     }
+    },
+    "version": 3
+   },
+   "nombre": "Ducati",
+   "nuevos": 0,
+   "activos": 0,
+   "ejemplo": false,
+   "organico": {
+    "desde": "2026-11-17",
+    "error": null,
+    "hasta": "2026-12-09",
+    "i1000": 1.1,
+    "medido": "2026-12-10",
+    "alcance": "ecuador",
+    "usuario": "ducati.ecuador",
+    "formatos": {
+     "foto": 12,
+     "reel": 6,
+     "carrusel": 12
+    },
+    "en_mercado": true,
+    "por_semana": 9.13,
+    "seguidores": 42202,
+    "i1000_formato": {
+     "foto": 0.24,
+     "reel": 1.11,
+     "carrusel": 2.9
+    },
+    "mejor_formato": {
+     "i1000": 2.9,
+     "formato": "carrusel"
+    },
+    "publicaciones": 30,
+    "galeria": [
+     {
+      "id": 1671,
+      "dia": "2026-12-09",
+      "tema": "Victoria en motocross",
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 7.82,
+      "enlace": "https://www.instagram.com/p/Dgu-tBKlYMM/",
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 10,
+      "usuario": "ducati.ecuador",
+      "me_gusta": 324,
+      "comentarios": 6
+     },
+     {
+      "id": 1700,
+      "dia": "2026-11-17",
+      "tema": "Tendencia gamer ilustrada",
+      "tipo": "IMAGE",
+      "i1000": 7.75,
+      "enlace": "https://www.instagram.com/p/Df22gGqIjj4/",
+      "vistas": null,
+      "formato": "foto",
+      "laminas": null,
+      "usuario": "ducati.ecuador",
+      "me_gusta": 319,
+      "comentarios": 8
+     },
+     {
+      "id": 1688,
+      "dia": "2026-11-23",
+      "tema": "Cierre de campeonato",
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 5.24,
+      "enlace": "https://www.instagram.com/p/DgGhZ3blcmc/",
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 9,
+      "usuario": "ducati.ecuador",
+      "me_gusta": 219,
+      "comentarios": 2
+     },
+     {
+      "id": 1687,
+      "dia": "2026-11-23",
+      "tema": "Carrera en curva",
+      "tipo": "CAROUSEL_ALBUM",
+      "i1000": 5.19,
+      "enlace": "https://www.instagram.com/p/DgGiYQMlVAe/",
+      "vistas": null,
+      "formato": "carrusel",
+      "laminas": 8,
+      "usuario": "ducati.ecuador",
+      "me_gusta": 218,
+      "comentarios": 1
+     }
+    ]
+   },
+   "revisado": {
+    "por": "Creative Whisper (C2)",
+    "cuando": "2026-12-09",
+    "sin_anuncios": true
+   },
+   "versiones": 0,
+   "ig_usuarios": [
+    "ducati.ecuador"
+   ],
+   "mas_antiguo": null,
+   "total_aprox": false,
+   "por_confirmar": 0,
+   "total_activos": 0,
+   "meta_biblioteca": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=EC&media_type=all&view_all_page_id=165784323808488",
+   "organico_global": null,
+   "versiones_conocidas": 0,
+   "google_transparencia": null,
+   "anuncios": [],
+   "pausado": false,
+   "en_revision": true,
+   "entra_desde": null,
+   "origen": "oficina"
+  },
+  {
+   "id": 6,
+   "nota": "Concesionario de motos premium.",
+   "marca": "BMW Motorrad",
+   "ya_no": 0,
+   "indice": {
+    "nivel": "sin anuncios",
+    "valor": 0,
+    "partes": {
+     "cantidad": {
+      "n": 0,
+      "puntos": 0
+     },
+     "constancia": {
+      "puntos": 0,
+      "mediana": 0
+     },
+     "despliegue": {
+      "modo": "sin_anuncios",
+      "puntos": 0,
+      "lugares": 0,
+      "versiones": 0
+     }
+    },
+    "version": 3
+   },
+   "nombre": "Harley-Davidson",
+   "nuevos": 0,
+   "activos": 0,
+   "ejemplo": false,
+   "organico": null,
+   "revisado": {
+    "por": "Creative Whisper (C2)",
+    "cuando": "2026-12-09",
+    "sin_anuncios": true
+   },
+   "versiones": 0,
+   "ig_usuarios": [],
+   "mas_antiguo": null,
+   "total_aprox": false,
+   "por_confirmar": 0,
+   "total_activos": 0,
+   "meta_biblioteca": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=EC&media_type=all&view_all_page_id=530356190355442",
+   "organico_global": null,
+   "versiones_conocidas": 0,
+   "google_transparencia": null,
+   "anuncios": [],
+   "pausado": false,
+   "en_revision": true,
+   "entra_desde": null,
+   "origen": "oficina"
+  }
+ ],
+ "gestion": {
+  "empresas": true,
+  "tope": 24,
+  "cuentas": 24,
+  "mes": "2026-12-01",
+  "proximo_mes": "2027-01-01",
+  "lista": [
+   {
+    "id": 1,
+    "nombre": "Mercedes-Benz",
+    "marca": "BMW",
+    "usuario": "mercedesbenzecuadoroficial",
+    "ig": "comprobada",
+    "ig_error": null,
+    "en_mercado": true,
+    "seguidores": 35680,
+    "avatar": null,
+    "pausado": false,
+    "origen": "oficina",
+    "entra_desde": null,
+    "en_revision": true,
+    "agregado": "2026-12-09",
+    "agregado_por": "Creative Whisper",
+    "facebook": null,
+    "web": null,
+    "anuncios": 22,
+    "anuncios_aprox": true,
+    "indice": {
+     "valor": 42,
+     "nivel": "media"
+    }
+   },
+   {
+    "id": 2,
+    "nombre": "Audi",
+    "marca": "BMW",
+    "usuario": "audi_ecuador",
+    "ig": "comprobada",
+    "ig_error": null,
+    "en_mercado": true,
+    "seguidores": 41802,
+    "avatar": null,
+    "pausado": false,
+    "origen": "oficina",
+    "entra_desde": null,
+    "en_revision": true,
+    "agregado": "2026-12-09",
+    "agregado_por": "Creative Whisper",
+    "facebook": null,
+    "web": null,
+    "anuncios": 110,
+    "anuncios_aprox": true,
+    "indice": {
+     "valor": 100,
+     "nivel": "alta"
+    }
+   },
+   {
+    "id": 3,
+    "nombre": "Porsche",
+    "marca": "BMW",
+    "usuario": "porsche_ecuador",
+    "ig": "comprobada",
+    "ig_error": null,
+    "en_mercado": true,
+    "seguidores": 5888,
+    "avatar": null,
+    "pausado": false,
+    "origen": "oficina",
+    "entra_desde": null,
+    "en_revision": true,
+    "agregado": "2026-12-09",
+    "agregado_por": "Creative Whisper",
+    "facebook": null,
+    "web": null,
+    "anuncios": 7,
+    "anuncios_aprox": true,
+    "indice": {
+     "valor": 58,
+     "nivel": "media"
+    }
+   },
+   {
+    "id": 4,
+    "nombre": "Volvo",
+    "marca": "BMW",
+    "usuario": "volvocar.ecuador",
+    "ig": "comprobada",
+    "ig_error": null,
+    "en_mercado": true,
+    "seguidores": 3295,
+    "avatar": null,
+    "pausado": false,
+    "origen": "oficina",
+    "entra_desde": null,
+    "en_revision": true,
+    "agregado": "2026-12-09",
+    "agregado_por": "Creative Whisper",
+    "facebook": null,
+    "web": null,
+    "anuncios": 16,
+    "anuncios_aprox": true,
+    "indice": {
+     "valor": 42,
+     "nivel": "media"
+    }
+   },
+   {
+    "id": 15,
+    "nombre": "Ducati",
+    "marca": "BMW Motorrad",
+    "usuario": "ducati.ecuador",
+    "ig": "comprobada",
+    "ig_error": null,
+    "en_mercado": true,
+    "seguidores": 42202,
+    "avatar": null,
+    "pausado": false,
+    "origen": "oficina",
+    "entra_desde": null,
+    "en_revision": true,
+    "agregado": "2026-12-09",
+    "agregado_por": "Creative Whisper",
+    "facebook": null,
+    "web": null,
+    "anuncios": 0,
+    "anuncios_aprox": false,
+    "indice": {
+     "valor": 0,
+     "nivel": "sin anuncios"
+    }
+   },
+   {
+    "id": 6,
+    "nombre": "Harley-Davidson",
+    "marca": "BMW Motorrad",
+    "usuario": null,
+    "ig": "por_comprobar",
+    "ig_error": null,
+    "en_mercado": false,
+    "seguidores": null,
+    "avatar": null,
+    "pausado": false,
+    "origen": "oficina",
+    "entra_desde": null,
+    "en_revision": true,
+    "agregado": "2026-12-09",
+    "agregado_por": "Creative Whisper",
+    "facebook": null,
+    "web": null,
+    "anuncios": 0,
+    "anuncios_aprox": false,
+    "indice": {
+     "valor": 0,
+     "nivel": "sin anuncios"
+    }
+   }
+  ]
+ }
+}

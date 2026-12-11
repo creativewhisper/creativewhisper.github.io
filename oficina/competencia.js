@@ -33,11 +33,20 @@ const Competencia = (() => {
   }
 
   // ---------- Pintar ----------
+  // (C3 · 10-dic) Lo que hizo el cliente en Studio: pausado, o agregado por él (entra a la revisión de su mes).
+  const delCliente = (c) => `${c.pausado ? ` <span class="etq pend">Pausado por el cliente</span>` : ""}${c.origen && c.origen !== "oficina" ? ` <span class="etq">Lo agregó ${c.origen === "asistente" ? "el asistente" : "el cliente"}</span>` : ""}${c.entra_desde && !c.en_revision && !c.pausado ? ` <span class="etq pend">Entra en ${MESES[Number(String(c.entra_desde).slice(5, 7)) - 1]}</span>` : ""}`;
   function estadoComp(c) {
+    if (!c.ejemplo && (c.pausado || (c.entra_desde && !c.en_revision))) return delCliente(c).trim();
     if (c.ejemplo) return `${EJ} <span class="etq ok">Revisado</span>`;
     if (!c.revisado) return `<span class="etq pend">Sin revisar</span>`;
     if (c.por_confirmar) return `<span class="etq pend">Faltan ${c.por_confirmar} por confirmar</span>`;
-    return c.revisado.sin_anuncios ? `<span class="etq ok">Sin anuncios</span>` : `<span class="etq ok">Revisado</span>`;
+    return (c.revisado.sin_anuncios ? `<span class="etq ok">Sin anuncios</span>` : `<span class="etq ok">Revisado</span>`) + delCliente(c);
+  }
+  // (C3) Quién agregó, pausó o quitó qué y cuándo (cli_competencia_cambios), lo último arriba.
+  const ACC = { agregar: "agregó a", pausar: "pausó a", reanudar: "reanudó a", quitar: "quitó a", deshacer: "volvió a poner a", cambiar: "cambió a" };
+  function cambiosCliente() {
+    const xs = (S.d?.cambios_cliente || []).slice(0, 12); if (!xs.length) return "";
+    return `<details class="co-cambios" open><summary>Cambios del cliente <span>${xs.length}</span></summary><ul>${xs.map((x) => `<li><span class="co-cf">${corto(x.creado)} ${String(x.creado || "").slice(11, 16)}</span><span><b>${esc(x.quien || "Alguien")}</b> ${ACC[x.accion] || x.accion} <b>${esc(x.nombre)}</b>${x.marca ? ` (${esc(x.marca)})` : ""}${x.accion === "cambiar" && x.detalle?.por ? ` por ${esc(x.detalle.por)}` : ""}${x.via === "asistente" ? " · con el asistente" : x.via === "oficina" ? " · desde la Oficina" : ""}${x.detalle?.ig?.length ? ` · @${esc(x.detalle.ig[0])}${x.detalle.ig_estado === "por_comprobar" ? " (por comprobar)" : ""}` : ""}</span></li>`).join("")}</ul></details>`;
   }
   function lineaComp(c) {
     const o = c.organico, partes = [];
@@ -60,6 +69,7 @@ const Competencia = (() => {
     }).join("");
     const sinMarca = cs.filter((c) => !c.marca);
     return `<section><p class="co-paso"><i>1</i> Competidores</p>${grupos}${sinMarca.length ? `<div class="co-grupo">Toda la empresa</div>${sinMarca.map((c) => `<button type="button" class="fila co-fila ${S.sel === c.id ? "co-on" : ""}" data-co-sel="${c.id}"><div class="izq"><div class="n">${esc(c.nombre)} ${estadoComp(c)}</div><div class="u">${esc(lineaComp(c))}</div></div></button>`).join("")}` : ""}
+      ${cambiosCliente()}
       <p class="co-nota">Mercado mira ${d.cuentas_mercado} de ${d.tope_cuentas} cuentas. Una cuenta de Instagram nueva queda también en «Cuentas que mira» de Mercado y se comprueba en su próxima lectura.</p></section>`;
   }
   function formComp() {
