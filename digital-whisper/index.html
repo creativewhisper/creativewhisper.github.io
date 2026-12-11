@@ -5,16 +5,17 @@
 <script>/* idioma: inglés por defecto; navegador en español -> versión en español (salvo elección manual) */(function(){try{var s=localStorage.getItem("cw-lang");if(s==="en")return;var l=(navigator.languages&&navigator.languages[0])||navigator.language||"";if(s==="es"||/^es\b/i.test(l))location.replace("/susurro-digital/"+location.search+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
-<title>Digital Whisper — Your business answers and posts by itself</title>
+<title>Digital Whisper — Your business answers, posts and listens</title>
 <link rel="icon" href="../assets/pwa/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="../assets/pwa/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="../assets/pwa/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/pwa/icono-180.png">
-<meta name="description" content="Answers your customers on WhatsApp and Instagram and turns what they ask for into posts for your channels. You approve. Request a free trial.">
+<link rel="manifest" href="../manifest-dw.webmanifest">
+<meta name="description" content="Digital Whisper is a service by Creative Whisper. Your business answers, posts and listens. We work by referral, with exclusive clients. Request a conversation.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Creative Whisper">
-<meta property="og:title" content="Digital Whisper — Your business answers and posts by itself">
-<meta property="og:description" content="Answers your customers on WhatsApp and Instagram and turns what they ask for into posts for your channels. You approve. Request a free trial.">
+<meta property="og:title" content="Digital Whisper — Your business answers, posts and listens">
+<meta property="og:description" content="Digital Whisper is a service by Creative Whisper. Your business answers, posts and listens. We work by referral, with exclusive clients. Request a conversation.">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://creativewhisper.net/digital-whisper/">
 <meta property="og:image" content="https://creativewhisper.net/assets/og-cw-logo.png">
@@ -23,39 +24,117 @@
 <link rel="alternate" hreflang="es" href="https://creativewhisper.net/susurro-digital/">
 <link rel="alternate" hreflang="en" href="https://creativewhisper.net/digital-whisper/">
 <link rel="alternate" hreflang="x-default" href="https://creativewhisper.net/digital-whisper/">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../assets/dw-landing.css?v=111">
-<style>@media (max-width:480px){.l-top{gap:10px}.l-top nav{gap:8px}.l-top nav .btn.chico{padding:0 12px;line-height:1.15;text-align:center}}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["ProfessionalService","Organization"],"@id":"https://creativewhisper.net/#organization","name":"Creative Whisper","url":"https://creativewhisper.net/","logo":"https://creativewhisper.net/assets/logo-cw.png","image":"https://creativewhisper.net/assets/monograma-cw.png","description":"Creative Whisper is a data-driven marketing agency in Quito, Ecuador. One team handles data and conversation analysis, video and photo production, digital marketing (Meta Ads, Instagram, interactive websites) and AI assistants that answer customers on WhatsApp, Instagram and websites.","slogan":"Data, video production and digital marketing in one team.","telephone":"+593969235680","address":{"@type":"PostalAddress","addressLocality":"Quito","addressRegion":"Pichincha","addressCountry":"EC"},"areaServed":[{"@type":"City","name":"Quito"},{"@type":"Country","name":"Ecuador"}],"availableLanguage":["es","en"],"knowsAbout":["Data-driven marketing","Customer conversation analysis","Sentiment analysis","Video production","Product photography","Automotive photography","Meta Ads","WhatsApp Business automation","AI chat assistants","Interactive web design"],"sameAs":["https://www.instagram.com/creative_whisper_"],"contactPoint":{"@type":"ContactPoint","contactType":"sales","telephone":"+593969235680","availableLanguage":["es","en"],"url":"https://wa.me/593969235680","email":"hola@creativewhisper.net"},"email":"hola@creativewhisper.net"},{"@type":"Service","@id":"https://creativewhisper.net/digital-whisper/#service","name":"Digital Whisper","alternateName":"Susurro digital","serviceType":"Data-driven advertising","description":"Creative Whisper's customer-listening service: it gathers what customers say in a business's WhatsApp, Instagram and website conversations, shows it in a dashboard with sentiment and urgent complaints, and turns it into the brand's next social media content. Free trial by invitation.","url":"https://creativewhisper.net/digital-whisper/","provider":{"@id":"https://creativewhisper.net/#organization"},"areaServed":{"@type":"Country","name":"Ecuador"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://creativewhisper.net/digital-whisper/#webpage","url":"https://creativewhisper.net/digital-whisper/","name":"Digital Whisper — Your business answers and posts by itself","description":"Answers your customers on WhatsApp and Instagram and turns what they ask for into posts for your channels. You approve. Request a free trial.","inLanguage":"en","isPartOf":{"@id":"https://creativewhisper.net/#website"},"about":{"@id":"https://creativewhisper.net/#organization"}},{"@type":"FAQPage","@id":"https://creativewhisper.net/digital-whisper/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Do you publish anything without my approval?","acceptedAnswer":{"@type":"Answer","text":"No. Every post waits for your approval."}},{"@type":"Question","name":"Do I need technical skills?","acceptedAnswer":{"@type":"Answer","text":"No. We guide you step by step."}},{"@type":"Question","name":"How exactly does it work?","acceptedAnswer":{"@type":"Answer","text":"We show you in your dashboard once your access is approved."}},{"@type":"Question","name":"Which languages does it work in?","acceptedAnswer":{"@type":"Answer","text":"Spanish and English."}},{"@type":"Question","name":"How long is the trial and what happens after?","acceptedAnswer":{"@type":"Answer","text":"It’s free and needs no card. When it ends, you choose a plan and keep everything."}},{"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"Try it free first. Then we build a plan that fits you."}}]}]}</script>
+<link rel="stylesheet" href="../assets/dw-avance.css?v=1">
+<script src="../assets/instalar.js?v=1"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["ProfessionalService","Organization"],"@id":"https://creativewhisper.net/#organization","name":"Creative Whisper","url":"https://creativewhisper.net/","logo":"https://creativewhisper.net/assets/logo-cw.png","image":"https://creativewhisper.net/assets/monograma-cw.png","description":"Creative Whisper is a data-driven marketing agency in Quito, Ecuador. One team handles data and conversation analysis, video and photo production, digital marketing (Meta Ads, Instagram, interactive websites) and AI assistants that answer customers on WhatsApp, Instagram and websites.","slogan":"Data, video production and digital marketing in one team.","telephone":"+593969235680","address":{"@type":"PostalAddress","addressLocality":"Quito","addressRegion":"Pichincha","addressCountry":"EC"},"areaServed":[{"@type":"City","name":"Quito"},{"@type":"Country","name":"Ecuador"}],"availableLanguage":["es","en"],"knowsAbout":["Data-driven marketing","Customer conversation analysis","Sentiment analysis","Video production","Product photography","Automotive photography","Meta Ads","WhatsApp Business automation","AI chat assistants","Interactive web design"],"sameAs":["https://www.instagram.com/creative_whisper_"],"contactPoint":{"@type":"ContactPoint","contactType":"sales","telephone":"+593969235680","availableLanguage":["es","en"],"url":"https://wa.me/593969235680","email":"hola@creativewhisper.net"},"email":"hola@creativewhisper.net"},{"@type":"Service","@id":"https://creativewhisper.net/digital-whisper/#service","name":"Digital Whisper","serviceType":"Customer care and content for businesses","description":"Digital Whisper is a service by Creative Whisper for businesses: with it, a business answers its customers, publishes content and listens to what they say. It works by referral, with exclusive clients; you get in by recommendation, by requesting a conversation.","url":"https://creativewhisper.net/digital-whisper/","provider":{"@id":"https://creativewhisper.net/#organization"},"areaServed":{"@type":"Country","name":"Ecuador"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://creativewhisper.net/digital-whisper/#webpage","url":"https://creativewhisper.net/digital-whisper/","name":"Digital Whisper — Your business answers, posts and listens","description":"Digital Whisper is a service by Creative Whisper. Your business answers, posts and listens. We work by referral, with exclusive clients. Request a conversation.","inLanguage":"en","isPartOf":{"@id":"https://creativewhisper.net/#website"},"about":{"@id":"https://creativewhisper.net/#organization"}},{"@type":"FAQPage","@id":"https://creativewhisper.net/digital-whisper/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"How do I get in?","acceptedAnswer":{"@type":"Answer","text":"By recommendation. If nobody referred you, request a conversation and the team will write to you."}},{"@type":"Question","name":"How does it work?","acceptedAnswer":{"@type":"Answer","text":"We show you in the conversation."}},{"@type":"Question","name":"Is anything published without my approval?","acceptedAnswer":{"@type":"Answer","text":"No. Every post waits for your approval."}},{"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"It depends on your business. We go over it in the conversation."}},{"@type":"Question","name":"Which languages does it work in?","acceptedAnswer":{"@type":"Answer","text":"Spanish and English."}}]}]}</script>
 </head>
 <body>
+<!-- Página pública de Digital Whisper (F3 · 11-dic-2026). Es un avance: dice qué consigue el cliente, no cómo se hace.
+     Las dos versiones (susurro-digital/ y digital-whisper/) salen del mismo molde: pruebas/f3-landing/landing_dw.py. No editar a mano. -->
 <a class="skip" href="#contenido">Skip to content</a>
-<div class="franja" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<header class="l-top"><a class="logo" href="../" style="text-decoration:none">Digital Whisper<small>by Creative Whisper</small></a>
-  <nav aria-label="Sections"><a href="#promesa">What it does</a><a href="#familia">The family</a><a href="#faq">FAQ</a><a class="lang-l" href="/susurro-digital/" hreflang="es" lang="es" data-set-lang="es">ES</a><a class="btn chico" href="/cuenta/?lang=en" data-entrar>Log in</a><a class="btn pri chico" href="#solicitar">Request your free trial</a></nav></header>
+
+<div class="intro" aria-hidden="true">
+  <i style="--k:0;--c:var(--orange);--e:var(--orange)"></i><i style="--k:1;--c:var(--red);--e:var(--red-e)"></i><i style="--k:2;--c:var(--peach);--e:var(--peach-e)"></i><i style="--k:3;--c:var(--teal);--e:var(--teal-e)"></i><i style="--k:4;--c:var(--ink);--e:var(--beige)"></i>
+</div>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Digital Whisper, by Creative Whisper. Go to Creative Whisper">
+      <img src="../assets/pwa/favicon.svg" alt="" width="38" height="38">
+      <span>DIGITAL WHISPER<small>BY CREATIVE WHISPER</small></span>
+    </a>
+    <a class="pill-l" href="/susurro-digital/" hreflang="es" lang="es" data-set-lang="es" aria-label="Leer esta página en español">EN <b>/</b> ES</a>
+    <a class="pill-l entrar" href="/cuenta/?lang=en" data-entrar>Log in</a>
+    <a class="btn btn--ink" href="#conversar">Request a conversation</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+
 <main id="contenido">
-<section class="l-sec" style="padding-top:0"><div class="l-in hero">
-  <div><span class="mono">Customer care and content for your business</span><h1 style="margin-top:14px">Your business answers and posts <em>by itself</em>. You approve.</h1><p class="lede">Answers your customers on WhatsApp and Instagram and turns what they ask for into posts for your channels.</p>
-    <div class="cta"><a class="btn pri" href="#solicitar">Request your free trial</a><a class="btn" href="#familia">Meet the family →</a></div>
-    <div class="conf"><span class="pill ok">✓ Nothing is published without your approval</span><span class="pill">🔒 Protected access</span><span class="pill">ES · EN</span></div></div>
-  <div class="mock" role="img" aria-label="Illustration of the dashboard with sample data."><div class="mbar"><i></i><i></i><i></i><span style="margin-left:8px">Your dashboard · this week</span></div>
-    <div class="mcu"><div class="cif"><div><b>21</b><span>posts to approve</span></div><div><b>33</b><span>stories ready</span></div><div><b>3</b><span>open cases</span></div></div>
-      <div class="fila">🗓️ <span>Your week is ready to review</span><span class="btn pri chico">Review</span></div><div class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="fila">💬 <span>“Do you deliver today?” · answered on WhatsApp</span><span class="pill ok">ok</span></div><p class="ayuda" style="margin:0;font-size:12px">Illustration of the dashboard with sample data.</p></div></div>
-</div></section>
-<section class="l-sec" id="promesa" style="background:var(--papel)"><div class="l-in dos">
-  <div class="prob"><span class="mono">The problem</span><h2 style="margin-top:10px">Answering and posting eats your day</h2><ul><li>Messages left unanswered.</li><li>The same questions, over and over.</li><li>Whole weeks without posting.</li><li>Complaints nobody handles.</li></ul></div>
-  <div class="prob si"><span class="mono">The solution</span><h2 style="margin-top:10px">You decide. We handle the rest.</h2><ul><li>Your customers get answers at any hour.</li><li>Every complaint reaches the person who can fix it.</li><li>The week’s content, ready for your approval.</li><li>You post what your audience actually cares about.</li></ul></div></div></section>
-<section class="l-sec" id="familia"><div class="l-in"><span class="mono">The Whisper family</span><h2 style="margin-top:10px">Five ways to feel. We hear them all.</h2><p class="lede" style="max-width:640px">Our model trains constantly to hear your customers in five ways.</p><div class="familia"><figure class="bicho b-tiko"><span class="cw-mascota" data-mascota="tiko" data-retraso="0" aria-label="Tiko"></span><figcaption><b>Tiko</b><span class="dice">“I want to buy”</span><span class="ayuda">To sell more.</span></figcaption></figure><figure class="bicho b-ruby"><span class="cw-mascota" data-mascota="ruby" data-retraso="160" aria-label="Ruby"></span><figcaption><b>Ruby</b><span class="dice">“I’m upset”</span><span class="ayuda">To solve complaints in time.</span></figcaption></figure><figure class="bicho b-pia"><span class="cw-mascota" data-mascota="pia" data-retraso="320" aria-label="Pía"></span><figcaption><b>Pía</b><span class="dice">“I have a question”</span><span class="ayuda">To answer every question.</span></figcaption></figure><figure class="bicho b-teo"><span class="cw-mascota" data-mascota="teo" data-retraso="480" aria-label="Teo"></span><figcaption><b>Teo</b><span class="dice">“I love it”</span><span class="ayuda">To learn what your customers love.</span></figcaption></figure><figure class="bicho b-ari"><span class="cw-mascota" data-mascota="ari" data-retraso="640" aria-label="Ari"></span><figcaption><b>Ari</b><span class="dice">“Just looking”</span><span class="ayuda">To spark their interest.</span></figcaption></figure></div><p class="ayuda fam-pie">All the detail is in your dashboard.</p></div></section>
-<section class="l-sec"><div class="l-in"><span class="mono">Security and trust</span><h2 style="margin-top:10px">You’re in control</h2>
-  <div class="seg tres"><div><b>You approve</b><span class="ayuda">Nothing is published without your OK.</span></div><div><b>Speaks like your brand</b><span class="ayuda">Answers only with your business information.</span></div><div><b>Protected access</b><span class="ayuda">Your keys are stored encrypted.</span></div></div></div></section>
-<!-- Casos de clientes: bloque reservado. Se muestra (quitando «hidden») cuando haya un caso real con resultados y permiso del cliente. Nada inventado. -->
-<section class="l-sec" id="casos" style="background:var(--papel)" hidden><div class="l-in"><span class="mono">Customer stories</span><h2 style="margin-top:10px">Brands already using it</h2><div id="casosLista"></div></div></section>
-<section class="l-sec" id="faq"><div class="l-in dos"><div class="faq"><span class="mono">Frequently asked</span><h2 style="margin:10px 0 18px">Your questions, answered</h2><details><summary>Do you publish anything without my approval?</summary><p>No. Every post waits for your approval.</p></details><details><summary>Do I need technical skills?</summary><p>No. We guide you step by step.</p></details><details><summary>How exactly does it work?</summary><p>We show you in your dashboard once your access is approved.</p></details><details><summary>Which languages does it work in?</summary><p>Spanish and English.</p></details><details><summary>How long is the trial and what happens after?</summary><p>It’s free and needs no card. When it ends, you choose a plan and keep everything.</p></details><details><summary>How much does it cost?</summary><p>Try it free first. Then we build a plan that fits you.</p></details></div>
-  <div id="solicitar"><div class="tarjeta" style="border:1.5px solid var(--negro);box-shadow:8px 8px 0 var(--naranja)"><h2 style="font-size:40px">Request your free trial</h2><p class="ayuda">No card. We reply by email.</p>
-<form class="reg" id="solicitud" novalidate>
+
+<!-- 1 · PORTADA Y LOS TRES RESULTADOS -->
+<section class="hero" id="inicio">
+  <div class="stage">
+    <div class="hero-top">
+      <div class="hero-copy wrap">
+        <div class="in">
+          <span class="label">Digital Whisper · By invitation</span>
+          <h1 class="display">Your business <span class="nb"><b class="k" style="--c:var(--orange)">answers</b>,</span> <span class="nb"><b class="k" style="--c:var(--red);--t:#fff">posts</b></span> and <span class="nb"><b class="k" style="--c:var(--teal)">listens</b>.</span></h1>
+          <p class="sub">A service by Creative Whisper. We work by referral, with exclusive clients.</p>
+          <div class="ctas">
+            <a class="btn btn--ink mag" href="#conversar">Request a conversation</a>
+            <a class="btn btn--ghost" href="#entrada">How to get in</a>
+          </div>
+        </div>
+      </div>
+      <div class="disc" aria-hidden="true"><svg viewBox="132 132 760 760" aria-hidden="true" focusable="false"><g class="dw-sl"><path d="M512,512L394.57,150.6A380,380 0 0 1 819.43,288.64Z" fill="#F5A300"/></g><g class="dw-sl"><path d="M512,512L819.43,288.64A380,380 0 0 1 819.43,735.36Z" fill="#E3120B"/></g><g class="dw-sl"><path d="M512,512L819.43,735.36A380,380 0 0 1 394.57,873.4Z" fill="#FFD7BD"/></g><g class="dw-sl"><path d="M512,512L394.57,873.4A380,380 0 0 1 132,512Z" fill="#3EA398"/></g><g class="dw-sl"><path d="M512,512L132,512A380,380 0 0 1 394.57,150.6Z" fill="#0A0908"/></g></svg></div>
+      <span class="cue" aria-hidden="true"><i></i>Scroll</span>
+    </div>
+
+    <div class="strp" style="--c:var(--orange);--e:var(--orange);--fg:var(--ink)">
+      <b class="edge"></b>
+      <div class="fill"><div class="p-in" data-n="01">
+        <div class="p-copy">
+          <span class="label">01 / 03</span>
+          <h2 class="p-title display">Answers</h2>
+          <p class="p-text">Your customers get an answer at any hour.</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="strp" style="--c:var(--red);--e:var(--red-e);--fg:var(--paper)">
+      <b class="edge"></b>
+      <div class="fill"><div class="p-in" data-n="02">
+        <div class="p-copy">
+          <span class="label">02 / 03</span>
+          <h2 class="p-title display">Posts</h2>
+          <p class="p-text">Your week’s content arrives ready. Nothing goes out without your approval.</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="strp" style="--c:var(--teal);--e:var(--teal-e);--fg:var(--ink)">
+      <b class="edge"></b>
+      <div class="fill"><div class="p-in" data-n="03">
+        <div class="p-copy">
+          <span class="label">03 / 03</span>
+          <h2 class="p-title display">Listens</h2>
+          <p class="p-text">You know what your customers ask for and what bothers them.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="strp" id="entrada" style="--c:var(--paper);--e:var(--ink);--fg:var(--ink)">
+      <b class="edge"></b>
+      <div class="fill"><div class="p-in">
+        <div class="p-copy">
+          <span class="label">How to get in</span>
+          <p class="st-text js-words">We work by <b data-c="orange" data-fg="ink">referral</b>, with <b data-c="red" data-fg="paper">exclusive</b> clients. You get in by <b data-c="teal" data-fg="ink">recommendation</b>.</p>
+          <a class="btn btn--ink mag" href="#conversar">Request a conversation</a>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · DE BLANCO A NEGRO -->
+<div class="bars" aria-hidden="true"><div><i style="--c:var(--orange)"></i><i style="--c:var(--red)"></i><i style="--c:var(--peach)"></i><i style="--c:var(--teal)"></i><i style="--c:var(--beige)"></i><i style="--c:var(--orange)"></i><i style="--c:var(--red)"></i><i style="--c:var(--peach)"></i><i style="--c:var(--teal)"></i><i style="--c:var(--beige)"></i></div></div>
+
+<!-- 3 · PEDIR UNA CONVERSACIÓN -->
+<section class="talk" id="conversar">
+  <div class="wrap grid">
+    <div>
+      <span class="label">By invitation</span>
+      <h2 class="display">Request a<br>conversation.</h2>
+      <p class="lede">Tell us about your business. The team reviews every request and writes to you on WhatsApp or by email.</p>
+      <div class="faq" id="faq" aria-label="Frequently asked questions"><details><summary>How do I get in?</summary><p>By recommendation. If nobody referred you, request a conversation and the team will write to you.</p></details><details><summary>How does it work?</summary><p>We show you in the conversation.</p></details><details><summary>Is anything published without my approval?</summary><p>No. Every post waits for your approval.</p></details><details><summary>How much does it cost?</summary><p>It depends on your business. We go over it in the conversation.</p></details><details><summary>Which languages does it work in?</summary><p>Spanish and English.</p></details></div>
+    </div>
+    <div class="card" id="solicitar">
+      <h3>Your details</h3>
+      <p class="ayuda">We reply on WhatsApp or by email.</p>
+      <form class="reg" id="solicitud" novalidate>
         <div class="fila">
           <label><span class="rot">Your name</span><input type="text" id="rNombre" name="cw-persona" maxlength="80" autocomplete="name" required></label>
           <label><span class="rot">Your business name</span><input type="text" id="rNegocio" name="cw-negocio" maxlength="80" autocomplete="organization" required></label>
@@ -64,28 +143,41 @@
           <label><span class="rot">Your WhatsApp</span><input type="tel" id="rWhatsapp" name="cw-whatsapp" maxlength="20" autocomplete="tel" placeholder="+1 415 555 0123" required></label>
           <label><span class="rot">Type of business</span><select id="rVertical" name="cw-tipo"><option value="restaurante">Restaurant or café</option><option value="clinica">Clinic or practice</option><option value="tienda">Shop or retail</option><option value="servicios_profesionales">Professional services</option><option value="otro" selected>Another type of business</option></select></label>
         </div>
-        <label><span class="rot">Your email <small>(you will use it to sign in)</small></span><input type="email" id="rCorreo" name="cw-correo" maxlength="120" autocomplete="email" required></label>
+        <label><span class="rot">Your email</span><input type="email" id="rCorreo" name="cw-correo" maxlength="120" autocomplete="email" required></label>
         <div class="trampa" aria-hidden="true"><label>Sitio web<input type="text" id="rSitio" name="sitio" tabindex="-1" autocomplete="off"></label></div>
         <label class="acepta"><input type="checkbox" id="rAcepta"> <span>I accept Creative Whisper’s <a href="../privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>
         <div class="aviso-reg mal" id="rError" role="alert" hidden></div>
-        <button class="btn" type="submit" id="rEnviar">Request a free trial</button>
-        <p class="nota" id="rNota">No card required. We only use your details to answer this request.</p>
+        <button class="btn btn--orange" type="submit" id="rEnviar">Request a conversation</button>
+        <p class="nota" id="rNota">We only use your details to reply to you.</p>
         <div class="aviso-reg ok" id="rListo" role="status" hidden></div>
       </form>
-  </div></div></div></section>
+    </div>
+  </div>
+</section>
+
 </main>
-<footer class="pie negro"><div class="l-in"><div><div style="font:800 30px/1 var(--f-d);text-transform:uppercase">Digital Whisper</div><span class="mono">Creative Whisper · Quito, Ecuador · <a href="mailto:hola@creativewhisper.net">hola@creativewhisper.net</a></span></div><div class="mono"><a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../refunds.html">Refunds</a> · <a href="../pricing.html">Pricing</a><span data-cookies-wrap> · <a href="#" data-cookies>Cookie settings</a></span> · <a href="../">Creative Whisper</a> · <a href="/susurro-digital/" hreflang="es" data-set-lang="es">ES</a></div></div></footer>
-<div class="franja" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<footer>
+  <div class="wrap">
+    <div class="ya"><span>Already a client?</span><a class="pill-l entrar" href="/cuenta/?lang=en">Log in to your account</a><button type="button" class="pill-l" data-dw-instalar id="yaInstalar" hidden><img src="../assets/pwa/icono-192.png" alt="" width="20" height="20"><span>Install Digital Whisper</span></button></div>
+    <div class="marca"><b>Digital Whisper</b><span>A service by <a href="../">Creative Whisper</a> · Quito, Ecuador · <a href="mailto:hola@creativewhisper.net">hola@creativewhisper.net</a></span></div>
+    <nav aria-label="Legal"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../refunds.html">Refunds</a><a href="../pricing.html">Pricing</a><span data-cookies-wrap><a href="#" data-cookies>Cookie settings</a></span><a href="/susurro-digital/" hreflang="es" lang="es" data-set-lang="es">ES</a></nav>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="../assets/dw-avance.js?v=1" onerror="document.documentElement.classList.add('static')"></script>
 <script src="../assets/lang.js" defer></script>
-<script src="../assets/mascotas.js" defer></script>
-<script src="../assets/agente-escucha.js"></script>
+<script src="../assets/agente-escucha.js?v=115"></script>
 <script>
 "use strict";
-// Página pública de Digital Whisper. Solo hace dos cosas con el servidor: preguntar los tipos de negocio y los días de prueba, y dejar
-// una solicitud. No crea cuentas: cada solicitud la aprueba el equipo. Aquí no hay planes, límites ni precios.
+// Página pública de Digital Whisper. Con el servidor solo hace una cosa: dejar el pedido de una conversación. No crea cuentas:
+// cada pedido lo revisa el equipo. Aquí no hay planes, límites ni precios, ni se cuenta cómo funciona el servicio por dentro.
 const API = "https://jlyrymgbykhpktabvlkl.supabase.co/functions/v1/cuenta-cliente";
 const IDIOMA = "en";
-const TXT = {"e_nombre": "Please enter your name.", "e_negocio": "Please enter your business name.", "e_wa": "Please enter your WhatsApp number with country code (for example +1 415 555 0123).", "e_correo": "Please enter a valid email: you will use it to sign in.", "e_acepta": "Please accept the privacy notice to send your request.", "e_red": "We could not send it. Please try again in a moment.", "f_enviando": "Sending…", "f_listo": "Got it! We will review your request and get back to you on WhatsApp or by email.", "f_listo2": "Already have an account? ", "f_listo_l": "Sign in here", "ag_boton": "Questions? Ask me", "ag_saludo": "Hi. I am the Digital Whisper assistant. I can tell you what it can do for your business and how to request your free trial.", "ag_sug": ["What do I get out of this?", "Will it work for my business?", "How do I request the trial?"]};
+const TXT = {"e_nombre": "Please enter your name.", "e_negocio": "Please enter your business name.", "e_wa": "Please enter your WhatsApp number with country code (for example +1 415 555 0123).", "e_correo": "Please enter a valid email.", "e_acepta": "Please accept the privacy notice to send your request.", "e_red": "We could not send it. Please try again in a moment.", "f_enviando": "Sending…", "f_listo": "Got it. The team will review your request and write to you on WhatsApp or by email.", "f_listo2": "Already a client? ", "f_listo_l": "Log in here", "ag_boton": "Questions? Ask me", "ag_saludo": "Hi. I am the Digital Whisper assistant. I can tell you what your business gets and how to request a conversation.", "ag_sug": ["What does my business get?", "How do I get in?", "How do I request a conversation?"]};
 const $ = (s) => document.querySelector(s);
 async function api(cuerpo) {
   const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
@@ -93,14 +185,6 @@ async function api(cuerpo) {
   if (!r.ok) throw new Error(j.error || TXT.e_red);
   return j;
 }
-
-// Los días de la prueba los decide el equipo: salen del servidor. Los nombres de los tipos de negocio van escritos aquí, en el idioma de la página.
-(async () => {
-  try {
-    const p = await api({ accion: "publico" });
-    if (Number(p.prueba_dias) > 0) for (const x of document.querySelectorAll("[data-dias]")) x.textContent = String(p.prueba_dias);
-  } catch (e) { /* la página funciona igual con los valores escritos */ }
-})();
 
 $("#solicitud").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -113,15 +197,22 @@ $("#solicitud").addEventListener("submit", async (e) => {
   if (!$("#rAcepta").checked) return mostrar(TXT.e_acepta);
   b.disabled = true; const antes = b.textContent; b.textContent = TXT.f_enviando;
   try {
-    // Se envía con el nombre de acción de siempre («registro») para que también la entienda la función anterior si hay que
-    // volver atrás; «solicitud: true» le dice a la nueva que valide el formulario completo. Ninguna de las dos crea una cuenta.
+    // Se envía con el nombre de acción de siempre («registro» + solicitud: true): el servidor guarda el pedido y le deja al equipo
+    // una tarjeta en la Oficina. No crea ninguna cuenta.
     await api({ accion: "registro", solicitud: true, nombre: $("#rNombre").value, negocio: $("#rNegocio").value, whatsapp: $("#rWhatsapp").value, correo: $("#rCorreo").value, vertical: $("#rVertical").value, idioma: IDIOMA, acepta: true, sitio: $("#rSitio").value || undefined });
-    const ok = $("#rListo"); ok.textContent = TXT.f_listo + " " + TXT.f_listo2; const a = document.createElement("a"); a.href = "../cuenta/"; a.textContent = TXT.f_listo_l; ok.appendChild(a);
+    const ok = $("#rListo"); ok.textContent = TXT.f_listo + " " + TXT.f_listo2; const a = document.createElement("a"); a.href = "../cuenta/?lang=" + IDIOMA; a.textContent = TXT.f_listo_l; ok.appendChild(a);
     ok.hidden = false; b.hidden = true; $("#rNota").hidden = true; if (window.cwMedir) window.cwMedir("Lead");
   } catch (x) { mostrar(x.message); b.disabled = false; b.textContent = antes; }
 });
 
-AgenteEscucha({ api: API, accion: "agente_publico", idioma: IDIOMA, titulo: "Digital Whisper", boton: TXT.ag_boton, saludo: TXT.ag_saludo, sugerencias: TXT.ag_sug, datos: () => ({ idioma: IDIOMA }) });
+// «Instalar Digital Whisper» (assets/instalar.js): para quien ya es cliente. Solo se muestra si este navegador puede instalarla.
+(() => {
+  const b = $("#yaInstalar"), I = window.InstalarDW; if (!b || !I) return;
+  const ver = () => { b.hidden = I.instalada() || !(I.evento() || ["safari", "firefox", "ios"].includes(I.navegador)); };
+  I.alCambiar(ver); ver();
+})();
+
+AgenteEscucha({ api: API, accion: "agente_publico", idioma: IDIOMA, clave: "dw", titulo: "Digital Whisper", boton: TXT.ag_boton, saludo: TXT.ag_saludo, sugerencias: TXT.ag_sug, datos: () => ({ idioma: IDIOMA }) });
 </script>
 <script src="/assets/cookies.js?v=3" defer></script>
 </body>
