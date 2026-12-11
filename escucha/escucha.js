@@ -1259,7 +1259,7 @@ const apruebaCS = () => CS.yo?.puede_aprobar !== false;
 function listaCS() {
   const grupo = hayVencCS() ? Vencidas.grupoHtml(vencidasCS(), { puede: CS.yo?.puede_editar !== false, aprueba: apruebaCS(), recrear: CS.yo?.puede_editar !== false, verbo: (es) => AP(es) }) : "";
   const deFiltro = Piezas.filtrar(CS.posts.filter((p) => !esVencCS(p)), CS.filtro);
-  if (CS.modo === "calendario") return grupo + Piezas.calendarioHtml(deFiltro, { horas: CS.horas });
+  if (CS.modo === "calendario") return grupo + Piezas.calendarioHtml(Piezas.filtrar(CS.posts, CS.filtro), { horas: CS.horas });   // el calendario (CAL1) pinta también lo vencido, en su día
   if (CS.modo === "lista") return grupo + bloqueHistorias() + deFiltro.filter((p) => !esDiaria(p)).map(filaPost).join("");
   const posts = deFiltro.filter((p) => !esDiaria(p));
   return grupo + bloqueHistorias() + `<div class="cs-tablero">${Piezas.tableroHtml(posts, { modo: CS.orden, tarjeta: filaPost, vacio: "No hay publicaciones con este filtro." })}</div>`;
