@@ -107,25 +107,99 @@
 .pz-zonas i span{background:rgba(10,9,8,.8);color:#fff;font-size:10.5px;font-weight:700;border-radius:6px;padding:3px 6px}
 .pz-zonas .z-arr{left:0;right:0;top:0}.pz-zonas .z-aba{left:0;right:0;bottom:0}.pz-zonas .z-der{right:0;top:30%;bottom:22%}
 
-/* Calendario */
+/* Calendario (CAL1 · 11-dic-2026): abre en el mes entero; semana y día a un toque; flechas, «Hoy» y selector de mes y año.
+   En el celular (hasta 700 px) el mes es una cuadrícula con un punto por pieza y la lista del día elegido debajo. */
+.pz-cal-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.pz-cal-mov{display:inline-flex;align-items:center;gap:4px}
+.pz-cal-fl,.pz-cal-hoy{min-height:40px;min-width:40px;border:1px solid var(--pz-linea);background:#fff;border-radius:10px;font:inherit;font-size:13px;font-weight:700;color:var(--pz-negro);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 12px}
+.pz-cal-fl{padding:0}
+.pz-cal-fl:hover,.pz-cal-hoy:hover{border-color:var(--pz-negro)}
+.pz-cal-fl:focus-visible,.pz-cal-hoy:focus-visible,.pz-cal-salto select:focus-visible,.pz-cal-n:focus-visible,.pz-cal-mas:focus-visible,.pz-cal-p:focus-visible{outline:2px solid var(--pz-negro);outline-offset:2px}
+.pz-cal-tit{margin:0;flex:1 1 auto;min-width:0;font-family:inherit;font-size:19px;font-weight:800;line-height:1.2;letter-spacing:0;text-transform:none;color:var(--pz-negro)}
+.pz-cal-salto{display:inline-flex;gap:6px}
+.pz-cal-salto select{min-height:40px;border:1px solid var(--pz-linea);border-radius:10px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--pz-negro);padding:0 8px;max-width:100%}
+.pz-cal-nav .pz-seg{margin-bottom:0}
+.pz-cal-resumen{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--pz-gris)}
+.pz-cal-resumen b{color:var(--pz-negro)}
+.pz-cal-r.ven{color:#B3261E;font-weight:700}
 .pz-cal-ayuda{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;background:var(--pz-papel);border:1px solid var(--pz-linea);border-radius:12px;padding:10px 12px;margin-bottom:12px}
-.pz-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.pz-cal-d{min-height:150px;background:#fff;border:1px solid var(--pz-linea);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;transition:background .12s,box-shadow .12s}
+.pz-cal-sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:4px;font-size:11.5px;font-weight:700;color:var(--pz-gris);text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.pz-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;touch-action:pan-y}
+.pz-cal-d{min-height:150px;min-width:0;background:#fff;border:1px solid var(--pz-linea);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;transition:background .12s,box-shadow .12s}
+.pz-cal-d.pasado{background:#F7F5F1}
+.pz-cal-d.fuera{background:transparent;border-style:dashed}
 .pz-cal-d.hoy{box-shadow:0 0 0 2px var(--pz-naranja) inset}
-.pz-cal-d.pasado{background:#F4F2EE;opacity:.7}
 .pz-cal-d.sobre{background:#FFF6DF;box-shadow:0 0 0 2px var(--pz-naranja) inset}
-.pz-cal-c{display:flex;justify-content:space-between;gap:4px;align-items:center;font-size:12.5px}
+.pz-cal-c{display:flex;justify-content:space-between;gap:4px;align-items:center;font-size:12.5px;min-height:24px}
 .pz-cal-c span{display:inline-flex;gap:3px;align-items:center;font-size:11px;font-weight:700;color:#1F6E66;background:#E2F3F1;border-radius:999px;padding:2px 6px}
 .pz-cal-c .pz-i{width:12px;height:12px}
-.pz-cal-p{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:6px;align-items:center;background:var(--pz-papel);border:1px solid var(--pz-linea);border-radius:9px;padding:4px;cursor:grab;font-size:11.5px;line-height:1.25}
-.pz-cal-p.fija{cursor:default;opacity:.75}
+.pz-cal-n{border:0;background:none;font:inherit;font-size:13px;color:var(--pz-negro);cursor:pointer;min-width:26px;min-height:24px;border-radius:8px;padding:0 6px;margin-left:-4px;text-align:left;white-space:nowrap}
+.pz-cal-n:hover{background:#EFEBE4}
+.pz-cal-d.fuera .pz-cal-n b{font-weight:500;color:var(--pz-gris)}
+.pz-cal-d.hoy .pz-cal-n{background:var(--pz-naranja);color:var(--pz-negro)}
+.pz-cal-mas{border:0;background:none;font:inherit;font-size:11.5px;font-weight:700;color:var(--pz-gris);text-align:left;text-decoration:underline;cursor:pointer;padding:2px 4px;border-radius:6px}
+.pz-cal-p{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);gap:6px;align-items:center;background:var(--pz-papel);border:1px solid var(--pz-linea);border-left:4px solid var(--mk,var(--pz-linea));border-radius:9px;padding:4px 16px 4px 4px;cursor:grab;font-size:11.5px;line-height:1.25;min-width:0}
+.pz-cal-p.fija{cursor:pointer}
+.pz-cal-p:hover{border-color:var(--pz-beige);border-left-color:var(--mk,var(--pz-beige))}
 .pz-cal-p.arrastrando{opacity:.4}
-.pz-cal-p img{width:38px;height:46px;object-fit:cover;border-radius:6px}
-.pz-cal-p span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.pz-cal-p img,.pz-cal-sin{width:38px;height:46px;object-fit:cover;border-radius:6px;background:#EDE8DF;display:block}
+.pz-cal-tx{min-width:0;overflow:hidden;overflow-wrap:break-word}
 .pz-cal-p b{display:block}
-.pz-cal-p.ok{border-color:#BFE3DE}.pz-cal-p.aj{border-color:#F8D77A}
+.pz-cal-p.ven{background:#FFF4F2;border-top-color:#F1B5AF;border-right-color:#F1B5AF;border-bottom-color:#F1B5AF}
+.pz-cal-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;font-size:11px;min-width:0}
+.pz-cal-p.fila .pz-cal-meta{grid-column:2;margin-top:-4px}
+.pz-cal-meta em{font-style:normal;font-weight:700;display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 7px;background:#ECEAE6;color:var(--pz-negro);white-space:nowrap}
+.pz-cal-meta .pz-i{width:12px;height:12px}
+.pz-cal-et.rev{background:#FFF1CC;color:#7A5200}.pz-cal-et.aj{background:#FFF1CC;color:#7A5200}.pz-cal-et.ok{background:#E2F3F1;color:#1F6E66}.pz-cal-et.pub{background:#1C1A17;color:#fff}.pz-cal-et.ven,.pz-cal-et.mal{background:#FBE1DE;color:#8C1D17}
+.pz-cal-mk{background:#fff!important;border:1px solid var(--pz-linea)}
+/* El estado, en un punto: hueco = falta aprobar; lleno = aprobada o publicada; rojo = se pasó su fecha. */
+.pz-cal-e,.pz-cal-pt{--e:#8A8279;flex:none;width:8px;height:8px;border-radius:50%;background:var(--e)}
+.pz-cal-e.rev,.pz-cal-pt.rev,.pz-cal-e.aj,.pz-cal-pt.aj{--e:#B37A00}.pz-cal-e.ok,.pz-cal-pt.ok{--e:#2B9A8F}.pz-cal-e.pub,.pz-cal-pt.pub{--e:#1C1A17}.pz-cal-e.ven,.pz-cal-pt.ven,.pz-cal-e.mal,.pz-cal-pt.mal{--e:#C8281E}
+.pz-cal-e{position:absolute;right:5px;top:6px}
+.pz-cal-e.rev,.pz-cal-e.aj,.pz-cal-e.ven,.pz-cal-e.des{background:transparent;box-shadow:inset 0 0 0 2px var(--e)}
+.pz-cal-pt{background:var(--mk,var(--e))}
+.pz-cal-pt.rev,.pz-cal-pt.aj,.pz-cal-pt.des{background:transparent;box-shadow:inset 0 0 0 2px var(--mk,var(--e))}
+.pz-cal-pt.ven{background:transparent;box-shadow:inset 0 0 0 2px #C8281E}
+.pz-cal-semana .pz-cal-p{grid-template-columns:30px minmax(0,1fr)}
+.pz-cal-semana .pz-cal-p img,.pz-cal-semana .pz-cal-p .pz-cal-sin{width:30px;height:38px}
+/* Mes: celdas bajas y piezas en dos líneas */
+.pz-cal-mes .pz-cal-d{min-height:124px;padding:6px;gap:4px;border-radius:10px}
+.pz-cal-p.mini{grid-template-columns:24px minmax(0,1fr);gap:5px;padding:3px 18px 3px 3px;font-size:11px}
+.pz-cal-p.mini img,.pz-cal-p.mini .pz-cal-sin{width:24px;height:24px;border-radius:5px}
+.pz-cal-p.mini .pz-cal-tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:normal;word-break:normal}
+.pz-cal-p.mini b{display:inline;margin-right:4px}
+.pz-cal-p.mini .pz-cal-e{top:50%;transform:translateY(-50%)}
+/* Día (y la lista del día en el celular): filas grandes */
+.pz-cal-dia{grid-template-columns:minmax(0,1fr)}
+.pz-cal-dia .pz-cal-d{min-height:160px;padding:12px;gap:8px}
+.pz-cal-dia .pz-cal-c{font-size:15px}
+.pz-cal-p.fila{grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto;gap:10px;padding:8px 22px 8px 8px;font-size:14px}
+.pz-cal-p.fila img,.pz-cal-p.fila .pz-cal-sin{width:56px;height:70px;border-radius:8px}
+.pz-cal-p.fila img,.pz-cal-p.fila .pz-cal-sin{grid-row:1/3}.pz-cal-p.fila .pz-cal-tx{align-self:end}.pz-cal-p.fila .pz-cal-meta{align-self:start;margin-top:0}
+.pz-cal-p.fila .pz-cal-e{right:8px;top:10px}
+.pz-cal-lista{margin-top:12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--pz-linea);padding-top:12px}
+.pz-cal-lista .pz-cal-c{font-size:14.5px}
+.pz-cal-ley{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--pz-gris)}
+.pz-cal-ley span{display:inline-flex;align-items:center;gap:5px}
+.pz-cal-mkc{width:4px;height:14px;border-radius:2px;background:var(--mk)}
 .pz-or-p{position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;padding:0;border:0}
-@media (max-width:900px){.pz-cal{grid-template-columns:repeat(2,minmax(0,1fr))}.pz-cal-d{min-height:90px}}
+@media (max-width:900px){.pz-cal-semana{grid-template-columns:repeat(2,minmax(0,1fr))}.pz-cal-semana .pz-cal-d{min-height:90px}}
+@media (max-width:700px){
+  .pz-cal-nav{gap:8px}.pz-cal-tit{order:-2;flex:1 1 0;min-width:0;font-size:17px}.pz-cal-mov{order:-1}.pz-cal-ayuda.abajo{margin:12px 0 0}
+  .pz-cal-fl,.pz-cal-hoy,.pz-cal-salto select{min-height:44px;min-width:44px}
+  .pz-cal-salto{flex:1 1 100%}.pz-cal-salto select{flex:1 1 0;min-width:0}
+  .pz-cal-semana{grid-template-columns:minmax(0,1fr)}.pz-cal-semana .pz-cal-d{min-height:0}
+  .pz-calx.cmp .pz-cal-sem{gap:3px}
+  .pz-calx.cmp .pz-cal-mes{gap:3px}
+  .pz-calx.cmp .pz-cal-mes .pz-cal-d{min-height:0;padding:0;border-radius:9px;overflow:hidden}
+  .pz-calx.cmp .pz-cal-mes .pz-cal-n{width:100%;min-height:54px;margin:0;border-radius:0;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;font-size:13.5px;text-align:center;background:none}
+  .pz-calx.cmp .pz-cal-mes .pz-cal-d.hoy{box-shadow:none}
+  .pz-calx.cmp .pz-cal-mes .pz-cal-d.hoy .pz-cal-n b{background:var(--pz-naranja);border-radius:999px;min-width:24px;padding:1px 5px}
+  .pz-calx.cmp .pz-cal-mes .pz-cal-d.sel{border-color:var(--pz-negro);box-shadow:0 0 0 1px var(--pz-negro) inset}
+  .pz-cal-pts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;min-height:8px;max-width:100%}
+  .pz-cal-pts .pz-cal-pt{width:7px;height:7px}
+  .pz-cal-pts em{font-style:normal;font-size:10px;line-height:7px;font-weight:700;color:var(--pz-gris)}
+}
 
 /* Reels con alcance */
 .pz-reels{margin:20px 0;background:linear-gradient(135deg,#FFF7E6,#FFFFFF);border:1px solid #F8D77A;border-radius:18px;padding:16px}

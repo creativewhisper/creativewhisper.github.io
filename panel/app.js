@@ -508,12 +508,15 @@ const AV = { vista: "tablero", orden: "dia", filtro: "todo", reels: undefined };
 try { const g = JSON.parse(localStorage.getItem("cw-aprobar-vista") || "{}"); if (["tablero", "calendario", "instagram"].includes(g.vista)) AV.vista = g.vista; if (["dia", "tipo", "estado"].includes(g.orden)) AV.orden = g.orden; if (["gente", "mercado", "tuyo", "marca"].includes(g.filtro)) AV.filtro = g.filtro; } catch (x) { /* sin almacenamiento */ }
 const guardaAV = () => { try { localStorage.setItem("cw-aprobar-vista", JSON.stringify({ vista: AV.vista, orden: AV.orden, filtro: AV.filtro })); } catch (x) { /* sin almacenamiento */ } };
 function piezasAprobar(S) { const vistas = new Set(); return [...S.posts, ...S.hist, ...S.manuales, ...S.reservas].filter((p) => !vistas.has(p.id) && vistas.add(p.id)); }
+// (CAL1 · 11-dic) En el calendario se ve todo lo que tiene fecha, también lo de meses pasados (lo publicado, con sus resultados) y
+// lo programado más adelante: no solo la tanda en curso. En las otras vistas no cambia nada.
+function piezasVista(S) { const base = piezasAprobar(S); if (AV.vista !== "calendario") return base; const v = new Set(base.map((p) => p.id)); return [...base, ...(D.posts || []).filter((p) => !v.has(p.id) && (p.programar_en || p.publicado_en))]; }
 // (Fase 9) Lo que aprueba «Aprobar todo»: todo lo que está por revisar en esta pantalla (también lo que creaste tú), menos
 // las piezas con varias opciones, donde primero se elige una. Antes el botón contaba unas y aprobaba otras.
 const paraAprobarTodo = (S) => piezasAprobar(S).filter((p) => PEND(p) && !(p.opcion?.de > 1 && hermanas(p).length));
 function vAprobar() {
   const S = semanaActual(), c = D.cierre, todas = piezasAprobar(S);
-  const pr = paraAprobarTodo(S).length, sel = todas.find((p) => p.id === pzSel) || null;
+  const pr = paraAprobarTodo(S).length, sel = piezasVista(S).find((p) => p.id === pzSel) || null;
   // (Fase 9) «Aprobar todo» va arriba, junto al título, y otra vez al final de la lista: ya no hay una barra fija encima de las piezas.
   const apTodo = (id) => (puede() && pr ? `<button class="btn pri ${id ? "chico" : ""}" type="button" ${id ? `id="${id}"` : ""} data-aptodo>${vAp("Aprobar todo", "Approve everything")} (${pr})</button>` : "");
   const crearBtn = puede() && typeof Crear !== "undefined" ? `<a class="btn chico ${pr ? "" : "pri"}" href="#/crear">${Piezas.ico("mas")} ${t("Crear un post", "Create a post")}</a>` : "";
@@ -528,7 +531,7 @@ function vAprobar() {
   const cabExtra = (g) => !puede() ? "" : AV.orden === "dia" && g.k !== "sin" && g.items.some(PEND) ? `<button class="btn chico pz-g-acc" type="button" data-apdia="${esc(g.k)}">${vAp("Aprobar este día", "Approve this day")} (${g.items.filter(PEND).length})</button>`
     : AV.orden === "tipo" && g.k === "historia" && S.lote && g.items.some(PEND) ? `<button class="btn chico pz-g-acc" type="button" id="apHist">${vAp("Aprobar las", "Approve all")} ${g.items.filter(PEND).length}</button>` : "";
   let cuerpo;
-  if (AV.vista === "calendario") cuerpo = `<div class="tarjeta">${Piezas.calendarioHtml(vis, { horas: D.horas })}</div>`;
+  if (AV.vista === "calendario") cuerpo = `<div class="tarjeta">${Piezas.calendarioHtml(Piezas.filtrar(piezasVista(S), AV.filtro), { horas: D.horas })}</div>`;
   else if (AV.vista === "instagram") {
     const fig = (p, pie) => `<figure class="${clase(p)} ${p.id === pzSel ? "sel" : ""}" data-pz="${p.id}" tabindex="0" role="button" aria-label="${esc(p.titulo)}"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy" decoding="async"><figcaption>${pie != null ? esc(pie) : `${esc(p.programar_en ? `${diaCorto(diaQ(p.programar_en))} · ${horaQ(p.programar_en)}` : "")}`}</figcaption></figure>`;
     const feed = vis.filter((p) => !esH(p) && p.programar_en).sort((a, b) => b.programar_en.localeCompare(a.programar_en));
@@ -896,14 +899,14 @@ function enlazar(v) {
     $$("select[data-pzorden-sel]").forEach((s) => (s.onchange = () => { AV.orden = ["dia", "tipo", "estado"].includes(s.value) ? s.value : "dia"; guardaAV(); pintar(); }));
     $$("select[data-pzfiltro-sel]").forEach((s) => (s.onchange = () => { AV.filtro = s.value || "todo"; guardaAV(); pintar(); }));
     $$("[data-apdia]").forEach((b) => (b.onclick = () => revisar({ aprobar_dia: b.dataset.apdia }, t("Día aprobado: cada pieza sale a su hora.", "Day approved: each piece goes out on time."))));
-    const todasAp = piezasAprobar(S);
+    const todasAp = piezasVista(S);
     Piezas.enlazarCalendario($("#cont"), { posts: todasAp, horas: D.horas, aviso: toast, abrir: (p) => abrir(p.id),
       mover: (p, iso) => revisar({ reprogramar: { id: p.id, en: iso } }, t(`Listo: sale el ${new Date(iso).toLocaleString("es-EC", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" })}.`, `Done: it goes out on ${new Date(iso).toLocaleString("en-US", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" })}.`)) });
     if (AV.reels === undefined) { AV.reels = null; panel({ accion: "reels" }).then((r) => { AV.reels = r; const z = $("#pzReels"); if (z && PANTALLA === "aprobar") { z.innerHTML = Piezas.reelsHtml(r, { hacer: puede() && typeof Crear !== "undefined" }); enlazarReels(); } }).catch(() => {}); }
     enlazarReels();
     on("#apHist", () => revisar({ aprobar_historias: S.lote }, t("Historias aprobadas: cada una sale en su día.", "Stories approved: each one goes out on its day.")));
     $$("[data-aptodo]").forEach((b) => (b.onclick = () => revisar({ aprobar: paraAprobarTodo(S).map((p) => p.id) }, t("Todo aprobado. Cada pieza sale sola a su hora.", "All approved. Each piece goes out on time."))));
-    $$("[data-ac]").forEach((b) => (b.onclick = () => { const id = pzSel, a = b.dataset.ac, p = [...S.posts, ...S.hist, ...S.reservas, ...S.manuales].find((x) => x.id === id);
+    $$("[data-ac]").forEach((b) => (b.onclick = () => { const id = pzSel, a = b.dataset.ac, p = piezasVista(S).find((x) => x.id === id);
       if (a === "aprobar") revisar({ aprobar: [id] }, t("Aprobada.", "Approved."));
       if (a === "deshacer") revisar({ reabrir: id }, t("Vuelve a «por revisar».", "Back to “to review”."));
       if (a === "reserva") revisar({ reserva: { id, guardar: true } }, t("Guardada como reserva: sale solo si nadie aprueba a tiempo.", "Saved as backup: it only goes out if nobody approves in time."));
@@ -918,7 +921,7 @@ function enlazar(v) {
         .then((v) => { if (v === "si") { pzSel = null; revisar({ descartar: { id } }, t("Descartada: no se publica.", "Discarded: it will not be published.")); } }); }));
     // La pieza elegida se abre grande, encima de la grilla (3-dic). Al cerrarla (✕, Esc o tocando fuera) se deselecciona.
     const md = $("#pzModal");
-    if (md && typeof Cambio !== "undefined") { const pa = [...S.posts, ...S.hist, ...S.reservas, ...S.manuales].find((x) => x.id === pzSel); if (pa) Cambio.cargar(pa); }
+    if (md && typeof Cambio !== "undefined") { const pa = piezasVista(S).find((x) => x.id === pzSel); if (pa) Cambio.cargar(pa); }
     if (md) { const pa = todasAp.find((x) => x.id === pzSel); if (pa) { Piezas.cargarPorQue(md, pa, (c) => panel(c)); Piezas.enlazarRed(md); Equipo.cargar(md, pa, (c) => panel(c), () => { cargarPosts().catch(() => {}); }); } }
     if (md) { if (!md.open) md.showModal(); md.onclose = () => { if (md.isConnected && pzSel != null) { pzSel = null; pintar(); } }; md.onclick = (e) => { if (e.target === md) md.close(); }; const cx = md.querySelector("[data-pzcerrar]"); if (cx) cx.onclick = () => md.close(); }
   }
