@@ -1,4 +1,4 @@
-// Revisión del 4-dic-2026 · Fase 6: a quién se escala cada problema. La pantalla «Quién atiende» de Mi cuenta (por marca y por
+// Revisión del 4-dic-2026 · Fase 6: a quién se escala cada problema. La pantalla «Quién atiende» de Mi cuenta (desde el 10-dic, MC1, dentro de Conexiones y con diseño nuevo) (por marca y por
 // tipo de problema, con el WhatsApp al responsable apagado) y el caso del panel: quién lo atiende, «Yo lo atiendo», «¿Cómo se
 // resolvió?» y la lección que se le enseña al asistente. Las respuestas del servidor se simulan: no se envía nada a nadie.
 import { test, expect } from '@playwright/test';
@@ -49,50 +49,72 @@ async function cuenta(page, st, { hash = '#escalar' } = {}) {
   await page.goto(`/cuenta/?lang=es${hash}`);
   await page.waitForSelector('#qaCab');
 }
-const fila = (page, marca, tipo) => page.locator(`[data-qa-fila][data-marca="${marca}"][data-tipo="${tipo}"]`);
+// (MC1 · 10-dic) «Quién atiende» vive dentro de Conexiones y tiene diseño nuevo: una tarjeta por tipo de caso → la persona → por
+// dónde le llega; se toca la tarjeta y se edita en una hoja; el menú «Marca» muestra lo de cada marca. Las reglas son las mismas.
+const tarjeta = (page, tipo) => page.locator(`#qaCab [data-qa-tipo="${tipo}"]`);
+const hoja = (page) => page.locator('#qaHoja');
+async function editar(page, tipo, quien, { nombre, numero, quitarNum } = {}) {
+  await tarjeta(page, tipo).click();
+  await expect(hoja(page)).toBeVisible();
+  await hoja(page).locator('.qa2-op', { hasText: quien }).click();
+  if (nombre != null) await hoja(page).locator('#qaNombre').fill(nombre);
+  if (quitarNum) await hoja(page).locator('[data-qa-quitar-num]').click();
+  if (numero != null) await hoja(page).locator('#qaNumero').fill(numero);
+  await hoja(page).locator('#qaGuardar').click();
+}
 
-test('Quién atiende · una fila por tipo de problema, por marca; se guarda al elegir y la marca hereda', async ({ page }) => {
+test('Quién atiende · dentro de Conexiones: una tarjeta por tipo de caso, se edita al tocarla y cada marca hereda', async ({ page }) => {
   const st = servidorCuenta(); await cuenta(page, st);
-  await expect(page.locator('#tabs button.on')).toHaveText('Quién atiende');
-  await expect(page.locator('[data-qa-tarjeta]')).toHaveCount(3);   // todas las marcas + BMW + MINI
-  await expect(page.locator('[data-qa-tarjeta=""] [data-qa-fila] b').first()).toHaveText('Queja grave');
-  await expect(fila(page, '', 'queja_grave').locator('select option')).toHaveText(['Nadie todavía', 'Dueña (yo)', 'Ana', 'Otra persona…']);
-  await fila(page, '', 'queja_grave').locator('select').selectOption({ label: 'Ana' });
+  await expect(page.locator('#tabs button.on')).toHaveText(/^Conexiones/);
+  await expect(page.locator('#subCon button.on')).toHaveText('Quién atiende');
+  await expect(page.locator('#tabs button[data-v="escalar"]')).toHaveCount(0);   // ya no es una pestaña suelta
+  await expect(page.locator('#qaCab [data-qa-tipo]')).toHaveCount(3);
+  await expect(tarjeta(page, 'queja_grave').locator('.qa2-caso b')).toHaveText('Queja grave');
+  await expect(tarjeta(page, 'queja_grave')).toHaveAttribute('data-qa-estado', 'nadie');
+  await expect(tarjeta(page, 'queja_grave')).toContainText('Nadie todavía');
+  // La hoja: el equipo, «Otra persona» y nada más (sin regla todavía no hay «Nadie»).
+  await tarjeta(page, 'queja_grave').click();
+  await expect(hoja(page).locator('.qa2-op')).toHaveCount(3);
+  for (const [i, t] of ['Dueña (yo)', 'Ana', 'Otra persona'].entries()) await expect(hoja(page).locator('.qa2-op').nth(i)).toContainText(t);
+  await hoja(page).locator('[data-qa-cerrar]').first().click();
+  await expect(hoja(page)).toBeHidden();
+  expect(st.pedidos.some((x) => x.a === 'panel:escalar_guardar')).toBe(false);   // cerrar no guarda
+  await editar(page, 'queja_grave', 'Ana');
   await expect.poll(() => st.pedidos.filter((x) => x.a === 'panel:escalar_guardar').length).toBe(1);
   expect(st.pedidos.find((x) => x.a === 'panel:escalar_guardar').b).toMatchObject({ marca: '', tipo: 'queja_grave', usuario_id: 2 });
-  await expect(fila(page, '', 'queja_grave').locator('select')).toHaveValue('2');
-  // La marca que no tiene a nadie dice a quién le llega hoy.
-  await expect(fila(page, 'BMW', 'queja_grave').locator('.qa-her')).toContainText('Hoy le llega a Ana (todas las marcas)');
-  await expect(fila(page, 'BMW', 'queja_grave').locator('select option').first()).toHaveText('Como arriba');
-  await fila(page, 'BMW', 'queja_grave').locator('select').selectOption({ label: 'Dueña (yo)' });
-  await expect(fila(page, 'BMW', 'queja_grave').locator('select')).toHaveValue('1');
-  await expect(fila(page, 'BMW', 'queja_grave').locator('.qa-her')).toHaveCount(0);
+  await expect(tarjeta(page, 'queja_grave')).toContainText('Ana');
+  await expect(tarjeta(page, 'queja_grave').locator('.qa2-ch')).toContainText('Campana');
+  // Por marca: BMW no tiene a nadie propio y muestra lo que hereda de todas las marcas.
+  await page.locator('#qaMarca').selectOption('BMW');
+  await expect(tarjeta(page, 'queja_grave')).toHaveAttribute('data-qa-estado', 'hereda');
+  await expect(tarjeta(page, 'queja_grave')).toContainText('Ana');
+  await expect(tarjeta(page, 'queja_grave')).toContainText('Como todas las marcas');
+  await editar(page, 'queja_grave', 'Dueña');
+  await expect(tarjeta(page, 'queja_grave')).toHaveAttribute('data-qa-estado', 'propio');
+  await expect(page.locator('#qaMarca option[value="BMW"]')).toHaveText('BMW •');
   // Quitar: vuelve a heredar.
-  await fila(page, 'BMW', 'queja_grave').locator('select').selectOption({ index: 0 });
-  await expect(fila(page, 'BMW', 'queja_grave').locator('.qa-her')).toContainText('Ana');
+  await editar(page, 'queja_grave', 'Como todas las marcas');
   expect(st.pedidos.filter((x) => x.a === 'panel:escalar_guardar').at(-1).b).toMatchObject({ marca: 'BMW', quitar: true });
+  await expect(tarjeta(page, 'queja_grave')).toHaveAttribute('data-qa-estado', 'hereda');
   if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/quien-atiende-${page.viewportSize().width}.png`, fullPage: true });
 });
 
 test('Quién atiende · alguien de fuera del equipo y su WhatsApp (el número nunca vuelve entero)', async ({ page }) => {
   const st = servidorCuenta(); await cuenta(page, st);
-  const f = fila(page, '', 'pregunta');
-  await f.locator('select').selectOption({ label: 'Otra persona…' });
-  await f.locator('[data-qa-nombre]').fill('Recepción <img src=x onerror=alert(1)>');
-  await f.locator('[data-qa-guardar-nombre]').click();
-  await expect(fila(page, '', 'pregunta').locator('[data-qa-nombre]')).toHaveValue('Recepción <img src=x onerror=alert(1)>');
+  await editar(page, 'pregunta', 'Otra persona', { nombre: 'Recepción <img src=x onerror=alert(1)>' });
+  await expect(tarjeta(page, 'pregunta')).toContainText('Recepción <img src=x onerror=alert(1)>');
   await expect(page.locator('section[data-v="escalar"] img')).toHaveCount(0);   // el nombre es texto, no HTML
-  // Un número mal escrito se avisa en la misma fila, sin ventanas del navegador.
-  await fila(page, '', 'pregunta').locator('[data-qa-wa-cambiar]').click();
-  await fila(page, '', 'pregunta').locator('[data-qa-numero]').fill('12');
-  await fila(page, '', 'pregunta').locator('[data-qa-guardar-wa]').click();
-  await expect(fila(page, '', 'pregunta').locator('[data-qa-msg]')).toContainText('no parece válido');
-  await fila(page, '', 'pregunta').locator('[data-qa-numero]').fill(NUM);
-  await fila(page, '', 'pregunta').locator('[data-qa-guardar-wa]').click();
-  await expect(fila(page, '', 'pregunta').locator('.qa-wa')).toContainText('WhatsApp: termina en 33');
+  // Un número mal escrito se avisa en la misma hoja, sin ventanas del navegador.
+  await editar(page, 'pregunta', 'Otra persona', { numero: '12' });
+  await expect(hoja(page).locator('#qaHojaMsg')).toContainText('no parece válido');
+  await hoja(page).locator('#qaNumero').fill(NUM);
+  await hoja(page).locator('#qaGuardar').click();
+  await expect(hoja(page)).toBeHidden();
+  await expect(tarjeta(page, 'pregunta').locator('.qa2-ch')).toContainText('WhatsApp ··33');
   await expect(page.locator('section[data-v="escalar"]')).not.toContainText('991112233');
-  await fila(page, '', 'pregunta').locator('[data-qa-wa-quitar]').click();
-  await expect(fila(page, '', 'pregunta').locator('.qa-wa')).toContainText('Agregar su WhatsApp');
+  await editar(page, 'pregunta', 'Otra persona', { quitarNum: true });
+  expect(st.pedidos.filter((x) => x.a === 'panel:escalar_guardar').at(-1).b).toMatchObject({ whatsapp: '' });
+  await expect(tarjeta(page, 'pregunta').locator('.qa2-ch')).toHaveCount(0);   // de fuera del equipo y sin número: no le llega por ningún lado
 });
 
 test('Quién atiende · el WhatsApp al responsable nace apagado, dice qué falta y solo se enciende cuando todo está', async ({ page }) => {
@@ -100,8 +122,8 @@ test('Quién atiende · el WhatsApp al responsable nace apagado, dice qué falta
   const sw = page.locator('#qaSw');
   await expect(sw).toHaveAttribute('aria-checked', 'false');
   await expect(sw).toBeDisabled();
-  await expect(page.locator('#qaSwTx')).toHaveText('Apagado: no se envía nada');
-  await expect(page.locator('#qaFalta li.ok')).toHaveCount(1);   // solo «el WhatsApp de tu cuenta está conectado»
+  await expect(page.locator('.qa2-estado')).toHaveText('Apagado');
+  await expect(page.locator('#qaFalta li.ok')).toHaveCount(1);   // solo «WhatsApp de la cuenta»
   await expect(page.locator('#qaFalta li')).toHaveCount(3);
   expect(st.pedidos.some((x) => x.a === 'panel:escalar_ajustes')).toBe(false);
   // Con todo listo (plantillas aprobadas y un número), la dueña lo enciende con un toque.
@@ -111,7 +133,7 @@ test('Quién atiende · el WhatsApp al responsable nace apagado, dice qué falta
   await expect(page.locator('#qaSw')).toBeEnabled();
   await page.locator('#qaSw').click();
   await expect(page.locator('#qaSw')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('#qaSwTx')).toHaveText('Encendido');
+  await expect(page.locator('.qa2-estado')).toHaveText('Encendido');
   expect(st.pedidos.find((x) => x.a === 'panel:escalar_ajustes').b).toMatchObject({ whatsapp: true });
   await page.locator('#qaAprender').selectOption('solo');
   await expect.poll(() => st.aprender).toBe('solo');
@@ -119,10 +141,11 @@ test('Quién atiende · el WhatsApp al responsable nace apagado, dice qué falta
 
 test('Quién atiende · con acceso de lectura se ve, pero no se cambia', async ({ page }) => {
   const st = servidorCuenta({ rol: 'lector', marcas: ['bataka'] }); await cuenta(page, st);
-  await expect(page.locator('#qaCab .aviso')).toContainText('Tu acceso es de lectura');
-  await expect(page.locator('[data-qa-tarjeta]')).toHaveCount(1);   // una sola marca: sin tarjetas por marca
-  await expect(page.locator('[data-qa-tarjeta] h2')).toHaveText('Tus casos');
-  for (const s of await page.locator('[data-qa-quien]').all()) await expect(s).toBeDisabled();
+  await expect(page.locator('#qaCab .qa2-lector')).toContainText('Solo lectura');
+  await expect(page.locator('#qaMarca')).toHaveCount(0);   // una sola marca: sin menú de marca
+  await expect(page.locator('#qaCab button[data-qa-tipo]')).toHaveCount(0);   // las tarjetas no se tocan
+  await expect(page.locator('#qaCab div[data-qa-tipo]')).toHaveCount(3);
+  await expect(page.locator('#qaAprender')).toBeDisabled();
   await expect(page.locator('#qaSw')).toBeDisabled();
 });
 
@@ -204,6 +227,11 @@ test('Caso · si nadie lo atiende, «Yo lo atiendo» lo deja marcado y se puede 
   await page.locator('[data-caso="32"] .r').click();
   await expect(page.locator('#escQuien')).toHaveText('Nadie lo atiende todavía');
   await expect(page.locator('#escBox [data-esc="config"]')).toBeVisible();
+  // (MC1 · 10-dic) Con el panel solo, «Elegir quién atiende» abre aquí mismo el «Quién atiende» de Mi cuenta (el módulo compartido).
+  await page.locator('#escBox [data-esc="config"]').click();
+  await expect(page.locator('#qaVentana #qaCab')).toBeVisible();
+  await page.locator('#qaVentana [data-qa-vcerrar]').click();
+  await expect(page.locator('#qaVentana')).toBeHidden();
   await page.locator('#escBox [data-esc="tomar"]').click();
   await expect(page.locator('#escQuien')).toHaveText('Dueña');
   expect(s.pedidos.find((x) => x.accion === 'caso_atender')).toMatchObject({ caso: 32 });

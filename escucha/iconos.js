@@ -24,6 +24,7 @@ const ICONOS = {
   carrito: '<path d="M3 4.5h2.6l2.2 10.5h10l1.9-7.5H7"/><circle cx="9.2" cy="19" r="1.4"/><circle cx="16.8" cy="19" r="1.4"/>',
   corazon: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
   megafono: '<path d="M4 10v4h3l8 4.5v-13L7 10z"/><path d="M18 9.5a4 4 0 0 1 0 5"/>',
+  campana: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',   // MC1: la campana de avisos (Quién atiende)
   alerta: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.1"/>',
   aviso: '<path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.2v.1"/>',
   robot: '<rect x="5" y="8" width="14" height="10.5" rx="2.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.7" r=".9"/><path d="M9.3 12.5v1.5M14.7 12.5v1.5M2.8 12.5v3M21.2 12.5v3"/>',

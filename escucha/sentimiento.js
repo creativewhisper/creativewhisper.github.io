@@ -22,8 +22,8 @@ function famDe(m) {
   if (m.k === "felicitacion" || m.s === "positivo") return "promotor";
   return "neutra";
 }
-const fechaHora = (ts) => new Date(ts).toLocaleDateString("es-EC", { timeZone: "America/Guayaquil", weekday: "short", day: "numeric", month: "short" }) + " · " + horaTxt(ts);
-const fechaDia = (ts) => new Date(ts).toLocaleDateString("es-EC", { timeZone: "America/Guayaquil", day: "numeric", month: "short" });
+const fechaHora = (ts) => new Date(ts).toLocaleDateString(locEscucha(), { timeZone: "America/Guayaquil", weekday: "short", day: "numeric", month: "short" }) + " · " + horaTxt(ts);
+const fechaDia = (ts) => new Date(ts).toLocaleDateString(locEscucha(), { timeZone: "America/Guayaquil", day: "numeric", month: "short" });
 const plural = (n, uno, varios) => `${fmt(n)} ${n === 1 ? uno : varios}`;
 const SUB = { comentario: "comentario", dm: "mensaje directo" };
 const canalTxt = (x) => `${CANAL[x.c]?.n ?? x.c}${SUB[x.sc] ? " · " + SUB[x.sc] : ""}${x.po ? ` en «${x.po}»` : ""}`;
@@ -109,7 +109,7 @@ function abrirFamilia(k) { if (!FAM[k]) return; HOJA.tipo = "familia"; HOJA.k = 
 function pintarHojaFamilia(arriba) {
   const k = HOJA.k, d = FAM[k], r = rangos(), { o, total, claves } = familias(r), f = o[k];
   const ms = [...f.ms].sort((a, b) => b._ts - a._ts), max = Math.max(1, ...claves.map((c) => f.dia[c]));
-  const etq = (c) => S.dias === 1 ? `${c}h` : new Date(c + "T12:00:00Z").toLocaleDateString("es-EC", { day: "numeric", month: "short", timeZone: "UTC" });
+  const etq = (c) => S.dias === 1 ? `${c}h` : new Date(c + "T12:00:00Z").toLocaleDateString(locEscucha(), { day: "numeric", month: "short", timeZone: "UTC" });
   const cada = claves.length > 16 ? 4 : claves.length > 8 ? 2 : 1;
   const tiempo = `<div class="h-tiempo">${claves.map((c, i) => `<div class="ht" data-tip="${esc(`${etq(c)} · ${f.dia[c]} ${f.dia[c] === 1 ? "mensaje" : "mensajes"}`)}"><i style="height:${Math.max(3, f.dia[c] / max * 64)}px;background:${d.c};opacity:${f.dia[c] ? 1 : .2}"></i><b>${f.dia[c] || ""}</b><small>${i % cada === 0 || i === claves.length - 1 ? esc(etq(c)) : ""}</small></div>`).join("")}</div>`;
   const dv = f.n - f.prev, antes = S.dias === 1 ? "ayer" : `en los ${S.dias} días anteriores`;
@@ -188,6 +188,11 @@ async function cargarSentimiento() { try { S.sent = await llamar({ accion: "sent
 function resultadoTxt(x) {
   if (!x) return "";
   const cu = x.cuando ? ` (${fechaDia(Date.parse(x.cuando))})` : "";
+  if (locEscucha() === "en-US") {   // (MC1 · 10-dic) en inglés
+    const pl = (n, uno, varios) => `${fmt(n)} ${n === 1 ? uno : varios}`;
+    if (!x.publicaciones) return `Last time${cu} we found no posts from the last ${x.dias || 60} days.`;
+    return `Last time${cu}: we checked ${pl(x.publicaciones, "post", "posts")} from the last ${x.dias || 60} days and found ${pl(x.comentarios, "comment", "comments")}${x.comentarios ? `: ${x.nuevos ? `${fmt(x.nuevos)} new` : "none new"}${x.ya ? ` and ${x.ya} we already had` : ""}` : ""}.${x.propias ? ` Also, ${pl(x.propias, "comment from your own account", "comments from your own account")} (not counted as customers).` : ""}${x.sin_leer ? ` The network did not let us read the comments on ${pl(x.sin_leer, "post", "posts")}.` : ""}${(x.declarados || 0) > (x.comentarios || 0) + (x.propias || 0) && !x.sin_leer ? ` The network says there are ${fmt(x.declarados)}, but only lets us read ${fmt((x.comentarios || 0) + (x.propias || 0))}: this happens with private accounts or while Meta reviews the permission.` : ""}${x.pendientes ? ` ${pl(x.pendientes, "comment is still being read", "comments are still being read")}.` : ""}`;
+  }
   if (!x.publicaciones) return `La última vez${cu} no encontramos publicaciones de los últimos ${x.dias || 60} días.`;
   return `La última vez${cu}: revisamos ${plural(x.publicaciones, "publicación", "publicaciones")} de los últimos ${x.dias || 60} días y encontramos ${plural(x.comentarios, "comentario", "comentarios")}${x.comentarios ? `: ${x.nuevos ? plural(x.nuevos, "nuevo", "nuevos") : "ninguno nuevo"}${x.ya ? ` y ${x.ya} que ya ${x.ya === 1 ? "estaba" : "estaban"}` : ""}` : ""}.${x.propias ? ` Además, ${plural(x.propias, "comentario de tu propia cuenta", "comentarios de tu propia cuenta")} (no ${x.propias === 1 ? "cuenta" : "cuentan"} como clientes).` : ""}${x.sin_leer ? ` La red no nos dejó leer los comentarios de ${plural(x.sin_leer, "publicación", "publicaciones")}.` : ""}${(x.declarados || 0) > (x.comentarios || 0) + (x.propias || 0) && !x.sin_leer ? ` La red dice que hay ${fmt(x.declarados)}, pero solo deja leer ${fmt((x.comentarios || 0) + (x.propias || 0))}: pasa con cuentas privadas o mientras Meta revisa el permiso.` : ""}${x.pendientes ? ` ${plural(x.pendientes, "comentario se está leyendo", "comentarios se están leyendo")} todavía.` : ""}`;
 }

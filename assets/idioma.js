@@ -13,7 +13,10 @@
   var K = "cw-lang", elegido = null;
   try { var q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "es") { localStorage.setItem(K, q); elegido = q; } else { var s = localStorage.getItem(K); if (s === "en" || s === "es") elegido = s; } } catch (e) { /* sin almacenamiento: vale el navegador */ }
   var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
-  var idioma = elegido || (/^es\b/i.test(nav) ? "es" : "en");
+  // (MC1 · 11-dic) Una página puede fijar su idioma por defecto (el panel de escucha: español salvo que la persona haya elegido
+  // inglés en Mi cuenta o con ?lang=en); sin eso, manda el navegador.
+  var defecto = document.currentScript && document.currentScript.getAttribute("data-defecto");   // <script … data-defecto="es">
+  var idioma = elegido || (defecto === "es" || defecto === "en" ? defecto : (/^es\b/i.test(nav) ? "es" : "en"));
   var EX = Object.create(null), RE = [], oyentes = [], faltan = new Set(), obs = null;
   var ATR = ["placeholder", "aria-label", "title", "alt"];
   var norm = function (x) { return String(x).replace(/\s+/g, " ").trim(); };

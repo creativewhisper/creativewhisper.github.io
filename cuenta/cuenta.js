@@ -14,7 +14,9 @@ const fecha = (f) => { try { return new Date(String(f).length === 10 ? f + "T12:
 // Idioma: el botón de la cabecera cambia entre español e inglés sin salir de la página; la vista abierta se vuelve a pintar.
 CWIdioma.boton($("#idioma"));
 const enlacesPublica = () => { for (const a of $$("[data-publica]")) a.href = CWIdioma.idioma === "en" ? "../digital-whisper/#solicitar" : "../susurro-digital/#solicitar"; };
-CWIdioma.alCambiar(() => { enlacesPublica(); window.campanaDW?.repintar(); if (D) { pintarMarco(); if (vista !== "permiso") ir(vista); } });
+CWIdioma.alCambiar(() => { enlacesPublica(); window.campanaDW?.repintar(); if (D) { pintarMarco(); if (vista !== "permiso") ir(vista); }
+  // (MC1 · 10-dic) El panel de adentro (Conversaciones y Contenido) cambia de idioma junto con la cuenta.
+  try { $('section[data-v="panel"] iframe')?.contentWindow?.CWIdioma?.poner(CWIdioma.idioma, false); } catch (e) { /* el panel todavía está cargando */ } });
 enlacesPublica();
 const mb = (b) => (b >= 1048576 * 1000 ? (b / 1073741824).toFixed(1) + " GB" : b >= 1048576 ? Math.round(b / 1048576) + " MB" : Math.max(0, Math.round(b / 1024)) + " KB");
 
@@ -73,7 +75,7 @@ let correoEnCurso = "";
 let agentePublico = null, yaEntro = false, porClave = false;
 function verEntrar() { tituloEntrada();
   if (!agentePublico && !yaEntro) { const T = CWIdioma.t; agentePublico = AgenteEscucha({ api: API, accion: "agente_publico", idioma: CWIdioma.idioma, titulo: "Digital Whisper", boton: T("¿Dudas? Pregúntame"), saludo: T("Hola. Si no te llega el código o todavía no tienes cuenta, te ayudo."), sugerencias: ["No me llega el código", "¿Cómo pido la prueba gratuita?"].map(T), datos: () => ({ idioma: CWIdioma.idioma }) }); }
-  for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#hPestana").hidden = true; $("#ayudaTab").hidden = true; document.body.classList.remove("ayuda-en-barra"); $("#salir").hidden = true; $("#saltar").hidden = true; $("#mejorar").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
+  for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#hPestana").hidden = true; $("#ayudaTab").hidden = true; document.body.classList.remove("ayuda-en-barra"); $("#saltar").hidden = true; $("#mejorar").hidden = true; $("#subCon").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
 $("#fCorreo").addEventListener("submit", async (e) => {
   e.preventDefault(); const er = $("#eCorreo"); er.hidden = true;
   correoEnCurso = $("#correo").value.trim().toLowerCase();
@@ -120,8 +122,12 @@ $("#fClave").addEventListener("submit", async (e) => {
   porClave = true;
   await abrir();
 });
+const TS = { es: { t: "Cerrar sesión", tx: "Sales de tu cuenta en este dispositivo. Para volver, ingresas con tu correo y tu contraseña.", b: "Cerrar sesión", qt: "¿Cerrar sesión?", q: "Sales de tu cuenta en este dispositivo. Tu cuenta y tu asistente siguen funcionando.", no: "Cancelar" },
+  ud: { t: "Cerrar sesión", tx: "Sale de su cuenta en este dispositivo. Para volver, ingresa con su correo y su contraseña.", b: "Cerrar sesión", qt: "¿Cerrar sesión?", q: "Sale de su cuenta en este dispositivo. Su cuenta y su asistente siguen funcionando.", no: "Cancelar" },
+  en: { t: "Sign out", tx: "You leave your account on this device. To come back, sign in with your email and password.", b: "Sign out", qt: "Sign out?", q: "You leave your account on this device. Your account and your assistant keep working.", no: "Cancel" } };
+const LS = () => (CWIdioma.idioma === "en" ? TS.en : window.Usted?.activo ? TS.ud : TS.es);
 async function salir() { TOKEN = null; ss.set("cw-cuenta-token", null); ss.set("cw-cuenta-elegida", null); CUENTA = null; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } D = null; $("#fCodigo").hidden = true; $("#fCorreo").hidden = true; $("#fClave").hidden = false; verEntrar(); }
-$("#salir").onclick = salir; $("#salir2").onclick = salir;
+$("#salir2").onclick = salir;   // (MC1 · 10-dic) «Salir» ya no está en la cabecera: «Cerrar sesión» vive al final de Ajustes.
 
 // ---------- Abrir la cuenta ----------
 async function abrir() {
@@ -143,7 +149,7 @@ async function abrir() {
     // Entró con contraseña, pero esta cuenta no la acepta (hoy solo las de revisión): se dice claro en vez de volver en silencio.
     if (porClave && x.status === 401 && !TOKEN) { porClave = false; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } verEntrar(); verClave();
       $("#eClave").textContent = "No pudimos abrir tu cuenta con la contraseña. Ingresa con un código por correo."; $("#eClave").hidden = false; return; }
-    if (x.status === 403 && !TOKEN) { $("#tSinCuenta").textContent = `Entraste con ${sesion?.user?.email || "tu correo"}, pero ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita. Si te invitaron, pide que revisen cómo escribieron tu correo.`; $("#vSinCuenta").hidden = false; $("#salir").hidden = false; return; }
+    if (x.status === 403 && !TOKEN) { $("#tSinCuenta").textContent = `Entraste con ${sesion?.user?.email || "tu correo"}, pero ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita. Si te invitaron, pide que revisen cómo escribieron tu correo.`; $("#vSinCuenta").hidden = false; return; }
     // Un enlace que no abre la cuenta (vencido, o el compartido de antes): se dice por qué y se ofrece entrar con el correo.
     const porQue = TOKEN && x.status === 403 ? CWError.texto(x) : null;
     if (TOKEN) { TOKEN = null; ss.set("cw-cuenta-token", null); }
@@ -157,7 +163,7 @@ async function abrir() {
     if (!location.hash && !q.get("code") && !q.get("pago")) { ss.set("cw-volver", null); location.replace("../panel/"); return; }
     if (!$("#volverPanel")) { const v = document.createElement("a"); v.id = "volverPanel"; v.href = "../panel/"; v.className = "btn pri"; v.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:60;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)"; v.textContent = CWIdioma.idioma === "en" ? "← Back to Studio" : "← Volver a Studio"; v.addEventListener("click", () => ss.set("cw-volver", null)); document.body.appendChild(v); }
   }
-  $("#vCargando").hidden = true; $("#tabs").hidden = false; $("#salir").hidden = false; $("#saltar").hidden = false; montarCampana();
+  $("#vCargando").hidden = true; $("#tabs").hidden = false; $("#saltar").hidden = false; montarCampana();
   if (IA_PIDE) setTimeout(() => verPermiso(), 0);   // una IA pidió conectarse: primero la pantalla de permisos
   CWIdioma.sugerir(D.cuenta.idioma);   // el idioma de la cuenta, si la persona no eligió otro antes
   pintarMarco(); await despuesDeVolver();
@@ -224,9 +230,11 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-planes]"
 function ir(v, desdeAdentro) {
   if (!$(`section[data-v="${v}"]`)) v = "inicio";
   vista = v; ss.set("cw-cuenta-vista", v);
-  for (const b of $$("#tabs button")) { b.classList.toggle("on", b.dataset.v === v); if (b.dataset.v) b.toggleAttribute("aria-current", b.dataset.v === v); }
-  { const h = $("#hPestana"), propio = ["inicio", "plan", "permiso"].includes(v), bt = $(`#tabs button[data-v="${v}"]`); h.hidden = propio; h.textContent = propio || !bt ? "" : (bt.firstChild?.textContent || bt.textContent).trim(); }
-  $(`#tabs button[data-v="${v}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // (MC1 · 10-dic) Quién atiende («escalar») y Conexiones de IA («ia») son partes de Conexiones: se marca esa pestaña y su subpestaña.
+  const pestana = CuentaConexiones.esDe(v) ? "conexiones" : v; CuentaConexiones.marcar(v);
+  for (const b of $$("#tabs button")) { b.classList.toggle("on", b.dataset.v === pestana); if (b.dataset.v) b.toggleAttribute("aria-current", b.dataset.v === pestana); }
+  { const h = $("#hPestana"), propio = ["inicio", "plan", "permiso"].includes(v), bt = $(`#tabs button[data-v="${pestana}"]`); h.hidden = propio; h.textContent = propio || !bt ? "" : (bt.firstChild?.textContent || bt.textContent).trim(); }
+  $(`#tabs button[data-v="${pestana}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
   // Contenido: arriba, lo que la cuenta elige (cuántas piezas y cuánto gastan) y su muestra; debajo, el panel de siempre para ver y aprobar.
   for (const s of $$("section[data-v]")) s.hidden = !(s.dataset.v === v || (v === "contenido" && s.dataset.v === "panel"));
   const falla = (x) => { if (vista !== v) return; const sec = $(`section[data-v="${v}"]`); if (sec) sec.innerHTML = noCargo(x); };
@@ -449,101 +457,9 @@ function ventanaPanel() {
   addEventListener("scroll", pedir, { passive: true }); addEventListener("resize", pedir); }
 window.addEventListener("message", (e) => { if (e.origin !== location.origin || e.data?.cw !== "panel-ir" || !D) return; const v = e.data.v === "contenido" ? "contenido" : "panel"; if ((vista === "panel" || vista === "contenido") && vista !== v) ir(v, true); });
 
-// ---------- Quién atiende (Fase 6 · 4-dic): a quién se escala cada problema, por marca ----------
-// Una fila por tipo de problema. Se guarda al elegir. El caso nace con su responsable, su campana le avisa y, cuando cuenta
-// cómo lo resolvió, el asistente lo aprende. El WhatsApp al responsable nace apagado y dice qué falta.
-let QA = null;
-const QA_OTRA = "__otra__";
-function qaRegla(marca, tipo) { return (QA.reglas || []).find((r) => r.marca === marca && r.tipo === tipo) || null; }
-function qaHereda(marca, tipo) {   // lo que aplica si esta fila queda vacía (igual que el servidor)
-  const de = (m, t) => qaRegla(m, t);
-  return (marca ? de("", tipo) : null) || (tipo === "queja_grave" ? de(marca, "queja") || (marca ? de("", "queja") : null) : null);
-}
-function qaFila(marca, t) {
-  const r = qaRegla(marca, t.id), her = r ? null : qaHereda(marca, t.id), ro = QA.puedo.editar ? "" : "disabled", id = `qa-${t.id}-${(QA.marcas || []).indexOf(marca)}`;
-  const esEquipo = r && r.usuario_id != null, esOtra = r && r.usuario_id == null;
-  const ops = [`<option value="">${her ? "Como arriba" : "Nadie todavía"}</option>`, ...(QA.equipo || []).map((u) => `<option value="${Number(u.id)}" ${esEquipo && r.usuario_id === u.id ? "selected" : ""}>${esc(u.nombre)}${u.id === QA.yo?.usuario_id ? " (yo)" : ""}</option>`), `<option value="${QA_OTRA}" ${esOtra ? "selected" : ""}>Otra persona…</option>`].join("");
-  const wa = !r ? "" : r.whatsapp
-    ? `<div class="qa-wa"><span>WhatsApp: ${esc(r.whatsapp)}</span>${ro ? "" : `<button type="button" class="lnk" data-qa-wa-cambiar>Cambiar</button><button type="button" class="lnk" data-qa-wa-quitar>Quitar</button>`}</div>`
-    : ro ? "" : `<div class="qa-wa"><button type="button" class="lnk" data-qa-wa-cambiar>Agregar su WhatsApp</button><span class="qa-sub">para avisarle ahí cuando se encienda</span></div>`;
-  return `<div class="qa-fila" data-qa-fila data-marca="${esc(marca)}" data-tipo="${esc(t.id)}">
-    <div><b>${esc(t.nombre)}</b><p class="ayuda">${esc(t.ayuda)}</p></div>
-    <div class="qa-ctl"><label for="${id}">Lo atiende</label><select id="${id}" data-qa-quien ${ro}>${ops}</select>
-      ${her ? `<span class="qa-her">Hoy le llega a <b style="display:inline" data-nt>${esc(her.nombre)}</b>${her.marca === marca ? " (otras quejas)" : " (todas las marcas)"}.</span>` : ""}
-      <div class="fila" data-qa-otra ${esOtra ? "" : "hidden"}><input type="text" data-qa-nombre maxlength="80" placeholder="Nombre de la persona" value="${esOtra ? esc(r.nombre) : ""}" aria-label="Nombre de la persona" style="flex:1;min-width:160px" ${ro}><button class="btn chico" type="button" data-qa-guardar-nombre ${ro}>Guardar</button></div>
-      ${wa}<div class="fila" data-qa-wa-form hidden><input type="tel" data-qa-numero maxlength="20" inputmode="tel" autocomplete="off" placeholder="+593 9…" aria-label="WhatsApp de la persona" style="flex:1;min-width:160px"><button class="btn chico" type="button" data-qa-guardar-wa>Guardar</button></div>
-      <div class="aviso mal" data-qa-msg hidden role="alert"></div></div></div>`;
-}
-function qaTarjeta(marca) {
-  const titulo = marca ? `<span class="qa-marca">${esc(marca)}</span>Solo para esta marca` : (QA.marcas || []).length > 1 ? "Todas las marcas" : "Tus casos";
-  const nota = marca ? "Lo que dejes en «Como arriba» usa lo de todas las marcas." : (QA.marcas || []).length > 1 ? "Vale para cualquier marca que no tenga a alguien propio." : "Elige quién atiende cada tipo de problema.";
-  return `<div class="tarjeta c12" data-qa-tarjeta="${esc(marca)}"><h2>${titulo}</h2><p class="ayuda">${nota}</p>${QA.tipos.map((t) => qaFila(marca, t)).join("")}</div>`;
-}
-function qaWhatsapp() {
-  const w = QA.whatsapp, puede = QA.puedo.whatsapp;
-  const pasos = [[w.conectado, "El WhatsApp de tu cuenta está conectado."], [(QA.reglas || []).some((r) => r.whatsapp), "Al menos una persona responsable tiene su WhatsApp."], [w.plantillas === "aprobadas", w.plantillas === "en_revision" ? "Meta está revisando los dos mensajes." : "Meta aprobó los dos mensajes (lo tramita Creative Whisper)."]];
-  return `<div class="tarjeta c8"><h2>Avisarle por WhatsApp</h2>
-      <p class="ayuda">Además de la campana, tu asistente le escribe a la persona responsable desde el WhatsApp de tu cuenta: le avisa del caso, después le pregunta si ya lo atendió, y ella responde con un mensaje o un audio.</p>
-      <div class="qa-int"><button class="qa-sw" id="qaSw" type="button" role="switch" aria-checked="${w.encendido && w.activo}" aria-label="Avisar por WhatsApp al responsable" ${puede && (w.puede_encender || w.encendido) ? "" : "disabled"}></button>
-        <b id="qaSwTx">${w.activo ? "Encendido" : "Apagado: no se envía nada"}</b></div>
-      <ul class="qa-falta" id="qaFalta">${pasos.map(([ok, tx]) => `<li class="${ok ? "ok" : ""}">${esc(tx)}</li>`).join("")}</ul>
-      ${puede ? "" : `<p class="ayuda">Lo enciende la persona dueña de la cuenta.</p>`}
-      <p class="ayuda">Al poner el número de alguien confirmas que esa persona aceptó recibir estos avisos.</p><div class="aviso mal" id="qaSwMsg" hidden role="alert"></div></div>
-    <div class="tarjeta c4"><h2>Lo que aprende</h2><p class="ayuda">Cuando alguien cuenta cómo resolvió un caso, tu asistente saca una lección para la próxima vez.</p>
-      <label for="qaAprender">La lección</label><select id="qaAprender" ${QA.puedo.editar ? "" : "disabled"}><option value="proponer" ${QA.aprender === "proponer" ? "selected" : ""}>Me la propone y yo la confirmo</option><option value="solo" ${QA.aprender === "solo" ? "selected" : ""}>La aprende sin preguntarme</option></select>
-      <label for="qaHoras">Pregunta «¿ya la atendiste?» después de</label><select id="qaHoras" ${QA.puedo.editar ? "" : "disabled"}>${[1, 2, 4, 8, 24, 48].map((h) => `<option value="${h}" ${Number(QA.seguimiento_horas) === h ? "selected" : ""}>${h === 1 ? "1 hora" : h + " horas"}</option>`).join("")}</select>
-      <div class="qa-num"><div><b>${num(QA.ultimos_30.escalados)}</b><span>casos con responsable (30 días)</span></div><div><b>${num(QA.ultimos_30.respondidos)}</b><span>con respuesta</span></div><div><b>${num(QA.ultimos_30.aprendidos)}</b><span>lecciones</span></div></div></div>`;
-}
-function qaPintar() {
-  const s = $('section[data-v="escalar"]');
-  s.innerHTML = `<div class="rejilla"><div class="tarjeta c12" id="qaCab"><h2>Quién atiende cada problema</h2>
-      <p class="ayuda">Cuando llega una queja, o una pregunta que tu asistente no puede resolver, el caso nace con su responsable: le avisa su campana y queda marcado en el caso. Se guarda al elegir.</p>
-      ${QA.puedo.editar ? "" : `<div class="aviso info">Tu acceso es de lectura: puedes ver quién atiende, pero no cambiarlo.</div>`}</div>
-    ${qaTarjeta("")}${(QA.marcas || []).length > 1 ? QA.marcas.map(qaTarjeta).join("") : ""}${qaWhatsapp()}</div>`;
-}
-async function vEscalar() {
-  const s = $('section[data-v="escalar"]');
-  if (!D.panel?.token) { s.innerHTML = `<div class="tarjeta"><h2>Todavía no disponible</h2><p class="ayuda">Termina de configurar tu cuenta para abrir esta parte.</p></div>`; return; }
-  if (!QA) s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Abriendo…</div>`;
-  try { QA = await llamarPanel({ accion: "escalar_ver" }); } catch (x) { s.innerHTML = `${noCargo(x)}`; return; }
-  qaPintar();
-}
-async function qaGuardar(fila, cuerpo) {
-  const msg = fila.querySelector("[data-qa-msg]"); msg.hidden = true;
-  try { await llamarPanel({ accion: "escalar_guardar", marca: fila.dataset.marca, tipo: fila.dataset.tipo, ...cuerpo }); QA = await llamarPanel({ accion: "escalar_ver" }); qaPintar(); return true; }
-  catch (x) { msg.textContent = CWError.texto(x); msg.hidden = false; return false; }
-}
-$('section[data-v="escalar"]').addEventListener("change", async (e) => {
-  const fila = e.target.closest("[data-qa-fila]");
-  if (fila && e.target.matches("[data-qa-quien]")) {
-    const v = e.target.value;
-    if (v === QA_OTRA) { fila.querySelector("[data-qa-otra]").hidden = false; fila.querySelector("[data-qa-nombre]").focus(); return; }
-    await qaGuardar(fila, v ? { usuario_id: Number(v) } : { quitar: true });
-    return;
-  }
-  if (e.target.id === "qaAprender" || e.target.id === "qaHoras") {
-    try { await llamarPanel({ accion: "escalar_ajustes", ...(e.target.id === "qaAprender" ? { aprender: e.target.value } : { seguimiento_horas: Number(e.target.value) }) }); QA = await llamarPanel({ accion: "escalar_ver" }); }
-    catch (x) { $("#qaSwMsg").textContent = CWError.texto(x); $("#qaSwMsg").hidden = false; }
-  }
-});
-$('section[data-v="escalar"]').addEventListener("click", async (e) => {
-  const fila = e.target.closest("[data-qa-fila]"), b = e.target.closest("button"); if (!b) return;
-  if (fila && b.matches("[data-qa-guardar-nombre]")) { const n = fila.querySelector("[data-qa-nombre]").value.trim(); if (!n) return fila.querySelector("[data-qa-nombre]").focus(); b.disabled = true; if (!(await qaGuardar(fila, { nombre: n }))) b.disabled = false; return; }
-  if (fila && b.matches("[data-qa-wa-cambiar]")) { fila.querySelector("[data-qa-wa-form]").hidden = false; fila.querySelector("[data-qa-numero]").focus(); return; }
-  if (fila && (b.matches("[data-qa-guardar-wa]") || b.matches("[data-qa-wa-quitar]"))) {
-    const r = qaRegla(fila.dataset.marca, fila.dataset.tipo); if (!r) return;
-    const quitar = b.matches("[data-qa-wa-quitar]"), n = quitar ? "" : fila.querySelector("[data-qa-numero]").value.trim();
-    if (!quitar && !n) return fila.querySelector("[data-qa-numero]").focus();
-    b.disabled = true;
-    if (!(await qaGuardar(fila, { ...(r.usuario_id != null ? { usuario_id: r.usuario_id } : { nombre: r.nombre }), whatsapp: n }))) b.disabled = false;
-    return;
-  }
-  if (b.id === "qaSw") {
-    const encender = b.getAttribute("aria-checked") !== "true", msg = $("#qaSwMsg"); msg.hidden = true; b.disabled = true;
-    try { await llamarPanel({ accion: "escalar_ajustes", whatsapp: encender }); QA = await llamarPanel({ accion: "escalar_ver" }); qaPintar(); }
-    catch (x) { b.disabled = false; msg.textContent = CWError.texto(x); msg.hidden = false; }
-  }
-});
+// ---------- Quién atiende ----------
+// (MC1 · 10-dic) Vive dentro de Conexiones, con el diseño nuevo: cuenta/conexiones.js y el módulo compartido assets/quien-atiende.js.
+const vEscalar = () => CuentaConexiones.vEscalar();
 
 // ---------- Conexiones ----------
 // (Fase 9 · 5-dic) Íconos propios (escucha/iconos.js): antes eran emojis, que se ven distinto en cada teléfono.
@@ -936,62 +852,7 @@ function achicarFoto(datos, lado) {
   return new Promise((ok) => { const i = new Image(); i.onload = () => { const k = Math.min(1, lado / Math.max(i.width, i.height)), c = document.createElement("canvas");
     c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.85)); }; i.onerror = () => ok(datos); i.src = datos; });
 }
-async function vPlan() {
-  const s = $('section[data-v="plan"]');
-  s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Calculando tu consumo…</div>`;
-  let r; try { r = await api("plan"); } catch (x) { s.innerHTML = `${noCargo(x)}`; return; }
-  const c = r.consumo || {}, p = r.plan, a = r.almacenamiento || {}, dias = c.por_dia || [], max = Math.max(1, ...dias.map((d) => Number(d.creditos))), hoy = dias.length - 1;
-  const peso = Object.fromEntries((r.tarifa || []).map((t) => [t.tipo, Number(t.creditos)]));
-  const porCanal = Object.entries(c.por_canal || {}).sort((x, y) => y[1] - x[1]);
-  const estado = !p ? "" : p.estado === "gracia" ? `<div class="aviso mal">No pudimos cobrar tu plan. Tienes hasta el ${esc(fecha(p.gracia_hasta))}; después pasa al plan gratis (no se borra nada).</div>` : p.cancelar_al_final ? `<div class="aviso info">Tu plan termina el ${esc(fecha(p.periodo_hasta))} y pasas al plan gratis. <a href="#" id="seguir">Quiero seguir con mi plan</a></div>` : p.plan_pedido ? (r.transferencia?.pendiente ? "" : `<div class="aviso ok">Pediste mejorar tu plan: el equipo te escribe hoy para activarlo.</div>`) : "";
-  s.innerHTML = `<div class="rejilla">
-    ${llamados({ ...D, plan: p, consumo: c, almacenamiento: a }).join("")}
-    <div class="tarjeta c8"><p class="et">${p ? "Tu plan" : "Plan a medida"}</p><h1 style="margin:4px 0 10px"${enPrueba(p) || !(p?.nombre || r.plan_etiqueta) ? "" : " data-nt"}>${esc(enPrueba(p) ? "Prueba gratuita" : p?.nombre || r.plan_etiqueta || "A medida")}</h1>${estado}
-      ${barra(c)}${c.total != null && c.proyeccion != null && Number(c.usados) > 0 ? `<p class="ayuda">A este ritmo cierras el mes en <b>${num(c.proyeccion)}</b> créditos${c.proyeccion > c.total ? ": no te va a alcanzar. Conviene mejorar tu plan." : "."}</p>` : ""}
-      ${p?.periodo_hasta ? `<p class="ayuda" style="margin-top:6px">Pagado hasta el ${esc(fecha(p.periodo_hasta))}${p.metodo?.ultimos4 ? ` · ${esc(p.metodo.marca || "Tarjeta")} •••• ${esc(p.metodo.ultimos4)}` : ""}.</p>` : ""}
-      <h3>Este mes, día por día</h3>${dias.some((d) => Number(d.creditos) > 0) ? "" : `<p class="ayuda">Todavía no hay consumo este mes. Aquí vas a ver cuánto gasta tu asistente cada día.</p>`}<div class="dias" role="img" aria-label="Créditos por día">${dias.map((d, i) => `<i class="${i === hoy ? "hoy" : ""}" style="height:${Math.max(2, Math.round(Number(d.creditos) / max * 100))}%" title="${esc(d.dia)}: ${num(d.creditos)}"></i>`).join("")}</div></div>
-    <div class="tarjeta c4"><h2>En qué se fue</h2><table class="t"><tr><th>Qué</th><th class="n">Cuántas</th><th class="n">Créditos</th></tr>
-      ${(c.por_tipo || []).map((t) => `<tr><td>${esc(NOMBRE_TIPO[t.tipo] || t.tipo)}</td><td class="n">${num(t.cantidad)}</td><td class="n">${num(t.creditos)}</td></tr>`).join("")}</table>
-      <h3>Por canal</h3><table class="t">${porCanal.map(([k, v]) => `<tr><td>${esc(NOMBRE_CANAL[k] || k)}</td><td class="n">${num(v)}</td></tr>`).join("") || `<tr><td class="ayuda">Todavía sin respuestas este mes.</td></tr>`}</table>
-      <h3>Tus archivos</h3>${a.limite_bytes == null ? `<p class="ayuda">${mb(a.bytes || 0)} usados, sin tope.</p>` : `<div class="barra ${esc(a.nivel)}"><i style="width:${Math.min(100, a.pct || 0)}%"></i></div><p class="ayuda">${mb(a.bytes || 0)} de ${mb(a.limite_bytes)}</p>`}
-      <p class="ayuda" style="margin-top:10px">1 crédito = 1 respuesta escrita de tu asistente. Una respuesta por voz gasta ${num(peso.respuesta_voz ?? 3)}, una pieza de contenido ${num(peso.pieza ?? 3)}, una historia ${num(peso.historia ?? 1)}, un reel con voz ${num(peso.reel_voz ?? 25)} y una tanda de ideas ${num(peso.ideas ?? 5)}. Escuchar y clasificar lo que te escriben no gasta.</p></div>
-    ${pagoTransferencia(r.transferencia)}
-    ${p ? `<div class="tarjeta c12" id="planes"><h2>${enPrueba(p) ? "Elige tu plan" : "Planes"}</h2><p class="ayuda">${planTope(r) ? "Ya tienes el plan más completo. Si quieres cambiarlo, el equipo te ayuda." : (r.planes || []).length < (enPrueba(p) ? 1 : 2) ? `Por ahora este es el plan disponible. Si necesitas más capacidad, cuéntale al equipo y te arman uno a tu medida: <a href="https://wa.me/593969235680" target="_blank" rel="noopener">escribir al equipo</a>.` : r.pagos_modo === "vivo" ? "Puedes cambiar cuando quieras. El cambio es inmediato." : r.paddle || r.transferencia?.activa ? "Elige tu plan y págalo aquí mismo." : "Elige el que te sirva: el equipo te escribe hoy para activarlo."}</p><div class="planes">${(r.planes || []).map((x) => `<div class="plan ${x.clave === p.plan ? "actual" : ""}" data-plan-tarjeta="${esc(x.clave)}"><b class="nombre" data-nt>${esc(x.nombre)}</b>
-        <div class="precio">${x.gratis ? "Sin costo y sin tarjeta" : x.precio_mes_usd != null ? `US$ ${num(x.precio_mes_usd)} al mes + IVA` : x.precio_desde_usd != null ? (CWIdioma.idioma === "en" ? `From US$${num(x.precio_desde_usd)}/month + setup` : `Desde US$ ${num(x.precio_desde_usd)} al mes + implementación`) : "Consulta con el equipo"}</div><ul>${(x.contratable === false ? ["Respuestas, canales y espacio a tu medida", "Varias sedes y marcas en una cuenta", "Acompañamiento del equipo de Creative Whisper"] : LIMITE(x.limites || {})).map((t) => `<li>✓ ${esc(t)}</li>`).join("")}</ul>
-        ${x.clave === p.plan ? `<span class="pastilla conectado" style="margin:0">Tu plan</span>` : D.usuario.rol === "lector" ? "" : x.contratable === false ? `<a class="btn chico" href="https://wa.me/593969235680?text=${encodeURIComponent((CWIdioma.idioma === "en" ? "Hi, I would like to know more about the Empresas plan for " : "Hola, quiero conocer el plan Empresas para ") + (D.cuenta?.nombre || (CWIdioma.idioma === "en" ? "my business" : "mi negocio")))}" target="_blank" rel="noopener">Hablemos</a>` : p.plan_pedido === x.clave && !(r.transferencia?.pendiente && p.estado !== "gracia" && x.clave === p.plan) ? `<span class="pastilla pendiente" style="margin:0">${r.transferencia?.pendiente ? "Pedido: falta tu pago" : "Pedido: el equipo te escribe hoy"}</span>` : botonesPlan(x, r, (r.planes || []).findIndex((y) => y.clave === x.clave) < (r.planes || []).findIndex((y) => y.clave === p.plan))}</div>`).join("")}</div>${notaLegalPlan(r)}<div id="planAviso"></div></div>` : ""}
-    <div class="tarjeta c6"><h2>Pagos y facturas</h2>${(r.pagos || []).length ? `<table class="t"><tr><th>Fecha</th><th>Periodo</th><th class="n">Total</th><th>Factura</th></tr>${r.pagos.map((g) => `<tr><td>${esc(fecha(g.confirmado || g.creado))}</td><td>${esc(fecha(g.periodo_desde))} – ${esc(fecha(g.periodo_hasta))}</td><td class="n">${g.estado === "aprobado" ? "US$ " + dinero(g.total_usd) : "No aprobado"}</td><td>${g.factura?.url ? `<a href="${esc(g.factura.url)}" target="_blank" rel="noopener">${esc(g.factura.numero || "Ver")}</a>` : esc(g.factura?.numero || (g.estado === "aprobado" ? (g.proveedor === "paddle" ? "Paddle (a tu correo)" : "En camino") : "—"))}</td></tr>`).join("")}</table>` : `<p class="ayuda">Todavía no hay pagos.</p>`}</div>
-    ${p && D.usuario.rol === "dueno" && D.usuario.via === "sesion" ? `<div class="tarjeta c6"><h2>Datos para tu factura</h2><form id="fFac" autocomplete="off"><div class="fila"><div><label for="fRazon">Razón social</label><input id="fRazon" type="text" name="cw-razon" autocomplete="off" value="${esc(p.facturacion?.razon_social || "")}"></div><div><label for="fRuc">RUC o cédula</label><input id="fRuc" type="text" name="cw-ruc" inputmode="numeric" maxlength="13" autocomplete="off" value="${esc(p.facturacion?.ruc || "")}"></div></div>
-      <label for="fCorreo2">Correo para la factura</label><input id="fCorreo2" type="email" name="cw-correo-factura" autocomplete="off" value="${esc(p.facturacion?.correo || D.usuario.correo || "")}"><label for="fDir">Dirección</label><input id="fDir" type="text" name="cw-dir-factura" autocomplete="off" value="${esc(p.facturacion?.direccion || "")}">
-      <div class="aviso" id="facAviso" hidden></div><div class="acciones"><button class="btn" type="submit">Guardar</button></div></form></div>` : ""}
-  </div>`;
-  if (ss.get("cw-cuenta-planes")) { ss.set("cw-cuenta-planes", null); $("#planes")?.scrollIntoView({ block: "start" }); }
-  if ($("#seguir")) $("#seguir").onclick = async (e) => { e.preventDefault(); try { await api("plan_seguir"); vPlan(); } catch (x) { /* queda como estaba */ } };
-  if ($("#trSubir")) $("#trSubir").onclick = async () => {
-    const f = $("#trArchivo").files?.[0], av = $("#trAviso"), b = $("#trSubir");
-    const mal = (t) => { av.className = "aviso mal"; av.textContent = t; av.hidden = false; };
-    if (!f) return mal("Elige la foto o el PDF del comprobante.");
-    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)) return mal("Sube una foto (JPG, PNG o WebP) o un PDF.");
-    const fin = ocupado(b, "Subiendo…");
-    try {
-      let datos = await new Promise((ok, no) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = () => no(new Error("No se pudo leer el archivo.")); l.readAsDataURL(f); });
-      if (f.type !== "application/pdf" && f.size > 2.5 * 1048576) datos = await achicarFoto(datos, 2000);
-      if (datos.length > 6 * 1048576 * 1.37) { fin(); return mal("El archivo pesa más de 6 MB. Sube una foto más liviana o el PDF."); }
-      await api("pago_comprobante", { ref: $("#trSubir").dataset.ref, datos, nombre: f.name });
-      fin(); await vPlan(); $("#pagoTr")?.scrollIntoView({ block: "start" });
-    } catch (x) { fin(); mal(CWError.texto(x)); }
-  };
-  for (const b of $$("[data-plan]")) b.onclick = async () => {
-    const fin = ocupado(b, "Un momento…"), av = $("#planAviso");
-    try { const x = await api("plan_pedir", { plan: b.dataset.plan, ...(b.dataset.metodo ? { metodo: b.dataset.metodo } : {}) }); if (x.url) { location.href = x.url; return; } fin();
-      if (x.paddle) { await abrirPaddle(x.paddle); return; }
-      if (x.cambiado) { av.innerHTML = `<div class="aviso ok">Listo: cambiamos tu plan. Se cobra o se descuenta la diferencia en tu tarjeta.</div>`; setTimeout(vPlan, 4000); return; }
-      if (x.pedido && x.transferencia) { D = await api("inicio").catch(() => D); pintarMarco(); await vPlan(); $("#pagoTr")?.scrollIntoView({ block: "start" }); return; }
-      if (x.pedido) { D = await api("inicio").catch(() => D); pintarMarco(); await vPlan(); $("#planAviso").innerHTML = `<div class="aviso ok" id="planPedido"><b>¡Recibido! El equipo te escribe hoy para activar tu plan.</b> Mientras tanto todo sigue funcionando.</div>`; $("#planAviso").scrollIntoView({ block: "center" }); return; }
-      av.innerHTML = `<div class="aviso ok">${x.pedido ? "¡Recibido! El equipo te escribe hoy para activar tu plan." : x.cancelar_al_final ? `Listo: sigues con tu plan hasta el ${esc(fecha(x.hasta))} y después pasas al plan gratis. No se borra nada.` : "Ya tienes ese plan."}</div>`; }
-    catch (x) { fin(); av.innerHTML = `<div class="aviso mal">${esc(CWError.texto(x))}</div>`; }
-  };
-  if ($("#fFac")) $("#fFac").onsubmit = async (e) => { e.preventDefault(); const av = $("#facAviso"); try { await api("facturacion_guardar", { razon_social: $("#fRazon").value, ruc: $("#fRuc").value, correo: $("#fCorreo2").value, direccion: $("#fDir").value }); av.className = "aviso ok"; av.textContent = "Guardado."; } catch (x) { av.className = "aviso mal"; av.textContent = CWError.texto(x); } av.hidden = false; };
-}
+// (MC1 · 10-dic) vPlan, con el diseño nuevo, está en cuenta/plan.js (usa las funciones de arriba).
 
 // ---------- Contraseña (2-dic-2026) ----------
 // Mismas reglas que el servidor (clave_poner): al menos 10 caracteres, mayúsculas y minúsculas, un número y un símbolo.
@@ -1086,6 +947,9 @@ async function vAjustes() {
   s.querySelector(".rejilla").insertAdjacentHTML("beforeend", `<div class="tarjeta c12" id="privTarjeta"><h2>Tu política de privacidad</h2><div id="privCuerpo"><span class="cargando"></span></div></div>`);
   vPrivacidad();
   if (D.usuario.rol === "dueno" && D.usuario.via === "sesion") { s.querySelector(".rejilla").insertAdjacentHTML("beforeend", `<div class="tarjeta c12" id="datosTarjeta"><h2>Tus datos</h2><div id="datosCuerpo"></div></div>`); vDatos(); }
+  // (MC1 · 10-dic, pedido de Matías) «Cerrar sesión» ya no está en la cabecera (junto a Studio): está aquí, al final, con confirmación.
+  { const L = LS(); s.querySelector(".rejilla").insertAdjacentHTML("beforeend", `<div class="tarjeta c12" id="salirTarjeta" data-nt><h2>${esc(L.t)}</h2><p class="ayuda">${esc(L.tx)}</p><div class="acciones"><button class="btn peligro" type="button" id="cerrarSesion">${esc(L.b)}</button></div></div>`);
+    $("#cerrarSesion").onclick = async () => { if (await confirmar(L.qt, L.q, L.b, L.no)) salir(); }; }
 }
 // Mejora 13 · Descargar y borrar los datos de la cuenta (ley de protección de datos de Ecuador). Solo quien es dueño, con su correo.
 function vDatos() {
@@ -1257,7 +1121,7 @@ function pintarIA(nota = "") {
       ${casillas(L, r.permisos, c.permisos, { fijo: !(puede && c.estado === "activa") })}
       ${puede && c.estado === "activa" ? `<div class="acciones" style="margin-top:4px"><button class="btn chico" type="button" data-ia-guardar="${c.id}">${esc(L.guardar)}</button><button class="btn chico peligro" type="button" data-ia-revocar="${c.id}">${esc(L.revocar)}</button></div>` : ""}</div>`).join("") : `<p class="ayuda">${esc(L.ninguna)}</p>`}</div>
   <div class="tarjeta" style="margin-top:14px"><h2>${esc(L.registro)}</h2><p class="ayuda">${esc(L.registroTx)}</p>
-    ${r.registro.length ? `<table class="ia-reg">${r.registro.map((x) => `<tr><td>${esc(new Date(x.creado).toLocaleString(CWIdioma.loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</td><td><b>${esc(x.conexion)}</b></td><td>${x.ok ? "" : `<span class="no">${esc(/^Sin permiso/.test(x.resumen) ? L.negado : L.noHecho)} · </span>`}${esc(x.resumen)}</td></tr>`).join("")}</table>` : `<p class="ayuda">${esc(L.sinRegistro)}</p>`}</div>`;
+    ${r.registro.length ? `<table class="ia-reg">${r.registro.map((x) => `<tr><td>${esc(new Date(x.creado).toLocaleString(CWIdioma.loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</td><td><b>${esc(x.conexion)}</b></td><td>${x.ok ? "" : `<span class="no">${esc(/^Sin permiso/.test(x.resumen) ? L.negado : L.noHecho)} · </span>`}<span lang="es" data-registro>${esc(x.resumen)}</span></td></tr>`).join("")}</table>` : `<p class="ayuda">${esc(L.sinRegistro)}</p>`}</div>`;
   const form = $("#iaForm");
   if (form) form.onsubmit = async (e) => {
     e.preventDefault(); const b = form.querySelector("button[type=submit]"); b.disabled = true; $("#iaErr").hidden = true;
@@ -1281,7 +1145,7 @@ document.addEventListener("click", async (e) => {
 // La pantalla de permisos: llega aquí quien está conectando su IA (…/cuenta/?ia=<pedido>). Sin decidir, no se ve nada más.
 async function verPermiso() {
   const L = LI(), s = $('section[data-v="permiso"]');
-  $("#tabs").hidden = true; for (const x of $$("section[data-v]")) x.hidden = x !== s; vista = "permiso";
+  $("#tabs").hidden = true; $("#subCon").hidden = true; for (const x of $$("section[data-v]")) x.hidden = x !== s; vista = "permiso";
   document.documentElement.classList.add("cw-permiso");   // en esta pantalla solo se decide: sin pestañas y sin el chat encima de los botones
   const fin = (t) => { s.innerHTML = `<div class="tarjeta permiso"><h2>${esc(L.titulo)}</h2><div class="aviso info">${esc(t)}</div><div class="acciones"><a class="btn pri" href="./">${esc(L.irCuenta)}</a></div></div>`; };
   if (TOKEN && !sesion) return fin(L.conCorreo);
@@ -1309,14 +1173,20 @@ async function verPermiso() {
 CWIdioma.alCambiar(() => { if (vista === "permiso" && IA_PIDE) verPermiso(); });
 
 // ---------- Agente de la cuenta ----------
-let agenteListo = false;
+let agenteListo = false, agCuenta = null;
+// (MC1 · 10-dic, error que reportó Matías) El asistente se arma con el idioma de ese momento: al cambiar de idioma se vuelve a
+// armar (su título, su botón, su saludo, sus sugerencias y su nota quedaban en español). Lo mismo el de la entrada.
+CWIdioma.alCambiar(() => {
+  if (agCuenta) { try { agCuenta.quitar?.(); } catch (e) { /* ya no estaba */ } agCuenta = null; agenteListo = false; agente(); }
+  else if (agentePublico && !yaEntro) { try { agentePublico.quitar?.(); } catch (e) { /* ya no estaba */ } agentePublico = null; if (!$("#vEntrar").hidden) verEntrar(); }
+});
 function agente() {
   if (agenteListo) return; agenteListo = true;
   yaEntro = true; if (agentePublico) { if (agentePublico.quitar) agentePublico.quitar(); agentePublico = null; }
   // (8-dic · N15) De usted si la cuenta lo pide (el saludo va dentro del chat, donde el convertidor de la página no entra); con el
   // plan más alto no ofrece «mejorar tu plan»; «Necesito un post para mañana» muestra que el chat también prepara un post o un ad (N4).
   const T = (x) => (CWIdioma.idioma === "en" ? CWIdioma.t(x) : window.Usted?.activo ? Usted.de(x) : x);
-  const ag = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true,
+  const ag = agCuenta = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true,
     saludo: planTope() ? T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos, o preparar un post o un ad.") : T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos o mejorar tu plan."),
     sugerencias: [...(puedeCambiar() ? ["Necesito un post para mañana"] : []), "¿Cómo conecto mi WhatsApp?", "¿Mi IA me ayuda a conectar?", "¿Cómo conecto mi IA?", "¿Qué es un crédito?"].map(T),
     filtro: (texto) => (/\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de la API. Revócala en Conexiones de IA y crea otra; las claves nunca se comparten en un chat.")

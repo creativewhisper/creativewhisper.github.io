@@ -1,0 +1,83 @@
+/* «Quién atiende» (MC1 · 10-dic-2026): estilos del módulo assets/quien-atiende.js. Sirve en Mi cuenta y en el panel de escucha:
+   cada valor trae su respaldo por si la página no define la variable. Un solo desplazamiento: nada aquí tiene scroll propio. */
+.qa2{--qa-linea:var(--linea,#E6DCCD);--qa-suave:var(--suave,#6B6259);--qa-tarjeta:var(--tarjeta,#fff);--qa-campo:var(--campo,#FFFDFA);--qa-acento:var(--acento,#F5A300);--qa-ok:#1E5E57;
+  display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.qa2 .tarjeta{background:var(--qa-tarjeta);border:1px solid var(--qa-linea);border-radius:var(--r,18px);padding:20px;box-shadow:var(--sombra,0 1px 2px rgba(10,9,8,.05))}
+.qa2-top{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.qa2-top h2{margin:0}
+/* «Marca ▾»: un menú desplegable con forma de pastilla */
+.qa2-filtro{display:inline-flex;align-items:center;gap:0;margin:0;border:1px solid var(--qa-linea);border-radius:999px;background:var(--qa-campo);padding:0 0 0 14px;font-size:14px;font-weight:700;min-height:44px}
+.qa2-filtro span{color:var(--qa-suave);font-weight:600;white-space:nowrap}
+.qa2-filtro select{border:0;background:transparent;font-weight:700;padding:10px 34px 10px 8px;width:auto;min-width:0;max-width:220px;border-radius:999px;box-shadow:none;cursor:pointer}
+.qa2-filtro:focus-within{border-color:var(--qa-acento);box-shadow:0 0 0 3px rgba(245,163,0,.22)}
+.qa2-lector{font-size:14px;color:var(--qa-suave);margin:-6px 0 12px}
+/* Las tarjetas: tipo de caso → persona → por dónde le llega */
+.qa2-flujo{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.qa2-t{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--qa-linea);border-radius:16px;background:var(--qa-campo);border-left:5px solid #C9C3B8;min-width:0;font:inherit;color:inherit;text-align:left}
+button.qa2-t{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+button.qa2-t:hover{border-color:var(--qa-acento);box-shadow:0 10px 24px -18px rgba(10,9,8,.55)}
+button.qa2-t:focus-visible{outline:3px solid var(--naranja,#F5A300);outline-offset:2px}
+.qa2-t[data-qa-tipo="queja_grave"]{border-left-color:#E3120B}.qa2-t[data-qa-tipo="queja"]{border-left-color:#F5A300}.qa2-t[data-qa-tipo="pregunta"]{border-left-color:#3EA398}
+.qa2-caso{display:flex;align-items:center;gap:8px;font-size:15px}
+.qa2-caso b{flex:1;min-width:0;line-height:1.25}
+.qa2-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#F4EEE5;flex:none}.qa2-ic .i{width:18px;height:18px}
+.qa2-t[data-qa-tipo="queja_grave"] .qa2-ic{background:#FDE7E6;color:#C40F09}.qa2-t[data-qa-tipo="queja"] .qa2-ic{background:#FFF1E3;color:#8A5A00}.qa2-t[data-qa-tipo="pregunta"] .qa2-ic{background:#E3F4F1;color:var(--qa-ok)}
+.qa2-ed{color:var(--qa-suave);display:grid;place-items:center;width:28px;height:28px;border-radius:8px;flex:none}.qa2-ed .i{width:16px;height:16px}
+button.qa2-t:hover .qa2-ed{background:#EFE7DB;color:#0A0908}
+.qa2-quien{display:flex;align-items:center;gap:10px;min-width:0;position:relative;padding-top:12px;border-top:1px dashed var(--qa-linea)}
+.qa2-av{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0A0908;color:#fff;font-weight:800;font-size:16px;flex:none}
+.qa2-quien.vacio .qa2-av{background:transparent;color:var(--qa-suave);border:2px dashed #C9C3B8}
+.qa2-quien.vacio b{color:var(--qa-suave);font-weight:600}
+.qa2-t[data-qa-estado="hereda"] .qa2-av{background:#6B6259}
+.qa2-nom{display:flex;flex-direction:column;min-width:0}
+.qa2-nom b{font-size:16px;line-height:1.25;overflow-wrap:anywhere}.qa2-nom b small{font-weight:500;color:var(--qa-suave)}
+.qa2-nom>small{font-size:12.5px;color:var(--qa-suave)}
+.qa2-por{display:flex;gap:6px;flex-wrap:wrap}
+.qa2-ch{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;background:#EFE7DB;color:var(--qa-suave)}
+.qa2-ch .i{width:14px;height:14px}
+.qa2-ch.on{background:#E3F4F1;color:var(--qa-ok)}.qa2-ch.off small{font-weight:500}
+.qa2-propias{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:13.5px;color:var(--qa-suave)}
+.qa2-mchip{border:0;border-radius:8px;background:#0A0908;color:#fff;font:inherit;font-weight:700;font-size:13px;padding:8px 12px;min-height:36px;cursor:pointer}
+.qa2-mchip:hover{background:#2a2520}
+/* WhatsApp y lo que aprende: compactos, sin párrafos */
+.qa2-wa .qa-int{display:flex;gap:14px;align-items:center}
+.qa2-wa .qa-int b{display:block}
+.qa2-estado{font-size:13px;font-weight:700;color:var(--qa-suave)}.qa2-estado.on{color:var(--qa-ok)}
+.qa2 .qa-sw{position:relative;flex:none;width:56px;height:32px;border-radius:999px;border:0;background:#C9C3B8;cursor:pointer;transition:background .15s}
+.qa2 .qa-sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.qa2 .qa-sw[aria-checked=true]{background:#2E8B7F}.qa2 .qa-sw[aria-checked=true]::after{transform:translateX(24px)}.qa2 .qa-sw:disabled{opacity:.55;cursor:not-allowed}
+.qa2-pasos{list-style:none;margin:14px 0 0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.qa2-pasos li{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;background:#EFE7DB;color:var(--qa-suave)}
+.qa2-pasos li.ok{background:#E3F4F1;color:var(--qa-ok)}.qa2-pasos .i{width:15px;height:15px}
+.qa2-nota{display:block;font-size:13px;color:var(--qa-suave);margin-top:8px}
+.qa2-aprende{display:grid;gap:12px 18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:end}
+.qa2-sel label{margin:0 0 4px;font-size:13.5px}
+.qa2-num{display:flex;gap:18px;flex-wrap:wrap}
+.qa2-num div{display:flex;flex-direction:column}.qa2-num b{font:900 30px/1 var(--fd,inherit)}.qa2-num span{font-size:12.5px;color:var(--qa-suave)}
+@media (min-width:900px){.qa2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.qa2-cab{grid-column:1/-1}}
+/* La hoja para editar: abajo en el celular, al centro en la computadora */
+.qa2-hoja{border:0;padding:0;border-radius:20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 40px);background:#fff;color:#0A0908;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+.qa2-hoja::backdrop{background:rgba(10,9,8,.55)}
+.qa2-hin{padding:18px 20px 20px;display:grid;gap:12px}
+.qa2-hcab{display:flex;gap:10px;align-items:center}.qa2-hcab>div{flex:1;min-width:0}.qa2-hcab h3{margin:0;font-size:18px}.qa2-hcab small{font-size:13px;color:#6B6259}
+.qa2-x{border:0;background:#EFE7DB;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;flex:none}
+.qa2-ayuda{margin:0;font-size:14px;color:#6B6259}
+.qa2-ops{border:0;margin:0;padding:0;display:grid;gap:6px}
+.qa2-ops legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
+.qa2-op{display:flex;align-items:center;gap:10px;margin:0;padding:8px 12px;border:1px solid #E6DCCD;border-radius:12px;cursor:pointer;font-weight:600;min-height:52px}
+.qa2-op input{position:absolute;opacity:0;pointer-events:none}
+.qa2-op .qa2-av{width:32px;height:32px;font-size:14px}
+.qa2-op:has(input:checked){border-color:#0A0908;background:#FFF8EC;box-shadow:inset 0 0 0 1px #0A0908}
+.qa2-op:has(input:focus-visible){outline:3px solid #F5A300;outline-offset:2px}
+.qa2-op small{font-weight:500;color:#6B6259}
+.qa2-otra{padding-left:4px}
+.qa2-wa-campo label{margin:0 0 4px}
+.qa2-hoy{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}.qa2-hoy .i{width:16px;height:16px}
+.qa2-lnk{border:0;background:none;padding:6px 0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit}
+.qa2-hacc{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+@media (max-width:560px){.qa2-hoja{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:20px 20px 0 0;max-height:92dvh}.qa2-hacc .btn{flex:1}}
+/* La ventana del panel de escucha cuando va solo */
+.qa2-ventana{border:0;padding:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;background:var(--fondo,#FBF7F2)}
+.qa2-vcab{display:flex;justify-content:flex-end;padding:10px 12px 0}
+.qa2-vcuerpo{max-width:1100px;margin:0 auto;padding:0 16px 40px}
+@media (prefers-reduced-motion:reduce){button.qa2-t,.qa2 .qa-sw,.qa2 .qa-sw::after{transition:none}}

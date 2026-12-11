@@ -235,3 +235,40 @@ html:has(dialog[open]),html.panel-hoja:has(section[data-v="panel"]:not([hidden])
 .lm-av.con-logo{background:#fff;box-shadow:inset 0 0 0 1px rgba(10,9,8,.12)}.lm-av img{width:100%;height:100%;object-fit:contain;padding:14%}.lm-av img.cubrir{object-fit:cover;padding:0}
 .lm-t b{display:block;font-size:16px}.lm-t small{display:block;color:var(--suave);font-size:13px;line-height:1.3}
 .lm-b{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.lm-b .btn{min-height:44px}
+/* (MC1 · 10-dic) Conexiones: tres partes (Canales, Quién atiende, Conexiones de IA) en una barra segmentada. */
+.subcon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 16px;background:#EFE7DB;border-radius:14px;max-width:640px}
+.subcon button{border:0;background:none;border-radius:10px;min-height:44px;padding:8px 10px;font-weight:700;font-size:15px;color:var(--suave);cursor:pointer;line-height:1.2}
+.subcon button.on{background:#fff;color:var(--negro);box-shadow:0 1px 3px rgba(10,9,8,.14)}
+.subcon button:not(.on):hover{color:var(--negro)}
+.subcon .corto{display:none}
+@media (max-width:480px){.subcon button{font-size:14px;padding:8px 6px}.subcon .largo{display:none}.subcon .corto{display:inline}}
+/* (MC1 · 10-dic) Plan y consumo: el plan, medidores y acciones a la vista; historial, planes y facturas plegados. */
+.pl2-hero{display:grid;gap:16px}
+.pl2-cab{display:flex;gap:14px 28px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.pl2-nombre h1{margin:4px 0 8px}.pl2-nombre .pastilla{margin-left:0}
+.pl2-datos{display:flex;gap:10px 28px;flex-wrap:wrap;margin:0}
+.pl2-datos div{min-width:0}.pl2-datos dt{font:500 11px/1.2 var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--suave)}
+.pl2-datos dd{margin:4px 0 0;font-size:18px;font-weight:800}.pl2-datos small{display:block;font-size:12.5px;color:var(--suave)}
+.pl2-nota{margin:-6px 0 0}
+.pl2-med{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media (max-width:480px){.pl2-med{grid-template-columns:repeat(2,minmax(0,1fr))}.pl2-m{padding:12px}.pl2-mg{font-size:32px}}
+.pl2-m{border:1px solid var(--linea);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--campo)}
+.pl2-mt{font-size:13px;font-weight:700;color:var(--suave)}
+.pl2-mg{font:900 40px/1.05 var(--fd);letter-spacing:.005em;overflow-wrap:anywhere}
+.pl2-ms{font-size:13px;color:var(--suave);line-height:1.35}
+.pl2-bar{display:block;height:8px;border-radius:9px;background:#EFE7DB;overflow:hidden;margin-top:8px}
+.pl2-bar i{display:block;height:100%;border-radius:9px;background:var(--verde)}
+.pl2-m.n-cerca .pl2-bar i{background:var(--naranja)}.pl2-m.n-tope .pl2-bar i{background:var(--rojo)}.pl2-m.n-tope .pl2-mg{color:var(--mal)}
+.pl2-m.apagado{background:transparent;border-style:dashed}.pl2-m.apagado .pl2-mg{color:#B5AA9B}
+.pl2-acc{margin-top:0}
+.pl2-hero .ritmo{margin:-6px 0 0}
+.pl2-det{padding:0}
+.pl2-det>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:18px 20px;min-height:44px;font-size:17px;font-weight:800}
+.pl2-det>summary::-webkit-details-marker{display:none}
+.pl2-det>summary small{font-size:13px;font-weight:600;color:var(--suave);margin-left:auto}
+.pl2-det>summary::after{content:"";width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;flex:none;margin-left:6px}
+.pl2-det[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.pl2-det>:not(summary){margin-left:20px;margin-right:20px}.pl2-det>:last-child{margin-bottom:20px}
+.pl2-hist,.pl2-fac{display:grid;gap:18px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.pl2-hist h3,.pl2-fac h3{margin-top:0}
+@media (prefers-reduced-motion:reduce){.pl2-det>summary::after{transition:none}}

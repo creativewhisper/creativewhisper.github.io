@@ -61,13 +61,16 @@ test('Tus datos en español: se habla del equipo, no de una persona', async ({ p
   await expect(page.locator('#dlg')).not.toContainText('Matías');
 });
 
-test('Quién atiende en inglés: la línea «Hoy le llega a…» también se traduce', async ({ page }) => {
+test('Quién atiende en inglés: lo que hereda un tipo de caso también se traduce', async ({ page }) => {
+  // (MC1 · 10-dic) Diseño nuevo: la tarjeta de «Queja grave» sin persona propia muestra a quien recibe «Otras quejas».
   await montar(page);
   await page.goto('/cuenta/?lang=en#escalar');
   await expect(page.locator('#qaCab')).toBeVisible();
-  const linea = page.locator('.qa-her').first();
-  await expect(linea).toContainText('Today it goes to');
-  await expect(linea).not.toContainText('Hoy le llega');
+  const t = page.locator('#qaCab [data-qa-tipo="queja_grave"]');
+  await expect(t).toContainText('Serious complaint');
+  await expect(t).toContainText('Luis Mora');
+  await expect(t).toContainText('Same as other complaints');
+  await expect(page.locator('#qaCab')).not.toContainText(/Como otras quejas|Queja grave|Nadie/);
 });
 
 test('Panel de escucha: la letra de los botones principales contrasta con el color de la cuenta', async ({ page }) => {

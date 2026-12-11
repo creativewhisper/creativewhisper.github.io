@@ -10,9 +10,11 @@
 const ESC = { caso: null, datos: null, cargando: false, form: null };
 const ESC_TIPO = { queja_grave: "Queja grave", queja: "Queja", pregunta: "Pregunta que el chat no resolvió" };
 const escPuede = () => (typeof CS === "undefined" || CS.yo?.puede_editar !== false);
-// Dentro de Mi cuenta se abre su pantalla «Quién atiende»; con el panel solo, se va a Mi cuenta.
+// Dentro de Mi cuenta se abre Conexiones → Quién atiende; con el panel solo (MC1 · 10-dic), el mismo «Quién atiende» de Mi cuenta
+// (assets/quien-atiende.js) en una ventana, con el enlace del panel. Si el módulo no cargó, se va a Mi cuenta.
 function irAQuienAtiende() {
   try { if (window.parent !== window && typeof window.parent.ir === "function") { window.parent.ir("escalar"); return; } } catch (x) { /* otro origen */ }
+  if (window.QuienAtiende && typeof llamar === "function") { QuienAtiende.ventana({ llamar: (c) => llamar(c), idioma: () => "es" }); return; }
   location.href = "../cuenta/#escalar";
 }
 
