@@ -434,11 +434,21 @@ function resultadosHtml() {
     ${menos.length ? `<p class="ayuda" style="margin:4px 0 0">${t("Funcionó menos", "Worked less")}: ${menos.map((g) => `${esc(que(g))} (${vecesTx(g.rel)})`).join(" · ")}</p>` : ""}
     <p class="ayuda" style="margin:10px 0 0">${t("Tu semana, las ideas y lo que escribimos para ti ya lo tienen en cuenta.", "Your week, the ideas and what we write for you already take it into account.")}</p></div>`;
 }
-document.addEventListener("click", (e) => {
+document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-parecido]"); if (!b) return;
   const p = (D.gustos?.resultados?.posts || []).find((x) => Number(x.id) === Number(b.dataset.parecido)); if (!p || typeof Crear === "undefined") return;
+  // (F · 11-dic, regla de Matías del 9-dic 23:27) «Haz más de esto» también es un «parecido»: antes pasa por la hoja del detalle
+  // (el detalle va escrito en el pedido) y, en las cuentas Empresas, ofrece «Agendar una producción». Cancelar no hace nada.
+  let det = "";
+  if (typeof HojaDetalle !== "undefined") {
+    const v = await HojaDetalle.abrir({ titulo: t("Haz más de esto", "Do more of this"), img: p.portada || "", sub: p.titulo || "", produccion: HojaDetalle.ofreceProduccion(),
+      cuerpo: `<p>${t("Lo llevamos a «Crear un post» con esta publicación tuya como referencia: mismo estilo, con un ángulo nuevo.", "We take it to «Create a post» with this post of yours as reference: same style, with a new angle.")}</p>`, crear: t("Seguir en Crear un post", "Continue in Create a post") });
+    if (!v) return;
+    if (v.accion === "produccion") return void HojaDetalle.aProduccion({ enlace: "", portada: p.portada || "", detalle: v.detalle, de: "inicio", formato: /carrusel|carousel/i.test(p.formato || "") ? "carrusel" : /reel|video/i.test(p.formato || "") ? "reel" : "foto", titulo: "", tema: p.titulo || p.tema || "" });
+    det = v.detalle;
+  }
   // (8-dic · N15) El pedido lleva el título de una pieza: no pasa por el convertidor de usted (el texto de las piezas no cambia de voz).
-  Crear.prellenar((EN() ? (es, en) => en : (es) => es)(`Un post parecido a «${p.titulo || ""}», que funcionó bien${p.tema ? ` (tema: ${p.tema})` : ""}${p.formato ? `, en formato ${p.formato}` : ""}. Mismo estilo, con un ángulo nuevo.`, `A post like «${p.titulo || ""}», which worked well${p.tema ? ` (topic: ${p.tema})` : ""}${p.formato ? `, as a ${p.formato}` : ""}. Same style, with a new angle.`));
+  Crear.prellenar((EN() ? (es, en) => en : (es) => es)(`Un post parecido a «${p.titulo || ""}», que funcionó bien${p.tema ? ` (tema: ${p.tema})` : ""}${p.formato ? `, en formato ${p.formato}` : ""}. Mismo estilo, con un ángulo nuevo.`, `A post like «${p.titulo || ""}», which worked well${p.tema ? ` (topic: ${p.tema})` : ""}${p.formato ? `, as a ${p.formato}` : ""}. Same style, with a new angle.`) + (det ? `\n${t("Detalle", "Detail")}: ${det}` : ""));
   location.hash = "#/crear";
 });
 // (Fase 9) «1 historia espera», no «1 historias esperan»: los números se dicen bien, en los dos idiomas.

@@ -184,7 +184,7 @@ async function actualizarAhora() {
 
 // ---------- Comentarios de tus redes: estado y «Traer comentarios anteriores» ----------
 const RED = { instagram: { n: "Instagram", c: "#C2477A", i: "IG" }, facebook: { n: "Facebook", c: "#3B6FB6", i: "f" } };
-async function cargarSentimiento() { try { S.sent = await llamar({ accion: "sentimiento" }); pintarRedes(); if (typeof pintarIdeas === "function") pintarIdeas(); } catch (e) { /* sin esta parte el panel sigue igual */ } }
+async function cargarSentimiento() { try { S.sent = await llamar({ accion: "sentimiento" }); pintarRedes(); if (typeof pintarIdeas === "function") pintarIdeas(); if (typeof pintarEsencial === "function") pintarEsencial(); } catch (e) { /* sin esta parte el panel sigue igual */ } }
 function resultadoTxt(x) {
   if (!x) return "";
   const cu = x.cuando ? ` (${fechaDia(Date.parse(x.cuando))})` : "";

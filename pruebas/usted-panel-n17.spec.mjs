@@ -44,7 +44,7 @@ async function abrir(page, trato) {
 const textoPanel = (page) => page.evaluate(() => {
   // Lo que es interfaz: todo el texto visible menos lo que es dato (mensajes, citas, casos, piezas, conversación, chats).
   const c = document.querySelector('#vPanel').cloneNode(true);
-  c.querySelectorAll('.msg .t,.cita,#preguntas span,#conv,.tarjeta .r,.tarjeta .det,.kanban .r,.txt,#csLista,#tel,.ent-cuerpo p,.g-b').forEach((x) => x.remove());
+  c.querySelectorAll('.msg .t,.cita,#preguntas span,#conv,.tarjeta .r,.tarjeta .det,.kanban .r,.txt,#csLista,#tel,.ent-cuerpo p,.g-b,#esencial [data-nt]').forEach((x) => x.remove());   // (F) lo esencial cita el caso más urgente y el mejor comentario: son datos
   return c.innerText + ' ' + [...document.querySelectorAll('#vPanel [placeholder]')].map((e) => e.placeholder).join(' ');
 });
 

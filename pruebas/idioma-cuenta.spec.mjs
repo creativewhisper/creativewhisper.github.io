@@ -21,7 +21,7 @@ const DATOS = ['Tres formas de pedir tu café', 'Sin azúcar también', 'El caf�
 const MARCO = true;
 // El texto visible de la página y de su marco (el panel de Conversaciones y Contenido), sin los mensajes del chat ni lo que escribe la gente.
 async function textoVisible(page) {
-  const fuera = '[data-idioma], [data-registro], .msg .t, .cita, #preguntas span, #conv, .g-b, #entChat .bu, .ent-cuerpo p, .tarjeta .r, .tarjeta .det, .kanban .r, #lateral .res, #reporte, #csReporte, #csVisor, #csLista .txt, .gancho, .txt, .cs-pq, .cs-nota, .cs-aj, .p-pq, .h-que, #historial, #lectura, .ae-m, .ae-ir, textarea, [data-contenido], [data-pz], .pz-t-tit, .pz-t-m, .pz-r-cap, .pz-msgs, .mu .cap, .msg .txt, .burbuja, code';
+  const fuera = '[data-idioma], [data-registro], [data-nt], .msg .t, .cita, #preguntas span, #conv, .g-b, #entChat .bu, .ent-cuerpo p, .tarjeta .r, .tarjeta .det, .kanban .r, #lateral .res, #reporte, #csReporte, #csVisor, #csLista .txt, .gancho, .txt, .cs-pq, .cs-nota, .cs-aj, .p-pq, .h-que, #historial, #lectura, .ae-m, .ae-ir, textarea, [data-contenido], [data-pz], .pz-t-tit, .pz-t-m, .pz-r-cap, .pz-msgs, .mu .cap, .msg .txt, .burbuja, code';
   const leer = (sel) => {
     const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let n; while ((n = w.nextNode())) {
