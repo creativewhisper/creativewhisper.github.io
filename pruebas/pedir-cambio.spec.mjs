@@ -9,7 +9,9 @@ const IMG = 'https://ejemplo.test/';
 const foto = async (page, nombre, info) => { if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/${nombre}-${info.project.name}.png`, fullPage: true }); };
 const prods = [{ id: 373, nombre: 'Lata piña · frente', url: IMG + 'p373.png' }, { id: 374, nombre: 'Lata piña · ángulo', url: IMG + 'p374.png' }, { id: 376, nombre: 'Lata cereza · frente', url: IMG + 'p376.png' }];
 const escena = { lugar: 'Mesa de madera en una terraza', luz: 'Tarde, cálida', encuadre: 'Vertical, de cerca', quien: 'Una mano sostiene la lata', producto: 'Una lata de frente, al centro', frase: 'Viernes de piña', evitar: 'Otras marcas y textos' };
-const manual = (id, extra = {}) => ({ id, lote: '2026-11-30', formato: 'Post', titulo: 'Lanzamiento piña', origen: 'manual', clase: 'post', estado: 'por_revisar', version: 1, programar_en: '2026-12-06T18:00:00Z', slides: [IMG + `s${id}.jpg`], texto: 'Llega el sabor piña. Pruébalo este viernes.', hashtags: [], senal: { id: 'PEDIDO' }, por_que: 'Lo pediste tú.', codigo: null, ...extra });
+// (V1 · 11-dic) Una fecha que todavía no pasa: una pieza con fecha pasada ya no está en la semana (va en «Se pasó su fecha»).
+const FUTURA = new Date(Date.now() + 3 * 86_400_000).toISOString();
+const manual = (id, extra = {}) => ({ id, lote: '2026-11-30', formato: 'Post', titulo: 'Lanzamiento piña', origen: 'manual', clase: 'post', estado: 'por_revisar', version: 1, programar_en: FUTURA, slides: [IMG + `s${id}.jpg`], texto: 'Llega el sabor piña. Pruébalo este viernes.', hashtags: [], senal: { id: 'PEDIDO' }, por_que: 'Lo pediste tú.', codigo: null, ...extra });
 
 async function studio(page, { hash = '#/crear', pedidos = [], posts = [], opciones = {}, mercado = {}, cuenta = {}, rol = 'admin' } = {}) {
   await page.addInitScript(() => { sessionStorage.setItem('cw-cuenta-token', 'a'.repeat(32)); });
@@ -114,7 +116,7 @@ async function contenido(page, { pedidos = [], posts, mercado = {} } = {}) {
   await page.evaluate(() => irA('contenido'));
   await page.evaluate(() => cargarPosts(true));
 }
-const dePanel = (id, extra = {}) => ({ id, lote: '2026-11-30', orden: 1, formato: 'Post', red: 'Instagram', titulo: 'Lanzamiento piña', senal: { id: 'PEDIDO', tipo: 'pedido' }, por_que: 'Lo pediste tú.', texto: 'Llega el sabor piña. Pruébalo este viernes.', hashtags: [], programar_en: '2026-12-06T18:00:00Z', version: 1, estado: 'por_revisar', comentario: null, ajuste_slide: null, slides: [IMG + `c${id}.jpg`], codigo: null, origen: 'tanda', clase: 'post', confirmar: [], ...extra });
+const dePanel = (id, extra = {}) => ({ id, lote: '2026-11-30', orden: 1, formato: 'Post', red: 'Instagram', titulo: 'Lanzamiento piña', senal: { id: 'PEDIDO', tipo: 'pedido' }, por_que: 'Lo pediste tú.', texto: 'Llega el sabor piña. Pruébalo este viernes.', hashtags: [], programar_en: FUTURA, version: 1, estado: 'por_revisar', comentario: null, ajuste_slide: null, slides: [IMG + `c${id}.jpg`], codigo: null, origen: 'tanda', clase: 'post', confirmar: [], ...extra });
 test('Contenido (Mi cuenta): pedir cambio reescribe el texto al momento, muestra antes y después, y la imagen avisa el costo', async ({ page }, info) => {
   const pedidos = []; let texto = 'Llega el sabor piña. Pruébalo este viernes.', paso = 'texto';
   await contenido(page, { pedidos, posts: () => [dePanel(701, { texto })],

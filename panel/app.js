@@ -468,6 +468,8 @@ function vInicio() {
   const arranqueVisible = hechos < L.length && !I.cuenta?.modo_demo && !planTope();
   const dias = [...new Set(S.posts.concat(S.hist).map((p) => diaQ(p.programar_en)))].sort();
   const tarjetas = [];
+  const nV = vencidasDe().length;
+  if (nV) tarjetas.push(`<div class="proa fuerte entra" data-vc-inicio><div class="ic" aria-hidden="true">${Piezas.ico("reloj")}</div><div><b>${nV === 1 ? t("1 pieza se pasó de su fecha sin aprobar", "1 piece is past its date without approval") : t(`${nV} piezas se pasaron de su fecha sin aprobar`, `${nV} pieces are past their date without approval`)}</b><span class="ayuda">${t("No salen solas ni tarde. Elige una fecha nueva, publícalas ya o descártalas.", "They won't go out on their own or late. Pick a new date, publish them now or discard them.")}</span></div><a class="btn pri chico" href="#/aprobar" data-vc-abrir-grupo>${t("Decidir", "Decide")}</a></div>`);
   if (pend.length) tarjetas.push(`<div class="proa fuerte entra"><div class="ic" aria-hidden="true">${Piezas.ico("calendario")}</div><div><b>${esc(esperanTx(np, nh))}</b><span class="ayuda">${plazo ? t(`Tienes hasta el ${cuando(plazo)}.`, `You have until ${cuando(plazo)}.`) : t("Míralas en el grid, como se verán en tu Instagram.", "See them in the grid, as they will look on your Instagram.")}</span></div><a class="btn pri chico" href="#/aprobar">${t("Revisar", "Review")}</a></div>`);
   if (!A.terminado && puede()) tarjetas.push(`<div class="proa entra"><div class="ic" aria-hidden="true">${Piezas.ico("bandera")}</div><div><b>${t("Termina tu arranque", "Finish your setup")}</b><span class="ayuda">${t(`Vas en el paso ${A.paso} de 6.`, `You are on step ${A.paso} of 6.`)}</span></div><a class="btn chico" href="#/arranque/${A.paso}">${t("Seguir", "Continue")}</a></div>`);
   if (ig && ig.estado !== "conectado" && ig.estado !== "demo") tarjetas.push(`<div class="proa entra"><div class="ic" aria-hidden="true">${Piezas.ico("enchufe")}</div><div><b>${t("Conecta Instagram para publicar", "Connect Instagram to publish")}</b><span class="ayuda">${t("Tus piezas quedan listas; salen cuando conectes.", "Your pieces are ready; they go out once you connect.")}</span></div><a class="btn chico" href="#/canales">${t("Conectar", "Connect")}</a></div>`);
@@ -513,15 +515,43 @@ function piezasAprobar(S) { const vistas = new Set(); return [...S.posts, ...S.h
 function piezasVista(S) { const base = piezasAprobar(S); if (AV.vista !== "calendario") return base; const v = new Set(base.map((p) => p.id)); return [...base, ...(D.posts || []).filter((p) => !v.has(p.id) && (p.programar_en || p.publicado_en))]; }
 // (Fase 9) Lo que aprueba «Aprobar todo»: todo lo que está por revisar en esta pantalla (también lo que creaste tú), menos
 // las piezas con varias opciones, donde primero se elige una. Antes el botón contaba unas y aprobaba otras.
-const paraAprobarTodo = (S) => piezasAprobar(S).filter((p) => PEND(p) && !(p.opcion?.de > 1 && hermanas(p).length));
+const paraAprobarTodo = (S) => piezasAprobar(S).filter((p) => PEND(p) && !esVencida(p) && !(p.opcion?.de > 1 && hermanas(p).length));
+// (V1 · 11-dic) Lo que se pasó de su fecha sin aprobar (de cualquier semana): sale de la lista y va en «Se pasó su fecha», plegado.
+// Aprobarla nunca la publica de golpe: se elige la fecha nueva (con la sugerida) o «Publicar ya», que se confirma (assets/vencidas.js).
+const hayVencidas = () => typeof Vencidas !== "undefined";
+const esVencida = (p) => hayVencidas() && Vencidas.es(p);
+const vencidasDe = () => (hayVencidas() ? (D.posts || []).filter(Vencidas.es) : []);
+const puedeAprobar = () => D.yo?.puede_aprobar !== false;
+const cuandoTx = (iso) => new Date(iso).toLocaleString(EN() ? "en-US" : "es-EC", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Guayaquil" });
+async function aprobarVencidas(ps) {
+  const d = await Vencidas.pedirFechas(ps, { verbo: vAp, aviso: toast }); if (!d) return;
+  const ids = d.publicar_ya || Object.keys(d.fechas).map(Number);
+  revisar({ aprobar: ids, ...d }, d.publicar_ya ? t("Aprobadas: salen en los próximos minutos.", "Approved: they go out in the next few minutes.") : ids.length === 1 ? t("Aprobada con su fecha nueva.", "Approved with its new date.") : t("Aprobadas con sus fechas nuevas.", "Approved with their new dates."));
+}
+// «Recrear» (regla de Matías: todo recrear abre la hoja del detalle y, en Empresas, «Agendar una producción»).
+async function recrearVencida(p) {
+  let det = "";
+  const tv = Vencidas.textoV(p), pedido = (EN() ? (es, en) => en : (es) => es)(`Rehacer «${p.titulo || ""}» con el mismo estilo, sin la fecha que ya pasó${tv ? ` (decía «${tv.frase}»)` : ""}.`, `Remake «${p.titulo || ""}» in the same style, without the date that has passed${tv ? ` (it said «${tv.frase}»)` : ""}.`);
+  if (typeof HojaDetalle !== "undefined") {
+    const v = await HojaDetalle.abrir({ titulo: t("Recrear", "Remake"), img: (p.slides || [])[0] || "", sub: p.titulo || "", produccion: HojaDetalle.ofreceProduccion(),
+      cuerpo: `<p>${t("La llevamos a «Crear un post» con esta pieza como referencia, sin la fecha que ya pasó. La de antes sigue aquí hasta que la descartes.", "We take it to «Create a post» with this piece as reference, without the date that has passed. The old one stays here until you discard it.")}</p>`, crear: t("Seguir en Crear un post", "Continue in Create a post") });
+    if (!v) return;
+    if (v.accion === "produccion") return void HojaDetalle.aProduccion({ enlace: "", portada: (p.slides || [])[0] || "", detalle: v.detalle, de: "aprobar", formato: p.clase === "reel" ? "reel" : (p.slides || []).length > 1 ? "carrusel" : "foto", titulo: "", tema: p.titulo || "" });
+    det = v.detalle;
+  }
+  if (typeof Crear === "undefined") { pzSel = p.id; return pintar(); }
+  Crear.prellenar(pedido + (det ? `\n${t("Detalle", "Detail")}: ${det}` : "")); location.hash = "#/crear";
+}
 function vAprobar() {
-  const S = semanaActual(), c = D.cierre, todas = piezasAprobar(S);
-  const pr = paraAprobarTodo(S).length, sel = piezasVista(S).find((p) => p.id === pzSel) || null;
+  const S = semanaActual(), c = D.cierre, venc = vencidasDe(), vIds = new Set(venc.map((p) => p.id)), todas = piezasAprobar(S).filter((p) => !vIds.has(p.id));
+  const pr = paraAprobarTodo(S).length, sel = [...piezasVista(S), ...venc].find((p) => p.id === pzSel) || null;
+  const grupoV = hayVencidas() ? Vencidas.grupoHtml(venc, { puede: puede(), aprueba: puedeAprobar(), recrear: puede() && typeof Crear !== "undefined", verbo: vAp }) : "";
   // (Fase 9) «Aprobar todo» va arriba, junto al título, y otra vez al final de la lista: ya no hay una barra fija encima de las piezas.
   const apTodo = (id) => (puede() && pr ? `<button class="btn pri ${id ? "chico" : ""}" type="button" ${id ? `id="${id}"` : ""} data-aptodo>${vAp("Aprobar todo", "Approve everything")} (${pr})</button>` : "");
   const crearBtn = puede() && typeof Crear !== "undefined" ? `<a class="btn chico ${pr ? "" : "pri"}" href="#/crear">${Piezas.ico("mas")} ${t("Crear un post", "Create a post")}</a>` : "";
   const plazoTx = c?.activo ? (c.cerrado ? t("El plazo de esta semana ya pasó", "This week's deadline has passed") : c.plazo ? t("Hasta el ", "Until ") + new Date(c.plazo).toLocaleDateString(EN() ? "en-US" : "es-EC", { weekday: "long", timeZone: "America/Guayaquil" }) + " " + horaQ(c.plazo) : "") : "";
   const cab = `<div class="cab"><div>${S.lote ? `<span class="mono">${esc(rango(S.lote))}</span>` : ""}<h1>${t("Aprobar", "Approve")}</h1></div><div class="der">${apTodo("apTodo")}${crearBtn}${plazoTx ? `<span class="pill pend">${Piezas.ico("reloj")} ${esc(plazoTx)}</span>` : ""}${c?.con_reservas ? `<span class="pill">${Piezas.ico("escudo")} ${S.reservas.length} ${t("reservas", "backups")}</span>` : ""}</div></div>`;
+  if (!todas.length && venc.length) return marco("aprobar", `${cab}${grupoV}<div class="vacio">${t("No hay nada más por aprobar. Lo de arriba ya pasó su fecha: elige qué hacer con cada una.", "Nothing else to approve. The pieces above are past their date: choose what to do with each one.")}</div><div id="pzReels"></div>${sel ? detalleDe(sel) : ""}`);
   if (!todas.length && hayMarcas() && Marcas.valor()) return marco("aprobar", `${cab}<div class="vacio" id="mkVacio"><b>${esc(t(`No hay piezas de ${Marcas.valor()} por ahora`, `No pieces for ${Marcas.valor()} right now`))}</b><br>${t("Elige «Todas» arriba para ver las de toda la empresa, o crea una para esta marca.", "Pick “All” above to see the whole company's, or create one for this brand.")}</div>${Marcas.sinMarcaHtml(D.todos || [])}<div id="pzReels"></div>`);
   if (!todas.length) return marco("aprobar", `${cab}<div class="vacio"><b>${t("Todavía no hay nada que aprobar", "Nothing to approve yet")}</b><br>${t("Aquí verás tus piezas grandes, ordenadas por día, con de dónde salió cada una. Apruebas tocando una pieza, un día entero o todo.", "Here you will see your pieces large, sorted by day, with where each one came from. You approve by tapping a piece, a whole day or everything.")}</div><div id="pzReels"></div>`);
   const vis = Piezas.filtrar(todas, AV.filtro);
@@ -539,7 +569,7 @@ function vAprobar() {
       <div class="grid3" style="border-radius:0;border:0">${feed.map((p) => fig(p)).join("")}${S.publicadas.map((p) => `<figure class="pub"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy" decoding="async"><figcaption>${t("publicada", "published")}</figcaption></figure>`).join("")}</div></div>
       <p class="ayuda">${t("Toca una pieza para verla grande y aprobarla. Las atenuadas ya están publicadas.", "Tap a piece to see it large and approve it. Dimmed ones are already published.")}</p>`;
   } else cuerpo = Piezas.tableroHtml(vis, { modo: AV.orden, sel: pzSel, cabExtra, tarjeta: (p) => Piezas.tarjeta(p, { sel: p.id === pzSel }) });
-  return marco("aprobar", `${cab}${cerr}${barra}${cuerpo}<div id="pzReels">${AV.reels ? Piezas.reelsHtml(AV.reels, { hacer: puede() && typeof Crear !== "undefined" }) : ""}</div>${sel ? detalleDe(sel) : ""}
+  return marco("aprobar", `${cab}${cerr}${grupoV}${barra}${cuerpo}<div id="pzReels">${AV.reels ? Piezas.reelsHtml(AV.reels, { hacer: puede() && typeof Crear !== "undefined" }) : ""}</div>${sel ? detalleDe(sel) : ""}
     ${pr > 3 ? `<div class="ap-fin"><span>${t("¿Ya las viste todas?", "Seen them all?")}</span>${apTodo("")}</div>` : ""}`);
 }
 // Corregir el texto en el mismo detalle: se abre con el primer «[confirmar…]» seleccionado para escribir encima.
@@ -575,8 +605,12 @@ function editorFecha(p) {
   $("#fFecha").onsubmit = (e) => { e.preventDefault(); const v = $("#pzFecha").value; if (v) revisar({ reprogramar: { id: p.id, en: new Date(v).toISOString() } }, t("Listo: sale en la nueva fecha.", "Done: it goes out on the new date.")); };
 }
 async function revisar(cuerpo, ok) {
-  try { const r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", ...cuerpo }); await cargarPosts(); const prop = r.propuestos != null;
+  try { let r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", ...cuerpo });
+    // (V1) Si algo se pasó de su fecha (p. ej. «Aprobar el día» con una pieza de hace una hora), se pregunta la fecha nueva y se reenvía solo eso.
+    if (hayVencidas()) r = await Vencidas.conRespuesta(r, (x) => panel({ accion: "revisar_posts", quien: quien(), desde: "panel", ...x }), { verbo: vAp, aviso: toast });
+    await cargarPosts(); const prop = r.propuestos != null;
     toast((r.rechazados || []).length ? `${r.aprobados ?? 0} ${prop ? t("propuestas", "proposed") : t("aprobadas", "approved")}. ${r.rechazados.length} ${t("no se pudo", "could not be")}: ${r.rechazados[0].motivo}`
+      : r.sin_fecha ? t(`${r.aprobados ?? 0} aprobadas. ${r.sin_fecha} siguen sin aprobar porque se pasó su fecha: están en «Se pasó su fecha».`, `${r.aprobados ?? 0} approved. ${r.sin_fecha} still unapproved because their date passed: see «Past their date».`)
       : prop ? (r.propuestos ? t(`Listo: se lo propusiste a quien aprueba (${r.propuestos}). Te avisamos cuando lo apruebe.`, `Done: you proposed it to the approver (${r.propuestos}). We will tell you when it is approved.`) : t("No había nada que proponer.", "There was nothing to propose.")) : ok);
     pintar(); if (window.campanaDW) window.campanaDW.refrescar(); }
   catch (x) { toast(CWError.texto(x)); }
@@ -905,8 +939,17 @@ function enlazar(v) {
     if (AV.reels === undefined) { AV.reels = null; panel({ accion: "reels" }).then((r) => { AV.reels = r; const z = $("#pzReels"); if (z && PANTALLA === "aprobar") { z.innerHTML = Piezas.reelsHtml(r, { hacer: puede() && typeof Crear !== "undefined" }); enlazarReels(); } }).catch(() => {}); }
     enlazarReels();
     on("#apHist", () => revisar({ aprobar_historias: S.lote }, t("Historias aprobadas: cada una sale en su día.", "Stories approved: each one goes out on its day.")));
+    // (V1) «Se pasó su fecha»: Reprogramar (con la sugerida), Publicar ya (se confirma), Descartar, Recrear y abrirla grande.
+    if (hayVencidas()) Vencidas.enlazar({ piezas: vencidasDe, abrir: (p) => abrir(p.id), recrear: recrearVencida, todas: () => aprobarVencidas(vencidasDe().filter((p) => Vencidas.aprobable(p) && !Vencidas.textoV(p))),
+      reprogramar: async (p) => { const d = await Vencidas.pedirFecha(p, { aprueba: puedeAprobar(), verbo: vAp, aviso: toast }); if (!d) return; const cu = cuandoTx(d.iso);
+        if (d.aprobar) revisar({ aprobar: [p.id], fechas: { [p.id]: d.iso } }, t(`Aprobada: sale el ${cu}.`, `Approved: it goes out on ${cu}.`));
+        else revisar({ reprogramar: { id: p.id, en: d.iso } }, t(`Listo: ahora es para el ${cu}. Falta aprobarla.`, `Done: it is now for ${cu}. It still needs approval.`)); },
+      publicarYa: async (p) => { if (await Vencidas.confirmarYa([p])) revisar({ aprobar: [p.id], publicar_ya: [p.id] }, t("Aprobada: sale en los próximos minutos.", "Approved: it goes out in the next few minutes.")); },
+      descartar: (p) => window.preguntar({ titulo: t("¿Descartar esta pieza?", "Discard this piece?"), cuerpo: `<p><b>${esc(p.titulo || "")}</b></p><p>${t("Sale de «Aprobar» y no se publica.", "It leaves Approve and is not published.")}</p>`, botones: [{ valor: "cancelar", texto: t("Cancelar", "Cancel") }, { valor: "si", texto: t("Descartar", "Discard"), pri: true }] })
+        .then((v) => { if (v === "si") revisar({ descartar: { id: p.id } }, t("Descartada: no se publica.", "Discarded: it will not be published.")); }) });
     $$("[data-aptodo]").forEach((b) => (b.onclick = () => revisar({ aprobar: paraAprobarTodo(S).map((p) => p.id) }, t("Todo aprobado. Cada pieza sale sola a su hora.", "All approved. Each piece goes out on time."))));
-    $$("[data-ac]").forEach((b) => (b.onclick = () => { const id = pzSel, a = b.dataset.ac, p = piezasVista(S).find((x) => x.id === id);
+    $$("[data-ac]").forEach((b) => (b.onclick = () => { const id = pzSel, a = b.dataset.ac, p = (D.posts || []).find((x) => x.id === id);
+      if (a === "aprobar" && p && esVencida(p)) return void aprobarVencidas([p]);   // (V1) nunca con la fecha vieja
       if (a === "aprobar") revisar({ aprobar: [id] }, t("Aprobada.", "Approved."));
       if (a === "deshacer") revisar({ reabrir: id }, t("Vuelve a «por revisar».", "Back to “to review”."));
       if (a === "reserva") revisar({ reserva: { id, guardar: true } }, t("Guardada como reserva: sale solo si nadie aprueba a tiempo.", "Saved as backup: it only goes out if nobody approves in time."));
@@ -921,8 +964,8 @@ function enlazar(v) {
         .then((v) => { if (v === "si") { pzSel = null; revisar({ descartar: { id } }, t("Descartada: no se publica.", "Discarded: it will not be published.")); } }); }));
     // La pieza elegida se abre grande, encima de la grilla (3-dic). Al cerrarla (✕, Esc o tocando fuera) se deselecciona.
     const md = $("#pzModal");
-    if (md && typeof Cambio !== "undefined") { const pa = piezasVista(S).find((x) => x.id === pzSel); if (pa) Cambio.cargar(pa); }
-    if (md) { const pa = todasAp.find((x) => x.id === pzSel); if (pa) { Piezas.cargarPorQue(md, pa, (c) => panel(c)); Piezas.enlazarRed(md); Equipo.cargar(md, pa, (c) => panel(c), () => { cargarPosts().catch(() => {}); }); } }
+    if (md && typeof Cambio !== "undefined") { const pa = (D.posts || []).find((x) => x.id === pzSel); if (pa) Cambio.cargar(pa); }
+    if (md) { const pa = (D.posts || []).find((x) => x.id === pzSel); if (pa) { Piezas.cargarPorQue(md, pa, (c) => panel(c)); Piezas.enlazarRed(md); Equipo.cargar(md, pa, (c) => panel(c), () => { cargarPosts().catch(() => {}); }); } }
     if (md) { if (!md.open) md.showModal(); md.onclose = () => { if (md.isConnected && pzSel != null) { pzSel = null; pintar(); } }; md.onclick = (e) => { if (e.target === md) md.close(); }; const cx = md.querySelector("[data-pzcerrar]"); if (cx) cx.onclick = () => md.close(); }
   }
   if (v === "semana") {
