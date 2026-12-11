@@ -157,11 +157,11 @@ async function abrir() {
     if (porQue) { verCodigo(); $("#eCorreo").textContent = porQue; $("#eCorreo").hidden = false; }
     return;
   }
-  // Fase 10 · quien viene de Studio (antes «panel nuevo»): si solo venía a entrar, vuelve enseguida; si venía a conectar algo, se le deja un botón para volver.
+  // Fase 10 · quien viene de Studio (antes «panel nuevo»): si solo venía a entrar, vuelve enseguida; si venía a conectar algo, se le deja un botón para volver (abajo a la izquierda: a la derecha va el círculo del asistente, B1 · 11-dic).
   if (q.get("volver") === "panel") ss.set("cw-volver", "panel");
   if (ss.get("cw-volver") === "panel" && !IA_PIDE && !CANAL) {
     if (!location.hash && !q.get("code") && !q.get("pago")) { ss.set("cw-volver", null); location.replace("../panel/"); return; }
-    if (!$("#volverPanel")) { const v = document.createElement("a"); v.id = "volverPanel"; v.href = "../panel/"; v.className = "btn pri"; v.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:60;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)"; v.textContent = CWIdioma.idioma === "en" ? "← Back to Studio" : "← Volver a Studio"; v.addEventListener("click", () => ss.set("cw-volver", null)); document.body.appendChild(v); }
+    if (!$("#volverPanel")) { const v = document.createElement("a"); v.id = "volverPanel"; v.href = "../panel/"; v.className = "btn pri"; v.style.cssText = "position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:60;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)"; v.textContent = CWIdioma.idioma === "en" ? "← Back to Studio" : "← Volver a Studio"; v.addEventListener("click", () => ss.set("cw-volver", null)); document.body.appendChild(v); }
   }
   $("#vCargando").hidden = true; $("#tabs").hidden = false; $("#saltar").hidden = false; montarCampana();
   if (IA_PIDE) setTimeout(() => verPermiso(), 0);   // una IA pidió conectarse: primero la pantalla de permisos
@@ -1194,7 +1194,7 @@ function agente() {
   // (8-dic · N15) De usted si la cuenta lo pide (el saludo va dentro del chat, donde el convertidor de la página no entra); con el
   // plan más alto no ofrece «mejorar tu plan»; «Necesito un post para mañana» muestra que el chat también prepara un post o un ad (N4).
   const T = (x) => (CWIdioma.idioma === "en" ? CWIdioma.t(x) : window.Usted?.activo ? Usted.de(x) : x);
-  const ag = agCuenta = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true, clave: "cuenta", techo: () => (matchMedia("(max-width:719px)").matches ? document.querySelector("nav.tabs") : null),
+  const ag = agCuenta = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), fijo: true, clave: "cuenta", techo: () => (matchMedia("(max-width:719px)").matches ? document.querySelector("nav.tabs") : null),
     saludo: planTope() ? T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos, o preparar un post o un ad.") : T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos o mejorar tu plan."),
     sugerencias: [...(puedeCambiar() ? ["Necesito un post para mañana"] : []), "¿Cómo conecto mi WhatsApp?", "¿Mi IA me ayuda a conectar?", "¿Cómo conecto mi IA?", "¿Qué es un crédito?"].map(T),
     filtro: (texto) => (/\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de la API. Revócala en Conexiones de IA y crea otra; las claves nunca se comparten en un chat.")
@@ -1203,7 +1203,7 @@ function agente() {
   // (Fase 9) En el celular la ayuda se abre desde la barra de pestañas: el botón flotante tapaba textos y botones.
   if (CWIdioma.idioma !== "en") window.Usted?.asistente();
   window.agenteCuenta = ag;   // (N1) para abrirlo desde una novedad («Escríbenos en el chat»)
-  // (B1 · 10-dic, Matías 00:11) La ayuda ya no va en la barra de pestañas del celular: el círculo flota abajo a la izquierda y se
+  // (B1 · 10-dic, Matías 00:11) La ayuda ya no va en la barra de pestañas del celular: el círculo flota abajo a la derecha (11-dic, Matías: también en la compu) y se
   // mueve con presión larga (assets/arrastrable.js). (00:28) Ya no hay pestaña «?»: el asistente es solo el círculo.
 }
 // El panel avisa cuando su enlace de sesión venció: se le da uno nuevo y se vuelve a abrir, sin que la persona haga nada.

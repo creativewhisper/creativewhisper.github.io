@@ -2,7 +2,7 @@
    - Un toque abre el chat, como siempre. Con presión larga (400 ms) el botón se levanta y se arrastra; al soltarlo se pega al
      borde más cercano (izquierda o derecha), nunca queda fuera de la pantalla ni encima de la barra de abajo.
    - La posición se recuerda en este dispositivo (localStorage, por página y por tamaño: celular o compu).
-   - En el celular, si nadie lo movió, va abajo a la IZQUIERDA, encima de la barra de abajo (si la hay).
+   - Si nadie lo movió, va abajo a la DERECHA (11-dic, Matías 14:58), encima de la barra de abajo (si la hay).
    - Mientras se baja la página no tapa botones: si al quedar quieto cae encima de un botón, un enlace o un campo, se corre
      un poco hacia arriba o hacia abajo por su borde (sin guardar ese corrimiento).
    - «Volver a su lugar»: aparece unos segundos al soltarlo en otro lugar, y también se ofrece dentro del chat (devolver()).
@@ -28,14 +28,15 @@ window.CWArrastrable = (() => {
   function hacer(b, o = {}) {
     if (!b || b.dataset.cwArr) return null;
     b.dataset.cwArr = "1"; b.classList.add("cw-arr");
-    const clave = () => `cw-boton:${o.clave || "pagina"}:${movil() ? "cel" : "pc"}`;
+    // (11-dic) «cw-boton2»: la posición por defecto pasó a la derecha; lo que se guardó antes (con la izquierda) ya no se lee.
+    const clave = () => `cw-boton2:${o.clave || "pagina"}:${movil() ? "cel" : "pc"}`;
     const leer = () => { try { const v = JSON.parse(localStorage.getItem(clave()) || "null"); return v && (v.lado === "izq" || v.lado === "der") && v.y >= 0 && v.y <= 1 ? v : null; } catch (e) { return null; } };
     const guardar = (v) => { try { if (v) localStorage.setItem(clave(), JSON.stringify(v)); else localStorage.removeItem(clave()); } catch (e) { /* sin almacenamiento: vale esta visita */ } };
     let fijo = null;   // la posición elegida { lado, y } (y = 0 arriba … 1 abajo, del espacio libre)
     const abajo = () => { const n = o.barra && o.barra(); if (!n) return 0; const r = n.getBoundingClientRect(); return r.height && getComputedStyle(n).display !== "none" ? Math.max(0, innerHeight - r.top) : 0; };
     const arriba = () => { const n = o.techo && o.techo(); if (!n) return MARGEN; const r = n.getBoundingClientRect(); return Math.max(MARGEN, r.bottom + 8); };
     const limites = () => { const w = b.offsetWidth || 56, h = b.offsetHeight || 56; const top0 = arriba(), top1 = innerHeight - abajo() - h - MARGEN; return { w, h, top0, top1: Math.max(top0, top1) }; };
-    const defecto = () => (movil() ? { lado: "izq", y: 1 } : null);   // en la compu, donde lo pone su CSS
+    const defecto = () => (movil() ? { lado: "der", y: 1 } : null);   // en la compu, donde lo pone su CSS (abajo a la derecha)
     function poner(v, animar, corrido = 0) {
       if (!v) { b.classList.remove("cw-arr-puesto"); b.style.left = b.style.top = ""; return; }
       const L = limites(), left = v.lado === "izq" ? MARGEN : innerWidth - L.w - MARGEN;
@@ -47,7 +48,7 @@ window.CWArrastrable = (() => {
 
     // ---------- no tapar botones: si al quedar quieto cae encima de algo que se toca, se corre por su borde ----------
     const tocable = "h1, h2, h3, button, a[href], input:not([type=hidden]), select, textarea, label, summary, [role=button], [role=tab], [tabindex]:not([tabindex='-1'])";
-    const fijoArriba = (e) => { for (let f = e; f && f !== document.body; f = f.parentElement) if (getComputedStyle(f).position === "fixed") return true; return false; };
+    const fijoArriba = (e) => { for (let f = e; f && f !== document.body; f = f.parentElement) if (getComputedStyle(f).position === "fixed") return f; return null; };
     // Lo que no se debe tapar, en la franja vertical donde está el botón (una sola lectura por vez).
     function obstaculos(left, w) {
       const out = [];
@@ -55,7 +56,7 @@ window.CWArrastrable = (() => {
         if (e === b || b.contains(e) || e.classList.contains("cw-arr-volver")) continue;
         const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
         if (Math.min(left + w, r.right) - Math.max(left, r.left) <= 2) continue;
-        if (fijoArriba(e)) continue;   // una barra fija no cuenta
+        const f = fijoArriba(e); if (f && f !== true) { const q = f.getBoundingClientRect(); if (q.width >= innerWidth * 0.9 && q.height < 140) continue; }   // una barra fija (de lado a lado y baja) no cuenta; una tarjeta o capa fija, sí
         out.push([r.top, r.bottom]);
       }
       return out;

@@ -1878,7 +1878,7 @@ window.addEventListener("pagehide", () => { try { VOZ.conv?.endSession(); } catc
 function cerrarGuia() { if (VOZ.conv || VOZ.conectando) { VOZ.conectando = false; try { VOZ.conv?.endSession(); } catch {} finVoz(); } $("#guia").classList.add("oculto"); $("#guiaBtn").classList.remove("oculto"); avisarCuenta(false); }
 $("#guiaBtn").addEventListener("click", abrirGuia);
 // (B1 · 10-dic, Matías 00:11) El botón de la guía se mueve con presión larga y recuerda dónde quedó; en el celular va abajo a la
-// izquierda (assets/arrastrable.js). Dentro de la guía, «Volver el botón a su lugar» cuando se movió.
+// derecha desde el 11-dic (assets/arrastrable.js). Dentro de la guía, «Volver el botón a su lugar» cuando se movió.
 const guiaMover = window.CWArrastrable ? CWArrastrable.hacer($("#guiaBtn"), { clave: "escucha", techo: () => document.querySelector(".filtros") }) : null;
 $(".guia-barra")?.insertAdjacentHTML("beforeend", '<button type="button" class="guia-vuelve" id="guiaVuelve" hidden>Volver el botón a su lugar</button>');
 $("#guiaVuelve")?.addEventListener("click", () => { guiaMover?.devolver(); $("#guiaVuelve").hidden = true; });
