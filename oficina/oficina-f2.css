@@ -1,0 +1,134 @@
+/* Oficina CW · «Hoy», «Ir a…» (Ctrl/Cmd + K) y el asistente (F2 · 11-dic-2026). Misma paleta y letra de la Oficina. */
+
+/* ---------- Resaltar el lugar al que se llevó ---------- */
+.ofi-aqui{outline:3px solid var(--bataka)!important;outline-offset:4px;border-radius:10px;animation:ofiAqui 1.1s ease-out 4;scroll-margin:110px}
+@keyframes ofiAqui{0%{box-shadow:0 0 0 0 rgba(245,163,0,.55)}100%{box-shadow:0 0 0 18px rgba(245,163,0,0)}}
+.ofi-voz,.f2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.ofi-aqui{animation:none}}
+
+/* ---------- La pestaña «Hoy» y el botón «Ir a…» ---------- */
+html.esc nav button[data-f2-tab]{flex:0 0 auto;justify-content:flex-start;gap:11px;padding:10px 12px;border-radius:10px;background:transparent;font-size:15px;
+  --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4'/%3E%3C/svg%3E")}
+html.esc nav button[data-f2-tab]:hover{background:var(--tarjeta);color:var(--texto)}
+html.esc nav button[data-f2-tab].activo{background:var(--cw-2);color:var(--cw)}
+html.esc nav button[data-f2-tab]::before{content:"";width:18px;height:18px;flex:0 0 auto;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+header .f2-ir{flex:0 0 auto;color:var(--texto)}
+header .f2-ir span,header .f2-ir kbd{display:none}
+html.esc header #f2Ir{width:auto;display:flex;align-items:center;gap:8px;padding:0 10px 0 11px;border:1px solid var(--linea);color:var(--suave);font-size:14px}
+html.esc header .f2-ir:hover{color:var(--texto);border-color:var(--cw-2)}
+html.esc header .f2-ir span{display:inline}
+html.esc header .f2-ir kbd{display:inline;font:inherit;font-size:11px;line-height:16px;border:1px solid var(--linea);border-radius:5px;padding:0 5px}
+html.esc header #escBarra:empty + .f2-ir{margin-left:auto}
+/* Que el círculo del asistente no tape lo último de cada pantalla. */
+#cuerpo{padding-bottom:92px}
+html.esc #cuerpo{padding-bottom:96px}
+
+/* ---------- Hoy ---------- */
+#f2Hoy{max-width:1180px}
+.f2-hoy-cab{margin:2px 0 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.f2-hoy-cab b{font-size:17px}
+.f2-hoy-cab span{color:var(--suave);font-size:14px}
+.f2-blq{background:var(--tarjeta);border-radius:16px;padding:14px 14px 10px;margin-bottom:12px;break-inside:avoid}
+.f2-blq h2{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);display:flex;gap:8px;align-items:center}
+.f2-blq h2 span{background:var(--tarjeta-2);color:var(--texto);border-radius:999px;padding:1px 9px;letter-spacing:0;text-transform:none;font-size:12px}
+.f2-fila{position:relative;display:flex;gap:12px;align-items:center;padding:10px 0 10px 14px;border-top:1px solid var(--linea)}
+.f2-blq h2 + .f2-fila{border-top:0}
+.f2-fila::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:4px;border-radius:4px;background:var(--color,var(--cw-2))}
+.f2-fila-tx{flex:1;min-width:0;text-align:left;padding:0;border-radius:8px}
+.f2-fila-tx:hover b{text-decoration:underline;text-decoration-color:var(--suave);text-underline-offset:3px}
+.f2-fila-tx:focus-visible{outline:2px solid var(--cw-2);outline-offset:3px}
+.f2-fila-tx b{display:block;font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.f2-fila-tx b i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;background:var(--tarjeta-2);color:var(--texto);box-shadow:inset 0 0 0 1px var(--color,var(--cw-2));border-radius:6px;padding:1px 7px;margin-right:7px;vertical-align:1px;white-space:nowrap}
+.f2-fila-tx span{display:block;font-size:13px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f2-fila .btn{flex:0 0 auto;padding:9px 14px;font-size:14px;min-width:76px}
+.f2-nota{margin:8px 0 2px;font-size:13px;color:var(--suave)}
+.f2-mas{display:block;margin:6px 0 2px;padding:6px 0;font-size:14px;font-weight:600;color:var(--cw-2)}
+.f2-mas:hover{text-decoration:underline}
+#f2Hoy kbd,.f2-pal kbd{font:inherit;font-size:12px;border:1px solid var(--linea);border-radius:5px;padding:0 5px}
+@media (min-width:1100px){.f2-hoy-cols{columns:2;column-gap:16px}.f2-blq{padding:16px 18px 12px}}
+
+/* ---------- Clientes en el celular: saltar a una cuenta y «Nuevo cliente» plegado ---------- */
+#f2Salto{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:14px;color:var(--suave)}
+#f2Salto select{flex:1;min-width:0;border-radius:12px;border:1px solid var(--linea);background:var(--tarjeta);padding:11px 12px;font-size:16px;color:var(--texto)}
+html.esc #f2Salto{display:none}
+html:not(.esc) #cuerpo > .card.nuevo > .marca{cursor:pointer;display:flex;justify-content:space-between}
+html:not(.esc) #cuerpo > .card.nuevo > .marca::after{content:"+";font-size:18px;line-height:1;letter-spacing:0}
+html:not(.esc) #cuerpo > .card.nuevo.f2-abierta > .marca::after{content:"–"}
+html:not(.esc) #cuerpo > .card.nuevo:not(.f2-abierta):not(:has(#ncEnlace > *)) > :not(.marca){display:none}   /* con un enlace recién sacado a la vista no se pliega */
+/* Todos los enlaces de la cuenta en la pestaña «Enlaces» (computadora). */
+.f2-otros{margin-top:6px}
+.f2-otros .acciones{flex-wrap:wrap}
+.f2-otros .acciones .btn{flex:0 1 auto;padding:10px 14px;font-size:14px}
+
+/* ---------- La paleta «Ir a…» ---------- */
+#f2Paleta{position:fixed;inset:0;z-index:80;background:rgba(10,9,8,.62);display:flex;justify-content:center;align-items:flex-start;padding:max(10vh,calc(var(--safe-t) + 20px)) 12px 12px}
+#f2Paleta[hidden]{display:none}
+.f2-pal{width:min(620px,100%);max-height:min(560px,78dvh);display:flex;flex-direction:column;background:var(--tarjeta);border:1px solid var(--linea);border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.85);overflow:hidden}
+.f2-pal-in{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--linea);color:var(--suave)}
+.f2-pal-in input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:17px;color:var(--texto)}
+.f2-pal-in input::placeholder{color:#7d756b}
+.f2-pal-in input::-webkit-search-cancel-button{display:none}
+.f2-pal-pista{font-size:13px;font-weight:700;color:var(--bataka);padding:0 16px}
+.f2-pal-pista:not(:empty){padding:10px 16px 0}
+.f2-pal ul{list-style:none;margin:0;padding:8px;overflow-y:auto;flex:1}
+.f2-pal li{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer}
+.f2-pal li[aria-selected="true"]{background:var(--tarjeta-2);box-shadow:inset 0 0 0 1px var(--linea)}
+.f2-pal-t{flex:0 0 76px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--suave)}
+.f2-pal-t.t-cuenta{color:var(--porthos)}.f2-pal-t.t-tarjeta,.f2-pal-t.t-chat{color:var(--bataka)}.f2-pal-t.t-asistente{color:var(--uinky)}
+.f2-pal-n{flex:1;min-width:0}
+.f2-pal-n b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f2-pal-n small{display:block;font-size:12.5px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f2-pal-nada{color:var(--suave);cursor:default!important;font-size:14px}
+.f2-pal-pie{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--linea);font-size:12px;color:var(--suave)}
+.f2-pal-pie kbd{margin-right:3px}
+@media (max-width:719px){.f2-pal-pie{display:none}.f2-pal-t{flex-basis:64px}}
+
+/* ---------- El asistente: el círculo con los colores de CW y su ventana ---------- */
+.f2-asis-b{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + var(--f2-sube,0px));z-index:60;width:56px;height:56px;padding:0;border-radius:50%;border:3px solid #fff;background:#0A0908;overflow:hidden;display:block;box-shadow:0 0 0 1.5px #0A0908,0 14px 30px -12px rgba(0,0,0,.7);transition:transform .25s cubic-bezier(.2,.7,.2,1),bottom .2s}
+.f2-asis-b::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 0deg,#F5A300 0 20%,#E3120B 0 40%,#FFD7BD 0 60%,#3EA398 0 80%,#0A0908 0 100%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.f2-asis-b:hover{transform:scale(1.06)}.f2-asis-b:hover::before{transform:rotate(72deg)}.f2-asis-b:active{transform:scale(.94)}
+.f2-asis-b:focus-visible{outline:3px solid var(--bataka);outline-offset:3px}
+.f2-asis-b[hidden],html.f2-asis-abierto .f2-asis-b{display:none}
+@media (prefers-reduced-motion:reduce){.f2-asis-b,.f2-asis-b::before{transition:none}.f2-asis-b:hover,.f2-asis-b:active,.f2-asis-b:hover::before{transform:none}}
+#f2AsisP{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;z-index:70;width:min(400px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--tarjeta);color:var(--texto);border:1px solid rgba(243,238,230,.16);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.85)}
+#f2AsisP[hidden]{display:none}
+#f2AsisP header{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--linea)}
+#f2AsisP header i{width:22px;height:22px;border-radius:50%;flex:0 0 auto;background:conic-gradient(from 0deg,#F5A300 0 20%,#E3120B 0 40%,#FFD7BD 0 60%,#3EA398 0 80%,#0A0908 0 100%);box-shadow:0 0 0 1.5px #fff}
+#f2AsisP header b{flex:1;font-size:16px}
+#f2AsisP header button{font-size:13px;font-weight:600;color:var(--suave);padding:8px 10px;border-radius:9px;min-height:36px}
+#f2AsisP header button:hover{color:var(--texto);background:var(--tarjeta-2)}
+#f2AsisP header button[data-f2a="cerrar"]{font-size:24px;line-height:1;min-width:40px}
+.f2-m{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.f2-m > div{max-width:88%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
+.f2-m .yo{align-self:flex-end;background:var(--cw-2);color:var(--cw);border-bottom-right-radius:5px}
+.f2-m .el{align-self:flex-start;background:var(--tarjeta-2);border-bottom-left-radius:5px}
+.f2-m .espera{align-self:flex-start;color:var(--suave);font-style:italic;padding:2px 4px}
+.f2-m .f2-ir{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;padding:0;max-width:100%}
+.f2-ir button{border-radius:999px;background:var(--bataka);color:var(--cw);font-weight:700;font-size:14px;padding:9px 14px;text-align:left;min-height:38px}
+.f2-ir button:hover{background:var(--texto)}
+.f2-m .f2-conf{align-self:stretch;max-width:100%;white-space:normal;background:var(--tarjeta-2);border:1px solid var(--bataka);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.f2-conf.n2{border-color:var(--torote)}
+.f2-conf small{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--bataka)}
+.f2-conf.n2 small{color:#FF8A7A}
+.f2-conf > b{font-size:16px;line-height:1.3}
+.f2-conf > span{font-size:13.5px;color:var(--suave)}
+.f2-conf .f2-si{color:var(--texto);margin-top:2px}
+.f2-conf-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.f2-conf-b button{padding:10px 14px;border-radius:10px;background:var(--tarjeta);font-weight:700;font-size:14px;min-height:40px}
+.f2-conf-b button.pri{background:var(--cw-2);color:var(--cw)}
+.f2-conf-b button:disabled{opacity:.45}
+.f2-conf.hecha{border-color:var(--porthos)}.f2-conf.fuera{border-color:var(--linea);opacity:.6}
+.f2-s{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
+.f2-s:not(:empty){padding-bottom:10px}
+.f2-s button{border:1px solid var(--linea);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--suave)}
+.f2-s button:hover{border-color:var(--cw-2);color:var(--texto)}
+.f2-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--linea)}
+.f2-f input{flex:1;min-width:0;background:var(--fondo);border:1px solid var(--linea);border-radius:12px;padding:11px 12px;font-size:16px;outline:0}
+.f2-f input:focus{border-color:var(--cw-2)}
+.f2-f button{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:var(--tarjeta-2)}
+.f2-f button[type=submit]{background:var(--cw-2);color:var(--cw)}
+.f2-f button.on{background:var(--torote);color:#fff}
+.f2-n{margin:0;padding:0 14px 10px;font-size:11.5px;color:var(--suave)}
+#f2AsisP.izq{right:auto;left:calc(var(--esc-lat,216px) + 16px)}
+#f2AsisP.mini{height:auto}#f2AsisP.mini .f2-m{max-height:92px;flex:none}#f2AsisP.mini .f2-s,#f2AsisP.mini .f2-n{display:none}
+@media (max-width:719px){.f2-asis-b{width:52px;height:52px}#f2AsisP{left:0;right:0;bottom:0;width:100%;height:min(78dvh,640px);border-radius:20px 20px 0 0;border-width:1px 0 0;padding-bottom:var(--safe-b)}.f2-s button{min-height:40px}}

@@ -78,7 +78,7 @@ test('activar el segundo factor: muestra el QR y la clave, y confirma con el có
   const visto = await preparar(page, { factores: [] });
   await page.goto('/oficina/');
   await expect(page.locator('#vApp')).toBeVisible();
-  await page.evaluate(() => { const el = document.createElement('div'); el.id = 'mfaPrueba'; document.body.appendChild(el); return cwMfa.panel(sb, el); });
+  await page.evaluate(() => { const el = document.createElement('div'); el.id = 'mfaPrueba'; el.style.cssText = 'position:relative;z-index:99'; document.body.appendChild(el);   /* (F2) por encima del círculo del asistente: este panel de prueba va suelto, fuera de la pantalla que hace sitio */ return cwMfa.panel(sb, el); });
   const p = page.locator('#mfaPrueba');
   await expect(p).toContainText('Sin segundo factor');
   await p.locator('[data-mfa-activar]').click();

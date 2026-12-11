@@ -69,7 +69,7 @@ export const ENLACES = {
   'e-mora': [],
   'e-hotel': [enlace(57, 'Gerencia', 4, 86, 24, 5)],
   'e-optica': [enlace(33, 'Dueña', 120, 6, 24 * 21, 17)],
-  'e-espiga': [enlace(58, 'Dueño', 3, 87, 5, 7)],
+  'e-espiga': [enlace(58, 'Dueño', 3, 87, 5, 7), enlace(60, 'Contadora', 40, 50, 24 * 3, 21, { vigente: false, revocado: hace(24), reactivable: true })],   // (F2) uno revocado que todavía se puede reactivar
 };
 
 // ---------- Uso, plan y pagos de una cuenta ----------
@@ -172,15 +172,29 @@ export const CONVERSACION_CEO = [
 ];
 
 // ---------- Montaje ----------
-export async function montar(page, { reloj = true, sesion = true } = {}) {
+// (F2, 11-dic) inicio: en qué pantalla abre la Oficina. Por defecto «para» (Para ti), como antes de que existiera «Hoy», para que
+// las pruebas de siempre entren donde entraban; las de «Hoy» pasan inicio: "hoy". pagos: los «pagos por revisar». modelo(b): lo
+// que responde operacion-cliente · asistente (sin él responde «Acción desconocida», como la función de antes de F2).
+export async function montar(page, { reloj = true, sesion = true, inicio = "para", pagos = [], modelo = null } = {}) {
   const llamadas = [], enlaces = structuredClone(ENLACES);   // cada página empieza con sus enlaces sin tocar
+  let registro = 0;
   if (reloj) await page.clock.setFixedTime(AHORA);
+  await page.addInitScript((v) => { try { localStorage.setItem("cw-ofi-inicio", v); } catch (e) { /* nada */ } }, inicio);
   if (sesion) await page.addInitScript(([k, s]) => { try { localStorage.setItem(k, s); } catch (e) { /* nada */ } }, ['cw-oficina-movil', JSON.stringify(SESION)]);
   // Nada sale a Supabase: lo que no tenga una respuesta más abajo recibe un objeto vacío.
   await page.route(/supabase\.co\//, (r) => r.fulfill({ json: {} }));
   await page.route('**/auth/v1/user', (r) => r.fulfill({ json: usuario }));
   await page.route('**/auth/v1/token?grant_type=refresh_token', (r) => r.fulfill({ json: SESION }));
   await page.route('**/rest/v1/rpc/es_admin', (r) => r.fulfill({ json: true }));
+  // (F2) El registro del asistente y «Reactivar» (N1): como la base, devuelven el número de la fila o { ok }.
+  await page.route(/\/rest\/v1\/rpc\/(oficina_asistente_\w+|cli_enlace_reactivar)/, (r) => {
+    const rpc = new URL(r.request().url()).pathname.split('/').pop(); let b = {}; try { b = JSON.parse(r.request().postData() || '{}'); } catch (e) { /* nada */ }
+    llamadas.push({ rpc, ...b });
+    if (rpc === 'oficina_asistente_anotar') return r.fulfill({ json: ++registro });
+    if (rpc === 'oficina_asistente_historial') return r.fulfill({ json: llamadas.filter((x) => x.rpc === 'oficina_asistente_anotar').map((x, i) => ({ id: i + 1, creado: AHORA.toISOString(), accion: x.p_accion, destino: x.p_destino, estado: x.p_estado || 'hecha' })).reverse() });
+    if (rpc === 'cli_enlace_reactivar') { const l = Object.values(enlaces).flat().find((x) => x.id === b.p_id && x.reactivable); if (l) { l.vigente = true; l.revocado = null; l.reactivable = false; } return r.fulfill({ json: l ? { ok: true, id: l.id } : { ok: false, error: 'Ese enlace no está revocado.' } }); }
+    return r.fulfill({ json: true });
+  });
   await page.route(/\/rest\/v1\/(?!rpc\/)/, (r) => {
     const q = r.request(), u = new URL(q.url()), tabla = u.pathname.split('/').pop(), p = u.searchParams;
     if (q.method() !== 'GET') { llamadas.push({ tabla, metodo: q.method(), filtro: u.search, cuerpo: q.postData() }); return r.fulfill({ status: 204, body: '' }); }
@@ -213,6 +227,8 @@ export async function montar(page, { reloj = true, sesion = true } = {}) {
       if (a === 'priv_politicas') return ok({ modos: [], cuentas: [] });
       if (a === 'priv_solicitudes') return ok({ solicitudes: [] });
       if (a === 'esclusa_estado') return ok({ esclusa: { encendida: false }, candidatos: {} });
+      if (a === 'agente') return ok({ texto: 'Revisa primero el acceso de Instagram: vence en 3 días.' });
+      if (a === 'asistente') return modelo ? ok(modelo(b)) : r.fulfill({ status: 400, json: { error: 'Acción desconocida' } });
       return ok({ ok: true });
     }
     if (fn === 'cuenta-cliente') {
@@ -220,7 +236,9 @@ export async function montar(page, { reloj = true, sesion = true } = {}) {
       if (a === 'planes') return ok(PLANES);
       if (a === 'consumo_oficina') return ok(CONSUMO());
       if (a === 'solicitudes') return ok({ prueba_dias: 14, solicitudes: [{ id: 31, estado: 'pendiente', negocio: 'Cevichería El Muelle', nombre: 'Persona de ejemplo', vertical: 'restaurante', idioma: 'es', whatsapp: '+593 99 000 0002', correo: 'contacto@elmuelle.ejemplo.invalid', creado: hace(9) }] });
-      if (a === 'pagos_por_revisar') return ok({ pagos: [] });
+      if (a === 'pagos_por_revisar') return ok({ pagos });
+      if (a === 'pago_revisar' || a === 'pago_registrar') return ok({ ok: true, hasta: b.hasta || dia(30) });
+      if (a === 'creditos_extra') return ok({ ok: true, mes: dia(0).slice(0, 7), creditos_extra: b.cantidad });
       if (a === 'telnyx_numeros') return ok({ numeros: [] });
       return ok({ ok: true });
     }
