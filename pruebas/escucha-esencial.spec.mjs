@@ -45,6 +45,8 @@ test('Al entrar: tres tarjetas y nada más; el detalle queda plegado y los núme
   await expect(page.locator('#bConv')).toBeHidden();
   await expect(page.locator('#bCasos')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  // El asistente es solo el círculo flotante: en los filtros no hay «Ayuda» (tampoco en el celular).
+  await expect(page.locator('#barra').getByText('Ayuda', { exact: true })).toBeHidden();
 });
 
 test('Cómo se siente tu gente: el índice en palabras, su tendencia y de qué se compone; la leyenda abre la familia', async ({ page }) => {
@@ -229,7 +231,7 @@ test('Un solo desplazamiento, nada se sale de la pantalla y lo que se toca tiene
     expect(r.propio, `cajas con barra propia (${paso})`).toEqual([]);
     expect(r.desborde, `desborde horizontal (${paso})`).toBeLessThanOrEqual(0);
     const m = await page.evaluate(medir, !!isMobile);
-    expect(m.chicos.filter((x) => !/^input#n-|^a\.logo|^button\.tm-chip/.test(x)), `botones chicos (${paso})`).toEqual([]);   // el chip de marca (tema por marca) mide 40 px en el celular: es de la fila de filtros, no de este bloque
+    expect(m.chicos.filter((x) => !/^input#n-|^a\.logo/.test(x)), `botones chicos (${paso})`).toEqual([]);
     expect(m.sinNombre, `botones sin nombre (${paso})`).toEqual([]);
   }
 });
