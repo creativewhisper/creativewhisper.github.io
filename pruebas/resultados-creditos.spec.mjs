@@ -55,9 +55,19 @@ test('Studio · Lo que funcionó: veredicto, «haz más de esto» y crear uno pa
   await expect(r).not.toContainText('Precio de la semana');                 // lo que no funcionó no se muestra como ejemplo
   await expect(r).toContainText('Formato Carrusel (1,6×)');
   await expect(r).toContainText('Funcionó menos: Tema «precio» (0,5×)');
+  // (F · 11-dic) «Haz más de esto» pasa por la hoja del detalle, como todo botón de recrear o parecido. Cancelar no hace nada.
   await r.locator('[data-parecido="104"]').click();
+  const hoja = page.locator('dialog#hdHoja');
+  await expect(hoja.locator('#hdDetalle')).toBeVisible();
+  await expect(hoja.locator('label[for="hdDetalle"]')).toContainText(/agregar algún detalle/);
+  await hoja.locator('.hd-bot button', { hasText: 'Cancelar' }).click();
+  await expect(page).toHaveURL(/#\/inicio$/);
+  await r.locator('[data-parecido="104"]').click();
+  await hoja.locator('#hdDetalle').fill('con la lata nueva');
+  await hoja.locator('.hd-bot button', { hasText: 'Seguir en Crear un post' }).click();
   await expect(page).toHaveURL(/#\/crear$/);
   await expect(page.locator('#crDesc')).toHaveValue(/Piña bajo el sol/);
+  await expect(page.locator('#crDesc')).toHaveValue(/Detalle: con la lata nueva/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
