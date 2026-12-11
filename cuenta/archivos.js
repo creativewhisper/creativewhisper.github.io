@@ -10,6 +10,10 @@
    - Vista: miniaturas grandes, poco texto, un solo desplazamiento (el de la página), migas «Marca › Carpeta» y buscar por nombre.
    - Al subir, el archivo queda en la carpeta abierta y con la marca elegida.
    - Si el asistente ordena algo (cuenta-cliente → ordenar_archivos), la página recibe «cw:cambio» y se pone al día.
+   - (IMG1 · 11-dic, pedido de Matías del 11-dic 18:14) Las imágenes creadas por la IA van solas en «Creadas por la IA / <marca>»,
+     separadas de las fotos reales: se ven, se descargan y se usan como pieza, pero nunca son referencia para crear otras. No se
+     eligen, no se arrastran ni se mueven a una carpeta de fotos reales. Llegan del servidor como archivos con procedencia «ia» y
+     en «creadas» (las de cli_imagenes_ia que no están en Archivos, solo lectura).
    Los textos van aquí mismo en español (de tú; de usted con assets/usted.js si la cuenta lo pide) y en inglés: la sección
    lleva data-nt y no pasa por el diccionario. Todo lo que viene del servidor pasa por esc(). */
 "use strict";
@@ -25,7 +29,7 @@ window.CuentaArchivos = (() => {
     carpeta: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',
     mas: '<path d="M12 5v14M5 12h14"/>', lupa: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', subir: '<path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 16v3.5h16V16"/>',
     puntos: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', flecha: '<path d="m6 9 6 6 6-6"/>', cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
-    play: '<path d="M8 5.5v13l10.5-6.5z"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>', chispa: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', bajar: '<path d="M12 4v12m0 0-4.5-4.5M12 16l4.5-4.5M4 19.5h16"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
   };
   const ico = (n, c = "") => `<svg class="ca-i ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="${n === "play" || n === "puntos" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[n] || ""}</svg>`;
 
@@ -39,7 +43,11 @@ window.CuentaArchivos = (() => {
   const conCarpetas = () => R?.con_carpetas !== false;
   const puede = () => !!H?.puede;
   const datosMarca = (m) => marcas().find((x) => x.marca === m) || null;
-  const archivos = () => (R?.archivos || []);
+  // (IMG1) Las reales (todo lo de siempre) y, aparte, las creadas por la IA.
+  const IA = "ia";   // S.carpeta de «Creadas por la IA»
+  const esIa = (f) => !!f && (f.ia === true || f.procedencia === "ia");
+  const archivos = () => (R?.archivos || []).filter((f) => !esIa(f));
+  const creadas = () => [...(R?.archivos || []).filter(esIa), ...(R?.creadas || [])];
   const carpetas = () => (R?.carpetas || []);
   const carpetaDe = (id) => carpetas().find((c) => c.id === Number(id)) || null;
   const deMarca = (f) => (S.marca === "" ? true : S.marca === SIN ? !f.marca : f.marca === S.marca);
@@ -71,7 +79,7 @@ window.CuentaArchivos = (() => {
     // La marca elegida es la de Studio (misma clave). Si ya no existe, «Todas».
     if (!pintar.leida) { pintar.leida = true; const g = guarda.get(claveMarca()) || ""; S.marca = variasMarcas() && marcas().some((m) => m.marca === g) ? g : ""; }
     if (S.marca && S.marca !== SIN && !marcas().some((m) => m.marca === S.marca)) S.marca = "";
-    if (S.carpeta && !carpetaDe(S.carpeta)) S.carpeta = null;
+    if (S.carpeta === IA ? !creadas().length : S.carpeta && !carpetaDe(S.carpeta)) S.carpeta = null;
     const vivos = new Set(archivos().map((f) => f.id)); for (const id of [...S.sel]) if (!vivos.has(id)) S.sel.delete(id);
     render();
   }
@@ -93,7 +101,7 @@ window.CuentaArchivos = (() => {
       </div>
       ${migas()}
       <div id="caAviso" role="status" aria-live="polite">${S.aviso}</div>
-      ${S.q ? vBusqueda() : S.carpeta ? vCarpeta() : vRaiz()}
+      ${S.q ? vBusqueda() : S.carpeta === IA ? vCreadas() : S.carpeta ? vCarpeta() : vRaiz()}
       ${barraSel()}
       <input type="file" id="caArch" multiple hidden accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" aria-label="${esc(L("Elegir fotos o videos", "Choose photos or videos"))}">`;
     S.aviso = "";
@@ -101,18 +109,18 @@ window.CuentaArchivos = (() => {
   }
   function migas() {
     if (S.q) return "";
-    const cs = S.carpeta ? carpetaDe(S.carpeta) : null;
-    if (!cs && !variasMarcas()) return "";
-    const raiz = `<button type="button" class="ca-miga" data-ir-raiz data-soltar="" ${cs ? "" : 'aria-current="page"'}>${variasMarcas() ? avatar(S.marca, "mini") + esc(nombreMarca(S.marca)) : L("Archivos", "Files")}</button>`;
-    return `<nav class="ca-migas" aria-label="${esc(L("Dónde estás", "Where you are"))}">${raiz}${cs ? `<span class="ca-sep" aria-hidden="true">›</span><span class="ca-miga" aria-current="page">${ico("carpeta")}${esc(cs.nombre)}</span>` : ""}</nav>`;
+    const ia = S.carpeta === IA, cs = S.carpeta && !ia ? carpetaDe(S.carpeta) : null;
+    if (!cs && !ia && !variasMarcas()) return "";
+    const raiz = `<button type="button" class="ca-miga" data-ir-raiz ${ia ? "" : 'data-soltar=""'} ${cs || ia ? "" : 'aria-current="page"'}>${variasMarcas() ? avatar(S.marca, "mini") + esc(nombreMarca(S.marca)) : L("Archivos", "Files")}</button>`;
+    return `<nav class="ca-migas" aria-label="${esc(L("Dónde estás", "Where you are"))}">${raiz}${cs ? `<span class="ca-sep" aria-hidden="true">›</span><span class="ca-miga" aria-current="page">${ico("carpeta")}${esc(cs.nombre)}</span>` : ia ? `<span class="ca-sep" aria-hidden="true">›</span><span class="ca-miga" aria-current="page">${ico("chispa")}${L("Creadas por la IA", "Created by AI")}</span>` : ""}</nav>`;
   }
   // Raíz: sugerencias, carpetas y lo que está sin carpeta (en «Todas», por marca).
   function vRaiz() {
     const sueltos = archivos().filter((f) => enCarpeta(f, null) && deMarca(f));
     const cs = carpetasVisibles();
-    const vacio = !archivos().length;
-    if (vacio) return `<div class="ca-vacio"><p>${L("Todavía no hay archivos.", "No files yet.")}</p>${puede() ? `<button class="btn pri" type="button" data-subir>${ico("subir")} ${L("Subir fotos o videos", "Upload photos or videos")}</button>` : ""}</div>`;
-    return `${sugerenciasHtml()}${cs.length ? `<div class="ca-carpetas" role="list">${cs.map(carpetaHtml).join("")}</div>` : ""}
+    const vacio = !archivos().length, ia = creadas().filter(deMarca);
+    if (vacio && !ia.length) return `<div class="ca-vacio"><p>${L("Todavía no hay archivos.", "No files yet.")}</p>${puede() ? `<button class="btn pri" type="button" data-subir>${ico("subir")} ${L("Subir fotos o videos", "Upload photos or videos")}</button>` : ""}</div>`;
+    return `${sugerenciasHtml()}${cs.length || ia.length ? `<div class="ca-carpetas" role="list">${cs.map(carpetaHtml).join("")}${ia.length ? carpetaIaHtml(ia) : ""}</div>` : ""}
       ${cs.length && sueltos.length ? `<h3 class="ca-sub" data-soltar="">${L("Sin carpeta", "Not in a folder")} <small>${sueltos.length}</small></h3>` : ""}
       ${grupos(sueltos, true)}
       ${!sueltos.length && S.marca ? `<p class="ayuda ca-nada">${L("No hay archivos sueltos de esta marca: están en sus carpetas.", "No loose files for this brand: they are in their folders.")}</p>` : ""}`;
@@ -125,8 +133,10 @@ window.CuentaArchivos = (() => {
   }
   function vBusqueda() {
     const ps = llano(S.q).split(/\s+/).filter(Boolean);
-    const fs = archivos().filter((f) => deMarca(f) && ps.every((p) => llano(`${f.nombre || ""} ${f.titulo || ""}`).includes(p)));
-    return `<p class="ayuda ca-res">${fs.length === 1 ? L("1 archivo", "1 file") : L(`${fs.length} archivos`, `${fs.length} files`)}${S.marca ? ` · ${esc(nombreMarca(S.marca))}` : ""}</p>${fs.length ? `<div class="ca-grid">${fs.map((f) => tarjeta(f, true)).join("")}</div>` : ""}`;
+    const da = (f) => deMarca(f) && ps.every((p) => llano(`${f.nombre || ""} ${f.titulo || ""}`).includes(p));
+    const fs = archivos().filter(da), fi = creadas().filter(da);
+    return `<p class="ayuda ca-res">${fs.length === 1 ? L("1 archivo", "1 file") : L(`${fs.length} archivos`, `${fs.length} files`)}${S.marca ? ` · ${esc(nombreMarca(S.marca))}` : ""}</p>${fs.length ? `<div class="ca-grid">${fs.map((f) => tarjeta(f, true)).join("")}</div>` : ""}
+      ${fi.length ? `<h3 class="ca-sub">${ico("chispa")}${L("Creadas por la IA", "Created by AI")} <small>${fi.length}</small></h3><div class="ca-grid">${fi.map((f) => tarjetaIa(f, true)).join("")}</div>` : ""}`;
   }
   // En «Todas» (y en una carpeta general), los archivos van por marca, con su logo. Con una marca elegida, una sola cuadrícula.
   function grupos(fs, porMarca) {
@@ -151,6 +161,44 @@ window.CuentaArchivos = (() => {
         ${c.marca && S.marca === "" && variasMarcas() ? `<span class="ca-c-marca">${avatar(c.marca, "mini")}${esc(c.marca)}</span>` : ""}
       </button>
       ${puede() ? `<button type="button" class="ca-c-menu" data-c-menu="${c.id}" aria-haspopup="menu" aria-label="${esc(L(`Opciones de ${c.nombre}`, `Options for ${c.nombre}`))}">${ico("puntos")}</button>` : ""}</div>`;
+  }
+  // ---------- (IMG1) Creadas por la IA ----------
+  const nombreIa = (m) => (m && m !== SIN ? `${L("Creadas por la IA", "Created by AI")} / ${m}` : L("Creadas por la IA", "Created by AI"));
+  const AYUDA_IA = () => L("Las hizo la IA. Se ven, se descargan y se publican tal cual, pero nunca se usan como referencia para crear otras imágenes: así no se deforman.", "Made by AI. You can view, download and post them as they are, but they are never used as a reference to create other images, so nothing gets distorted.");
+  function carpetaIaHtml(fs) {
+    const portadas = fs.filter((f) => f.url).slice(0, 3);
+    return `<div class="ca-carpeta ca-c-ia" role="listitem" data-carpeta-ia>
+      <button type="button" class="ca-c-abrir" data-abrir-ia-carpeta aria-label="${esc(L(`Abrir ${nombreIa(S.marca)}`, `Open ${nombreIa(S.marca)}`))}">
+        <span class="ca-c-fotos n${portadas.length}">${portadas.map((f) => `<img src="${esc(f.url)}" alt="" loading="lazy" decoding="async">`).join("") || ico("chispa", "grande")}</span>
+        <span class="ca-c-pie">${ico("chispa")}<b>${esc(nombreIa(S.marca))}</b><small>${fs.length}</small></span>
+      </button></div>`;
+  }
+  function vCreadas() {
+    const fs = creadas().filter(deMarca);
+    const cab = `<div class="ca-ccab ca-ia-cab">${ico("chispa", "grande")}<div><h3>${esc(nombreIa(S.marca))}</h3><span class="ayuda">${fs.length === 1 ? L("1 imagen", "1 image") : L(`${fs.length} imágenes`, `${fs.length} images`)}</span></div></div>
+      <p class="ca-ia-ayuda">${AYUDA_IA()}</p>`;
+    if (!fs.length) return cab + `<div class="ca-vacio"><p>${L("No hay imágenes creadas por la IA de esta marca.", "No AI-created images for this brand.")}</p></div>`;
+    if (!(variasMarcas() && S.marca === "")) return cab + `<div class="ca-grid">${fs.map((f) => tarjetaIa(f)).join("")}</div>`;
+    const orden = [...marcas().map((m) => m.marca), SIN];
+    return cab + orden.map((m) => { const de = fs.filter((f) => (m === SIN ? !f.marca || !datosMarca(f.marca) : f.marca === m)); if (!de.length) return "";
+      return `<section class="ca-grupo" data-grupo-ia="${esc(m)}"><h3 class="ca-gcab">${avatar(m)}<span>${esc(nombreIa(m === SIN ? "" : m))}${m === SIN ? ` · ${L("Sin marca", "No brand")}` : ""}</span><small>${de.length}</small>${m !== SIN ? `<button type="button" class="ca-ver" data-ver-marca="${esc(m)}">${L("Ver solo esta marca", "Only this brand")} ›</button>` : ""}</h3>
+        <div class="ca-grid">${de.map((f) => tarjetaIa(f)).join("")}</div></section>`; }).join("");
+  }
+  function tarjetaIa(f, conMarca = false) {
+    const n = f.nombre || f.titulo || L("Imagen con IA", "AI image");
+    return `<div class="ca-f ca-ia" data-fia="${esc(String(f.id))}" title="${esc(n)}">
+      <button type="button" class="ca-f-b" data-abrir-ia="${esc(String(f.id))}" aria-label="${esc(`${n} · ${L("creada por la IA", "created by AI")}`)}">${f.url ? `<img src="${esc(f.url)}" alt="" loading="lazy" decoding="async">` : `<span class="ca-sinimg">${ico("chispa")}</span>`}</button>
+      <span class="ca-iab">${ico("chispa")}${L("IA", "AI")}</span>
+      <span class="ca-f-pie">${esc(n)}${conMarca && variasMarcas() && f.marca && S.marca === "" ? `<small>${esc(f.marca)}</small>` : ""}</span></div>`;
+  }
+  // La hoja de una imagen creada por la IA: en grande, descargar y, si es de una pieza, abrirla en Studio. No se mueve ni se elige.
+  function hojaIa(f) {
+    const n = f.nombre || f.titulo || L("Imagen con IA", "AI image"), arch = `${String(n).replace(/[^\p{L}\p{N} _.-]+/gu, "").trim().slice(0, 60) || "imagen-ia"}.jpg`;
+    const bajar = f.url ? `${f.url}${f.url.includes("?") ? "&" : "?"}download=${encodeURIComponent(arch)}` : "";
+    H.dialogo(`<div class="ca-hoja" data-nt id="caHojaIa">${f.url ? `<img src="${esc(f.url)}" alt="">` : ""}
+      <h2>${esc(n)}</h2><p class="ayuda">${[L("Creada por la IA", "Created by AI"), variasMarcas() ? (f.marca ? esc(f.marca) : L("Sin marca", "No brand")) : ""].filter(Boolean).join(" · ")}</p>
+      <p class="ca-ia-ayuda">${AYUDA_IA()}</p>
+      <div class="acciones">${bajar ? `<a class="btn pri" href="${esc(bajar)}" download="${esc(arch)}" data-ia-bajar>${ico("bajar")} ${L("Descargar", "Download")}</a>` : ""}${f.post_id ? `<a class="btn" href="../panel/#/aprobar?pz=${Number(f.post_id)}">${L("Ver la pieza en Studio", "See the piece in Studio")}</a>` : ""}<button class="btn" type="button" data-cerrar>${L("Cerrar", "Close")}</button></div></div>`);
   }
   function tarjeta(f, conLugar = false) {
     const sel = S.sel.has(f.id), car = f.carpeta_id ? carpetaDe(f.carpeta_id) : null;
@@ -304,6 +352,8 @@ window.CuentaArchivos = (() => {
       if (t.closest("#caDriveCx")) return H.irConexiones?.();
       if (t.closest("#caElegir")) { S.modoSel = !S.modoSel; if (!S.modoSel) S.sel.clear(); return render(); }
       if (t.closest("[data-ir-raiz]")) { S.carpeta = null; return render(); }
+      if (t.closest("[data-abrir-ia-carpeta]")) { S.carpeta = IA; S.q = ""; S.sel.clear(); render(); host.scrollIntoView({ block: "start" }); return; }
+      if ((b = t.closest("[data-abrir-ia]"))) { const f = creadas().find((x) => String(x.id) === b.dataset.abrirIa); return f ? hojaIa(f) : undefined; }
       if ((b = t.closest("[data-abrir-carpeta]"))) { S.carpeta = Number(b.dataset.abrirCarpeta); S.q = ""; render(); host.scrollIntoView({ block: "start" }); return; }
       if ((b = t.closest("[data-ver-marca]"))) return elegirMarca(b.dataset.verMarca);
       if ((b = t.closest("[data-c-menu]"))) { const c = carpetaDe(b.dataset.cMenu); return menu(b, [{ texto: L("Abrir", "Open"), hacer: () => { S.carpeta = c.id; render(); } }, { texto: L("Renombrar o cambiar de marca", "Rename or change brand"), hacer: () => dialogoCarpeta(c) }, { sep: true }, { texto: L("Borrar carpeta", "Delete folder"), peligro: true, hacer: () => borrarCarpeta(c) }], c.nombre); }
@@ -358,7 +408,7 @@ window.CuentaArchivos = (() => {
     // El asistente ordenó algo (cuenta-cliente → ordenar_archivos): se pone al día si la pestaña está a la vista.
     window.addEventListener("cw:cambio", (e) => { if (e.detail === "archivos" && host?.isConnected && !host.closest("section[hidden]")) recargar(); });
   }
-  function elegirMarca(m) { S.marca = m; S.carpeta = null; S.sel.clear(); if (m !== SIN) guarda.set(claveMarca(), m); else guarda.set(claveMarca(), ""); render(); }
+  function elegirMarca(m) { S.marca = m; S.carpeta = S.carpeta === IA ? IA : null; S.sel.clear(); if (m !== SIN) guarda.set(claveMarca(), m); else guarda.set(claveMarca(), ""); render(); }
 
   return { pintar, estado: () => ({ marca: S.marca, carpeta: S.carpeta, sel: [...S.sel] }) };
 })();

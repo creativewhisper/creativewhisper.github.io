@@ -78,6 +78,7 @@ body.ca-con-sel .ca .ca-chk{opacity:1}
 
 /* Barra de lo elegido: abajo, pegada a la pantalla */
 .ca-sel{position:sticky;bottom:12px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding:10px 12px;border-radius:16px;background:var(--negro);color:#fff;box-shadow:0 10px 30px rgba(10,9,8,.25)}
+.ca-sel{margin-right:84px}   /* (IMG1) la esquina de abajo a la derecha queda libre para el círculo del asistente (60 px + 16 px) */
 .ca-sel b{margin-right:4px}.ca-sel .sp{flex:1}.ca-sel .btn.fantasma{color:#fff;background:none}.ca-sel .btn{min-height:40px}
 
 /* Menú desplegable (Marca ▾, Mover a ▾, opciones de carpeta) */
@@ -96,12 +97,19 @@ body.ca-con-sel .ca .ca-chk{opacity:1}
 .ca-hoja-l button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer}
 .ca-hoja-l button span{flex:1}.ca-hoja-l button small{color:var(--suave)}.ca-hoja-l button:hover,.ca-hoja-l button:focus-visible{background:#F4EEE5}.ca-hoja-l hr{border:0;border-top:1px solid var(--linea);margin:4px 6px}
 
+/* (IMG1 · 11-dic) «Creadas por la IA / <marca>»: aparte de las fotos reales, con su marca de agua de color tenue y la etiqueta «IA». */
+.ca-c-ia{border-style:dashed;background:#FBF8FF}.ca-c-ia .ca-c-fotos{background:#EFE9FA;color:#6B4FA0}.ca-c-ia .ca-c-pie{padding-right:12px}.ca-c-ia .ca-c-pie .ca-i{color:#6B4FA0}
+.ca-iab{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:3px;background:#4B2F86;color:#fff;border-radius:6px;padding:2px 7px 2px 5px;font-size:11px;font-weight:700;pointer-events:none}.ca-iab .ca-i{width:13px;height:13px}
+.ca-f.ca-ia .ca-f-b{cursor:zoom-in}
+.ca-ia-cab .ca-i.grande{color:#6B4FA0}.ca-ia-ayuda{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#F4F0FB;color:#3A2A5C;font-size:14px;line-height:1.45}
+.ca-sub .ca-i{color:#6B4FA0;margin-right:4px}
+
 @media (max-width:719px){
   .ca-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .ca-carpetas{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .ca-c-pie{padding-right:40px}.ca-c-marca{display:none}
   .ca-buscar{order:5;flex-basis:100%;max-width:none}
-  .ca-barra .btn{padding:7px 12px}
+  .ca-barra .btn{padding:7px 12px;min-height:44px}.ca-sel .btn{min-height:44px}   /* 44 px en el celular (movil-fase9) */
   .ca-barra .ca-elegir{margin-left:auto}
   .ca-sel{bottom:8px}.ca-sel .btn{padding:7px 10px}
   .ca-f-pie{font-size:12px}
