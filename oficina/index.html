@@ -1302,7 +1302,8 @@ async function entrar() {
   if (admin !== true) { $("#lAviso").textContent = "Esta cuenta no tiene acceso a la oficina."; await sb.auth.signOut(); $("#vLogin").classList.remove("oculto"); return; }
   if (ESC_MQ.matches) await escCargar();
   $("#vLogin").classList.add("oculto"); $("#vApp").classList.remove("oculto");
-  await irA("para");
+  // (11-dic · F2) La Oficina abre en «Hoy» (lo que pide decisión, de todas las secciones). Se puede volver a «Para ti» (hoy.js).
+  await irA(window.OfiHoy ? OfiHoy.inicio() : "para");
   cargarAvisosWa().then(contador, () => {});
 }
 
@@ -1361,7 +1362,12 @@ document.addEventListener("visibilitychange", () => {
   else if (tab === "chat") { if (!enviando) pintarChat(false); }
   cargarContadores();
 });
-entrar();
 </script>
+<!-- (11-dic · F2) «Hoy», «Ir a…» (Ctrl/Cmd + K) y el asistente de la Oficina. Van después del código de arriba (lo envuelven) y
+     antes de entrar(), para que la primera pantalla ya los encuentre. Si alguno no carga, la Oficina abre como siempre. -->
+<script src="lugares.js?v=1"></script>
+<script src="hoy.js?v=1"></script>
+<script src="asistente.js?v=1"></script>
+<script>entrar();</script>
 </body>
 </html>
