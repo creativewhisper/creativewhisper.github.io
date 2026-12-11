@@ -75,7 +75,7 @@ let correoEnCurso = "";
 let agentePublico = null, yaEntro = false, porClave = false;
 function verEntrar() { tituloEntrada();
   if (!agentePublico && !yaEntro) { const T = CWIdioma.t; agentePublico = AgenteEscucha({ api: API, accion: "agente_publico", idioma: CWIdioma.idioma, titulo: "Digital Whisper", boton: T("¿Dudas? Pregúntame"), saludo: T("Hola. Si no te llega el código o todavía no tienes cuenta, te ayudo."), sugerencias: ["No me llega el código", "¿Cómo pido la prueba gratuita?"].map(T), datos: () => ({ idioma: CWIdioma.idioma }) }); }
-  for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#hPestana").hidden = true; $("#ayudaTab").hidden = true; document.body.classList.remove("ayuda-en-barra"); $("#saltar").hidden = true; $("#mejorar").hidden = true; $("#subCon").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
+  for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#hPestana").hidden = true; $("#saltar").hidden = true; $("#mejorar").hidden = true; $("#subCon").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
 $("#fCorreo").addEventListener("submit", async (e) => {
   e.preventDefault(); const er = $("#eCorreo"); er.hidden = true;
   correoEnCurso = $("#correo").value.trim().toLowerCase();
@@ -166,11 +166,11 @@ async function abrir() {
   $("#vCargando").hidden = true; $("#tabs").hidden = false; $("#saltar").hidden = false; montarCampana();
   if (IA_PIDE) setTimeout(() => verPermiso(), 0);   // una IA pidió conectarse: primero la pantalla de permisos
   CWIdioma.sugerir(D.cuenta.idioma);   // el idioma de la cuenta, si la persona no eligió otro antes
-  pintarMarco(); await despuesDeVolver();
+  pintarMarco(); agente();   // (B1 · 10-dic, Matías 00:26) el círculo del asistente, apenas entra la cuenta (antes esperaba a que cargara la pestaña)
+  await despuesDeVolver();
   { const hm = location.hash.replace("#", "").match(/^([a-z]+)(?:\?(caso|pz)=(\d+))?$/), h = hm ? hm[1] : ""; ir((h && h !== "permiso" && $(`section[data-v="${h}"]`) ? h : null) || ss.get("cw-cuenta-vista") || "inicio");   // …/cuenta/#ia abre esa pestaña
   if (typeof Llevar !== "undefined") Llevar.alLlegar();   // (Fase 6) si se venía de un «llévame» del asistente, se termina el viaje
     if (hm && hm[2]) { history.replaceState(null, "", location.pathname + location.search + "#" + h); enPanel(hm[2] === "caso" ? "caso" : "post", hm[3]); } }   // …/cuenta/#panel?caso=7 y …#contenido?pz=7: el aviso abre ese caso o esa pieza
-  agente();
   if (CANAL && !IA_PIDE) abrirCanal();
   else if (!IA_PIDE && D.usuario.via === "sesion" && D.usuario.clave === false) setTimeout(() => crearClave(true), 300);
 }
@@ -1194,7 +1194,7 @@ function agente() {
   // (8-dic · N15) De usted si la cuenta lo pide (el saludo va dentro del chat, donde el convertidor de la página no entra); con el
   // plan más alto no ofrece «mejorar tu plan»; «Necesito un post para mañana» muestra que el chat también prepara un post o un ad (N4).
   const T = (x) => (CWIdioma.idioma === "en" ? CWIdioma.t(x) : window.Usted?.activo ? Usted.de(x) : x);
-  const ag = agCuenta = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true,
+  const ag = agCuenta = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true, clave: "cuenta", techo: () => (matchMedia("(max-width:719px)").matches ? document.querySelector("nav.tabs") : null),
     saludo: planTope() ? T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos, o preparar un post o un ad.") : T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos o mejorar tu plan."),
     sugerencias: [...(puedeCambiar() ? ["Necesito un post para mañana"] : []), "¿Cómo conecto mi WhatsApp?", "¿Mi IA me ayuda a conectar?", "¿Cómo conecto mi IA?", "¿Qué es un crédito?"].map(T),
     filtro: (texto) => (/\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de la API. Revócala en Conexiones de IA y crea otra; las claves nunca se comparten en un chat.")
@@ -1203,7 +1203,8 @@ function agente() {
   // (Fase 9) En el celular la ayuda se abre desde la barra de pestañas: el botón flotante tapaba textos y botones.
   if (CWIdioma.idioma !== "en") window.Usted?.asistente();
   window.agenteCuenta = ag;   // (N1) para abrirlo desde una novedad («Escríbenos en el chat»)
-  if (ag && ag.abrir) { $("#ayudaTab").hidden = false; $("#ayudaTab").onclick = () => ag.abrir(); document.body.classList.add("ayuda-en-barra"); }
+  // (B1 · 10-dic, Matías 00:11) La ayuda ya no va en la barra de pestañas del celular: el círculo flota abajo a la izquierda y se
+  // mueve con presión larga (assets/arrastrable.js). (00:28) Ya no hay pestaña «?»: el asistente es solo el círculo.
 }
 // El panel avisa cuando su enlace de sesión venció: se le da uno nuevo y se vuelve a abrir, sin que la persona haga nada.
 // Un solo asistente por pantalla: mientras la guía del panel (dentro del marco) está abierta, el de la cuenta se esconde.

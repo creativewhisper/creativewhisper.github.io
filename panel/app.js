@@ -265,7 +265,6 @@ document.addEventListener("toggle", (e) => { if (e.target.id === "ladoMas") MAS_
 function movilNav(v, n) {
   const N = NAV(), pri = N.slice(0, 3), resto = N.slice(3); v = NAV_MAS[v] || v; const enMas = resto.some((x) => x[0] === v);
   return `<nav class="movil-nav" aria-label="${t("Secciones", "Sections")}">${pri.map((x) => `<a href="#/${x[0]}" class="${v === x[0] ? "on" : ""}" ${v === x[0] ? 'aria-current="page"' : ""}><em>${x[1]}${x[0] === "aprobar" && n ? `<i class="cnt">${n}</i>` : ""}</em>${NAV_CORTA[x[0]] ? NAV_CORTA[x[0]]() : x[2]}</a>`).join("")}
-    <button type="button" id="navAyuda"><em>${Piezas.ico("ayuda")}</em>${t("Ayuda", "Help")}</button>
     <button type="button" id="navMas" class="${enMas ? "on" : ""}" aria-haspopup="dialog"><em>${Piezas.ico("mas3")}</em>${enMas ? esc(resto.find((x) => x[0] === v)[2]) : t("Más", "More")}</button>${window.TemaMarca ? TemaMarca.navHtml("#/marca") : ""}</nav>`;
 }
 function abrirMas() {
@@ -756,7 +755,7 @@ async function pintar() {
     if (!D.inicio) {
       if (!D.arr) traerArranque().catch(() => { /* si falla, se vuelve a pedir abajo y ahí se avisa */ });   // (Fase 9) sale junto con «inicio», no después
       const ini = await unaVez("inicio", () => api("inicio"));
-      if (!D.inicio) { D.inicio = ini; D.cx = D.inicio.conexiones; window.Usted?.poner(D.inicio.cuenta?.trato); $("#cuentaNombre").textContent = D.inicio.cuenta.nombre; pintarCredChip(); montarCampana(); iniciarMarcas(); }
+      if (!D.inicio) { D.inicio = ini; D.cx = D.inicio.conexiones; window.Usted?.poner(D.inicio.cuenta?.trato); $("#cuentaNombre").textContent = D.inicio.cuenta.nombre; pintarCredChip(); montarCampana(); iniciarMarcas(); window.__dwCrearAgente?.(); }
     }
     if (D.inicio.cuenta?.etapa === "alta") {
       app.innerHTML = vAlta(); app.dataset.v = "alta"; PANTALLA = "alta";
@@ -981,7 +980,10 @@ sb.auth.onAuthStateChange((_e, s) => { sesion = s; });
   const dentro = !!(TOKEN || sesion);
   // (8-dic · N15) Con sesión, el asistente se arma después de «inicio»: así ya se sabe si la cuenta habla de usted (su saludo,
   // su botón y su campo). «Necesito un post para mañana» muestra que el chat también prepara un post o un ad (N4).
-  const crearAgente = () => { window.agenteDW = AgenteEscucha({ api: API, accion: dentro ? "agente" : "agente_publico", idioma: CWIdioma.idioma, titulo: t("Asistente", "Assistant"), boton: t("¿Te ayudo?", "Need help?"),
+  // (B1 · 10-dic, Matías 00:26) El círculo del asistente aparece apenas llega «inicio» (antes esperaba a que toda la pantalla
+  // terminara de cargar, y al pasar de Mi cuenta a Studio parecía que había desaparecido).
+  let agenteHecho = false;
+  const crearAgente = () => { if (agenteHecho) return; agenteHecho = true; window.agenteDW = AgenteEscucha({ api: API, accion: dentro ? "agente" : "agente_publico", idioma: CWIdioma.idioma, titulo: t("Asistente", "Assistant"), boton: t("¿Te ayudo?", "Need help?"), clave: "studio", barra: () => document.querySelector(".movil-nav"), techo: () => document.querySelector(".cabeza"),
     saludo: dentro ? t("Hola. Estoy en cada pantalla para ayudarte con lo que estés haciendo.", "Hi. I'm on every screen to help with whatever you're doing.") : t("Hola. Para entrar a Studio, ingresa con tu correo. Si tienes dudas sobre Digital Whisper, pregúntame.", "Hi. To open Studio, sign in with your email. If you have questions about Digital Whisper, ask me."),
     sugerencias: dentro ? [...(D.inicio && puede() ? [t("Necesito un post para mañana", "I need a post for tomorrow")] : []), t("¿Qué hago ahora?", "What do I do next?"), t("¿Cómo pido un cambio en una pieza?", "How do I request a change to a piece?"), t("¿Qué es una reserva?", "What is a backup?")] : [t("¿Cómo entro a mi cuenta?", "How do I sign in?"), t("¿Cómo pido la prueba?", "How do I request the trial?")],
     filtro: (texto) => (/\b(?:EAA|IGAA|IGQV)[A-Za-z0-9_-]{10,}|\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? t("Por seguridad no envié lo que pegaste: parece una clave. Las claves se pegan solo en la ventana protegida de Conexiones.", "For your security I did not send what you pasted: it looks like a key. Keys are pasted only in the protected window under Connections.") : null),
@@ -989,6 +991,7 @@ sb.auth.onAuthStateChange((_e, s) => { sesion = s; });
     if (!EN()) window.Usted?.asistente(); };
   // (Fase 6) El asistente lleva al lugar exacto: aquí, las pantallas de Studio. Lo de Mi cuenta y del panel se abre allá.
   if (typeof Llevar !== "undefined") Llevar.aqui("studio", { ir: (d) => { if (d.v) ir("#/" + d.v); } });
+  window.__dwCrearAgente = crearAgente;
   if (dentro) { await pintar(); crearAgente(); montarNovedad(); } else { crearAgente(); await pintar(); }
   if (typeof Llevar !== "undefined" && dentro) Llevar.alLlegar();
 })();

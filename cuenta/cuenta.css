@@ -31,9 +31,7 @@ nav.tabs button{flex:0 0 auto;background:none;border:0;color:#bdb3a6;padding:13p
 nav.tabs button.on{color:#fff;border-bottom-color:var(--acento)}
 /* (Fase 9) Las pestañas van siempre en una fila (antes, con el asistente abierto, la última caía sola a una segunda fila). */
 @media (min-width:900px) and (max-width:1560px){nav.tabs button{padding:13px 9px;font-size:14.5px}}
-/* En el celular, la ayuda vive en la barra de pestañas (fija arriba): así el botón flotante no tapa el texto ni los botones. */
-nav.tabs .ayuda-tab{display:none}
-@media (max-width:719px){nav.tabs .ayuda-tab{display:grid;place-items:center;flex:none;width:52px;padding:0;color:#fff;border:0;border-left:1px solid #2a2520;border-bottom:0;background:var(--negro)}nav.tabs .ayuda-tab[hidden]{display:none}body.ayuda-en-barra .ae-b{display:none!important}}
+/* (B1 · 10-dic) La ayuda es solo el círculo flotante (abajo a la izquierda en el celular, se mueve con presión larga): sin pestaña «?». */
 /* Foco visible al moverse con el teclado (los campos ya lo marcan con su borde). */
 a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input[type=checkbox]:focus-visible,input[type=color]:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
 header a:focus-visible,header button:focus-visible,nav.tabs button:focus-visible{outline-color:#fff}

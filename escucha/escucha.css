@@ -105,7 +105,7 @@ body.en-cuenta .fb-guia{display:none!important}
   .filtros-in{flex-wrap:wrap;overflow:visible;row-gap:8px}
   .fb-mas-b{display:inline-flex}.fb-mas{display:none}
   .filtros.mas-abiertos .fb-mas{display:contents}
-  .fb-guia{display:inline-flex}.guia-btn{display:none!important}
+  /* (B1 · 10-dic) La ayuda ya no va en la fila de filtros: el círculo flota abajo a la izquierda y se puede mover (assets/arrastrable.js). */
   .filtros .buscar{flex:1 1 100%;max-width:none}
 }
 .activos:empty{display:none}
@@ -574,6 +574,7 @@ body.en-cuenta .fb-guia{display:none!important}
 @media (max-width:760px){.cs-cab{grid-template-columns:1fr;padding:16px}.cs-der{justify-items:stretch}.cs-der img{display:none}
   .tel{width:320px;height:660px}.cs-fila{grid-template-columns:24px 70px minmax(0,1fr);gap:9px}.cs-min{width:70px}.cs-min.h{width:56px}
   .cs-cuenta{margin-left:0;width:100%}.cs-form{grid-template-columns:1fr}.guia-btn{width:56px;height:56px}}
+.guia-vuelve{background:none;border:0;color:inherit;opacity:.8;font-size:12.5px;text-decoration:underline;cursor:pointer;min-height:32px}.guia-vuelve[hidden]{display:none}
 
 /* Reporte */
 .reporte{white-space:pre-wrap;font-size:14.5px;line-height:1.6}

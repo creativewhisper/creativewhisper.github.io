@@ -1778,6 +1778,7 @@ function irDestinoPanel(v) { const t = DESTINOS_PANEL[v]; if (t === "guia") abri
 function ideaGuia(saludo) { abrirGuia(); GUIA.idea = true; burbuja("assistant", saludo); setTimeout(() => $("#guiaTxt")?.focus(), 60); }
 const avisarCuenta = (abierta) => { if (EN_CUENTA) try { window.parent.postMessage({ cw: "panel-guia", abierta }, location.origin); } catch (x) {} };
 function abrirGuia() {
+  if ($("#guiaVuelve")) $("#guiaVuelve").hidden = !(guiaMover && guiaMover.movido());
   $("#guia").classList.remove("oculto"); $("#guiaBtn").classList.add("oculto"); avisarCuenta(true);
   if (!$("#guiaMsgs").children.length) {
     burbuja("assistant", (window.UstedPanel ? UstedPanel.de : (x) => x)(`¡Hola! Soy ${S.cuenta?.asistente || "el asistente"} 👋 Además de atender a los ${S.cuenta?.config?.negocio?.publico_plural || "visitantes"}, te acompaño aquí: te explico cómo funciona el panel y qué conviene atender. ¿Por dónde empezamos?`));   // (N17) el saludo es de la página: de usted si la cuenta lo pide
@@ -1872,6 +1873,11 @@ $("#guiaVisitante").addEventListener("click", probarVisitante);
 window.addEventListener("pagehide", () => { try { VOZ.conv?.endSession(); } catch {} });
 function cerrarGuia() { if (VOZ.conv || VOZ.conectando) { VOZ.conectando = false; try { VOZ.conv?.endSession(); } catch {} finVoz(); } $("#guia").classList.add("oculto"); $("#guiaBtn").classList.remove("oculto"); avisarCuenta(false); }
 $("#guiaBtn").addEventListener("click", abrirGuia);
+// (B1 · 10-dic, Matías 00:11) El botón de la guía se mueve con presión larga y recuerda dónde quedó; en el celular va abajo a la
+// izquierda (assets/arrastrable.js). Dentro de la guía, «Volver el botón a su lugar» cuando se movió.
+const guiaMover = window.CWArrastrable ? CWArrastrable.hacer($("#guiaBtn"), { clave: "escucha", techo: () => document.querySelector(".filtros") }) : null;
+$(".guia-barra")?.insertAdjacentHTML("beforeend", '<button type="button" class="guia-vuelve" id="guiaVuelve" hidden>Volver el botón a su lugar</button>');
+$("#guiaVuelve")?.addEventListener("click", () => { guiaMover?.devolver(); $("#guiaVuelve").hidden = true; });
 // (8-dic · N7) En el celular el asistente vive en la fila de filtros (pegada arriba): el botón flotante tapaba «Aprobar» y otros botones.
 $("#fbGuia")?.addEventListener("click", abrirGuia);
 $("#guiaX").addEventListener("click", cerrarGuia);

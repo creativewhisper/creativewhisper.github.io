@@ -85,16 +85,17 @@ test('Mi cuenta: cada pestaña tiene un solo título principal y las pestañas v
   if (!isMobile) expect(new Set(await page.locator('#tabs button[data-v]').evaluateAll((bs) => bs.map((b) => b.offsetTop))).size, 'las pestañas no caen a una segunda fila').toBe(1);
 });
 
-test('Mi cuenta en el celular: cabecera en dos filas y la ayuda en la barra de pestañas, sin botón flotante', async ({ page, isMobile }) => {
+test('Mi cuenta en el celular: cabecera en dos filas y la ayuda es el círculo flotante abajo a la izquierda (B1 · 10-dic)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'solo en el celular');
   await montar(page);
   await page.goto('/cuenta/?lang=es#ajustes');
   await page.locator('#aNombre').waitFor();
   expect((await page.locator('header').boundingBox()).height).toBeLessThan(140);     // antes, tres filas (unos 185 px)
-  await expect(page.locator('.ae-b')).toBeHidden();                                  // el círculo que tapaba «Guardar»
-  const ayuda = page.locator('#ayudaTab');
+  // (B1 · 10-dic, Matías) La ayuda ya no va en la barra de pestañas: el círculo flota abajo a la izquierda y no tapa botones.
+  await expect(page.locator('#ayudaTab')).toHaveCount(0);   // (00:28) sin pestaña «?»
+  const ayuda = page.locator('.ae-b');
   await expect(ayuda).toBeVisible();
-  expect((await ayuda.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  const r = await ayuda.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); expect(r.x).toBeLessThan(40);
   await ayuda.click();
   await expect(page.locator('.ae-p')).toBeVisible();
   await expect(page.locator('#aeTexto')).toBeVisible();

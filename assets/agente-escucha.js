@@ -78,10 +78,19 @@
     var n = document.createElement("div"); n.className = "ae-n"; n.textContent = o.nota || L.nota;
     f.appendChild(i); f.appendChild(e); p.appendChild(h); if (vz) p.appendChild(vz); p.appendChild(m); p.appendChild(s); p.appendChild(f); p.appendChild(n);
     document.body.appendChild(b); document.body.appendChild(p);
+    // (B1 · 10-dic, Matías 00:11) El botón se mueve con presión larga y recuerda dónde quedó (assets/arrastrable.js, si la página
+    // lo carga). En el celular va abajo a la izquierda, encima de la barra de abajo (o.barra). Dentro del chat, «Volver el botón a
+    // su lugar» cuando se movió.
+    var mover = window.CWArrastrable ? CWArrastrable.hacer(b, { clave: o.clave || (location.pathname.split("/")[1] || "inicio"), barra: o.barra, techo: o.techo }) : null;
+    var vuelve = document.createElement("button"); vuelve.type = "button"; vuelve.className = "ae-vuelve"; vuelve.hidden = true;
+    vuelve.textContent = EN ? "Put the chat button back in its place" : "Volver el botón del chat a su lugar";
+    vuelve.onclick = function () { if (mover) mover.devolver(); vuelve.hidden = true; };
+    css.textContent += ".ae-vuelve{background:none;border:0;color:#A39A8D;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0 14px 10px;text-align:left;min-height:32px}.ae-vuelve[hidden]{display:none}";
+    p.appendChild(vuelve);
     function burbuja(clase, texto) { var d = document.createElement("div"); d.className = clase; d.textContent = texto; m.appendChild(d); m.scrollTop = 1e9; return d; }
     function sugerir() { s.textContent = ""; (o.sugerencias || []).forEach(function (q) { var c = document.createElement("button"); c.type = "button"; c.textContent = q; c.onclick = function () { enviar(q); }; s.appendChild(c); }); }
     function lado() { var on = FIJO && abierto && ancho(); document.documentElement.classList.toggle("ae-lado", on); document.documentElement.classList.toggle("ae-lado-izq", on && !!o.izquierda); document.documentElement.style.setProperty("--ae-ancho", on ? "380px" : "0px"); }
-    function abrir(v, sinFoco) { abierto = v; p.hidden = !v; b.hidden = v; lado(); if (v) { if (!m.childNodes.length) { burbuja("el", o.saludo || L.saludo); sugerir(); } if (!sinFoco) i.focus(); } else if (conv || conectando) colgar(); }
+    function abrir(v, sinFoco) { abierto = v; p.hidden = !v; b.hidden = v; lado(); vuelve.hidden = !(v && mover && mover.movido()); if (v) { if (!m.childNodes.length) { burbuja("el", o.saludo || L.saludo); sugerir(); } if (!sinFoco) i.focus(); } else if (conv || conectando) colgar(); }
     // ----- Voz: «Hablar con el agente» -----
     function estadoVoz(on) { if (!bv) return; bv.classList.toggle("on", on); bv.lastChild.textContent = on ? L.colgar : L.hablar; }
     function colgar() { conectando = false; var c = conv; conv = null; estadoVoz(false); try { if (c) c.endSession(); } catch (e) { /* ya terminó */ } }
@@ -159,7 +168,9 @@
       if (conTarjeta) m.scrollTop = Math.max(0, espera.offsetTop - m.offsetTop - 8); else m.scrollTop = 1e9;
     }
     b.onclick = function () { abrir(true); if (FIJO) guarda.set("no"); }; x.onclick = function () { abrir(false); if (FIJO) guarda.set("si"); };
-    if (FIJO) { window.addEventListener("resize", lado); if (ancho() && guarda.get() !== "si") abrir(true, true); }
+    // (B1 · 10-dic, Matías 00:26) Ya no se abre solo al lado al cargar la página: el círculo se ve siempre, en todas las páginas, y
+    // el chat se abre al tocarlo (en una pantalla ancha se acomoda al lado, como antes).
+    if (FIJO) window.addEventListener("resize", lado);
     f.onsubmit = function (ev) { ev.preventDefault(); var v = i.value; i.value = ""; enviar(v); };
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && abierto && !(FIJO && ancho())) abrir(false); });
     return { abrir: function () { abrir(true); }, cerrar: function () { abrir(false); },
