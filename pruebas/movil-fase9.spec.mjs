@@ -15,7 +15,7 @@ test('Studio en el celular: la barra de abajo llega a todas las secciones con «
   await page.goto('/panel/?lang=es#/inicio');
   const nav = page.locator('nav.movil-nav');
   await expect(nav.locator('a')).toHaveText([/Inicio/, /Aprobar/, /Crear/]);
-  // (B1 · 10-dic, Matías) «Ayuda» ya no va en la barra: el círculo del asistente flota abajo a la izquierda (tema-marca.spec.mjs).
+  // (B1 · 10-dic, Matías) «Ayuda» ya no va en la barra: el círculo del asistente flota abajo a la derecha (boton-asistente.spec.mjs).
   await expect(nav.locator('#navAyuda')).toHaveCount(0); await expect(nav.locator('#navMas')).toHaveText('Más');
   await sinDesborde(page);
   await nav.locator('#navMas').click();
@@ -34,14 +34,14 @@ test('Studio en el celular: la barra de abajo llega a todas las secciones con «
   await expect(page.locator('#app[data-v="estado"] h1')).toHaveText('Status');
 });
 
-test('Studio en el celular: la ayuda es el círculo flotante abajo a la izquierda, encima de la barra (B1 · 10-dic)', async ({ page, isMobile }) => {
+test('Studio en el celular: la ayuda es el círculo flotante abajo a la derecha, encima de la barra (B1 · 10 y 11-dic)', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'solo en el celular');
   await montar(page);
   await page.goto('/panel/?lang=es#/canales');
   await expect(page.locator('#app[data-v="canales"] h1')).toBeVisible();
   const b = page.locator('.ae-b'); await expect(b).toBeVisible();
   const [r, n] = await Promise.all([b.boundingBox(), page.locator('nav.movil-nav').boundingBox()]);
-  expect(r.x).toBeLessThan(40); expect(r.y + r.height).toBeLessThanOrEqual(n.y);
+  expect(r.x + r.width).toBeGreaterThan(page.viewportSize().width - 40); expect(r.y + r.height).toBeLessThanOrEqual(n.y);
   await b.click();
   await expect(page.locator('.ae-p')).toBeVisible();
   await expect(page.locator('#aeTexto')).toBeVisible();

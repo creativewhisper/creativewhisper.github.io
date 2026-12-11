@@ -79,7 +79,7 @@
     f.appendChild(i); f.appendChild(e); p.appendChild(h); if (vz) p.appendChild(vz); p.appendChild(m); p.appendChild(s); p.appendChild(f); p.appendChild(n);
     document.body.appendChild(b); document.body.appendChild(p);
     // (B1 · 10-dic, Matías 00:11) El botón se mueve con presión larga y recuerda dónde quedó (assets/arrastrable.js, si la página
-    // lo carga). En el celular va abajo a la izquierda, encima de la barra de abajo (o.barra). Dentro del chat, «Volver el botón a
+    // lo carga). Por defecto va abajo a la derecha (11-dic, Matías), encima de la barra de abajo (o.barra). Dentro del chat, «Volver el botón a
     // su lugar» cuando se movió.
     var mover = window.CWArrastrable ? CWArrastrable.hacer(b, { clave: o.clave || (location.pathname.split("/")[1] || "inicio"), barra: o.barra, techo: o.techo }) : null;
     var vuelve = document.createElement("button"); vuelve.type = "button"; vuelve.className = "ae-vuelve"; vuelve.hidden = true;

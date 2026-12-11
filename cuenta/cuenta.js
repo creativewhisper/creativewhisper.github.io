@@ -1194,7 +1194,7 @@ function agente() {
   // (8-dic · N15) De usted si la cuenta lo pide (el saludo va dentro del chat, donde el convertidor de la página no entra); con el
   // plan más alto no ofrece «mejorar tu plan»; «Necesito un post para mañana» muestra que el chat también prepara un post o un ad (N4).
   const T = (x) => (CWIdioma.idioma === "en" ? CWIdioma.t(x) : window.Usted?.activo ? Usted.de(x) : x);
-  const ag = agCuenta = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), izquierda: true, fijo: true, clave: "cuenta", techo: () => (matchMedia("(max-width:719px)").matches ? document.querySelector("nav.tabs") : null),
+  const ag = agCuenta = AgenteEscucha({ api: API, accion: "agente", idioma: CWIdioma.idioma, titulo: T("Ayuda con tu cuenta"), boton: T("¿Te ayudo?"), fijo: true, clave: "cuenta", techo: () => (matchMedia("(max-width:719px)").matches ? document.querySelector("nav.tabs") : null),
     saludo: planTope() ? T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos, o preparar un post o un ad.") : T("Hola. Te ayudo a usar tu cuenta: conectar canales, tus créditos, tus archivos o mejorar tu plan."),
     sugerencias: [...(puedeCambiar() ? ["Necesito un post para mañana"] : []), "¿Cómo conecto mi WhatsApp?", "¿Mi IA me ayuda a conectar?", "¿Cómo conecto mi IA?", "¿Qué es un crédito?"].map(T),
     filtro: (texto) => (/\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? T("Por seguridad no envié lo que pegaste: parece una clave de la API. Revócala en Conexiones de IA y crea otra; las claves nunca se comparten en un chat.")
@@ -1203,7 +1203,7 @@ function agente() {
   // (Fase 9) En el celular la ayuda se abre desde la barra de pestañas: el botón flotante tapaba textos y botones.
   if (CWIdioma.idioma !== "en") window.Usted?.asistente();
   window.agenteCuenta = ag;   // (N1) para abrirlo desde una novedad («Escríbenos en el chat»)
-  // (B1 · 10-dic, Matías 00:11) La ayuda ya no va en la barra de pestañas del celular: el círculo flota abajo a la izquierda y se
+  // (B1 · 10-dic, Matías 00:11) La ayuda ya no va en la barra de pestañas del celular: el círculo flota abajo a la derecha (11-dic, Matías: también en la compu) y se
   // mueve con presión larga (assets/arrastrable.js). (00:28) Ya no hay pestaña «?»: el asistente es solo el círculo.
 }
 // El panel avisa cuando su enlace de sesión venció: se le da uno nuevo y se vuelve a abrir, sin que la persona haga nada.

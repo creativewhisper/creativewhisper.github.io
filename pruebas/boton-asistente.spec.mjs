@@ -1,5 +1,5 @@
 // B1 · 10-dic-2026 (Matías, 00:11): el botón del asistente (el círculo de CW) reemplaza a «Ayuda» en la barra del celular.
-//   · En el celular (Studio, Mi cuenta y el panel de escucha) flota abajo a la IZQUIERDA, encima de la barra de abajo, y no tapa
+//   · En el celular (Studio, Mi cuenta y el panel de escucha) flota abajo a la DERECHA (11-dic, Matías 14:58; antes, a la izquierda), encima de la barra de abajo, y no tapa
 //     botones. En la compu se queda donde estaba.
 //   · Un toque abre el chat. Con presión larga (400 ms) se arrastra; al soltar se pega al borde más cercano, sin salirse de la
 //     pantalla ni tapar la barra. La posición se recuerda (localStorage). «Volver a su lugar» lo devuelve.
@@ -42,7 +42,7 @@ const tapaAlgo = (sel) => {
   return out;
 };
 
-for (const ancho of [390, 360]) test(`Studio en el celular (${ancho} px): sin «Ayuda» en la barra; el círculo abajo a la izquierda abre el chat con un toque`, async ({ page }, ti) => {
+for (const ancho of [390, 360]) test(`Studio en el celular (${ancho} px): sin «Ayuda» en la barra; el círculo abajo a la derecha abre el chat con un toque`, async ({ page }, ti) => {
   test.skip(!esCel(ti), 'en el celular');
   await page.setViewportSize({ width: ancho, height: 800 });
   await montar(page);
@@ -55,7 +55,7 @@ for (const ancho of [390, 360]) test(`Studio en el celular (${ancho} px): sin «
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
   await expect(b).toBeVisible();
   const [r, n] = await Promise.all([b.boundingBox(), nav.boundingBox()]);
-  expect(r.x).toBeLessThanOrEqual(16); expect(r.y + r.height).toBeLessThanOrEqual(n.y + 0.5);
+  expect(r.x + r.width).toBeGreaterThanOrEqual(ancho - 16); expect(r.y + r.height).toBeLessThanOrEqual(n.y + 0.5);
   expect(await page.evaluate(tapaAlgo, '#aeAbrir')).toEqual([]);
   await b.tap();
   await expect(page.locator('.ae-p')).toBeVisible();
@@ -78,7 +78,7 @@ test('Presión larga: se arrastra, se pega al borde más cercano, no tapa la bar
   if (destinoX > vp.width / 2) expect(Math.abs(vp.width - (r.x + r.width) - 12)).toBeLessThanOrEqual(2); else expect(Math.abs(r.x - 12)).toBeLessThanOrEqual(2);
   expect(r.y).toBeGreaterThan(0); expect(r.y + r.height).toBeLessThanOrEqual(vp.height);
   if (esCel(ti)) expect(r.y + r.height).toBeLessThanOrEqual((await page.locator('nav.movil-nav').boundingBox()).y + 0.5);
-  expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('cw-boton:studio:')))).toBe(true);
+  expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('cw-boton2:studio:')))).toBe(true);
   await expect(page.locator('.cw-arr-volver')).toBeVisible();
   // Arrastrarlo hasta abajo del todo: nunca queda encima de la barra ni fuera de la pantalla.
   await presionLargaYArrastrar(page, b, destinoX, vp.height + 40);
@@ -96,7 +96,7 @@ test('Presión larga: se arrastra, se pega al borde más cercano, no tapa la bar
   await page.locator('.ae-vuelve').click(); await page.locator('.ae-p .ae-h button').click(); await page.waitForTimeout(400);
   const vuelto = await b.boundingBox();
   expect(Math.abs(vuelto.x - antes.x)).toBeLessThanOrEqual(2);
-  expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('cw-boton:studio:')))).toBe(false);
+  expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('cw-boton2:studio:')))).toBe(false);
 });
 
 test('Con «reducir movimiento», el círculo no se anima al pegarse ni al levantarse', async ({ browser }, ti) => {
@@ -111,28 +111,28 @@ test('Con «reducir movimiento», el círculo no se anima al pegarse ni al levan
   await ctx.close();
 });
 
-test('Mi cuenta en el celular: el círculo abajo a la izquierda abre el chat y se arrastra', async ({ page }, ti) => {
+test('Mi cuenta en el celular: el círculo abajo a la derecha abre el chat y se arrastra', async ({ page }, ti) => {
   test.skip(!esCel(ti), 'en el celular');
   await montar(page, { sesion: true });
   await page.goto('/cuenta/?lang=es#inicio');
   const b = page.locator('#aeAbrir'); await expect(b).toBeVisible();
   await expect(page.locator('#ayudaTab')).toHaveCount(0);   // (00:28) sin pestaña «?»
-  expect((await b.boundingBox()).x).toBeLessThanOrEqual(16);
+  { const q = await b.boundingBox(); expect(q.x + q.width).toBeGreaterThanOrEqual(page.viewportSize().width - 16); }
   expect(await page.evaluate(tapaAlgo, '#aeAbrir')).toEqual([]);
-  await presionLargaYArrastrar(page, b, 330, 400);
-  const r = await b.boundingBox(); expect(r.x + r.width).toBeGreaterThan(page.viewportSize().width - 20);
+  await presionLargaYArrastrar(page, b, 60, 400);
+  const r = await b.boundingBox(); expect(r.x).toBeLessThanOrEqual(16);
   await b.tap(); await expect(page.locator('.ae-p')).toBeVisible();
 });
 
-test('Panel de escucha en el celular: el círculo de la guía abajo a la izquierda, sin «Ayuda» en los filtros, y se arrastra', async ({ page }, ti) => {
+test('Panel de escucha en el celular: el círculo de la guía abajo a la derecha, sin «Ayuda» en los filtros, y se arrastra', async ({ page }, ti) => {
   test.skip(!esCel(ti), 'en el celular');
   const s = servidor(); await page.route('**/functions/v1/**', s.responder);
   await page.goto(`/escucha/#t=${T}`);
   const b = page.locator('#guiaBtn'); await expect(b).toBeVisible();
   await expect(page.locator('#fbGuia')).toBeHidden();
-  expect((await b.boundingBox()).x).toBeLessThanOrEqual(16);
-  await presionLargaYArrastrar(page, b, 330, 300);
-  const r = await b.boundingBox(); expect(r.x + r.width).toBeGreaterThan(page.viewportSize().width - 20);
+  { const q = await b.boundingBox(); expect(q.x + q.width).toBeGreaterThanOrEqual(page.viewportSize().width - 16); }
+  await presionLargaYArrastrar(page, b, 60, 300);
+  const r = await b.boundingBox(); expect(r.x).toBeLessThanOrEqual(16);
   await b.tap(); await expect(page.locator('#guia')).toBeVisible();
 });
 
@@ -163,7 +163,8 @@ for (const instalada of [false, true]) test(`El círculo está en cada página a
     await expect(b, `el círculo en ${u}`).toBeVisible({ timeout: 8000 });
     const r = await b.boundingBox(), vp = page.viewportSize();
     expect(r.x >= 0 && r.y >= 0 && r.x + r.width <= vp.width && r.y + r.height <= vp.height, `dentro de la pantalla en ${u}`).toBe(true);
-    if (esCel(ti)) expect(r.x, `abajo a la izquierda en ${u}`).toBeLessThanOrEqual(16);
+    // html{scrollbar-gutter:stable} guarda 15px para la barra de desplazamiento aunque no se dibuje: el círculo queda a 16px de ella.
+    expect(r.x + r.width, `abajo a la derecha en ${u}`).toBeGreaterThanOrEqual(vp.width - 40);
     await b.click();
     await expect(page.locator(chat), `el chat se abre en ${u}`).toBeVisible();
   }

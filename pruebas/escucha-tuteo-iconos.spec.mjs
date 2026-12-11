@@ -55,10 +55,10 @@ test('Íconos propios: la navegación, los títulos y los botones no usan emojis
 test('Un solo asistente: suelto, el panel muestra su botón; dentro de Mi cuenta, no', async ({ page }, info) => {
   await abrir(page);
   if (info.project.name === 'cel') {
-    // (B1 · 10-dic, Matías) En el celular el círculo flota abajo a la izquierda (y no tapa botones); «Ayuda» ya no va en los filtros.
+    // (B1 · 10-dic, Matías) En el celular el círculo flota abajo a la derecha (11-dic) (y no tapa botones); «Ayuda» ya no va en los filtros.
     await expect(page.locator('#fbGuia')).toBeHidden();
     await expect(page.locator('#guiaBtn')).toBeVisible();
-    expect((await page.locator('#guiaBtn').boundingBox()).x).toBeLessThan(40);
+    { const q = await page.locator('#guiaBtn').boundingBox(); expect(q.x + q.width).toBeGreaterThan(page.viewportSize().width - 40); }
     await page.locator('#guiaBtn').click();
     await expect(page.locator('#guia')).toBeVisible();
     await page.locator('#guiaX').click();

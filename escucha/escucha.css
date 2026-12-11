@@ -105,7 +105,7 @@ body.en-cuenta .fb-guia{display:none!important}
   .filtros-in{flex-wrap:wrap;overflow:visible;row-gap:8px}
   .fb-mas-b{display:inline-flex}.fb-mas{display:none}
   .filtros.mas-abiertos .fb-mas{display:contents}
-  /* (B1 · 10-dic) La ayuda ya no va en la fila de filtros: el círculo flota abajo a la izquierda y se puede mover (assets/arrastrable.js). */
+  /* (B1 · 10-dic) La ayuda ya no va en la fila de filtros: el círculo flota abajo a la derecha (11-dic) y se puede mover (assets/arrastrable.js). */
   .filtros .buscar{flex:1 1 100%;max-width:none}
 }
 .activos:empty{display:none}
