@@ -169,3 +169,18 @@ for (const instalada of [false, true]) test(`El círculo está en cada página a
     await expect(page.locator(chat), `el chat se abre en ${u}`).toBeVisible();
   }
 });
+
+// (11-dic, MC1) Quien llega desde Studio a conectar algo ve «← Volver a Studio» fijo abajo: no puede quedar debajo del círculo.
+test('«Volver a Studio» de Mi cuenta no se cruza con el círculo del asistente', async ({ page }) => {
+  await montar(page, { sesion: true });
+  await page.goto('/cuenta/?lang=es&volver=panel#conexiones');
+  const v = page.locator('#volverPanel'), b = page.locator('#aeAbrir');
+  await expect(v).toBeVisible({ timeout: 8000 }); await expect(b).toBeVisible();
+  await page.waitForTimeout(400);
+  const r1 = await v.boundingBox(), r2 = await b.boundingBox(), vp = page.viewportSize();
+  const cruza = r1.x < r2.x + r2.width && r2.x < r1.x + r1.width && r1.y < r2.y + r2.height && r2.y < r1.y + r1.height;
+  expect(cruza, 'el botón y el círculo no se cruzan').toBe(false);
+  expect(r1.x >= 0 && r1.x + r1.width <= vp.width && r1.y + r1.height <= vp.height, 'el botón entra en la pantalla').toBe(true);
+  expect(r1.x, 'el botón va a la izquierda').toBeLessThan(vp.width / 2);
+  await b.click(); await expect(page.locator('.ae-p')).toBeVisible();
+});

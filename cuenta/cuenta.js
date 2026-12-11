@@ -157,11 +157,11 @@ async function abrir() {
     if (porQue) { verCodigo(); $("#eCorreo").textContent = porQue; $("#eCorreo").hidden = false; }
     return;
   }
-  // Fase 10 · quien viene de Studio (antes «panel nuevo»): si solo venía a entrar, vuelve enseguida; si venía a conectar algo, se le deja un botón para volver.
+  // Fase 10 · quien viene de Studio (antes «panel nuevo»): si solo venía a entrar, vuelve enseguida; si venía a conectar algo, se le deja un botón para volver (abajo a la izquierda: a la derecha va el círculo del asistente, B1 · 11-dic).
   if (q.get("volver") === "panel") ss.set("cw-volver", "panel");
   if (ss.get("cw-volver") === "panel" && !IA_PIDE && !CANAL) {
     if (!location.hash && !q.get("code") && !q.get("pago")) { ss.set("cw-volver", null); location.replace("../panel/"); return; }
-    if (!$("#volverPanel")) { const v = document.createElement("a"); v.id = "volverPanel"; v.href = "../panel/"; v.className = "btn pri"; v.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:60;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)"; v.textContent = CWIdioma.idioma === "en" ? "← Back to Studio" : "← Volver a Studio"; v.addEventListener("click", () => ss.set("cw-volver", null)); document.body.appendChild(v); }
+    if (!$("#volverPanel")) { const v = document.createElement("a"); v.id = "volverPanel"; v.href = "../panel/"; v.className = "btn pri"; v.style.cssText = "position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:60;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)"; v.textContent = CWIdioma.idioma === "en" ? "← Back to Studio" : "← Volver a Studio"; v.addEventListener("click", () => ss.set("cw-volver", null)); document.body.appendChild(v); }
   }
   $("#vCargando").hidden = true; $("#tabs").hidden = false; $("#saltar").hidden = false; montarCampana();
   if (IA_PIDE) setTimeout(() => verPermiso(), 0);   // una IA pidió conectarse: primero la pantalla de permisos
