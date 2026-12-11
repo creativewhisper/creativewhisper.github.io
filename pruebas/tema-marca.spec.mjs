@@ -266,6 +266,7 @@ test('El botón de la guía del panel de escucha es el mismo círculo de CW y ab
   const s = servidorEscucha({});
   await page.route('**/functions/v1/**', s.responder);
   await page.goto(`/escucha/#t=${'b'.repeat(32)}`);
+  await page.waitForSelector('#vPanel:not(.oculto)');   // (T1) la página se ve cuando ya cargó (antes se preguntaba en el primer instante)
   const b = page.locator('#guiaBtn');
   if (!(await b.isVisible())) { await expect(page.locator('#fbGuia')).toBeVisible(); return; }   // en el celular la ayuda va en la barra de filtros
   await esIcono(b, page.viewportSize().width < 720 ? 56 : 60);
