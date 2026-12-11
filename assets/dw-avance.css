@@ -127,7 +127,7 @@ h1,h2,h3,p{margin:0}
   .hero-copy{padding-top:calc(var(--header) + clamp(18px,4vh,40px))}
   .hero-copy .in{max-width:none}
   .hero h1{font-size:clamp(46px,14.6vw,104px)}
-  .disc{right:-14vw;top:auto;bottom:92px;margin-top:0}
+  .disc{right:-18vw;top:auto;bottom:92px;margin-top:0}
   .p-in{align-items:flex-start;padding-top:calc(var(--header) + clamp(22px,5vh,56px))}
   .p-in::before{right:auto;left:-2vw;bottom:8vh;font-size:30vh}
   .p-copy{max-width:none}
