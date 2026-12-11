@@ -25,15 +25,17 @@ async function api(accion, datos = {}) {
   const cab = { "content-type": "application/json" }, cuerpo = { accion, ...datos };
   if (TOKEN) cuerpo.t = TOKEN; else { const s = (await sb.auth.getSession()).data.session; if (s) cab.authorization = "Bearer " + s.access_token; if (CUENTA) cuerpo.cuenta = CUENTA; }
   const r = await fetch(API, { method: "POST", headers: cab, body: JSON.stringify(cuerpo) }); const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || t("No se pudo completar. Inténtalo otra vez.", "It could not be completed. Please try again.")), { status: r.status, json: j });
+  if (!r.ok) { ultimoError("cuenta-cliente", accion, r.status, j.error); throw Object.assign(new Error(j.error || t("No se pudo completar. Inténtalo otra vez.", "It could not be completed. Please try again.")), { status: r.status, json: j }); }
   return j;
 }
+// (N1 · 9-dic) La última acción que falló: si la persona le cuenta un error al asistente, va como contexto técnico (sin datos).
+function ultimoError(funcion, accion, estado, error) { if (accion === "agente") return; window.DWUltimoError = { funcion, accion: String(accion || "").slice(0, 60), estado, error: String(error || "").slice(0, 300), hora: new Date().toISOString() }; }
 // mercado-cliente con el mismo enlace del panel (para lo aprendido de las aprobaciones; Mercado y Crear tienen la suya).
 async function mercadoApi(cuerpo, otra = true) {
   if (!panelTok) panelTok = D.inicio?.panel?.token || (await api("panel_token")).token;
   const r = await fetch(SUPABASE_URL + "/functions/v1/mercado-cliente", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: panelTok, idioma: CWIdioma.idioma, ...cuerpo }) }); const j = await r.json().catch(() => ({}));
   if (r.status === 401 && otra) { panelTok = null; return mercadoApi(cuerpo, false); }
-  if (!r.ok) throw Object.assign(new Error(j.error || t("No se pudo completar.", "It could not be completed.")), { status: r.status, json: j });
+  if (!r.ok) { ultimoError("mercado-cliente", cuerpo.accion, r.status, j.error); throw Object.assign(new Error(j.error || t("No se pudo completar.", "It could not be completed.")), { status: r.status, json: j }); }
   return j;
 }
 async function panel(cuerpo, otra = true) {
@@ -41,7 +43,7 @@ async function panel(cuerpo, otra = true) {
   const r = await fetch(API_PANEL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: panelTok, v: 3, ...cuerpo }) }); const j = await r.json().catch(() => ({}));
   if (r.status === 401 && otra) { panelTok = null; return panel(cuerpo, false); }
   // (9-dic) El error lleva lo que respondió el servidor (p. ej. «falta» de Ads) para mostrarlo completo.
-  if (!r.ok || j.error) throw Object.assign(new Error(j.error || t("No se pudo completar.", "It could not be completed.")), { datos: j, status: r.status });
+  if (!r.ok || j.error) { ultimoError("panel-cliente", cuerpo.accion, r.status, j.error); throw Object.assign(new Error(j.error || t("No se pudo completar.", "It could not be completed.")), { datos: j, status: r.status }); }
   return j;
 }
 const toast = (m) => { $$(".toast").forEach((x) => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); };
@@ -53,6 +55,7 @@ function abrirAviso(a) {
   if (v === "aprobar") { if (d.post) pzSel = Number(d.post); ir("#/aprobar"); }
   else if (["crear", "mercado", "canales", "produccion"].includes(v)) { if (v === "mercado" && d.reel && typeof Mercado !== "undefined") Mercado.irReel(d.reel); ir("#/" + v); }
   else if (v === "ads") { if (typeof Ads !== "undefined") Ads.ir(d.ad); if (d.marca && typeof Marcas !== "undefined" && Marcas.varias()) Marcas.elegir(d.marca); ir("#/ads"); }
+  else if (d.novedad) irDestino(v);   // (N1) una novedad en la campana lleva a su pantalla
   else if (v === "plan") location.href = "../cuenta/#plan";
   else if (v === "casos") location.href = "../cuenta/#panel" + (d.caso ? "?caso=" + Number(d.caso) : "");
   else ir("#/inicio");
@@ -60,7 +63,23 @@ function abrirAviso(a) {
 function montarCampana() {
   if (window.campanaDW || typeof Campana === "undefined") return;
   const h = $("#campanaHost"); if (!h) return;
-  window.campanaDW = Campana.montar(h, { llamar: (c) => panel(c), abrir: abrirAviso, idioma: () => CWIdioma.idioma, base: "../" });
+  window.campanaDW = Campana.montar(h, { llamar: (c) => panel(c), abrir: abrirAviso, idioma: () => CWIdioma.idioma, base: "../", idea: ideaChat });
+}
+// (N1 · 9-dic) Novedades: la tarjeta de la novedad grande al entrar (una vez por persona) y a dónde lleva cada destino aquí.
+const destinosStudio = () => ({ inicio: true, aprobar: true, semana: true, marca: true, canales: true, estado: true, crear: puede() && typeof Crear !== "undefined", mercado: !!D.merc?.activo,
+  ads: typeof Ads !== "undefined", competencia: !!D.comp?.activo, produccion: typeof Produccion !== "undefined" && D.inicio?.plan?.plan === "empresas", asistente: !!window.agenteDW,
+  marcas: !!(window.TemaMarca && TemaMarca.activo()) });
+function irDestino(v) {
+  if (v === "asistente") { window.agenteDW?.abrir(); return; }
+  if (v === "marcas") { if (window.TemaMarca && TemaMarca.activo()) TemaMarca.abrir(true); else ir("#/inicio"); return; }
+  ir(destinosStudio()[v] ? "#/" + v : "#/inicio");
+}
+function ideaChat(saludo) { const a = window.agenteDW; if (!a) return; if (a.idea) a.idea(saludo); else a.abrir(); }
+async function montarNovedad() {
+  if (typeof Novedades === "undefined" || !D.inicio || D.inicio.cuenta?.etapa === "alta") return;
+  // A dónde lleva depende de las pantallas que tiene la cuenta (Mercado, Competencia): se espera esa respuesta, hasta 3 s.
+  await Promise.race([Promise.allSettled([D.mercP, D.compP].filter(Boolean)), new Promise((ok) => setTimeout(ok, 3000))]);
+  Novedades.montar({ llamar: (c) => panel({ idioma: CWIdioma.idioma, ...c }), puede: (d) => !!destinosStudio()[d], ir: irDestino, idea: ideaChat, idioma: () => CWIdioma.idioma });
 }
 const quien = () => D.inicio?.usuario?.nombre || D.inicio?.usuario?.correo || "";
 const puede = () => D.inicio?.usuario?.rol !== "lector";
@@ -952,7 +971,8 @@ window.addEventListener("hashchange", pintar);
 // Idioma y cabecera
 CWIdioma.boton($("#idioma"));
 const cabecera = () => { document.documentElement.lang = CWIdioma.idioma; $("#aClasico").textContent = t("Mi cuenta", "My account"); $("#aClasico").title = t("Plan, pagos, conexiones, archivos y ajustes", "Plan, payments, connections, files and settings"); $(".saltar").setAttribute("aria-label", t("Mi cuenta o Studio", "My account or Studio")); document.title = t("Studio · Digital Whisper", "Digital Whisper Studio"); pintarCredChip(); };
-CWIdioma.alCambiar(() => { cabecera(); window.campanaDW?.repintar(); pintar(); }); cabecera();
+// (N1) La novedad y la campana cambian de idioma con la página.
+CWIdioma.alCambiar(() => { cabecera(); window.campanaDW?.repintar(); window.campanaDW?.refrescar(); window.__novedadDW?.repintar(); pintar(); }); cabecera();
 // El asistente, en todas las pantallas: sabe en cuál está la persona. No recibe claves.
 sb.auth.onAuthStateChange((_e, s) => { sesion = s; });
 (async () => {
@@ -965,10 +985,10 @@ sb.auth.onAuthStateChange((_e, s) => { sesion = s; });
     saludo: dentro ? t("Hola. Estoy en cada pantalla para ayudarte con lo que estés haciendo.", "Hi. I'm on every screen to help with whatever you're doing.") : t("Hola. Para entrar a Studio, ingresa con tu correo. Si tienes dudas sobre Digital Whisper, pregúntame.", "Hi. To open Studio, sign in with your email. If you have questions about Digital Whisper, ask me."),
     sugerencias: dentro ? [...(D.inicio && puede() ? [t("Necesito un post para mañana", "I need a post for tomorrow")] : []), t("¿Qué hago ahora?", "What do I do next?"), t("¿Cómo pido un cambio en una pieza?", "How do I request a change to a piece?"), t("¿Qué es una reserva?", "What is a backup?")] : [t("¿Cómo entro a mi cuenta?", "How do I sign in?"), t("¿Cómo pido la prueba?", "How do I request the trial?")],
     filtro: (texto) => (/\b(?:EAA|IGAA|IGQV)[A-Za-z0-9_-]{10,}|\bsd[kaor]_[a-f0-9]{20,}/.test(texto) ? t("Por seguridad no envié lo que pegaste: parece una clave. Las claves se pegan solo en la ventana protegida de Conexiones.", "For your security I did not send what you pasted: it looks like a key. Keys are pasted only in the protected window under Connections.") : null),
-    datos: () => ({ idioma: CWIdioma.idioma, pantalla: PANTALLA, ...(TOKEN ? { t: TOKEN } : CUENTA ? { cuenta: CUENTA } : {}) }), cabeceras: () => (sesion && !TOKEN ? { authorization: "Bearer " + sesion.access_token } : {}) });
+    datos: () => ({ idioma: CWIdioma.idioma, pantalla: PANTALLA, ...(window.DWUltimoError ? { ultimo_error: window.DWUltimoError } : {}), ...(TOKEN ? { t: TOKEN } : CUENTA ? { cuenta: CUENTA } : {}) }), cabeceras: () => (sesion && !TOKEN ? { authorization: "Bearer " + sesion.access_token } : {}) });
     if (!EN()) window.Usted?.asistente(); };
   // (Fase 6) El asistente lleva al lugar exacto: aquí, las pantallas de Studio. Lo de Mi cuenta y del panel se abre allá.
   if (typeof Llevar !== "undefined") Llevar.aqui("studio", { ir: (d) => { if (d.v) ir("#/" + d.v); } });
-  if (dentro) { await pintar(); crearAgente(); } else { crearAgente(); await pintar(); }
+  if (dentro) { await pintar(); crearAgente(); montarNovedad(); } else { crearAgente(); await pintar(); }
   if (typeof Llevar !== "undefined" && dentro) Llevar.alLlegar();
 })();

@@ -21,9 +21,9 @@ const Campana = (() => {
     msg: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", usuario: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0", tarjeta: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20",
     enchufe: "M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4", imagen: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 7.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM21 15l-5-5L5 21",
     enviar: "m22 2-7 20-4-9-9-4zM22 2 11 13", lapiz: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", movil: "M9 2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2",
-    megafono: "M3 10v4h4l6 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12", play: "M7 4.5v15l12-7.5z" };
+    megafono: "M3 10v4h4l6 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12", play: "M7 4.5v15l12-7.5z", estrella: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" };
   const ico = (k, c = "") => `<svg class="cp-i ${c}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${D[k] || D.campana}"/></svg>`;
-  const ICONO = { por_aprobar: "check", control: "imagen", cambio_hecho: "lapiz", caso: "msg", creditos: "tarjeta", canal: "enchufe", publicada: "enviar", publicacion_fallida: "alerta", pago: "tarjeta", comentario: "msg", propuesta: "usuario", decision: "check", ads: "megafono", reel: "play" };
+  const ICONO = { por_aprobar: "check", control: "imagen", cambio_hecho: "lapiz", caso: "msg", creditos: "tarjeta", canal: "enchufe", publicada: "enviar", publicacion_fallida: "alerta", pago: "tarjeta", comentario: "msg", propuesta: "usuario", decision: "check", ads: "megafono", reel: "play", novedad: "estrella" };
   const cuando = (iso, L) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 1 ? L.ahora : m < 60 ? L.min(m) : m < 1440 ? L.h(Math.round(m / 60)) : m < 2880 ? L.ayer : L.d(Math.round(m / 1440)); };
 
   // «Instalar la app»: el navegador avisa una sola vez; se guarda para cuando se abra la campana.
@@ -44,7 +44,8 @@ const Campana = (() => {
     try { return await navigator.serviceWorker.register(`${base}sw-dw.js`, { scope: new URL("./", location.href).pathname }); } catch (e) { return null; }
   }
 
-  /* montar(host, { llamar, abrir, idioma, base, sw })
+  /* montar(host, { llamar, abrir, idioma, base, sw, idea })
+       idea(saludo)   (N1) abre el chat del asistente para dejar una idea: con una novedad en la lista, la campana lleva ese pie
        llamar(cuerpo) → Promise del servidor (panel-cliente con el enlace de la persona)
        abrir(aviso)   → lleva al lugar exacto (aviso.destino y aviso.url)
        idioma()       → "es" | "en" */
@@ -84,14 +85,17 @@ const Campana = (() => {
       const cuerpo = S.avisos === null ? `<div class="cp-vacio">${S.error ? l.error : l.cargando}</div>`
         : !as.length ? `<div class="cp-vacio"><span class="cp-vi">${ico("check")}</span><b>${l.vacioT}</b><span>${l.vacioX}</span></div>`
         : `<ul class="cp-l">${as.map((a) => `<li><button type="button" class="cp-a ${a.leido ? "" : "nuevo"} n-${esc(a.nivel)}" data-id="${Number(a.id)}"><span class="cp-ai">${ico(ICONO[a.tipo])}</span><span class="cp-at"><b>${esc(a.titulo)}</b>${a.texto ? `<span class="cp-ax">${esc(a.texto)}</span>` : ""}<small>${esc(cuando(a.actualizado, l))}${a.leido ? "" : ` · <em>${l.nuevo}</em>`}</small></span></button></li>`).join("")}</ul>`;
-      p.setAttribute("aria-label", l.avisos); p.innerHTML = cab + cuerpo + celular();
+      // (N1 · 9-dic) Con una novedad en la lista, abajo va el pie de las novedades: «¿Tienes una idea…?» con el ícono del asistente.
+      const idea = typeof o.idea === "function" && window.Novedades && as.some((a) => a.tipo === "novedad") ? Novedades.pie(typeof o.idioma === "function" && o.idioma() === "en" ? "en" : window.Usted?.activo ? "ud" : "tu", "nv-pie cp-pie") : "";
+      p.setAttribute("aria-label", l.avisos); p.innerHTML = cab + cuerpo + idea + celular();
     };
-    const traer = async () => {
+    const traer = async (abierta = false) => {
       if (S.cargando) return; S.cargando = true;
-      try { const r = await llamar({ accion: "avisos" }); S.avisos = r.avisos || []; S.no = Number(r.no_leidos) || 0; S.push = r.push || null; S.yo = r.yo || null; S.error = false; if (typeof o.alCargar === "function") o.alCargar(r); }
+      // (N1) abierta: al abrir la campana, las novedades a la vista cuentan como vistas.
+      try { const r = await llamar({ accion: "avisos", ...(abierta === true ? { abierta: true } : {}) }); S.avisos = r.avisos || []; S.no = Number(r.no_leidos) || 0; S.push = r.push || null; S.yo = r.yo || null; S.error = false; if (typeof o.alCargar === "function") o.alCargar(r); }
       catch (e) { S.error = true; } finally { S.cargando = false; pintarB(); if (S.abierto) pintarP(); }
     };
-    const abrirP = () => { S.abierto = true; S.nota = ""; p.hidden = false; b.setAttribute("aria-expanded", "true"); pintarP(); traer(); };
+    const abrirP = () => { S.abierto = true; S.nota = ""; p.hidden = false; b.setAttribute("aria-expanded", "true"); pintarP(); traer(true); };
     const cerrarP = (foco = true) => { if (!S.abierto) return; S.abierto = false; p.hidden = true; b.setAttribute("aria-expanded", "false"); if (foco) b.focus(); };
     b.addEventListener("click", () => (S.abierto ? cerrarP(false) : abrirP()));
     document.addEventListener("click", (e) => { if (S.abierto && !host.contains(e.target)) cerrarP(false); });
@@ -107,6 +111,8 @@ const Campana = (() => {
         try { o.abrir?.(av); } catch (x) { /* la pantalla decide qué hacer si no puede abrirlo */ }
         return;
       }
+      const nvI = e.target.closest('[data-nv="idea"]');
+      if (nvI) { cerrarP(false); try { o.idea(Novedades.textos(typeof o.idioma === "function" && o.idioma() === "en" ? "en" : window.Usted?.activo ? "ud" : "tu").saludoIdea); } catch (x) { /* sin asistente */ } return; }
       if (!c) return; const k = c.dataset.cp, l = L();
       if (k === "cerrar") cerrarP();
       else if (k === "todo") { (S.avisos || []).forEach((x) => (x.leido = true)); S.no = 0; pintarB(); pintarP(); llamar({ accion: "avisos_leer", todos: true }).then(aplicar).catch(() => {}); }

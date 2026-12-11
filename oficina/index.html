@@ -161,6 +161,7 @@ details{margin-top:8px} summary{color:var(--suave);font-size:13px;cursor:pointer
 </style>
 <link rel="stylesheet" href="competencia.css?v=3">
 <link rel="stylesheet" href="voz.css?v=1">
+<link rel="stylesheet" href="novedades-oficina.css?v=1">
 </head>
 <body>
 <div class="franja"></div>
@@ -191,6 +192,8 @@ details{margin-top:8px} summary{color:var(--suave);font-size:13px;cursor:pointer
     <button data-tab="wa">WhatsApp <span class="num oculto" id="numWa"></span></button>
     <button data-tab="chat">Chat</button>
     <button data-tab="cli">Clientes</button>
+    <button data-tab="nov">Novedades</button>
+    <button data-tab="com">Comentarios <span class="num oculto" id="numCom"></span></button>
     <button data-tab="bib">Biblioteca</button>
     <button data-tab="salud">Salud</button>
   </nav>
@@ -200,6 +203,9 @@ details{margin-top:8px} summary{color:var(--suave);font-size:13px;cursor:pointer
 <script src="../assets/mfa.js"></script>
 <script src="competencia.js?v=4"></script>
 <script src="voz.js?v=1"></script>
+<script src="../assets/campana.js?v=7"></script>
+<script src="../assets/novedades.js?v=1"></script>
+<script src="novedades-oficina.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <script>
 "use strict";
@@ -258,6 +264,7 @@ async function cargarPara() {
     sb.from("tablero_agentes").select("id,de_agente,para_agente,asunto,contenido,historial,tarjeta,creado_en").eq("estado", "hecho").eq("tipo", "solicitud").gte("creado_en", desde).order("creado_en", { ascending: false }).limit(60),
   ]);
   if (a.error) throw a.error;
+  await window.OfiN1?.contarComentarios().catch(() => {});   // (N1) la tarjeta de comentarios nuevos de clientes
   pend = (a.data ?? []).sort((x, y) => (URG_ORDEN[x.tarjeta?.urgencia] ?? 3) - (URG_ORDEN[y.tarjeta?.urgencia] ?? 3));
   const lim = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
   hechos = (b.data ?? []).filter((t) => fechaHecho(t) >= lim).sort((x, y) => fechaHecho(y).localeCompare(fechaHecho(x)));
@@ -291,7 +298,8 @@ function pintarPara() {
     return `<div class="hecho" style="--color:${m.color}"><span class="punto"></span><div><div class="t">${esc(k?.hecho || t.asunto)}</div>
       <div class="s">${esc(NOMBRES[quien] ?? quien)}${k?.revisar ? " · conviene revisarlo" : ""}${bit ? ` · <a href="https://docs.google.com/document/d/${bit}/edit" target="_blank" rel="noopener">Ver entregable</a>` : ""}</div></div></div>`;
   }).join("");
-  $("#cuerpo").innerHTML = (tarjetas || `<div class="vacio"><b>Nada pendiente</b>El equipo no necesita nada de ti ahora.</div>`)
+  const com = window.OfiN1?.tarjetaPara() || "";   // (N1) arriba: comentarios nuevos de clientes
+  $("#cuerpo").innerHTML = com + (tarjetas || (com ? "" : `<div class="vacio"><b>Nada pendiente</b>El equipo no necesita nada de ti ahora.</div>`))
     + (terminado ? `<div class="seccion">Terminado esta semana</div>${terminado}` : "");
 }
 // ---------- (R2 · 9-dic) Producción: las referencias y los detalles que dejó la cuenta al pedirla ----------
@@ -985,7 +993,7 @@ function seccionesSalud(id, c, u, en) {
       <div class="fila2"><label>Precio del plan al mes (US$)</label><input class="salud-in corto" inputmode="decimal" data-plan="precio_mes_usd" value="${esc(f.precio_mes_usd ?? "")}"></div>
       <div class="fila2"><label>Tope de gasto de IA (US$; vacío = 25 % del precio)</label><input class="salud-in corto" inputmode="decimal" data-plan="tope_ia_usd" value="${esc(f.tope_ia_usd ?? "")}"></div>
       <div class="acciones"><button class="btn" data-salud-accion="plan" data-id="${id}">Guardar el plan</button></div></div>`,
-    enlaces: `<div class="salud-sec"><h4>Enlaces del panel y de la app</h4>${(en.enlaces || []).filter((x) => x.vigente).map((x) => `<div class="fila2" style="margin-top:6px"><label style="color:var(--texto)">${esc(x.persona || "Sin nombre")}${x.tipo === "legado" ? ' <span class="etq tu">compartido de antes</span>' : ""}<br><span class="sub">vence ${esc(fechaHora(x.vence))} · último uso ${esc(fechaHora(x.ultimo_uso))}</span></label>${x.tipo === "legado" ? `<button class="btn" style="flex:0 0 auto;padding:9px 12px" data-salud-accion="gracia" data-id="${id}">+30 días</button>` : `<button class="btn" style="flex:0 0 auto;padding:9px 12px" data-salud-accion="revocar" data-id="${id}" data-enlace="${x.id}">Revocar</button>`}</div>`).join("") || "Ningún enlace vigente."}
+    enlaces: `<div class="salud-sec"><h4>Enlaces del panel y de la app</h4>${(en.enlaces || []).filter((x) => x.vigente).map((x) => `<div class="fila2" style="margin-top:6px"><label style="color:var(--texto)">${esc(x.persona || "Sin nombre")}${x.tipo === "legado" ? ' <span class="etq tu">compartido de antes</span>' : ""}<br><span class="sub">vence ${esc(fechaHora(x.vence))} · último uso ${esc(fechaHora(x.ultimo_uso))}</span></label>${x.tipo === "legado" ? `<button class="btn" style="flex:0 0 auto;padding:9px 12px" data-salud-accion="gracia" data-id="${id}">+30 días</button>` : `<button class="btn" style="flex:0 0 auto;padding:9px 12px" data-salud-accion="revocar" data-id="${id}" data-enlace="${x.id}">Revocar</button>`}</div>`).join("") || "Ningún enlace vigente."}${(en.enlaces || []).filter((x) => x.reactivable).map((x) => `<div class="fila2" style="margin-top:6px"><label style="color:var(--texto)">${esc(x.persona || "Sin nombre")} <span class="etq">revocado</span><br><span class="sub">vence ${esc(fechaHora(x.vence))}</span></label><button class="btn" style="flex:0 0 auto;padding:9px 12px" data-enl-reactivar="${Number(x.id)}" data-id="${id}" data-persona="${esc(x.persona || "Sin nombre")}" data-vence="${esc(fechaHora(x.vence))}">Reactivar</button></div>`).join("")}
       <div class="fila2"><input class="salud-in" maxlength="80" placeholder="Nombre o cargo de la persona" data-enlace-persona="${id}"><button class="btn" style="flex:0 0 auto" data-salud-accion="enlace" data-id="${id}">Crear enlace</button></div>
       <div data-enlace-nuevo="${id}"></div><div class="sub">Cada enlace es de una persona, vence a los ${en.ajustes?.dias ?? 90} días y se renueva solo mientras lo use. Se muestra una sola vez.</div></div>`,
     reporte: `<div class="salud-sec"><h4>Reporte mensual</h4>
@@ -1193,7 +1201,7 @@ function contador() {
   $("#numWa").textContent = waAvisos; $("#numWa").classList.toggle("oculto", !waAvisos);
 }
 async function cargarAvisosWa() { const { data } = await sb.from("avisos").select("telefono").eq("resuelto", false); waAvisos = new Set((data ?? []).map((x) => x.telefono)).size; }
-async function cargarContadores() { try { await Promise.all([cargarPara(), cargarAvisosWa()]); contador(); } catch (e) { /* sin red */ } }
+async function cargarContadores() { try { await Promise.all([cargarPara(), cargarAvisosWa(), window.OfiN1?.contarComentarios()]); contador(); } catch (e) { /* sin red */ } }
 // ---------- Revisión 4-dic · Fase 2: Salud de Digital Whisper y costo por cliente (solo la oficina) ----------
 // Sale de operacion-cliente (salud_dw y margen), que lee la base con el rol de servicio. Nada aquí cambia datos.
 const usd2 = (v) => (v === null || v === undefined ? "—" : "US$ " + Number(v).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -1255,13 +1263,16 @@ async function irA(t) {
   $("#pieChat").classList.toggle("oculto", !(t === "chat" || (t === "wa" && waChat)));
   $("#atajos").classList.toggle("oculto", t !== "chat");
   $("#filaAgentes").classList.toggle("oculto", t !== "chat");
-  $("#titulo").textContent = t === "chat" ? "Chat" : t === "wa" ? "WhatsApp" : t === "cli" ? "Clientes" : t === "bib" ? "Biblioteca" : t === "salud" ? "Salud" : "Para ti";
+  $("#titulo").textContent = t === "chat" ? "Chat" : t === "wa" ? "WhatsApp" : t === "cli" ? "Clientes" : t === "bib" ? "Biblioteca" : t === "salud" ? "Salud" : t === "nov" ? "Novedades" : t === "com" ? "Comentarios de clientes" : "Para ti";
   try {
     if (t === "chat") await pintarChat();
     else if (t === "wa") { if (!waChat) $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarWa(); }
     else if (t === "cli") { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarClientes(); }
     else if (t === "bib") pintarBiblioteca();
     else if (t === "salud") { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await pintarSaludDw(); }
+    // (N1 · 9-dic) Novedades para los clientes y los comentarios que el asistente anotó (novedades-oficina.js).
+    else if (t === "nov") { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await OfiN1.pintarNovedades(); }
+    else if (t === "com") { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await OfiN1.pintarComentarios(); }
     else { $("#cuerpo").innerHTML = `<div class="vacio">Cargando…</div>`; await cargarPara(); contador(); if (tab === t) pintarPara(); }
   } catch (e) { if (tab === t) $("#cuerpo").innerHTML = `<div class="vacio">No pude cargar: ${esc(e.message)}</div>`; }
 }
@@ -1272,7 +1283,7 @@ async function irA(t) {
 const ESC_MQ = window.matchMedia("(min-width:1100px)");
 let escCarga = null;
 function escCargar() {
-  return escCarga ??= Promise.all([["link", "escritorio.css?v=1"], ["script", "escritorio.js?v=1"]].map(([tipo, ruta]) => new Promise((listo) => {
+  return escCarga ??= Promise.all([["link", "escritorio.css?v=1"], ["script", "escritorio.js?v=2"]].map(([tipo, ruta]) => new Promise((listo) => {
     const x = document.createElement(tipo); x.onload = x.onerror = () => listo();
     if (tipo === "link") { x.rel = "stylesheet"; x.href = ruta; } else x.src = ruta;
     document.head.appendChild(x);

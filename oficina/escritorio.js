@@ -98,6 +98,7 @@
         <span class="esc-item-t">${esc(titulo)}</span><span class="esc-item-s">${esc(quien)} · #${t.id}</span></button>`;
     }).join("") || `<div class="esc-nada">Nada pendiente: el equipo no necesita nada de ti ahora.</div>`) + `<div class="esc-term"></div>`;
     lista().querySelector(".esc-term").append(...terminado);
+    const com = cuerpo.querySelector(":scope > .com-para"); if (com) lista().prepend(com);   // (N1) comentarios nuevos de clientes: arriba de la lista
     cuerpo.querySelectorAll(":scope > .card").forEach((c) => c.querySelector("details")?.setAttribute("open", ""));
     elegirPara(E.paraSel);
     barra("para"); filtrar();
@@ -290,6 +291,14 @@
     pintarEnlaces(id, en);
     const cu = cuentasCli.find((x) => x.id === id), td = lista()?.querySelector(`[data-esc-uso="${CSS.escape(id)}"]`); if (cu && td) td.innerHTML = celdaEnlace(cu);
   };
+  // (N1 · 9-dic, pedido de Matías) Los revocados que todavía no vencen se pueden reactivar (el mismo enlace vuelve a abrir).
+  // Solo el admin (cli_enlace_reactivar), con confirmación; queda anotado quién y cuándo. El botón lo atiende novedades-oficina.js.
+  function reactivables(id, viejos, dia) {
+    const rs = viejos.filter((x) => x.reactivable); if (!rs.length) return "";
+    return `<h3 class="esc-h">Revocados que todavía no vencen</h3><table class="esc-tabla esc-enl"><tbody>${rs.map((x) => `<tr><td><b>${esc(x.persona || "Sin nombre")}</b><span class="esc-chico">revocado el ${dia(x.revocado)} · vence el ${dia(x.vence)}</span></td>
+      <td><span class="esc-chico">${Number(x.usos || 0)} ${Number(x.usos) === 1 ? "uso" : "usos"} · último ${esc(hace(x.ultimo_uso))}</span></td>
+      <td><div class="esc-acc"><button type="button" class="btn esc-mini" data-enl-reactivar="${Number(x.id)}" data-id="${esc(id)}" data-persona="${esc(x.persona || "Sin nombre")}" data-vence="${esc(dia(x.vence))}">Reactivar</button></div></td></tr>`).join("")}</tbody></table>`;
+  }
   function pintarEnlaces(id, en) {
     const el = document.querySelector(`[data-esc-enlaces="${CSS.escape(id)}"]`); if (!el) return;
     const todos = en.enlaces || [], activos = todos.filter((x) => x.vigente), viejos = todos.filter((x) => !x.vigente);
@@ -300,7 +309,8 @@
           <td><span title="${esc(fechaHora(x.ultimo_uso))}">${esc(hace(x.ultimo_uso))}</span><span class="esc-chico">${Number(x.usos || 0)} ${Number(x.usos) === 1 ? "uso" : "usos"}</span></td><td>${dia(x.vence)}</td>
           <td><div class="esc-acc">${x.tipo === "legado" ? `<button class="btn esc-mini" data-salud-accion="gracia" data-id="${esc(id)}">+30 días</button>` : ""}<button type="button" class="btn esc-peligro" data-esc-revocar="${x.id}" data-id="${esc(id)}" data-tipo="${esc(x.tipo || "")}" data-persona="${esc(x.persona || "Sin nombre")}">Revocar</button></div></td></tr>`).join("")}</tbody></table>`
         : `<div class="esc-nota">Ningún enlace activo en esta cuenta.</div>`}
-      ${viejos.length ? `<details style="margin-top:12px"><summary>Revocados o vencidos (${viejos.length})</summary>${viejos.slice(0, 12).map((x) => `<div style="margin-top:6px">${esc(x.persona || "Sin nombre")} · ${x.revocado ? "revocado el " + dia(x.revocado) : "venció el " + dia(x.vence)} · último uso ${esc(hace(x.ultimo_uso))}</div>`).join("")}</details>` : ""}
+      ${reactivables(id, viejos, dia)}
+      ${viejos.filter((x) => !x.reactivable).length ? `<details style="margin-top:12px"><summary>Revocados o vencidos (${viejos.filter((x) => !x.reactivable).length})</summary>${viejos.filter((x) => !x.reactivable).slice(0, 12).map((x) => `<div style="margin-top:6px">${esc(x.persona || "Sin nombre")} · ${x.revocado ? "revocado el " + dia(x.revocado) : "venció el " + dia(x.vence)} · último uso ${esc(hace(x.ultimo_uso))}</div>`).join("")}</details>` : ""}
       <h3 class="esc-h">Dar un enlace nuevo</h3>
       <div class="fila2" style="margin-top:0"><input class="salud-in" maxlength="80" placeholder="Nombre o cargo de la persona" aria-label="Nombre o cargo de la persona" data-enlace-persona="${esc(id)}"><button class="btn" style="flex:0 0 auto" data-salud-accion="enlace" data-id="${esc(id)}">Crear enlace</button></div>
       <div data-enlace-nuevo="${esc(id)}"></div>

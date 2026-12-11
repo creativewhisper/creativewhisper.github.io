@@ -23,12 +23,12 @@ const sinDesborde = (page) => page.evaluate(() => document.documentElement.scrol
 test.describe('computadora', () => {
   test.skip(({ isMobile }) => !!isMobile, 'solo en pantallas anchas');
 
-  test('barra lateral con las seis secciones y el buscador; Para ti y WhatsApp van en lista y detalle', async ({ page }) => {
+  test('barra lateral con las ocho secciones y el buscador; Para ti y WhatsApp van en lista y detalle', async ({ page }) => {
     await abrir(page);
     await expect(page.locator('html')).toHaveClass(/esc/);
     const nav = await page.locator('#vApp nav').boundingBox();
     expect(nav.x).toBe(0); expect(nav.width).toBeLessThan(260); expect(nav.height).toBeGreaterThan(600);
-    await expect(page.locator('nav button[data-tab]')).toHaveText([/Para ti\s*5/, /WhatsApp\s*1/, 'Chat', 'Clientes', 'Biblioteca', 'Salud']);
+    await expect(page.locator('nav button[data-tab]')).toHaveText([/Para ti\s*5/, /WhatsApp\s*1/, 'Chat', 'Clientes', 'Novedades', 'Comentarios', 'Biblioteca', 'Salud']);   // (N1) + Novedades y Comentarios
     await expect(page.locator('#escBuscar')).toBeVisible();
     await expect(page.locator('#escLista [data-esc-para]')).toHaveCount(5);
     await expect(page.locator('#cuerpo > .card:visible')).toHaveCount(1);                         // a la derecha, solo la tarjeta elegida
