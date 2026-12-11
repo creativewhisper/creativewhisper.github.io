@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="../panel/detalle.css?v=4">
 <link rel="stylesheet" href="hoja-detalle.css?v=1">
 <link rel="stylesheet" href="../assets/quien-atiende.css?v=1">
+<link rel="stylesheet" href="esencial.css?v=1">
 </head>
 <body>
 <div id="vCargando" class="pantalla"><div><div class="ico">◔</div><h1>Abriendo el panel…</h1></div></div>
@@ -97,32 +98,54 @@
     </nav>
 
     <section id="tResumen">
-      <div id="piloto"></div>
-      <div class="rejilla k6" id="kpis"></div>
-      <div id="famBox"></div>
-      <!-- (N14 · 8-dic) Lo más relevante primero: lo que pide acción (quejas por área, temas, lo que dicen ahora), luego la intención de compra y lo que se vuelve contenido, y al final lo informativo. -->
-      <div class="rejilla c33" style="margin-top:14px">
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Quejas por área</h2><div id="areas"></div><div class="ley"><span><i style="background:var(--rojo)"></i>Abiertas</span><span><i style="background:var(--ambar)"></i>En proceso</span><span><i style="background:var(--resuelto,var(--lima3))"></i>Resueltas</span></div></div>
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-etiqueta"/></svg></span>Temas más mencionados</h2><div id="temas"></div></div>
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pulso"/></svg></span>Lo que dicen ahora <span class="d" id="ahoraD"></span></h2><div id="ahora"></div></div>
+      <!-- (F · 11-dic, pedido de Matías: «el panel de Conversaciones es agobiante») Al entrar, lo esencial en tres tarjetas (cómo se siente
+           la gente, lo que pide atención y lo que funcionó): las pinta esencial.js. Todo lo demás sigue aquí, plegado en filas que se abren
+           con un toque; cada bloque conserva su id y lo pinta el mismo código de siempre. Una fila sin datos no se muestra (esencial.css). -->
+      <div class="es" id="esencial"></div>
+      <div id="esMas">
+        <div class="es-mas-cab"><h2>Más detalle</h2><button type="button" class="lnk" id="esTodo" aria-expanded="false">Abrir todo</button></div>
+        <details class="es-pl" data-pl="sentir"><summary><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-personas"/></svg></span><span class="tx"><b>Sentimiento en detalle</b><small>Por familia, en el tiempo y por canal</small></span></summary><div class="es-pl-c">
+          <div id="famBox"></div>
+          <div class="rejilla c3" style="margin-top:14px">
+            <div class="caja graf"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-grafica"/></svg></span>Conversaciones y sentimiento <span class="d" id="serieD"></span></h2><div id="serie"></div>
+              <div class="ley"><span><i style="background:var(--pos)"></i>Positivo</span><span><i style="background:var(--neu)"></i>Neutral</span><span><i style="background:var(--neg)"></i>Negativo</span><span><i style="background:var(--g900);height:3px;border-radius:2px"></i>Índice de sentimiento</span><span>· Toca una barra para filtrar ese día</span></div></div>
+            <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span>Sentimiento</h2><div class="dona" id="dona"></div>
+              <h2 style="margin-top:18px"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-redes"/></svg></span>Por canal</h2><div id="canales"></div></div>
+          </div>
+        </div></details>
+        <details class="es-pl" data-pl="marcas"><summary><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-bandera"/></svg></span><span class="tx"><b>Por marca</b><small>Cómo va cada marca</small></span></summary><div class="es-pl-c">
+          <div id="marcasBox"></div>
+        </div></details>
+        <details class="es-pl" data-pl="dicen"><summary><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-etiqueta"/></svg></span><span class="tx"><b>De qué hablan</b><small>Temas, preguntas, quejas por área y horarios</small></span></summary><div class="es-pl-c">
+          <div class="rejilla c33">
+            <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Quejas por área</h2><div id="areas"></div><div class="ley"><span><i style="background:var(--rojo)"></i>Abiertas</span><span><i style="background:var(--ambar)"></i>En proceso</span><span><i style="background:var(--resuelto,var(--lima3))"></i>Resueltas</span></div></div>
+            <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-etiqueta"/></svg></span>Temas más mencionados</h2><div id="temas"></div></div>
+            <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pulso"/></svg></span>Lo que dicen ahora <span class="d" id="ahoraD"></span></h2><div id="ahora"></div></div>
+          </div>
+          <div class="rejilla c33" style="margin-top:14px">
+            <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pregunta"/></svg></span>Lo que más preguntan</h2><ul class="pregs" id="preguntas"></ul></div>
+            <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-estrella"/></svg></span>Comentarios destacados</h2><div id="destacados"></div></div>
+            <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-reloj"/></svg></span>¿Cuándo escriben? <span class="modo" id="modoCalor"><button data-m="todo" class="on">Todo</button><button data-m="queja">Quejas</button></span></h2><div class="calor" id="calor"></div></div>
+          </div>
+        </div></details>
+        <details class="es-pl" data-pl="ventas"><summary><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-carrito"/></svg></span><span class="tx"><b>Interesados en comprar</b><small>De dónde llegan y qué buscan</small></span></summary><div class="es-pl-c">
+          <div id="intBox"></div>
+        </div></details>
+        <details class="es-pl" data-pl="contenido"><summary><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg></span><span class="tx"><b>Ideas de contenido</b><small>De lo que dicen a contenido y los comentarios de tus redes</small></span></summary><div class="es-pl-c">
+          <div id="ideasBox"></div>
+          <div id="redesBox"></div>
+        </div></details>
+        <details class="es-pl" data-pl="cifras"><summary><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-barras"/></svg></span><span class="tx"><b>Todas las cifras</b><small>Conversaciones, quejas, tiempos y opinión</small></span></summary><div class="es-pl-c">
+          <div class="rejilla k6" id="kpis"></div>
+        </div></details>
+        <details class="es-pl" data-pl="piloto"><summary><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-robot"/></svg></span><span class="tx"><b>Piloto automático</b><small>El asistente decide los casos nuevos</small></span></summary><div class="es-pl-c">
+          <div id="piloto"></div>
+        </div></details>
+        <details class="es-pl" data-pl="lectura"><summary><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-libro"/></svg></span><span class="tx"><b>Lectura de la semana</b><small>Un resumen escrito de los últimos 7 días</small></span></summary><div class="es-pl-c">
+          <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-libro"/></svg></span>Lectura de la semana <span class="d"><button class="btn btn-claro" id="btnReporte" style="padding:7px 13px">Generar con IA</button></span></h2>
+            <div class="reporte" id="reporte"><span style="color:var(--suave)">Un resumen escrito de los últimos 7 días: lo principal, lo que más preguntan, lo que hay que atender y una recomendación.</span></div></div>
+        </div></details>
       </div>
-      <div id="intBox"></div>
-      <div id="ideasBox"></div>
-      <div id="marcasBox"></div>
-      <div class="rejilla c3" style="margin-top:14px">
-        <div class="caja graf"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-grafica"/></svg></span>Conversaciones y sentimiento <span class="d" id="serieD"></span></h2><div id="serie"></div>
-          <div class="ley"><span><i style="background:var(--pos)"></i>Positivo</span><span><i style="background:var(--neu)"></i>Neutral</span><span><i style="background:var(--neg)"></i>Negativo</span><span><i style="background:var(--g900);height:3px;border-radius:2px"></i>Índice de sentimiento</span><span>· Toca una barra para filtrar ese día</span></div></div>
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span>Sentimiento</h2><div class="dona" id="dona"></div>
-          <h2 style="margin-top:18px"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-redes"/></svg></span>Por canal</h2><div id="canales"></div></div>
-      </div>
-      <div id="redesBox"></div>
-      <div class="rejilla c33" style="margin-top:14px">
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pregunta"/></svg></span>Lo que más preguntan</h2><ul class="pregs" id="preguntas"></ul></div>
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-estrella"/></svg></span>Comentarios destacados</h2><div id="destacados"></div></div>
-        <div class="caja"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-reloj"/></svg></span>¿Cuándo escriben? <span class="modo" id="modoCalor"><button data-m="todo" class="on">Todo</button><button data-m="queja">Quejas</button></span></h2><div class="calor" id="calor"></div></div>
-      </div>
-      <div class="caja" style="margin-top:14px"><h2><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-libro"/></svg></span>Lectura de la semana <span class="d"><button class="btn btn-claro" id="btnReporte" style="padding:7px 13px">Generar con IA</button></span></h2>
-        <div class="reporte" id="reporte"><span style="color:var(--suave)">Un resumen escrito de los últimos 7 días: lo principal, lo que más preguntan, lo que hay que atender y una recomendación.</span></div></div>
     </section>
 
     <section id="tCasos" class="oculto">
@@ -243,6 +266,7 @@
 <script src="entrenar.js?v=2"></script>
 <script src="../assets/quien-atiende.js?v=1"></script>
 <script src="escalar.js?v=4"></script>
+<script src="esencial.js?v=1"></script>
 <script src="../assets/filtros.js?v=1"></script>
 <script src="../assets/marcas.js?v=4"></script>
 <script src="../assets/tema-marca.js?v=2"></script>

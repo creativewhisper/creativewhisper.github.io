@@ -379,7 +379,7 @@ function pintar(nuevosM = new Set()) {
   $("#bCasos").textContent = abiertos.length; $("#bCasos").classList.toggle("cero", !abiertos.length);
   const nAt = nParaAtender(r); $("#bAtender").textContent = nAt; $("#bAtender").classList.toggle("cero", !nAt);
   $("#bConv").textContent = fmt(msgsF(null, r).length);
-  if (tab === "resumen") { marcas(r); kpis(r); pintarFamilias(r); pintarIdeas(); pintarRedes(); serie(r); dona(r); canales(r); temas(r); areas(r); calor(r); preguntas(r); destacados(r); ahora(r, nuevosM); }
+  if (tab === "resumen") { marcas(r); kpis(r); pintarFamilias(r); pintarIdeas(); pintarRedes(); serie(r); dona(r); canales(r); temas(r); areas(r); calor(r); preguntas(r); destacados(r); ahora(r, nuevosM); if (typeof pintarEsencial === "function") pintarEsencial(r); }   // (F · 11-dic) lo esencial, arriba
   if (tab === "casos") tablero(r);
   if (tab === "atender") pintarAtender(r);
   if (tab === "conv") conversaciones(r, nuevosM);
@@ -1800,7 +1800,7 @@ async function preguntarGuia(txt) {
   GUIA.ocupado = false;
 }
 // (Fase 6) El asistente lleva al lugar exacto: aquí, las pestañas del panel. Lo de Mi cuenta y de Studio se abre allá.
-if (typeof Llevar !== "undefined") Llevar.aqui("escucha", { ir: (d) => { if (d.v && tab !== d.v) irA(d.v); } });
+if (typeof Llevar !== "undefined") Llevar.aqui("escucha", { ir: (d) => { if (d.v && tab !== d.v) irA(d.v); if (typeof esMostrar === "function" && d.sel?.[0]) esMostrar(d.sel[0]); } });   // (F) si el lugar está en un bloque plegado, se abre
 function accionGuia(t, v, texto) {
   if (t === "llevar" && typeof Llevar !== "undefined") Llevar.ir(v, texto);
   if (t === "ir") irA(v);
@@ -1811,7 +1811,7 @@ function accionGuia(t, v, texto) {
     if (v === "aprobar") { irA("contenido"); if (!CS.visible) generarDemo(); else $("#csBarra").scrollIntoView({ behavior: "smooth", block: "center" }); }
     if (v === "produccion") { irA("contenido"); setTimeout(() => $("#cajaProd").scrollIntoView({ behavior: "smooth", block: "center" }), 100); }
     if (v === "subir") { irA("contenido"); setTimeout(() => $("#cajaRepo").scrollIntoView({ behavior: "smooth", block: "center" }), 100); }
-    if (v === "reporte") { irA("resumen"); setTimeout(() => $("#btnReporte").click(), 150); }
+    if (v === "reporte") { irA("resumen"); if (typeof esAbrir === "function") esAbrir("lectura", true); setTimeout(() => $("#btnReporte").click(), 150); }
     if (v === "hablar") hablarGuia();
     if (v === "celular" || v === "app") $("#btnCel").click();
     if (v === "qr") probarVisitante();

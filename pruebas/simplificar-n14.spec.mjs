@@ -171,9 +171,12 @@ test('Panel de escucha → Resumen: lo que pide acción va primero', async ({ pa
   expect(pos('Casos sin resolver')).toBeLessThan(pos('Quejas recibidas')); expect(pos('Quejas recibidas')).toBeLessThan(pos('Índice de sentimiento')); expect(pos('Índice de sentimiento')).toBeLessThan(pos('Conversaciones'));
   if (pos('Para atender') >= 0) expect(pos('Para atender')).toBe(0);                          // lo que el asistente pasó a una persona, antes que todo
   expect(await page.locator('#famBox .fam').evaluateAll((fs) => fs.map((f) => f.dataset.fam))).toEqual(['queja', 'compra', 'interes', 'promotor', 'neutra']);
-  // Orden de los bloques: familias → quejas por área, temas y lo que dicen ahora → intención y contenido → gráficos.
+  // (F · 11-dic) Orden de los bloques: lo esencial (sentimiento, lo que pide atención, lo que funcionó) → el detalle plegado, del
+  // sentimiento a las cifras: familias y gráficos → quejas por área, temas y lo que dicen ahora → contenido → cifras.
   const y = async (sel) => (await page.locator(sel).first().boundingBox()).y;
-  const [fam, areas, ahora, ideas, serie, calor] = [await y('#famBox'), await y('#areas'), await y('#ahora'), await y('#ideasBox'), await y('#serie'), await y('#modoCalor')];
-  expect(fam).toBeLessThan(areas); expect(areas).toBeLessThan(ideas); expect(ahora).toBeLessThan(ideas); expect(ideas).toBeLessThan(serie); expect(serie).toBeLessThan(calor);
+  expect(await page.locator('#esencial > section').evaluateAll((s) => s.map((x) => x.className.match(/es-(sentir|atencion|funciono)/)[1]))).toEqual(['sentir', 'atencion', 'funciono']);
+  expect(await page.locator('#esMas details.es-pl').evaluateAll((d) => d.map((x) => x.dataset.pl))).toEqual(['sentir', 'marcas', 'dicen', 'ventas', 'contenido', 'cifras', 'piloto', 'lectura']);
+  const [es, fam, serie, areas, ahora, calor, ideas, yCifras] = [await y('#esencial'), await y('#famBox'), await y('#serie'), await y('#areas'), await y('#ahora'), await y('#modoCalor'), await y('#ideasBox'), await y('#kpis')];
+  expect(es).toBeLessThan(fam); expect(fam).toBeLessThan(serie); expect(serie).toBeLessThan(areas); expect(ahora).toBeLessThan(calor); expect(calor).toBeLessThan(ideas); expect(ideas).toBeLessThan(yCifras);
   await sinDesborde(page);
 });
