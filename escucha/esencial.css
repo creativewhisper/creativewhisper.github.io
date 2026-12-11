@@ -79,7 +79,7 @@ button.es-chip:hover{background:var(--menta)}
 .es-ver{align-self:flex-start;margin-top:auto}
 
 /* ---------- Más detalle: lo demás, plegado ---------- */
-.es-mas-cab{display:flex;align-items:center;gap:16px;margin:0 2px 8px}   /* «Abrir todo» va junto al título: a la derecha lo taparía el botón del asistente */
+.es-mas-cab{display:flex;align-items:center;gap:16px;margin:0 2px 8px}   /* «Abrir todo» va junto al título, a la izquierda, en la compu y en el celular: la esquina de abajo a la derecha es del círculo del asistente */
 .es-mas-cab h2{margin:0;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
 .es-pl{border:1px solid var(--linea);border-radius:var(--r-md);background:var(--blanco);margin-bottom:8px}
 .es-pl>summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 16px 9px 12px;cursor:pointer;list-style:none;border-radius:var(--r-md)}
@@ -114,7 +114,6 @@ button.es-chip:hover{background:var(--menta)}
   .es-cita span{font-size:16px}
   .es-pl-c{padding:10px}
   .es-pl>summary{padding-left:10px}
-  .es-mas-cab{justify-content:space-between}
   /* En el celular la cabecera ocupaba casi toda la primera pantalla: la ficha del asistente sale (queda «Hablar con…»). */
   body:not(.en-cuenta) .top .bosco{display:none}
 }

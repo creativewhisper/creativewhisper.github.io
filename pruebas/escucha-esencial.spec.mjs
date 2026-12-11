@@ -234,6 +234,11 @@ test('Un solo desplazamiento, nada se sale de la pantalla y lo que se toca tiene
     expect(m.chicos.filter((x) => !/^input#n-|^a\.logo/.test(x)), `botones chicos (${paso})`).toEqual([]);
     expect(m.sinNombre, `botones sin nombre (${paso})`).toEqual([]);
   }
+  // La esquina de abajo a la derecha es del círculo del asistente (Matías, 11-dic 14:58): los botones sueltos de este bloque van a la
+  // izquierda, así nunca quedan debajo del círculo al desplazar. (Las filas ocupan todo el ancho y se tocan en cualquier parte.)
+  await page.locator('#esTodo').click();
+  const sueltos = await page.evaluate(() => ['#esTodo', '#esencial [data-es-idea]', '#esencial .es-calc'].map((s) => { const e = document.querySelector(s); return e ? [s, Math.round(innerWidth - e.getBoundingClientRect().right)] : [s, null]; }));
+  for (const [s, libre] of sueltos) expect(libre, `${s} deja libre la derecha`).toBeGreaterThanOrEqual(88);
 });
 
 test('«Llévame» a las familias abre su bloque; pedir la lectura de la semana también', async ({ page }) => {
