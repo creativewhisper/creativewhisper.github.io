@@ -92,7 +92,9 @@ function esAtencion(r) {
 // La idea de contenido que sale de lo que felicitan (la misma lista de «De lo que dicen a contenido»).
 const esIdeaElogio = () => (typeof IDEAS !== "undefined" && Array.isArray(IDEAS) ? IDEAS.find((x) => x.tipo === "elogio") : null) || null;
 function esFunciono(r) {
-  const m = msgsF(null, r), buenos = m.filter((x) => x.p != null && x.p >= 70 && x.x && x.x.length > 18).sort((a, b) => b.p - a.p || b._ts - a._ts), cita = buenos[0];
+  const m = msgsF(null, r), buenos = m.filter((x) => x.p != null && x.p >= 70 && x.x && x.x.length > 18).sort((a, b) => b.p - a.p || b._ts - a._ts);
+  // Si la idea del elogio es de una marca, el comentario que se cita es de esa marca: el botón de abajo habla de «esto».
+  const mi = esIdeaElogio()?.marca || "", cita = (mi && buenos.find((x) => (x.b || marcaDe(x.z, x._ts)) === mi)) || buenos[0];
   const gusta = {}; for (const x of m) if (x.k === "felicitacion" && x.m && x.m !== "saludo u otro") gusta[x.m] = (gusta[x.m] || 0) + 1;
   const tema = Object.entries(gusta).sort((a, b) => b[1] - a[1])[0];
   const compran = new Set(m.filter((x) => x.ic).map((x) => x.z)).size;
