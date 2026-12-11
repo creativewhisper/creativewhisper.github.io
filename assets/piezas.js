@@ -37,7 +37,7 @@ const Piezas = (() => {
     gente: "M4 5h16v10H9l-5 4z", mercado: "M3 17l6-6 4 4 8-8M15 7h6v6", tuyo: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", marca: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z",
     ojo: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z", reloj: "M12 7v5l3 2M12 21a9 9 0 110-18 9 9 0 010 18z", mover: "M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4",
     chispa: "M12 3v6M12 15v6M3 12h6M15 12h6", casa: "M3 11l9-7 9 7M5 10v10h14V10", mas: "M12 5v14M5 12h14", lupa: "M11 18a7 7 0 110-14 7 7 0 010 14zM16 16l5 5",
-    calendario: "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4", paleta: "M12 3a9 9 0 100 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2.5-1.5H18a3 3 0 003-3c0-5-4-9-9-9zM7.5 11h.01M10 7h.01M15 7h.01",
+    calendario: "M4 6h16v15H4zM4 10h16M8 3v4M16 3v4", calizq: "M15 5l-7 7 7 7", calder: "M9 5l7 7-7 7", paleta: "M12 3a9 9 0 100 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2.5-1.5H18a3 3 0 003-3c0-5-4-9-9-9zM7.5 11h.01M10 7h.01M15 7h.01",
     enchufe: "M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", senal: "M4 20v-3M9 20v-7M14 20V9M19 20V4",
     basura: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", escudo: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", candado: "M6 11h12v10H6zM8 11V7a4 4 0 018 0v4", rayo: "M13 3L5 14h6l-1 7 8-11h-6z", bajar: "M12 4v11M7 10.5l5 5 5-5M5 20h14", subir: "M12 19V5M5 12l7-7 7 7", play: "M8 5v14l11-7z", enlace: "M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1", check: "M5 12l5 5L20 7",
     megafono: "M3 10v4h4l6 4V6L7 10zM16 9a4 4 0 010 6M19 6a8 8 0 010 12",
@@ -208,25 +208,138 @@ const Piezas = (() => {
   }
   const isoDe = (dia, hora) => new Date(`${dia}T${hora}:00-05:00`).toISOString();
 
-  // ---------- Calendario para arrastrar (mejora 7) ----------
+  // ---------- Calendario (mejora 7; CAL1 · 11-dic-2026, pedido de Matías: «todo el mes actual» y «meses pasados o años») ----------
+  // Abre en el mes entero; semana y día siguen a un toque y se recuerda la última vista (en este navegador). Flechas, «Hoy» y un
+  // selector de mes y año. Los meses pasados muestran lo publicado con sus resultados; los siguientes, lo programado. En el celular
+  // el mes es una cuadrícula con un punto por pieza: al tocar un día se abre su lista, y deslizar cambia de mes.
   const MOVIBLE = (p) => ["por_revisar", "ajuste", "aprobado"].includes(p.estado) && !!p.programar_en && !p.prueba;
-  function calendarioHtml(posts, o = {}) {
-    const conFecha = posts.filter((p) => p.programar_en);
-    const hoy = diaQ(new Date().toISOString());
-    const base = o.desde || conFecha.map((p) => diaQ(p.programar_en)).sort()[0] || hoy;
-    const lunes = new Date(base + "T12:00:00Z"); lunes.setUTCDate(lunes.getUTCDate() - ((lunes.getUTCDay() + 6) % 7));
-    const dias = Array.from({ length: o.dias || 14 }, (_, i) => { const d = new Date(lunes); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
-    const fin = dias[dias.length - 1], fuera = conFecha.filter((p) => diaQ(p.programar_en) > fin).length;
-    return `<div class="pz-cal-ayuda">${ico("mover")}<span>${t("Arrastra una pieza a otro día (o tócala y elige «Mover»). Te sugerimos la mejor hora según lo que funcionó.", "Drag a piece to another day (or tap it and choose “Move”). We suggest the best time based on what worked.")}${o.horas?.texto ? ` <b>${esc(o.horas.texto)}</b>` : ""}${o.horas?.aprendido ? ` ${esc(o.horas.aprendido)}` : ""}</span></div>
-      <div class="pz-cal" role="list">${dias.map((d) => { const its = conFecha.filter((p) => diaQ(p.programar_en) === d).sort((a, b) => a.programar_en.localeCompare(b.programar_en)), h = horaSugerida(o.horas, d), pasado = d < hoy;
-        return `<div class="pz-cal-d ${d === hoy ? "hoy" : ""} ${pasado ? "pasado" : ""}" data-pzdia="${d}" role="listitem" aria-label="${esc(cap(fechaLarga(d)))}"><div class="pz-cal-c"><b>${esc(cap(fechaCorta(d)))}</b>${h && !pasado ? `<span title="${esc(h.por)}">${ico("reloj")}${esc(h.hora)}</span>` : ""}</div>
-          ${its.map((p) => `<div class="pz-cal-p ${MOVIBLE(p) ? "" : "fija"} ${ESTADO_CL[p.estado] || ""}" data-pzcal="${Number(p.id)}" ${MOVIBLE(p) ? 'draggable="true" tabindex="0" role="button"' : ""} title="${esc(p.titulo || "")}">${(p.slides || [])[0] ? `<img src="${esc(p.slides[0])}" alt="" loading="lazy" decoding="async">` : ""}<span><b>${esc(horaQ(p.programar_en))}</b>${esc(p.titulo || "")}</span><i class="pz-or-p pz-or-${origen(p)}"></i></div>`).join("")}</div>`; }).join("")}</div>
-      ${fuera ? `<p class="pz-ayuda">${t(`${fuera} pieza(s) más adelante: muévelas desde el tablero.`, `${fuera} piece(s) later on: move them from the board.`)}</p>` : ""}`;
+  // «Se pasó su fecha»: sin aprobar y con la fecha pasada (o el estado «vencida», si el servidor lo trae).
+  const VENCIDA = (p) => ["vencida", "vencido"].includes(p.estado) || p.vencida === true || (["por_revisar", "ajuste"].includes(p.estado) && !!p.programar_en && !p.prueba && Date.parse(p.programar_en) < Date.now());
+  const estadoCal = (p) => VENCIDA(p) ? ["ven", t("Se pasó su fecha", "Past its date")] : p.estado === "por_revisar" ? ["rev", t("Por aprobar", "To approve")] : p.estado === "ajuste" ? ["aj", t("En cambio", "Being changed")]
+    : ["aprobado", "programado", "publicando"].includes(p.estado) ? ["ok", t("Aprobada", "Approved")] : p.estado === "publicado" ? ["pub", t("Publicada", "Published")] : ["descartado", "descartada"].includes(p.estado) ? ["des", t("Descartada", "Discarded")]
+    : p.estado === "en_reserva" ? ["res", t("Reserva", "Backup")] : p.estado === "error" ? ["mal", t("Con un problema", "With a problem")] : ["", ""];
+  const ORDEN_CAL = ["ven", "rev", "aj", "ok", "pub", "res", "mal", "des"];
+  const cuentaCal = (k, n) => ({ ven: t(`${n} con la fecha pasada`, `${n} past ${n === 1 ? "its" : "their"} date`), rev: t(`${n} por aprobar`, `${n} to approve`), aj: t(`${n} en cambio`, `${n} being changed`), ok: t(n === 1 ? "1 aprobada" : `${n} aprobadas`, `${n} approved`),
+    pub: t(n === 1 ? "1 publicada" : `${n} publicadas`, `${n} published`), res: t(n === 1 ? "1 reserva" : `${n} reservas`, n === 1 ? "1 backup" : `${n} backups`), mal: t(`${n} con un problema`, `${n} with a problem`), des: t(n === 1 ? "1 descartada" : `${n} descartadas`, `${n} discarded`) }[k] || "");
+  // Lo publicado va en el día en que salió; lo demás, en el día para el que está programado.
+  const fechaCal = (p) => (p.estado === "publicado" && p.publicado_en ? p.publicado_en : p.programar_en) || null;
+  const hoyQ = () => diaQ(new Date().toISOString());
+  const dUTC = (d) => new Date(d + "T12:00:00Z");
+  const masDias = (d, n) => { const x = dUTC(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const masMeses = (d, n) => { const x = dUTC(d.slice(0, 7) + "-01"); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10); };
+  const lunesDe = (d) => masDias(d, -((dUTC(d).getUTCDay() + 6) % 7));
+  const compacto = () => { try { return window.matchMedia("(max-width:700px)").matches; } catch (x) { return false; } };
+  // El color de la marca (B1): el mismo del círculo «Todas». Sin el tema por marca no hay color y la marca va con su nombre.
+  const colorMarca = (m) => { try { const c = m && window.TemaMarca && TemaMarca.activo() && TemaMarca.colorDe ? TemaMarca.colorDe(m) : ""; return /^#[0-9a-f]{6}$/i.test(c || "") ? c : ""; } catch (x) { return ""; } };
+  const variasMarcas = () => !!(window.Marcas && Marcas.varias());
+  const VISTAS_CAL = ["mes", "semana", "dia"];
+  const CAL = { vista: "mes", cursor: null, sel: null };
+  try { const v = localStorage.getItem("cw-cal-vista"); if (VISTAS_CAL.includes(v)) CAL.vista = v; } catch (x) { /* sin almacenamiento: abre en el mes */ }
+  let CALU = null;   // lo último que se pintó (para volver a pintarlo al moverse sin que la pantalla lo pida)
+
+  function chipCal(p, modo) {   // modo: "mini" (celda del mes), "" (semana) o "fila" (día y lista del celular)
+    const [cl, tx] = estadoCal(p), mov = MOVIBLE(p), col = colorMarca(p.marca), hora = horaQ(fechaCal(p)), r = p.estado === "publicado" ? p.resultados : null;
+    const rot = [hora, p.titulo || "", p.marca || "", tx, r && r.alcance != null ? t(`alcance ${num(r.alcance)}`, `reach ${num(r.alcance)}`) : ""].filter(Boolean).join(" · ");
+    const meta = modo === "mini" ? "" : `<small class="pz-cal-meta">${tx ? `<em class="pz-cal-et ${cl}">${esc(tx)}</em>` : ""}${variasMarcas() && p.marca ? `<em class="pz-cal-mk">${esc(p.marca)}</em>` : ""}${r && r.alcance != null ? `<em class="pz-cal-res">${ico("ojo")}${esc(num(r.alcance))}${r.interacciones != null ? ` ${ico("corazon")}${esc(num(r.interacciones))}` : ""}</em>` : p.estado === "publicado" && modo === "fila" ? `<em class="pz-cal-res">${t("Sin medir todavía", "Not measured yet")}</em>` : ""}</small>`;
+    return `<div class="pz-cal-p ${modo} ${mov ? "" : "fija"} ${cl}" data-pzcal="${Number(p.id)}" ${mov ? 'draggable="true"' : ""} tabindex="0" role="button" title="${esc(rot)}" aria-label="${esc(rot)}"${col ? ` style="--mk:${col}"` : ""}>${(p.slides || [])[0] ? `<img src="${esc(p.slides[0])}" alt="" loading="lazy" decoding="async">` : `<span class="pz-cal-sin" aria-hidden="true"></span>`}<span class="pz-cal-tx"><b>${esc(hora)}</b>${esc(p.titulo || "")}</span>${meta}<i class="pz-cal-e ${cl}" aria-hidden="true"></i></div>`;
   }
+  const puntoCal = (p) => { const col = colorMarca(p.marca); return `<i class="pz-cal-pt ${estadoCal(p)[0]}"${col ? ` style="--mk:${col}"` : ""}></i>`; };
+
+  function calendarioHtml(posts, o = {}) {
+    CALU = { posts, o, enl: CALU && CALU.enl };
+    const hoy = hoyQ(); if (!CAL.cursor) CAL.cursor = hoy;
+    const cur = CAL.cursor, V = CAL.vista, cmp = compacto(), mes = cur.slice(0, 7), ini = mes + "-01";
+    const con = (posts || []).filter((p) => fechaCal(p));
+    const porDia = new Map();
+    for (const p of con) { const d = diaQ(fechaCal(p)); if (!porDia.has(d)) porDia.set(d, []); porDia.get(d).push(p); }
+    for (const l of porDia.values()) l.sort((a, b) => fechaCal(a).localeCompare(fechaCal(b)));
+    const de = (d) => porDia.get(d) || [];
+    const anio = (d) => d.slice(0, 4), corta = (d) => dUTC(d).toLocaleDateString(loc(), { day: "numeric", month: "short", timeZone: "UTC" });
+    let dias, titulo, paso;
+    if (V === "mes") { const l = lunesDe(ini); dias = Array.from({ length: 42 }, (_, i) => masDias(l, i)); titulo = cap(dUTC(ini).toLocaleDateString(loc(), { month: "long", year: "numeric", timeZone: "UTC" })); paso = [t("Mes anterior", "Previous month"), t("Mes siguiente", "Next month")]; }
+    else if (V === "semana") { const l = lunesDe(cur); dias = Array.from({ length: 7 }, (_, i) => masDias(l, i)); titulo = `${corta(dias[0])} – ${corta(dias[6])} ${anio(dias[6])}`; paso = [t("Semana anterior", "Previous week"), t("Semana siguiente", "Next week")]; }
+    else { dias = [cur]; titulo = `${cap(fechaLarga(cur))} ${EN() ? "" : "de "}${anio(cur)}`; paso = [t("Día anterior", "Previous day"), t("Día siguiente", "Next day")]; }
+    // El día elegido en el celular: el que se tocó; si no, hoy (si es de este mes) o el primer día del mes con piezas.
+    const sel = cmp && V === "mes" ? (CAL.sel && CAL.sel.startsWith(mes) ? CAL.sel : hoy.startsWith(mes) ? hoy : dias.find((d) => d.startsWith(mes) && de(d).length) || ini) : null;
+    // Lo de este periodo, en una línea: cuántas hay de cada estado y el alcance de lo publicado.
+    const enPer = V === "mes" ? con.filter((p) => diaQ(fechaCal(p)).startsWith(mes)) : dias.flatMap(de);
+    const cta = {}; for (const p of enPer) { const k = estadoCal(p)[0]; cta[k] = (cta[k] || 0) + 1; }
+    const alc = enPer.reduce((s, p) => s + (p.estado === "publicado" && p.resultados && p.resultados.alcance > 0 ? Number(p.resultados.alcance) : 0), 0);
+    const finPer = V === "mes" ? masDias(masMeses(ini, 1), -1) : dias[dias.length - 1], pasadoPer = finPer < hoy;
+    const resumen = enPer.length ? `<b>${enPer.length === 1 ? t("1 pieza", "1 piece") : t(`${enPer.length} piezas`, `${enPer.length} pieces`)}</b> · ${ORDEN_CAL.filter((k) => cta[k]).map((k) => `<span class="pz-cal-r ${k}">${esc(cuentaCal(k, cta[k]))}</span>`).join(" · ")}${alc ? ` · ${ico("ojo")} ${t("Alcance de lo publicado", "Reach of what was published")}: <b>${esc(num(alc))}</b>` : ""}`
+      : V === "mes" ? t("No hay piezas en este mes.", "No pieces this month.") : V === "semana" ? t("No hay piezas en esta semana.", "No pieces this week.") : t("No hay piezas este día.", "No pieces on this day.");
+    const ayuda = pasadoPer ? `${ico("ojo")}<span>${t("Lo que salió en estas fechas, con sus resultados cuando ya se midieron.", "What went out on these dates, with its results once measured.")}</span>`
+      : `${ico("mover")}<span>${t("Arrastra una pieza a otro día (o tócala y elige «Mover»). Te sugerimos la mejor hora según lo que funcionó.", "Drag a piece to another day (or tap it and choose “Move”). We suggest the best time based on what worked.")}${o.horas?.texto ? ` <b>${esc(o.horas.texto)}</b>` : ""}${o.horas?.aprendido ? ` ${esc(o.horas.aprendido)}` : ""}</span>`;
+    // Selector de mes y año: desde el año de la pieza más vieja (o el año pasado) hasta el de la más lejana (o el que viene).
+    const aH = Number(anio(hoy)), aC = Number(anio(cur)), as = con.map((p) => Number(anio(diaQ(fechaCal(p))))).filter((a) => a > 2000 && a < 2100);
+    const a0 = Math.min(aH - 1, aC, ...as), a1 = Math.max(aH + 1, aC, ...as);
+    const meses = Array.from({ length: 12 }, (_, i) => cap(new Date(Date.UTC(2024, i, 1, 12)).toLocaleDateString(loc(), { month: "long", timeZone: "UTC" })));
+    const nav = `<div class="pz-cal-nav">
+        <div class="pz-cal-mov"><button type="button" class="pz-cal-fl" data-pzcalir="-1" data-pzfoco="ant" aria-label="${esc(paso[0])}" title="${esc(paso[0])}">${ico("calizq")}</button><button type="button" class="pz-cal-hoy" data-pzcalhoy data-pzfoco="hoy">${t("Hoy", "Today")}</button><button type="button" class="pz-cal-fl" data-pzcalir="1" data-pzfoco="sig" aria-label="${esc(paso[1])}" title="${esc(paso[1])}">${ico("calder")}</button></div>
+        <h3 class="pz-cal-tit" aria-live="polite">${esc(titulo)}</h3>
+        <div class="pz-cal-salto"><select data-pzcalmes data-pzfoco="mes" aria-label="${t("Mes", "Month")}">${meses.map((m, i) => `<option value="${String(i + 1).padStart(2, "0")}" ${Number(mes.slice(5)) === i + 1 ? "selected" : ""}>${esc(m)}</option>`).join("")}</select><select data-pzcalanio data-pzfoco="anio" aria-label="${t("Año", "Year")}">${Array.from({ length: a1 - a0 + 1 }, (_, i) => a0 + i).map((a) => `<option value="${a}" ${a === aC ? "selected" : ""}>${a}</option>`).join("")}</select></div>
+        <div class="pz-seg pz-cal-vistas" role="group" aria-label="${t("Ver por", "View by")}">${[["mes", t("Mes", "Month")], ["semana", t("Semana", "Week")], ["dia", t("Día", "Day")]].map(([k, n]) => `<button type="button" data-pzcalvista="${k}" data-pzfoco="v${k}" aria-pressed="${V === k}">${n}</button>`).join("")}</div>
+      </div>`;
+    const sugerida = (d) => { const h = d >= hoy ? horaSugerida(o.horas, d) : null; return h ? `<span title="${esc(h.por)}">${ico("reloj")}${esc(h.hora)}</span>` : ""; };
+    const celda = (d) => {
+      const its = de(d), n = its.length, fuera = V === "mes" && !d.startsWith(mes), num1 = Number(d.slice(8));
+      const rot = `${cap(fechaLarga(d))}${n ? ` · ${n === 1 ? t("1 pieza", "1 piece") : t(`${n} piezas`, `${n} pieces`)}` : ""}`;
+      const cls = `pz-cal-d ${d === hoy ? "hoy" : ""} ${d < hoy ? "pasado" : ""} ${fuera ? "fuera" : ""} ${d === sel ? "sel" : ""}`.replace(/\s+/g, " ").trim();
+      const nTx = fuera && num1 === 1 ? corta(d) : String(num1);
+      if (V === "mes" && cmp) return `<div class="${cls}" data-pzdia="${d}" role="listitem"><button type="button" class="pz-cal-n" data-pzcaldia="${d}" data-pzfoco="d${d}" aria-label="${esc(rot)}" aria-pressed="${d === sel}"><b>${esc(nTx)}</b><span class="pz-cal-pts">${its.slice(0, 4).map(puntoCal).join("")}${n > 4 ? "<em>+</em>" : ""}</span></button></div>`;
+      const cab = V === "mes" ? `<button type="button" class="pz-cal-n" data-pzcaldia="${d}" data-pzfoco="d${d}" aria-label="${esc(t("Ver el día", "Open the day"))}: ${esc(fechaLarga(d))}"><b>${esc(nTx)}</b></button>` : `<b>${esc(cap(V === "dia" ? fechaLarga(d) : fechaCorta(d)))}</b>`;
+      const tope = V !== "mes" ? n : n <= 3 ? n : 2;
+      return `<div class="${cls}" data-pzdia="${d}" role="listitem" aria-label="${esc(rot)}"><div class="pz-cal-c">${cab}${V !== "mes" || n ? sugerida(d) : ""}</div>${its.slice(0, tope).map((p) => chipCal(p, V === "mes" ? "mini" : V === "dia" ? "fila" : "")).join("")}${n > tope ? `<button type="button" class="pz-cal-mas" data-pzcaldia="${d}" data-pzfoco="m${d}">${t(`+${n - tope} más`, `+${n - tope} more`)}</button>` : ""}${V === "dia" && !n ? `<p class="pz-ayuda">${t("Nada este día.", "Nothing on this day.")}</p>` : ""}</div>`;
+    };
+    const semana = V === "mes" ? `<div class="pz-cal-sem" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<span>${esc(cap(new Date(Date.UTC(2024, 0, 1 + i, 12)).toLocaleDateString(loc(), { weekday: "short", timeZone: "UTC" }).replace(".", "")))}</span>`).join("")}</div>` : "";
+    const lista = sel ? `<div class="pz-cal-lista" data-pzcallista="${sel}"><div class="pz-cal-c"><b>${esc(cap(fechaLarga(sel)))}</b>${sugerida(sel)}</div>${de(sel).map((p) => chipCal(p, "fila")).join("") || `<p class="pz-ayuda">${t("Nada este día.", "Nothing on this day.")}</p>`}</div>` : "";
+    // Qué significa cada color: los estados que hay a la vista y, con el color por marca, las marcas.
+    const marcasVis = [...new Set(enPer.map((p) => p.marca).filter((m) => colorMarca(m)))];
+    const NOMBRE = { ven: t("Se pasó su fecha", "Past its date"), rev: t("Por aprobar", "To approve"), aj: t("En cambio", "Being changed"), ok: t("Aprobada", "Approved"), pub: t("Publicada", "Published"), res: t("Reserva", "Backup"), mal: t("Con un problema", "With a problem"), des: t("Descartada", "Discarded") };
+    const leyenda = enPer.length ? `<div class="pz-cal-ley">${ORDEN_CAL.filter((k) => cta[k]).map((k) => `<span><i class="pz-cal-pt ${k}"></i>${esc(NOMBRE[k])}</span>`).join("")}${marcasVis.map((m) => `<span><i class="pz-cal-mkc" style="--mk:${colorMarca(m)}"></i>${esc(m)}</span>`).join("")}</div>` : "";
+    return `<div class="pz-calx ${cmp ? "cmp" : ""}" data-pzcalx data-vista="${V}">${nav}
+      <p class="pz-cal-resumen">${resumen}</p>
+      ${cmp ? "" : `<div class="pz-cal-ayuda">${ayuda}</div>`}
+      ${semana}<div class="pz-cal pz-cal-${V}" role="list">${dias.map(celda).join("")}</div>
+      ${lista}${leyenda}${cmp ? `<div class="pz-cal-ayuda abajo">${ayuda}</div>` : ""}</div>`;
+  }
+  function repintarCal() {
+    const e = CALU && CALU.enl; if (!e || !e.root.isConnected) return;
+    const c = e.root.querySelector("[data-pzcalx]"); if (!c) return;
+    const foco = c.contains(document.activeElement) ? document.activeElement.closest("[data-pzfoco]")?.dataset.pzfoco : null;
+    c.outerHTML = calendarioHtml(CALU.posts, CALU.o); enlazarCalendario(e.root, e.o);
+    if (foco) e.root.querySelector(`[data-pzfoco="${foco}"]`)?.focus({ preventScroll: true });
+  }
+  // Al pasar de computadora a celular (o girar el teléfono) el mes cambia de forma: se vuelve a pintar.
+  try { window.matchMedia("(max-width:700px)").addEventListener("change", repintarCal); } catch (x) { /* navegador sin matchMedia */ }
   // mover(p, iso) lo pone cada pantalla (reprogramar en panel-cliente). Al soltar se elige la hora: la de la pieza o la sugerida.
   function enlazarCalendario(root, o) {
     if (!root) return;
-    const de = (id) => o.posts.find((x) => x.id === Number(id));
+    const caja = root.querySelector("[data-pzcalx]"); if (!caja) return;
+    if (CALU) CALU.enl = { root, o };
+    const de = (id) => (o.posts || []).find((x) => x.id === Number(id)) || ((CALU && CALU.posts) || []).find((x) => x.id === Number(id));
+    // ----- moverse en el tiempo -----
+    const ir = (n) => { CAL.cursor = CAL.vista === "mes" ? masMeses(CAL.cursor, n) : masDias(CAL.cursor, CAL.vista === "semana" ? 7 * n : n); CAL.sel = null; repintarCal(); };
+    caja.querySelectorAll("[data-pzcalir]").forEach((b) => (b.onclick = () => ir(Number(b.dataset.pzcalir))));
+    caja.querySelectorAll("[data-pzcalhoy]").forEach((b) => (b.onclick = () => { CAL.cursor = hoyQ(); CAL.sel = null; repintarCal(); }));
+    const sm = caja.querySelector("[data-pzcalmes]"), sa = caja.querySelector("[data-pzcalanio]");
+    const saltar = () => { CAL.cursor = `${sa.value}-${sm.value}-01`; CAL.sel = null; if (CAL.cursor.slice(0, 7) === hoyQ().slice(0, 7)) CAL.cursor = hoyQ(); repintarCal(); };
+    if (sm && sa) { sm.onchange = saltar; sa.onchange = saltar; }
+    caja.querySelectorAll("[data-pzcalvista]").forEach((b) => (b.onclick = () => { const v = b.dataset.pzcalvista; if (!VISTAS_CAL.includes(v) || v === CAL.vista) return;
+      // Del mes a la semana o al día: al día elegido; si no hay, a hoy (si es de este mes) o al día 1.
+      if (CAL.vista === "mes") { const h = hoyQ(), m = CAL.cursor.slice(0, 7); CAL.cursor = CAL.sel && CAL.sel.startsWith(m) ? CAL.sel : h.startsWith(m) ? h : m + "-01"; }
+      CAL.vista = v; try { localStorage.setItem("cw-cal-vista", v); } catch (x) { /* sin almacenamiento */ } repintarCal(); }));
+    // Tocar un día: en el celular abre su lista debajo; en la computadora abre ese día (no cambia la vista recordada).
+    caja.querySelectorAll("[data-pzcaldia]").forEach((b) => (b.onclick = () => { const d = b.dataset.pzcaldia;
+      if (CAL.vista === "mes" && compacto()) { CAL.sel = d; if (!d.startsWith(CAL.cursor.slice(0, 7))) CAL.cursor = d; } else { CAL.vista = "dia"; CAL.cursor = d; }
+      repintarCal(); }));
+    // Deslizar hacia los lados cambia de mes (o de semana o de día).
+    const zona = caja.querySelector(".pz-cal"); let tx = null, ty = 0;
+    if (zona) {
+      zona.addEventListener("touchstart", (e) => { const p = e.touches[0]; tx = p ? p.clientX : null; ty = p ? p.clientY : 0; }, { passive: true });
+      zona.addEventListener("touchend", (e) => { if (tx == null) return; const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty; tx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(dx < 0 ? 1 : -1); }, { passive: true });
+    }
+    // ----- mover una pieza -----
     let arrastra = null;
     const soltar = async (p, dia) => {
       if (!p || !dia) return;
@@ -240,19 +353,22 @@ const Piezas = (() => {
       if (Date.parse(iso) < Date.now() + 20 * 60000) return o.aviso?.(t("Elige una hora al menos 20 minutos desde ahora.", "Pick a time at least 20 minutes from now."));
       o.mover(p, iso);
     };
-    root.querySelectorAll("[data-pzcal]").forEach((el) => {
-      if (el.classList.contains("fija")) return;
-      el.ondragstart = (e) => { arrastra = Number(el.dataset.pzcal); el.classList.add("arrastrando"); try { e.dataTransfer.setData("text/plain", String(arrastra)); e.dataTransfer.effectAllowed = "move"; } catch (x) { /* sin dataTransfer */ } };
-      el.ondragend = () => { el.classList.remove("arrastrando"); root.querySelectorAll(".pz-cal-d.sobre").forEach((d) => d.classList.remove("sobre")); };
-      // Sin arrastrar (celular o teclado): tocarla abre «Mover» con los días.
+    caja.querySelectorAll("[data-pzcal]").forEach((el) => {
+      const fija = el.classList.contains("fija");
+      if (!fija) {
+        el.ondragstart = (e) => { arrastra = Number(el.dataset.pzcal); el.classList.add("arrastrando"); try { e.dataTransfer.setData("text/plain", String(arrastra)); e.dataTransfer.effectAllowed = "move"; } catch (x) { /* sin dataTransfer */ } };
+        el.ondragend = () => { el.classList.remove("arrastrando"); caja.querySelectorAll(".pz-cal-d.sobre").forEach((d) => d.classList.remove("sobre")); };
+      }
+      // Sin arrastrar (celular o teclado): tocarla abre «Mover» con los días. Lo que ya no se mueve (publicada…) se abre grande.
       const elegir = async () => { const p = de(el.dataset.pzcal); if (!p) return;
-        const ds = [...root.querySelectorAll("[data-pzdia]:not(.pasado)")].map((d) => d.dataset.pzdia);
-        const v = await preguntar({ titulo: t("Mover a otro día", "Move to another day"), cuerpo: `<p><b>${esc(p.titulo || "")}</b> · ${esc(cap(fechaCorta(diaQ(p.programar_en))))} ${esc(horaQ(p.programar_en))}</p>`, botones: [{ valor: "cancelar", texto: t("Cancelar", "Cancel") }, ...(o.abrir ? [{ valor: "abrir", texto: t("Abrir grande", "Open large") }] : []), ...ds.filter((d) => d !== diaQ(p.programar_en)).slice(0, 13).map((d) => ({ valor: "d:" + d, texto: cap(fechaCorta(d)) }))] });
+        if (fija) return o.abrir?.(p);
+        const hoy = hoyQ(), ds = [...new Set([...caja.querySelectorAll("[data-pzdia]")].map((d) => d.dataset.pzdia))].filter((d) => d >= hoy && d !== diaQ(p.programar_en)).sort();
+        const v = await preguntar({ titulo: t("Mover a otro día", "Move to another day"), cuerpo: `<p><b>${esc(p.titulo || "")}</b> · ${esc(cap(fechaCorta(diaQ(p.programar_en))))} ${esc(horaQ(p.programar_en))}</p>`, botones: [{ valor: "cancelar", texto: t("Cancelar", "Cancel") }, ...(o.abrir ? [{ valor: "abrir", texto: t("Abrir grande", "Open large") }] : []), ...ds.slice(0, 13).map((d) => ({ valor: "d:" + d, texto: cap(fechaCorta(d)) }))] });
         if (v === "abrir") return o.abrir(p);
         if (v && v.startsWith("d:")) soltar(p, v.slice(2)); };
       el.onclick = elegir; el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(); } };
     });
-    root.querySelectorAll("[data-pzdia]").forEach((d) => {
+    caja.querySelectorAll("[data-pzdia]").forEach((d) => {
       d.ondragover = (e) => { if (arrastra == null || d.classList.contains("pasado")) return; e.preventDefault(); d.classList.add("sobre"); };
       d.ondragleave = () => d.classList.remove("sobre");
       d.ondrop = (e) => { e.preventDefault(); d.classList.remove("sobre"); const id = arrastra; arrastra = null; const p = de(id); if (p && diaQ(p.programar_en) !== d.dataset.pzdia) soltar(p, d.dataset.pzdia); };
@@ -302,6 +418,6 @@ const Piezas = (() => {
     });
   }
 
-  return { esc, detalleHtml, origen, etiqueta, etiquetaUso, filtroHtml, filtrar, agrupar, tipoDe, ordenHtml, vistaHtml, tarjeta, tableroHtml, porQueHtml, cargarPorQue, redHtml, enlazarRed, horaSugerida, isoDe, calendarioHtml, enlazarCalendario, reelsHtml, pedidoReel, preguntar, pedirTexto, ico, diaQ, horaQ, MOVIBLE };
+  return { esc, detalleHtml, origen, etiqueta, etiquetaUso, filtroHtml, filtrar, agrupar, tipoDe, ordenHtml, vistaHtml, tarjeta, tableroHtml, porQueHtml, cargarPorQue, redHtml, enlazarRed, horaSugerida, isoDe, calendarioHtml, enlazarCalendario, reelsHtml, pedidoReel, preguntar, pedirTexto, ico, diaQ, horaQ, MOVIBLE, VENCIDA, estadoCal };
 })();
 window.Piezas = Piezas;

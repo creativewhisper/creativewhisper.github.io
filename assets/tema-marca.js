@@ -167,5 +167,7 @@ window.TemaMarca = (() => {
     if (window.Marcas) Marcas.repintar(); else pintar();   // repinta también el filtro de Marcas (chip o menú)
     return activo();
   }
-  return { poner, pintar, activo, abrir, cerrar, elegir, chipHtml, ladoHtml, navHtml, avatar, _ratio: ratio, _legible: legible };
+  // (CAL1 · 11-dic) El color con el que se reconoce una marca en el calendario: el mismo de su porción en el círculo «Todas».
+  const colorDe = (m) => { const i = lista().indexOf(m); return i < 0 ? "" : coloresTodas()[i] || ""; };
+  return { poner, pintar, activo, abrir, cerrar, elegir, chipHtml, ladoHtml, navHtml, avatar, colorDe, _ratio: ratio, _legible: legible };
 })();

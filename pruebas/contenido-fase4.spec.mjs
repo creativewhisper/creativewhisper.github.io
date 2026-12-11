@@ -124,10 +124,13 @@ test('Aprobar (Studio): cambiar día y hora sugiere la mejor hora; el calendario
   await page.locator('dialog#pzModal [data-pzcerrar]').click();
   // Calendario
   await page.locator('[data-pzvista="calendario"]').click();
-  await expect(page.locator('.pz-cal-d')).toHaveCount(14);
-  await expect(page.locator(`.pz-cal-d[data-pzdia="${dia(2)}"] .pz-cal-c span`)).toContainText('19:00');
+  await expect(page.locator('.pz-cal-d')).toHaveCount(42);   // (CAL1 · 11-dic) abre en el mes entero: seis semanas
+  // En el celular el mes es una cuadrícula de puntos: al tocar un día se abre su lista, con la hora sugerida y sus piezas.
+  if (info.project.name === 'cel') await page.locator(`[data-pzcaldia="${dia(2)}"]`).click();
+  await expect(page.locator(info.project.name === 'pc' ? `.pz-cal-d[data-pzdia="${dia(2)}"] .pz-cal-c span` : '.pz-cal-lista .pz-cal-c span')).toContainText('19:00');
   await foto(page, 'aprobar-calendario', info);
-  if (info.project.name === 'pc') await page.locator('[data-pzcal="802"]').dragTo(page.locator(`[data-pzdia="${dia(4)}"]`));
+  // El mes es más alto que las dos semanas de antes: el día de destino se trae a la vista antes de arrastrar.
+  if (info.project.name === 'pc') { await page.locator(`[data-pzdia="${dia(4)}"]`).scrollIntoViewIfNeeded(); await page.locator('[data-pzcal="802"]').dragTo(page.locator(`[data-pzdia="${dia(4)}"]`)); }
   else { await page.locator('[data-pzcal="802"]').click(); await page.locator('#stDialogo button', { hasText: new RegExp(`\\b${Number(dia(4).slice(8))}\\b`) }).first().click(); }
   const d = page.locator('dialog#stDialogo');
   await expect(d).toContainText('Hora sugerida');
@@ -233,10 +236,10 @@ test('Contenido (Mi cuenta): calendario para arrastrar y reels con alcance', asy
   const pedidos = []; await contenido(page, { pedidos });
   await expect(page.locator('#csReels .pz-reels')).toContainText('Reels con alcance');
   await page.locator('#csHerr [data-pzvista="calendario"]').click();
-  await expect(page.locator('#csLista .pz-cal-d')).toHaveCount(14);
+  await expect(page.locator('#csLista .pz-cal-d')).toHaveCount(42);   // (CAL1 · 11-dic) el mes entero
   await foto(page, 'contenido-calendario', info);
-  if (info.project.name === 'pc') await page.locator('[data-pzcal="801"]').dragTo(page.locator(`[data-pzdia="${dia(5)}"]`));
-  else { await page.locator('[data-pzcal="801"]').click(); await page.locator('#pzDialogo button', { hasText: new RegExp(`\\b${Number(dia(5).slice(8))}\\b`) }).first().click(); }
+  if (info.project.name === 'pc') { await page.locator(`[data-pzdia="${dia(5)}"]`).scrollIntoViewIfNeeded(); await page.locator('[data-pzcal="801"]').dragTo(page.locator(`[data-pzdia="${dia(5)}"]`)); }
+  else { await page.locator(`[data-pzcaldia="${dia(1)}"]`).click(); await page.locator('[data-pzcal="801"]').click(); await page.locator('#pzDialogo button', { hasText: new RegExp(`\\b${Number(dia(5).slice(8))}\\b`) }).first().click(); }
   await page.locator('#pzDialogo button[value="13:00"]').click();
   // El nombre se pide una vez (hoja propia) solo para aprobar: mover no lo pide.
   await expect.poll(() => pedidos.find((x) => x.a === 'panel:revisar_posts' && x.b.reprogramar)?.b.reprogramar).toEqual({ id: 801, en: en(5, '13:00') });
