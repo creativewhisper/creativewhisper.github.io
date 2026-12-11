@@ -1756,7 +1756,7 @@ function montarCampana() {
   const h = $("#campanaHost"); if (!h) return;
   h.classList.remove("oculto");
   window.campanaDW = Campana.montar(h, {
-    llamar, idioma: () => "es", base: "../",
+    llamar, idioma: () => (window.CWIdioma?.idioma === "en" ? "en" : "es"), base: "../",   // (N1 · 11-dic) sigue al idioma del panel (MC1)
     abrir: (a) => {
       const d = a?.destino || {}, v = d.v;
       if (v === "aprobar") { irA("contenido"); if (d.post) { let n = 0; const t = setInterval(() => { if (abrirDesdeAviso("post", d.post) || ++n > 40) clearInterval(t); }, 400); } }
@@ -1768,7 +1768,10 @@ function montarCampana() {
   });
   // (N1 · 9-dic) La novedad grande también sale aquí (enlaces de panel: una vez por enlace). Lo que es de Studio no existe en este
   // panel: el botón lleva a lo equivalente (Aprobar → Contenido; el asistente → la guía) o no se muestra.
-  if (typeof Novedades !== "undefined") Novedades.montar({ llamar, puede: (d) => d in DESTINOS_PANEL, ir: irDestinoPanel, idea: ideaGuia });
+  // (N1 · 11-dic) Con el panel en inglés (MC1), la novedad y su pie también; cambian con la página.
+  const idiomaNv = () => (window.CWIdioma?.idioma === "en" ? "en" : "es");
+  if (typeof Novedades !== "undefined") Novedades.montar({ llamar: (c) => llamar({ idioma: idiomaNv(), ...c }), puede: (d) => d in DESTINOS_PANEL, ir: irDestinoPanel, idea: ideaGuia, idioma: idiomaNv });
+  window.CWIdioma?.alCambiar?.(() => window.__novedadDW?.repintar());
 }
 const DESTINOS_PANEL = { aprobar: "contenido", inicio: "resumen", asistente: "guia" };
 function irDestinoPanel(v) { const t = DESTINOS_PANEL[v]; if (t === "guia") abrirGuia(); else if (t) irA(t); }

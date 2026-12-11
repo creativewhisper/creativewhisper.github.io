@@ -357,3 +357,17 @@ test('En inglés: la novedad menor y el pie de la campana, también en el celula
   await p.locator('.cp-a').first().click();
   await expect(page).toHaveURL(/#\/semana/);
 });
+
+test('Panel de escucha en inglés (MC1): la novedad y su pie también salen en inglés', async ({ page }) => {
+  let dada = false;
+  const s = servidor({ datos: datosDemo() });
+  s.estado.manejar = (a) => a === 'novedades' ? (() => { const x = dada ? null : NOV_EN(); dada = true; return { novedad: x }; })() : a === 'novedad_marcar' ? { ok: true } : a === 'avisos' ? { avisos: [], no_leidos: 0, push: null } : undefined;
+  await page.route('**/functions/v1/**', s.responder);
+  await page.goto(`/escucha/?lang=en#t=${'b'.repeat(32)}`);
+  await page.waitForSelector('#vPanel:not(.oculto)');
+  const t = tarjeta(page);
+  await expect(t).toBeVisible(ESPERA);
+  await expect(t.locator('.nv-t')).toHaveText("What's new in Studio this week");
+  await expect(t.locator('.nv-p1')).toHaveText("We're constantly improving to adapt to your needs and improve your experience.");
+  await captura(page, 'escucha-grande-ingles');
+});
