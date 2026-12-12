@@ -11,6 +11,9 @@
 // Datos: competencia-c3-datos.json (competencia_vista de Álvarez Barba del 10-dic, más Ducati y Harley-Davidson). Las respuestas del
 // servidor se simulan: no se crea ningún ad ni pieza, no se gastan créditos y no se aprueba nada.
 
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
 const D = JSON.parse(readFileSync(new URL('./competencia-c3-datos.json', import.meta.url)));
 const portada = (id) => `https://scontent.cdninstagram.com/v/prueba-${id}.jpg`;
 const conPortadas = (o) => (o ? { ...o, galeria: (o.galeria || []).map((g) => ({ ...g, portada: portada(g.id) })) } : o);
