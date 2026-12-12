@@ -18,7 +18,14 @@ window.Vencidas = (() => {
   const tx = (tu, ud, en) => (EN() ? en : UD() ? ud : tu);
   const Q = 5 * 3600_000;
   const PEND = (p) => ["por_revisar", "ajuste"].includes(p?.estado) && !p?.prueba;
-  const es = (p) => PEND(p) && (!!p.vencida || (!!p.programar_en && Date.parse(p.programar_en) <= Date.now()));
+  // (12-dic · demo) Pedido de Matías: «En la demo quiero que se vea todo el contenido que se ha hecho como listo para aprobar…
+  // el que ya se pasó la fecha, que igual se muestre. Y que no se pierda.» En una cuenta de demostración no hay vencidas: nada
+  // se publica, así que todo lo hecho se ve «Por aprobar», con su fecha, y se aprueba sin pedir fecha nueva. Cada página dice
+  // si la cuenta es de demostración con Vencidas.siDemo(() => …).
+  let demoFn = () => false;
+  const enDemo = () => { try { return !!demoFn(); } catch (x) { return false; } };
+  const siDemo = (fn) => { demoFn = typeof fn === "function" ? fn : () => !!fn; };
+  const es = (p) => !enDemo() && PEND(p) && (!!p.vencida || (!!p.programar_en && Date.parse(p.programar_en) <= Date.now()));
   const separar = (ps) => { const v = [], r = []; for (const p of ps || []) (es(p) ? v : r).push(p); return { vencidas: v, resto: r }; };
   const conConfirmar = (p) => (p.confirmar || []).length > 0 || /\[confirmar/i.test(typeof p.texto === "string" ? p.texto : "");
   const sinImagen = (p) => Array.isArray(p.slides) && !p.slides.filter(Boolean).length && !p.video && !p.video_url;
@@ -171,5 +178,5 @@ window.Vencidas = (() => {
   // Un botón que lleva a Aprobar (Inicio, un aviso) puede pedir que el grupo llegue abierto.
   document.addEventListener("click", (e) => { if (e.target.closest?.("[data-vc-abrir-grupo]")) abrirGrupo(true); }, true);
 
-  return { es, separar, sugerencia, cuando, aprobable, textoV, grupoHtml, enlazar, pedirFecha, pedirFechas, confirmarYa, antesDeAprobar, conRespuesta, abrirGrupo, tx };
+  return { es, enDemo, siDemo, separar, sugerencia, cuando, aprobable, textoV, grupoHtml, enlazar, pedirFecha, pedirFechas, confirmarYa, antesDeAprobar, conRespuesta, abrirGrupo, tx };
 })();

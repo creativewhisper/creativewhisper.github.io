@@ -111,7 +111,7 @@ const pedirEstado = async () => { D.estado = await api("estado"); };
 // Las piezas: el último pedido manda (una respuesta vieja no pisa a una nueva). Después de un cambio (aprobar, mover, pedir
 // un ajuste) siempre se hace un viaje nuevo; al entrar a una pantalla, si ya hay uno en camino, se comparte.
 let nPosts = 0;
-async function cargarPosts() { const n = ++nPosts, r = await panel({ accion: "posts" }); if (n === nPosts) { D.todos = r.posts || []; D.posts = deMarca(D.todos); D.cierre = r.cierre || null; D.horas = r.horas || null; D.yo = r.yo || D.yo || null; } return D.posts; }
+async function cargarPosts() { const n = ++nPosts, r = await panel({ accion: "posts" }); if (n === nPosts) { D.todos = r.posts || []; D.postsDemo = r.modo_demo === true; D.posts = deMarca(D.todos); D.cierre = r.cierre || null; D.horas = r.horas || null; D.yo = r.yo || D.yo || null; } return D.posts; }
 const postsAlEntrar = () => unaVez("posts", cargarPosts);
 // (Fase 6 · 4-dic) Cuentas con varias marcas: el filtro de marca, arriba, vale en todo Studio (Inicio, Aprobar, Crear y Mercado)
 // y se recuerda por persona. D.todos son todas las piezas; D.posts, las de la marca elegida. Con una sola marca no cambia nada.
@@ -509,7 +509,10 @@ function detalleDe(sel) {
 const AV = { vista: "tablero", orden: "dia", filtro: "todo", reels: undefined };
 try { const g = JSON.parse(localStorage.getItem("cw-aprobar-vista") || "{}"); if (["tablero", "calendario", "instagram"].includes(g.vista)) AV.vista = g.vista; if (["dia", "tipo", "estado"].includes(g.orden)) AV.orden = g.orden; if (["gente", "mercado", "tuyo", "marca"].includes(g.filtro)) AV.filtro = g.filtro; } catch (x) { /* sin almacenamiento */ }
 const guardaAV = () => { try { localStorage.setItem("cw-aprobar-vista", JSON.stringify({ vista: AV.vista, orden: AV.orden, filtro: AV.filtro })); } catch (x) { /* sin almacenamiento */ } };
-function piezasAprobar(S) { const vistas = new Set(); return [...S.posts, ...S.hist, ...S.manuales, ...S.reservas].filter((p) => !vistas.has(p.id) && vistas.add(p.id)); }
+// (12-dic · demo) En una cuenta de demostración nada se pierde: también entra todo lo que falta aprobar de semanas anteriores o de
+// otro origen, con su fecha (aunque ya haya pasado), además de la tanda en curso.
+const pendientesDemo = () => (enDemo() ? (D.posts || []).filter(PEND).sort((a, b) => String(a.programar_en || "").localeCompare(String(b.programar_en || ""))) : []);
+function piezasAprobar(S) { const vistas = new Set(); return [...S.posts, ...S.hist, ...S.manuales, ...pendientesDemo(), ...S.reservas].filter((p) => !vistas.has(p.id) && vistas.add(p.id)); }
 // (CAL1 · 11-dic) En el calendario se ve todo lo que tiene fecha, también lo de meses pasados (lo publicado, con sus resultados) y
 // lo programado más adelante: no solo la tanda en curso. En las otras vistas no cambia nada.
 function piezasVista(S) { const base = piezasAprobar(S); if (AV.vista !== "calendario") return base; const v = new Set(base.map((p) => p.id)); return [...base, ...(D.posts || []).filter((p) => !v.has(p.id) && (p.programar_en || p.publicado_en))]; }
@@ -519,6 +522,9 @@ const paraAprobarTodo = (S) => piezasAprobar(S).filter((p) => PEND(p) && !esVenc
 // (V1 · 11-dic) Lo que se pasó de su fecha sin aprobar (de cualquier semana): sale de la lista y va en «Se pasó su fecha», plegado.
 // Aprobarla nunca la publica de golpe: se elige la fecha nueva (con la sugerida) o «Publicar ya», que se confirma (assets/vencidas.js).
 const hayVencidas = () => typeof Vencidas !== "undefined";
+// (12-dic · demo) En una cuenta de demostración no hay vencidas: todo lo hecho se ve «Por aprobar» (ver assets/vencidas.js).
+const enDemo = () => D.inicio?.cuenta?.modo_demo === true || D.postsDemo === true;
+if (hayVencidas()) Vencidas.siDemo(enDemo);
 const esVencida = (p) => hayVencidas() && Vencidas.es(p);
 const vencidasDe = () => (hayVencidas() ? (D.posts || []).filter(Vencidas.es) : []);
 const puedeAprobar = () => D.yo?.puede_aprobar !== false;
