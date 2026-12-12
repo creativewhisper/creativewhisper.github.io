@@ -80,7 +80,7 @@ test('Demo en vivo · elige su área y su nombre, sin instalar nada, y queda en 
 test('Demo en vivo · un caso normal le llega escrito; responde con sus palabras y cierra con nota', async ({ page }) => {
   const st = demoVivo(); await abrirDemo(page, st); await entrar(page);
   st.nueva();
-  await expect(bot(page).last()).toContainText('le escribo por el caso AB-0812-951', { timeout: 6000 });
+  await expect(bot(page).last()).toContainText('te escribo por el caso AB-0812-951', { timeout: 6000 });
   await expect(bot(page).last().locator('.caso')).toContainText('Taller Cumbayá');
   await expect(page.locator('#ll')).toBeHidden();                                        // lo normal no llama
   await expect(page.locator('#rapidas button')).toHaveText(['Voy en 5 min', 'Voy en 10 min', 'Voy en 30 min', 'No puedo']);
@@ -109,7 +109,7 @@ test('Demo en vivo · un caso urgente le llama y queda escrito en el chat; «Voy
   await expect(page.locator('#msgs .sis').last()).toContainText('Llamada rechazada');
   await page.locator('#rapidas [data-r="voy"][data-m="10"]').click();
   await expect.poll(() => st.pedidos.find((p) => p.accion === 'tarea' && p.estado === 'aceptada')).toMatchObject({ id: 41, minutos: 10 });
-  await expect(bot(page).last()).toContainText('va en 10 minutos');
+  await expect(bot(page).last()).toContainText('vas en 10 minutos');
 });
 
 test('Demo en vivo · si el Concierge le escribió a otra persona (otra marca), no le llega', async ({ page }) => {
@@ -124,6 +124,77 @@ test('Demo en vivo · después del 10-dic dice que terminó', async ({ page }) =
   const st = demoVivo({ vigente: false }); await abrirDemo(page, st);
   await expect(page.locator('#vFin')).toBeVisible();
   await expect(page.locator('#vFin')).toContainText('La demostración en vivo terminó');
+});
+
+// ---------- QR1 · 11-dic: la demo tutea («no usamos usted», Matías) ----------
+// Formas de usted que la página no debe mostrar: ni en los textos fijos, ni en lo que escribe el Concierge desde la página, ni en
+// los avisos del servidor que la página conoce (esos se pasan a tú en el navegador mientras el servidor los siga mandando de usted).
+const USTED = /\b(usted|ustedes|escoja|converse|toque|escriba|escríbame|respóndame|avíseme|responda|inténtelo|revise|vuelva|elija|use|espere|siga|cuente|escríbanos|necesita|quiere|termine|vaya|escuchó|su (área|nombre|caso|equipo|mensaje|respuesta|internet|negocio|sesión)|le (está|estoy) llamando|le (escribo|llamo|llama|escribe|pide)|lo puede|no tiene casos)\b/i;
+// Todo el texto de la página, también lo que está oculto (llamada, avisos), sin el código; más placeholders y aria-label.
+const textoTodo = (page) => page.evaluate(() => {
+  const c = document.body.cloneNode(true); c.querySelectorAll('script, style').forEach((x) => x.remove());
+  const attrs = [...document.querySelectorAll('[placeholder], [aria-label]')].map((e) => `${e.getAttribute('placeholder') || ''} ${e.getAttribute('aria-label') || ''}`);
+  return `${c.textContent} ${attrs.join(' ')}`.replace(/\s+/g, ' ');
+});
+const sinUsted = async (page, donde) => { const t = await textoTodo(page); expect(t.match(USTED)?.[0] ?? null, `${donde}: ${t.slice(0, 160)}`).toBeNull(); };
+
+test('Demo en vivo · tutea: entrada, chat, casos y llamada sin «usted»', async ({ page }) => {
+  const st = demoVivo({ caso: casoAlta }); await abrirDemo(page, st);
+  await expect(page.locator('#tEntrada')).toHaveText('Escoge tu área y conversa con el Concierge');
+  await expect(page.locator('#vEntrada')).toContainText('¿Cuál es tu área?');
+  await expect(page.locator('#vEntrada')).toContainText('Tú le respondes con tus palabras');
+  await expect(page.locator('#nombre')).toHaveAttribute('placeholder', 'Tu nombre');
+  await expect(page.locator('#avSon')).toContainText('Toca para activar el sonido');
+  await expect(page.locator('#txt')).toHaveAttribute('placeholder', 'Escribe un mensaje');
+  await sinUsted(page, 'entrada');
+  await entrar(page);
+  await expect(page.locator('#msgs .sis').nth(1)).toContainText('Entraste como Taller');
+  await expect(bot(page).nth(1)).toContainText('te escribo por aquí; si es urgente, te llamo. Respóndeme con tus palabras');
+  await page.locator('#btnLlamar').click();
+  await expect(page.locator('#toast')).toHaveText('No tienes casos abiertos. Concierge te escribe aquí cuando haya uno.');
+  await sinUsted(page, 'chat');
+  // Caso urgente: le suena la llamada de tú y queda escrito de tú.
+  st.nueva();
+  await expect(page.locator('#ll')).toBeVisible({ timeout: 6000 });
+  await expect(page.locator('#llEst')).toHaveText('te está llamando…');
+  await sinUsted(page, 'llamada');
+  await page.locator('#llNo').click();
+  await expect(bot(page).last()).toContainText('Ana, te estoy llamando por un caso urgente de tu área. Aquí te lo dejo por escrito:');
+  await page.locator('#rapidas [data-r="voy"][data-m="5"]').click();
+  await expect(bot(page).last()).toContainText('Anotado: vas en 5 minutos al caso AB-0812-901. Cuando termines, escríbeme qué hiciste.');
+  await expect(page.locator('#rapidas button')).toHaveText(['Listo, ya terminé', 'Sigo en eso'], { timeout: 6000 });
+  await page.locator('#rapidas [data-r="sigo"]').click();
+  await expect(bot(page).last()).toContainText('Te vuelvo a preguntar en un rato; cuando termines, avísame por aquí.');
+  await sinUsted(page, 'después de responder');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+});
+
+test('Demo en vivo · tutea: un caso normal y los avisos del servidor (todavía de usted) llegan de tú', async ({ page }) => {
+  const st = demoVivo(); const manejar = st.manejar;
+  let falla = { entrar: 'Escriba su nombre.', chat: 'Vamos muy rápido. Espere un momento o use los botones.' };
+  st.manejar = async (r) => {
+    const b = r.request().postDataJSON() || {};
+    if (falla[b.accion]) { const error = falla[b.accion]; delete falla[b.accion]; st.pedidos.push(b); return r.fulfill({ status: 400, json: { error } }); }
+    return manejar(r);
+  };
+  await abrirDemo(page, st);
+  await page.locator('.rol', { hasText: 'Taller' }).click();
+  await page.locator('#nombre').fill('Ana');
+  await page.locator('#btnEntrar').click();
+  await expect(page.locator('#errEntrar')).toHaveText('Escribe tu nombre.');
+  await page.locator('#btnEntrar').click();
+  await expect(page.locator('#vChat')).toBeVisible();
+  st.nueva();
+  await expect(bot(page).last()).toContainText('Hola Ana, te escribo por el caso AB-0812-951', { timeout: 6000 });
+  await expect(bot(page).last()).toContainText('¿Lo puedes atender?');
+  await page.locator('#txt').fill('dónde es');
+  await page.locator('#btnEnviar').click();
+  await expect(bot(page).last()).toHaveText(/Vamos muy rápido\. Espera un momento o usa los botones\./);
+  await sinUsted(page, 'chat con avisos del servidor');
+  // Fin de la demostración, también de tú.
+  st.vigente = false; await page.evaluate(() => localStorage.clear()); await page.reload();
+  await expect(page.locator('#vFin')).toContainText('Si quieres ver el Concierge en tu negocio, escríbenos.');
+  await sinUsted(page, 'fin');
 });
 
 // ---------- Panel de escucha: el avance en vivo ----------
