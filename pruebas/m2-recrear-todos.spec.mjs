@@ -85,12 +85,16 @@ for (const plan of ['empresas', 'completo']) {
     await page.locator('#cxVisor [data-cx-pedir-g]').click(); await hoja(page, empresas, 'Competencia · visor, Pedir un post así');
     await page.locator('#cxVisor .cx-v-c [data-cx-cerrar]').click();
     await page.locator('.cx-p2 [data-cx-usar]').first().click(); await hoja(page, empresas, 'Competencia · propuesta, Pedir un post así');
+    // (C4 · 11-dic) Los anuncios de la competencia, arriba y en el detalle: «Hacer un ad así».
+    await page.locator('#cxAds [data-cx-adasi]').first().click(); await hoja(page, empresas, 'Competencia · anuncio, Hacer un ad así');
+    await page.locator('details.cx-det summary', { hasText: 'Detalle por competidor' }).click();
+    await page.locator('.cxd-ads [data-cx-adasi]').first().click(); await hoja(page, empresas, 'Competencia · detalle, Hacer un ad así');
     // ---- Aprobar: reels con alcance ----
     await page.goto('/panel/?lang=es&a=1#/aprobar');
     await page.locator('#pzReels [data-pzreel="33"]').click(); await hoja(page, empresas, 'Aprobar · reels con alcance, Hacer uno así');
     await page.locator('#pzReels [data-pzidea="7"]').click(); await hoja(page, empresas, 'Aprobar · idea, Hacer uno así');
     // Nada se pidió: ni recrear, ni referencia, ni idea, ni guion de reel, ni producción.
-    expect(pedidos.filter((a) => ['recrear', 'referencia', 'idea', 'reel_plan', 'panel:agendar_produccion', 'panel:competencia_usar'].includes(a))).toEqual([]);
+    expect(pedidos.filter((a) => ['recrear', 'referencia', 'idea', 'reel_plan', 'panel:agendar_produccion', 'panel:competencia_usar', 'panel:ad_crear'].includes(a))).toEqual([]);
   });
 
   test(`Panel de escucha: «Hacer uno así» y «Hacer contenido con esto» abren la hoja · ${empresas ? 'Empresas' : 'suscripción'}`, async ({ page }) => {
