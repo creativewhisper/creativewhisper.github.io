@@ -1,0 +1,145 @@
+/* Studio → Competencia, rediseño E5c (10-dic-2026). Los estilos de E5b (.cx-… en panel.css) siguen para el detalle plegado.
+   Colores de la marca elegida con las variables del tema (B1): --marca-ac (rellenos), --marca-actx (texto sobre el acento),
+   --marca-ac-o (texto y enlaces), --marca-fondo (fondos suaves). Siempre con el respaldo de Creative Whisper. */
+.cx-top{margin:-4px 0 4px}
+.cx-s-c{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0 0 10px}
+.cx-s-c h2{font:800 28px/1 var(--f-d);text-transform:uppercase;margin:0}
+.cx-s-a{font:500 12.5px/1.3 var(--f-m);color:var(--gris)}
+.cx-fuente{font-size:11.5px;line-height:1.4;color:var(--gris);margin:8px 0 0;letter-spacing:.02em}
+.cx-fuente .pz-i{width:13px;height:13px;vertical-align:-2px;fill:currentColor}
+
+/* 1 · Su marca frente a la competencia */
+.cx-concl{font-size:clamp(19px,2.1vw,26px);font-weight:700;line-height:1.25;margin:0 0 12px;max-width:52ch;text-wrap:balance}
+.cx-bars{display:grid;grid-template-columns:1fr 1fr;gap:18px 32px;padding:18px 20px}
+.cx-bar h3{font:600 13px/1.3 var(--f-m);letter-spacing:.06em;text-transform:uppercase;margin:0}
+.cx-bar-n{font-size:12px;color:var(--gris);margin:2px 0 0}
+.cx-bar ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.cx-bar li{display:grid;grid-template-columns:minmax(92px,150px) minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.cx-bar-q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-bar-b{height:14px;border-radius:99px;background:#F1ECE3;overflow:hidden}
+.cx-bar-b i{display:block;height:100%;border-radius:99px;background:var(--arena)}
+.cx-bar li.suya .cx-bar-b i{background:var(--marca-ac,var(--naranja))}
+.cx-bar-v{font:600 13px/1 var(--f-m);text-align:right;font-variant-numeric:tabular-nums}
+.cx-bar li.suya .cx-bar-v,.cx-bar li.suya b{color:var(--marca-ac-o,var(--naranja-o))}
+@media (max-width:760px){.cx-bars{grid-template-columns:1fr;padding:16px}.cx-bar li{grid-template-columns:minmax(84px,118px) minmax(0,1fr) 40px;gap:8px;font-size:13.5px}}
+
+/* 2 · Lo que les funcionó: la galería */
+.cx-gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:980px){.cx-gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.cx-gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.cx-g{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cx-g-img{position:relative;display:block;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;border:1px solid var(--linea);background:var(--marca-fondo,var(--papel));padding:0;cursor:pointer}
+.cx-g-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.cx-g-img:hover img,.cx-g-img:focus-visible img{transform:scale(1.03)}
+.cx-g-img:focus-visible{outline:3px solid var(--marca-ac,var(--naranja));outline-offset:2px}
+.cx-g-f{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:999px;background:rgba(10,9,8,.72);color:#fff;font:600 11px/1 var(--f-m)}
+.cx-g-f .pz-i{width:12px;height:12px;fill:#fff}
+.cx-g-r{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 9px;background:linear-gradient(transparent,rgba(10,9,8,.78));color:#fff;font:500 11.5px/1 var(--f-m);text-align:left}
+.cx-g-r b{font:800 22px/1 var(--f-d);margin-right:3px}
+.cx-g-img.sin{display:grid;place-items:center}
+.cx-g-sin{display:grid;justify-items:center;gap:8px;color:var(--gris);font:600 12px/1.2 var(--f-m)}.cx-g-sin .pz-i{width:30px;height:30px;fill:var(--gris2)}
+.cx-g-img.sin .cx-g-f{background:var(--negro)}
+.cx-g-p{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.cx-g-p span{color:var(--gris);font:500 12px/1.4 var(--f-m);white-space:nowrap}
+.cx-g-p b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-g-h{justify-content:center;width:100%}
+
+/* El visor */
+.cx-visor{border:0;border-radius:20px;padding:0;width:min(1020px,96vw);max-height:94vh;overflow:hidden;display:none;box-shadow:0 30px 80px -20px rgba(0,0,0,.55);background:#fff}
+.cx-visor[open]{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr)}
+.cx-visor::backdrop{background:rgba(10,9,8,.66)}
+.cx-v-m{position:relative;background:#111 center/cover no-repeat;min-height:min(80vh,760px)}
+.cx-v-m iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.cx-v-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#111}
+.cx-v-d{display:flex;flex-direction:column;gap:12px;padding:18px 20px 20px;overflow:auto;max-height:94vh}
+.cx-v-c{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cx-v-d h3{font:800 30px/1.02 var(--f-d);margin:0;text-transform:uppercase}
+.cx-v-l{margin:0;font:500 12.5px/1.3 var(--f-m);color:var(--gris);display:flex;align-items:center;gap:6px}.cx-v-l .pz-i{width:14px;height:14px;fill:var(--gris)}
+.cx-v-r{display:flex;align-items:baseline;gap:8px;padding:12px 14px;border-radius:14px;background:var(--marca-fondo,var(--papel));border:1px solid var(--linea)}
+.cx-v-r b{font:800 40px/1 var(--f-d);color:var(--marca-ac-o,var(--naranja-o))}.cx-v-r span{font-size:13.5px;line-height:1.3}
+.cx-v-n{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font:500 13px/1.3 var(--f-m)}
+.cx-v-n span{display:inline-flex;align-items:center;gap:5px}.cx-v-n .pz-i{width:14px;height:14px;fill:var(--negro)}
+.cx-v-q{margin:0;font-size:14.5px;line-height:1.45}.cx-v-q .mono{display:block;margin-bottom:3px}
+.cx-v-b{display:grid;gap:8px;margin-top:auto}.cx-v-b .btn{justify-content:center}
+.cx-v-p{margin:0;font-size:12px}
+.cx-v-x{display:none;position:absolute;top:10px;right:10px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgba(10,9,8,.78);color:#fff;font:400 26px/1 sans-serif;cursor:pointer}
+@media (max-width:760px){
+  .cx-visor{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+  .cx-visor[open]{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .cx-v-m{min-height:0}.cx-v-x{display:grid;place-items:center}
+  .cx-v-d{max-height:52dvh;padding:14px 16px 16px;gap:10px}
+  .cx-v-d h3{font-size:24px}.cx-v-r b{font-size:32px}
+}
+
+/* 3 · Sus anuncios */
+.cx-pmini{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 14px;border:1px solid var(--linea);border-radius:14px;background:#fff;margin:0 0 6px}
+.cx-pmini-t{font:600 12px/1.2 var(--f-m);letter-spacing:.04em;display:inline-flex;align-items:center;gap:6px}
+.cx-pm{display:inline-flex;align-items:center;gap:7px;font-size:13px}.cx-pm>span{font:500 12px/1 var(--f-m);color:var(--gris)}
+.cx-pm-b{display:inline-block;width:56px;height:8px;border-radius:99px;background:#F1ECE3;overflow:hidden}.cx-pm-b i{display:block;height:100%;background:var(--negro);border-radius:99px}
+.cx-sub{font:600 12px/1.2 var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:var(--gris);margin:16px 0 8px}
+.cx-ads2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.cx-ads2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){
+  /* En el celular, los anuncios van en una tira que se desliza (cada grupo ocupa una sola altura). */
+  .cx-ads2{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:2px 0 8px;scrollbar-width:none}
+  .cx-ads2::-webkit-scrollbar{display:none}
+  .cx-ad2{flex:0 0 82%;scroll-snap-align:start}
+  .cx-faltan li{display:grid;grid-template-columns:1fr;gap:4px}.cx-faltan li .btn{justify-self:start;margin-top:4px}
+}
+.cx-ad2{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--linea);border-radius:14px;background:#fff;min-width:0}
+.cx-ad2-c{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+.cx-ad2-n{flex:none;padding:3px 8px;border-radius:999px;background:var(--papel);border:1px solid var(--linea);font:600 11.5px/1 var(--f-m)}
+.cx-ad2-n.largo{background:var(--marca-ac,var(--naranja));border-color:var(--marca-ac,var(--naranja));color:var(--marca-actx,var(--negro))}
+.cx-ad2-d{display:inline-flex;align-items:center;gap:4px;font:500 11.5px/1.3 var(--f-m);color:var(--gris)}.cx-ad2-d .pz-i{width:12px;height:12px;fill:currentColor}
+.cx-ad2 h4{font:700 16px/1.25 inherit;margin:2px 0 0}
+.cx-ad2 p{margin:0;font-size:13.5px;line-height:1.4;color:var(--tinta);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cx-ad2 dl{margin:0;display:grid;gap:3px}.cx-ad2 dl>div{display:flex;gap:6px;font-size:13px}.cx-ad2 dt{font:500 11px/1.6 var(--f-m);color:var(--gris);text-transform:uppercase;letter-spacing:.06em}.cx-ad2 dd{margin:0}
+/* (C4 · 11-dic) Los anuncios van primero: el competidor con su foto o inicial y la marca, y abajo «Hacer un ad así» y «Ver el anuncio». */
+.cx-ad2-q{display:flex;align-items:center;gap:8px;min-width:0}
+.cx-ad2-nm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.cx-ad2-q b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-ad2-q .mk-tg{min-height:18px;padding:0 6px;font-size:10px}
+.cx-ad2-q .cxc-av.mini{width:32px;height:32px;font-size:14px}
+.cx-ad2-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.cx-ad2-b .btn{flex:1 1 auto;justify-content:center;padding-left:10px;padding-right:10px}
+/* La columna de Competencia es angosta en la computadora (menú a la izquierda y «Tus competidores» a la derecha): con menos de 900 px
+   los anuncios van de a 2 por fila, para que el nombre, la fecha y los botones se lean sin cortarse. En el celular siguen en la tira. */
+.cx-ads-top,.cxd{container-type:inline-size}
+@container (max-width:899px){.cx-ads2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cx-pmini.abajo{margin:14px 0 0}
+.cx-g-mk{margin-top:-4px;font:500 11px/1.2 var(--f-m);color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 4 · Qué podría responder */
+.cx-resp2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.cx-p2{display:flex;flex-direction:column;gap:8px;padding:18px}
+.cx-p2 h3{font:800 24px/1.05 var(--f-d);margin:0}
+.cx-p2>p{margin:0;font-size:14.5px;line-height:1.45}
+.cx-p2-q{display:flex;gap:6px;align-items:flex-start;font-size:13px!important;color:var(--gris)}.cx-p2-q .pz-i{width:14px;height:14px;flex:none;margin-top:2px;fill:currentColor}
+.cx-p2-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.cx-p2.ok{border-color:var(--marca-ac,var(--naranja));box-shadow:inset 4px 0 0 var(--marca-ac,var(--naranja))}
+.cx-p2-ok{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px}.cx-p2-ok .pz-i{width:16px;height:16px;fill:var(--verde-o)}
+.cx-p2 .pill .pz-i{width:12px;height:12px;vertical-align:-2px;fill:currentColor}
+
+/* Otras marcas y marca sin competidores */
+.cx-faltan ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cx-faltan li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;border:1px dashed var(--arena);border-radius:12px;font-size:14px}
+.cx-faltan li span{color:var(--gris);flex:1}
+.cx-def .btn{margin-top:4px}
+
+/* Abajo y plegado */
+.cx-pleg{margin-top:34px;display:grid;gap:10px}
+.cx-det{border:1px solid var(--linea);border-radius:14px;background:#fff;padding:0 16px}
+.cx-det>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;font-weight:700}
+.cx-det>summary::-webkit-details-marker{display:none}
+.cx-det>summary::after{content:"+";font:600 20px/1 var(--f-m);color:var(--gris)}
+.cx-det[open]>summary::after{content:"–"}
+.cx-det-a{margin-left:auto;font:500 12px/1.2 var(--f-m);color:var(--gris)}
+.cx-det[open]{padding-bottom:16px}
+.cx-det .cx-s{margin-top:8px}
+.cx-nota1{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 8px;font-size:13px;line-height:1.45;color:var(--gris);padding:2px 4px}
+.cx-nota1>.pz-i{width:14px;height:14px;flex:none;margin-top:2px;fill:currentColor}
+.cx-nota1>span{flex:0 1 auto}
+.cx-nota1 details{flex:none}.cx-nota1 details[open]{flex-basis:100%}
+.cx-nota1 summary{cursor:pointer;display:inline;font-weight:600;color:var(--marca-ac-o,var(--naranja-o));text-decoration:underline;text-underline-offset:2px}
+.cx-nota1 details[open] summary{display:block;margin-bottom:8px}
+.cx-costo{font-size:14px}
+#stDialogo textarea{width:100%;margin:6px 0 4px;resize:vertical}

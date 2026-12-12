@@ -41,6 +41,10 @@ jobs:
           if [ "$EVENTO" != "pull_request" ]; then export BASE=https://creativewhisper.net; fi
           echo "Se prueba: ${BASE:-la copia local de este PR}"
           npx playwright test
+      - name: "TEMPORAL C5: capturas de Competencia (se quita antes de unir)"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4 (fijada por SHA en la 11.5)
+        if: always()
+        with: { name: capturas-c5, retention-days: 3, path: pruebas/capturas-c5 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4 (fijada por SHA en la 11.5)
         if: failure()
         with:
