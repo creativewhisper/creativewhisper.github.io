@@ -18,6 +18,8 @@ const posts = () => [
   { id: 802, lote: dia(1), formato: 'Post', red: 'Instagram', titulo: 'Miss Dior · para regalar', origen: 'manual', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(2, '13:00'), slides: [IMG + 'b.jpg'], texto: 'Un regalo que se reconoce.', hashtags: [], senal: { tipo: 'pedido' }, marca: 'Dior', vencida: null },
   { id: 901, lote: dia(-7), formato: 'Post', red: 'Instagram', titulo: 'Countryman · colores', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(-2, '13:00'), slides: [IMG + 'c.jpg'], texto: 'Elige tu color.', hashtags: [], senal: { tipo: 'base' }, marca: 'MINI', vencida: null },
   { id: 902, lote: dia(-7), formato: 'Post', red: 'Instagram', titulo: 'Open house este sábado', origen: 'tanda', clase: 'post', estado: 'ajuste', version: 1, programar_en: en(-1, '13:00'), slides: [IMG + 'd.jpg'], texto: 'Te esperamos este sábado.', hashtags: [], senal: { tipo: 'base' }, marca: 'BMW', vencida: null },
+  // Una ya publicada hace dos semanas: no está por aprobar, pero se guarda en «Todo el contenido».
+  { id: 701, lote: dia(-14), formato: 'Post', red: 'Instagram', titulo: 'X5 · llegó', origen: 'tanda', clase: 'post', estado: 'publicado', version: 1, programar_en: en(-14, '13:00'), publicado_en: en(-14, '13:02'), slides: [IMG + 'f.jpg'], texto: 'Ya está aquí.', hashtags: [], senal: { tipo: 'base' }, marca: 'BMW', vencida: null },
   { id: 903, lote: dia(-7), formato: 'Post', red: 'Instagram', titulo: 'Serie 3 · llegó', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 2, programar_en: hace(200), slides: [IMG + 'e.jpg'], texto: 'Ya está aquí.', hashtags: [], senal: { tipo: 'base' }, marca: 'BMW', vencida: null },
 ];
 const VIEJAS = [901, 902, 903];
@@ -116,7 +118,7 @@ async function contenido(page, o = {}) {
 
 test('Demo · Mi cuenta · Contenido: todas en el tablero, sin «Se pasó su fecha», y «Aprobar un día entero» también para días pasados', async ({ page }, info) => {
   const pedidos = []; await contenido(page, { pedidos });
-  await expect(page.locator('.cs-tablero .cs-fila')).toHaveCount(5);
+  await expect(page.locator('.cs-tablero .cs-fila')).toHaveCount(6);   // Mi cuenta ya guarda todo, también lo publicado
   await expect(page.locator('#csLista details[data-vc-grupo]')).toHaveCount(0);
   await expect(page.locator('#csLista')).not.toContainText('Se pasó su fecha');
   await expect(page.locator(`#csSemana [data-cs="aprobar-dia"][data-dia="${dia(-2)}"]`)).toHaveCount(1);
@@ -139,5 +141,45 @@ test('Una cuenta real sigue separando lo vencido (la demo no cambia nada para la
   await page.evaluate(() => irA('contenido'));
   await page.evaluate(() => cargarPosts(true));
   await expect(page.locator('#csLista details[data-vc-grupo] summary')).toContainText(`Se pasó su fecha (${VIEJAS.length})`);
-  await expect(page.locator('.cs-tablero .cs-fila')).toHaveCount(2);
+  await expect(page.locator('.cs-tablero .cs-fila')).toHaveCount(3);   // las dos de esta semana y la publicada
+});
+
+test('Studio · «Todo el contenido»: todas las piezas hechas, de cualquier semana y estado, y se recuerda', async ({ page }, info) => {
+  await studio(page);
+  const todo = page.locator('[data-avtodo="1"]');
+  await expect(todo).toContainText('Todo el contenido');
+  await expect(todo).toContainText('6');
+  await expect(page.locator('.pz-t[data-pzt="701"]')).toHaveCount(0);      // en «Por aprobar» no está la publicada
+  await todo.click();
+  await expect(page.locator('#app h1')).toHaveText('Todo el contenido');
+  await expect(todo).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pz-t')).toHaveCount(6);
+  await expect(page.locator('.pz-t[data-pzt="701"]')).toBeVisible();
+  await page.locator('.pz-t[data-pzt="701"] [data-pzabrir]').click();      // se abre grande como cualquier pieza
+  await expect(page.locator('dialog#pzModal')).toContainText('X5 · llegó');
+  await page.keyboard.press('Escape');
+  await sinDesborde(page);
+  await foto(page, 'todo-el-contenido', info);
+  await page.reload();
+  await expect(page.locator('#app h1')).toHaveText('Todo el contenido');
+  await page.locator('[data-avtodo="0"]').click();
+  await expect(page.locator('#app h1')).toHaveText('Aprobar');
+  await expect(page.locator('.pz-t')).toHaveCount(5);
+});
+
+test('Studio · «Todo el contenido» en una cuenta real: lo vencido entra en la lista y aprobarlo sigue pidiendo fecha nueva', async ({ page }) => {
+  await comunes(page);
+  await page.addInitScript(() => { sessionStorage.setItem('cw-cuenta-token', 'a'.repeat(32)); localStorage.setItem('cw-aprobar-vista', JSON.stringify({ todo: true })); });
+  await page.route('**/functions/v1/cuenta-cliente', async (r) => { const b = r.request().postDataJSON() || {};
+    await r.fulfill({ json: b.accion === 'inicio' ? { cuenta: { nombre: 'Bataka', etapa: 'activa' }, usuario: { nombre: 'Prueba', rol: 'dueno' }, plan: { nombre: 'Empresas' }, conexiones: [], panel: { token: 'b'.repeat(32) }, consumo: { total: 100, usados: 40, restantes: 60 } }
+      : b.accion === 'arranque' ? { terminado: true, paso: 6, pasos: [] } : b.accion === 'panel_token' ? { token: 'b'.repeat(32) } : {} }); });
+  const pedidos = []; await page.route('**/functions/v1/panel-cliente', servidor({ pedidos, conDemo: false }));
+  await page.goto('/panel/?lang=es#/aprobar');
+  await expect(page.locator('#app h1')).toHaveText('Todo el contenido');
+  await expect(page.locator('.pz-t')).toHaveCount(6);
+  await expect(page.locator('details[data-vc-grupo]')).toHaveCount(0);
+  await page.locator('.pz-t[data-pzt="901"] [data-pzabrir]').click();
+  await page.locator('dialog#pzModal [data-ac="aprobar"]').click();
+  await expect(page.locator('dialog#vcDialogo')).toContainText('ya pasó su fecha');
+  expect(aprobaciones(pedidos)).toHaveLength(0);
 });

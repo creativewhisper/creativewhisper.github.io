@@ -506,16 +506,21 @@ function detalleDe(sel) {
 // (Fase 4 · 4-dic) «Aprobar» como tablero: piezas grandes, ordenadas por día, tipo o estado, con su origen (lo que dice tu
 // gente, tu mercado, lo pediste tú o tu marca) y su filtro; el calendario para arrastrar a otro día; y la vista de antes
 // («Como en Instagram»). Las acciones están en la pieza abierta grande, igual que en Contenido de Mi cuenta.
-const AV = { vista: "tablero", orden: "dia", filtro: "todo", reels: undefined };
-try { const g = JSON.parse(localStorage.getItem("cw-aprobar-vista") || "{}"); if (["tablero", "calendario", "instagram"].includes(g.vista)) AV.vista = g.vista; if (["dia", "tipo", "estado"].includes(g.orden)) AV.orden = g.orden; if (["gente", "mercado", "tuyo", "marca"].includes(g.filtro)) AV.filtro = g.filtro; } catch (x) { /* sin almacenamiento */ }
-const guardaAV = () => { try { localStorage.setItem("cw-aprobar-vista", JSON.stringify({ vista: AV.vista, orden: AV.orden, filtro: AV.filtro })); } catch (x) { /* sin almacenamiento */ } };
+// (12-dic) «Todo el contenido» (Matías: «que haya algún sitio donde se guarde todo el contenido»): en Aprobar, un toque cambia de
+// «Por aprobar» a todas las piezas hechas, de cualquier semana y en cualquier estado (por aprobar, aprobadas, publicadas,
+// reservas…). Lo descartado no se lista. Se recuerda en este navegador.
+const AV = { vista: "tablero", orden: "dia", filtro: "todo", reels: undefined, todo: false };
+try { const g = JSON.parse(localStorage.getItem("cw-aprobar-vista") || "{}"); if (["tablero", "calendario", "instagram"].includes(g.vista)) AV.vista = g.vista; if (["dia", "tipo", "estado"].includes(g.orden)) AV.orden = g.orden; if (["gente", "mercado", "tuyo", "marca"].includes(g.filtro)) AV.filtro = g.filtro; AV.todo = g.todo === true; } catch (x) { /* sin almacenamiento */ }
+const guardaAV = () => { try { localStorage.setItem("cw-aprobar-vista", JSON.stringify({ vista: AV.vista, orden: AV.orden, filtro: AV.filtro, todo: AV.todo })); } catch (x) { /* sin almacenamiento */ } };
 // (12-dic · demo) En una cuenta de demostración nada se pierde: también entra todo lo que falta aprobar de semanas anteriores o de
 // otro origen, con su fecha (aunque ya haya pasado), además de la tanda en curso.
 const pendientesDemo = () => (enDemo() ? (D.posts || []).filter(PEND).sort((a, b) => String(a.programar_en || "").localeCompare(String(b.programar_en || ""))) : []);
 function piezasAprobar(S) { const vistas = new Set(); return [...S.posts, ...S.hist, ...S.manuales, ...pendientesDemo(), ...S.reservas].filter((p) => !vistas.has(p.id) && vistas.add(p.id)); }
 // (CAL1 · 11-dic) En el calendario se ve todo lo que tiene fecha, también lo de meses pasados (lo publicado, con sus resultados) y
 // lo programado más adelante: no solo la tanda en curso. En las otras vistas no cambia nada.
-function piezasVista(S) { const base = piezasAprobar(S); if (AV.vista !== "calendario") return base; const v = new Set(base.map((p) => p.id)); return [...base, ...(D.posts || []).filter((p) => !v.has(p.id) && (p.programar_en || p.publicado_en))]; }
+const piezasTodo = () => (D.posts || []).filter((p) => !["descartado", "descartada"].includes(p.estado)).sort((a, b) => String(a.programar_en || a.publicado_en || "").localeCompare(String(b.programar_en || b.publicado_en || "")));
+const queVerHtml = () => `<div class="pz-seg pz-que" role="group" aria-label="${t("Qué ver", "What to see")}" style="margin:0 0 12px">${[["0", t("Por aprobar", "To approve")], ["1", `${t("Todo el contenido", "All content")} <b>${piezasTodo().length}</b>`]].map(([k, n]) => `<button type="button" data-avtodo="${k}" aria-pressed="${AV.todo === (k === "1")}">${n}</button>`).join("")}</div>`;
+function piezasVista(S) { const base = AV.todo ? piezasTodo() : piezasAprobar(S); if (AV.vista !== "calendario") return base; const v = new Set(base.map((p) => p.id)); return [...base, ...(D.posts || []).filter((p) => !v.has(p.id) && (p.programar_en || p.publicado_en))]; }
 // (Fase 9) Lo que aprueba «Aprobar todo»: todo lo que está por revisar en esta pantalla (también lo que creaste tú), menos
 // las piezas con varias opciones, donde primero se elige una. Antes el botón contaba unas y aprobaba otras.
 const paraAprobarTodo = (S) => piezasAprobar(S).filter((p) => PEND(p) && !esVencida(p) && !(p.opcion?.de > 1 && hermanas(p).length));
@@ -549,17 +554,18 @@ async function recrearVencida(p) {
   Crear.prellenar(pedido + (det ? `\n${t("Detalle", "Detail")}: ${det}` : "")); location.hash = "#/crear";
 }
 function vAprobar() {
-  const S = semanaActual(), c = D.cierre, venc = vencidasDe(), vIds = new Set(venc.map((p) => p.id)), todas = piezasAprobar(S).filter((p) => !vIds.has(p.id));
-  const pr = paraAprobarTodo(S).length, sel = [...piezasVista(S), ...venc].find((p) => p.id === pzSel) || null;
-  const grupoV = hayVencidas() ? Vencidas.grupoHtml(venc, { puede: puede(), aprueba: puedeAprobar(), recrear: puede() && typeof Crear !== "undefined", verbo: vAp }) : "";
+  // (12-dic) En «Todo el contenido» lo vencido va en la lista con lo demás (aprobarlo igual pide la fecha nueva en una cuenta real).
+  const S = semanaActual(), c = D.cierre, venc = AV.todo ? [] : vencidasDe(), vIds = new Set(venc.map((p) => p.id)), todas = AV.todo ? piezasTodo() : piezasAprobar(S).filter((p) => !vIds.has(p.id));
+  const pr = paraAprobarTodo(S).length, sel = [...piezasVista(S), ...venc, ...piezasTodo()].find((p) => p.id === pzSel) || null;
+  const grupoV = hayVencidas() && !AV.todo ? Vencidas.grupoHtml(venc, { puede: puede(), aprueba: puedeAprobar(), recrear: puede() && typeof Crear !== "undefined", verbo: vAp }) : "";
   // (Fase 9) «Aprobar todo» va arriba, junto al título, y otra vez al final de la lista: ya no hay una barra fija encima de las piezas.
   const apTodo = (id) => (puede() && pr ? `<button class="btn pri ${id ? "chico" : ""}" type="button" ${id ? `id="${id}"` : ""} data-aptodo>${vAp("Aprobar todo", "Approve everything")} (${pr})</button>` : "");
   const crearBtn = puede() && typeof Crear !== "undefined" ? `<a class="btn chico ${pr ? "" : "pri"}" href="#/crear">${Piezas.ico("mas")} ${t("Crear un post", "Create a post")}</a>` : "";
   const plazoTx = c?.activo ? (c.cerrado ? t("El plazo de esta semana ya pasó", "This week's deadline has passed") : c.plazo ? t("Hasta el ", "Until ") + new Date(c.plazo).toLocaleDateString(EN() ? "en-US" : "es-EC", { weekday: "long", timeZone: "America/Guayaquil" }) + " " + horaQ(c.plazo) : "") : "";
-  const cab = `<div class="cab"><div>${S.lote ? `<span class="mono">${esc(rango(S.lote))}</span>` : ""}<h1>${t("Aprobar", "Approve")}</h1></div><div class="der">${apTodo("apTodo")}${crearBtn}${plazoTx ? `<span class="pill pend">${Piezas.ico("reloj")} ${esc(plazoTx)}</span>` : ""}${c?.con_reservas ? `<span class="pill">${Piezas.ico("escudo")} ${S.reservas.length} ${t("reservas", "backups")}</span>` : ""}</div></div>`;
-  if (!todas.length && venc.length) return marco("aprobar", `${cab}${grupoV}<div class="vacio">${t("No hay nada más por aprobar. Lo de arriba ya pasó su fecha: elige qué hacer con cada una.", "Nothing else to approve. The pieces above are past their date: choose what to do with each one.")}</div><div id="pzReels"></div>${sel ? detalleDe(sel) : ""}`);
-  if (!todas.length && hayMarcas() && Marcas.valor()) return marco("aprobar", `${cab}<div class="vacio" id="mkVacio"><b>${esc(t(`No hay piezas de ${Marcas.valor()} por ahora`, `No pieces for ${Marcas.valor()} right now`))}</b><br>${t("Elige «Todas» arriba para ver las de toda la empresa, o crea una para esta marca.", "Pick “All” above to see the whole company's, or create one for this brand.")}</div>${Marcas.sinMarcaHtml(D.todos || [])}<div id="pzReels"></div>`);
-  if (!todas.length) return marco("aprobar", `${cab}<div class="vacio"><b>${t("Todavía no hay nada que aprobar", "Nothing to approve yet")}</b><br>${t("Aquí verás tus piezas grandes, ordenadas por día, con de dónde salió cada una. Apruebas tocando una pieza, un día entero o todo.", "Here you will see your pieces large, sorted by day, with where each one came from. You approve by tapping a piece, a whole day or everything.")}</div><div id="pzReels"></div>`);
+  const cab = `<div class="cab"><div>${S.lote ? `<span class="mono">${esc(rango(S.lote))}</span>` : ""}<h1>${AV.todo ? t("Todo el contenido", "All content") : t("Aprobar", "Approve")}</h1></div><div class="der">${apTodo("apTodo")}${crearBtn}${plazoTx ? `<span class="pill pend">${Piezas.ico("reloj")} ${esc(plazoTx)}</span>` : ""}${c?.con_reservas ? `<span class="pill">${Piezas.ico("escudo")} ${S.reservas.length} ${t("reservas", "backups")}</span>` : ""}</div></div>`;
+  if (!todas.length && venc.length) return marco("aprobar", `${cab}${queVerHtml()}${grupoV}<div class="vacio">${t("No hay nada más por aprobar. Lo de arriba ya pasó su fecha: elige qué hacer con cada una.", "Nothing else to approve. The pieces above are past their date: choose what to do with each one.")}</div><div id="pzReels"></div>${sel ? detalleDe(sel) : ""}`);
+  if (!todas.length && hayMarcas() && Marcas.valor()) return marco("aprobar", `${cab}${queVerHtml()}<div class="vacio" id="mkVacio"><b>${esc(t(`No hay piezas de ${Marcas.valor()} por ahora`, `No pieces for ${Marcas.valor()} right now`))}</b><br>${t("Elige «Todas» arriba para ver las de toda la empresa, o crea una para esta marca.", "Pick “All” above to see the whole company's, or create one for this brand.")}</div>${Marcas.sinMarcaHtml(D.todos || [])}<div id="pzReels"></div>`);
+  if (!todas.length) return marco("aprobar", `${cab}${queVerHtml()}<div class="vacio"><b>${AV.todo ? t("Todavía no hay contenido", "No content yet") : t("Todavía no hay nada que aprobar", "Nothing to approve yet")}</b><br>${t("Aquí verás tus piezas grandes, ordenadas por día, con de dónde salió cada una. Apruebas tocando una pieza, un día entero o todo.", "Here you will see your pieces large, sorted by day, with where each one came from. You approve by tapping a piece, a whole day or everything.")}</div><div id="pzReels"></div>`);
   const vis = Piezas.filtrar(todas, AV.filtro);
   const cerr = c?.cerrado ? `<div class="aviso info">${c.cerrado.reservas_programadas ? t(`Como no había publicaciones aprobadas, programamos ${c.cerrado.reservas_programadas} reserva(s), una por día a las ${c.hora_reserva}.`, `As no posts were approved, we scheduled ${c.cerrado.reservas_programadas} backup(s), one per day at ${c.hora_reserva}.`) : c.cerrado.sin_aprobar ? t(`Quedaron ${c.cerrado.sin_aprobar} piezas sin aprobar: esas no se publican.`, `${c.cerrado.sin_aprobar} pieces were left unapproved: those are not published.`) : ""} ${t("Todavía puedes aprobar lo que falta.", "You can still approve what is left.")}</div>` : "";
   const barra = `<div class="pz-barra">${Piezas.vistaHtml(AV.vista, [["instagram", t("Como en Instagram", "Like Instagram")]])}${AV.vista === "tablero" ? Piezas.ordenHtml(AV.orden) : ""}${Piezas.filtroHtml(todas, AV.filtro)}</div>${hayMarcas() ? Marcas.sinMarcaHtml((D.todos || []).filter((p) => PEND(p) || p.estado === "aprobado")) : ""}`;
@@ -572,10 +578,10 @@ function vAprobar() {
     const fig = (p, pie) => `<figure class="${clase(p)} ${p.id === pzSel ? "sel" : ""}" data-pz="${p.id}" tabindex="0" role="button" aria-label="${esc(p.titulo)}"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy" decoding="async"><figcaption>${pie != null ? esc(pie) : `${esc(p.programar_en ? `${diaCorto(diaQ(p.programar_en))} · ${horaQ(p.programar_en)}` : "")}`}</figcaption></figure>`;
     const feed = vis.filter((p) => !esH(p) && p.programar_en).sort((a, b) => b.programar_en.localeCompare(a.programar_en));
     cuerpo = `<div class="tel" style="max-width:520px"><div class="tcab"><i aria-hidden="true"></i><div><b>${esc(D.inicio.cuenta.nombre)}</b><small>${t("Vista previa · las nuevas arriba", "Preview · new ones on top")}</small></div></div>
-      <div class="grid3" style="border-radius:0;border:0">${feed.map((p) => fig(p)).join("")}${S.publicadas.map((p) => `<figure class="pub"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy" decoding="async"><figcaption>${t("publicada", "published")}</figcaption></figure>`).join("")}</div></div>
+      <div class="grid3" style="border-radius:0;border:0">${feed.map((p) => fig(p)).join("")}${(AV.todo ? [] : S.publicadas).map((p) => `<figure class="pub"><img src="${esc(p.slides[0] || "")}" alt="" loading="lazy" decoding="async"><figcaption>${t("publicada", "published")}</figcaption></figure>`).join("")}</div></div>
       <p class="ayuda">${t("Toca una pieza para verla grande y aprobarla. Las atenuadas ya están publicadas.", "Tap a piece to see it large and approve it. Dimmed ones are already published.")}</p>`;
   } else cuerpo = Piezas.tableroHtml(vis, { modo: AV.orden, sel: pzSel, cabExtra, tarjeta: (p) => Piezas.tarjeta(p, { sel: p.id === pzSel }) });
-  return marco("aprobar", `${cab}${cerr}${grupoV}${barra}${cuerpo}<div id="pzReels">${AV.reels ? Piezas.reelsHtml(AV.reels, { hacer: puede() && typeof Crear !== "undefined" }) : ""}</div>${sel ? detalleDe(sel) : ""}
+  return marco("aprobar", `${cab}${queVerHtml()}${cerr}${grupoV}${barra}${cuerpo}<div id="pzReels">${AV.reels ? Piezas.reelsHtml(AV.reels, { hacer: puede() && typeof Crear !== "undefined" }) : ""}</div>${sel ? detalleDe(sel) : ""}
     ${pr > 3 ? `<div class="ap-fin"><span>${t("¿Ya las viste todas?", "Seen them all?")}</span>${apTodo("")}</div>` : ""}`);
 }
 // Corregir el texto en el mismo detalle: se abre con el primer «[confirmar…]» seleccionado para escribir encima.
@@ -933,6 +939,7 @@ function enlazar(v) {
     $$("[data-pz]").forEach((f) => { f.onclick = () => abrir(Number(f.dataset.pz)); f.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(Number(f.dataset.pz)); } }; });
     // (Fase 4) Vista, orden y filtro; aprobar un día entero desde su grupo; el calendario; los reels con alcance.
     $$("[data-pzvista]").forEach((b) => (b.onclick = () => { AV.vista = b.dataset.pzvista; guardaAV(); pintar(); }));
+    $$("[data-avtodo]").forEach((b) => (b.onclick = () => { AV.todo = b.dataset.avtodo === "1"; guardaAV(); pzSel = null; pintar(); }));   // (12-dic) «Por aprobar» / «Todo el contenido»
     $$("[data-pzorden]").forEach((b) => (b.onclick = () => { AV.orden = b.dataset.pzorden; guardaAV(); pintar(); }));
     $$("[data-pzfiltro]").forEach((b) => (b.onclick = () => { AV.filtro = b.dataset.pzfiltro; pintar(); }));
     // (8-dic · N7) Ordenar y origen, como menús desplegables (filtros.js); el origen también se recuerda.
