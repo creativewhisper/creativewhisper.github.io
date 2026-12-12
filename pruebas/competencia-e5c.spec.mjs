@@ -75,7 +75,9 @@ test('Competencia · arriba, de un vistazo: la frase, las barras contra los 4 de
   await expect(g.first().locator('img')).toHaveAttribute('src', /cdninstagram\.com/);
   await expect(page.locator('.cx-g', { hasText: 'Audi' }).first().locator('.cx-g-f')).toContainText('Reel');
   // 3 · Sus anuncios: los que llevan más tiempo (Audi, 170 días, primero) y los nuevos; «Ver el anuncio» va a la Biblioteca de Meta.
-  const ads = page.locator('.cx-s', { hasText: 'Sus anuncios' });
+  // (C4 · 11-dic) Ahora van primero, con el título «Los anuncios de su competencia»; el orden lo prueba competencia-c4.spec.mjs.
+  const ads = page.locator('#cxAds');
+  await expect(ads.locator('h2')).toHaveText('Los anuncios de su competencia');
   await expect(ads.locator('.cx-s-a')).toHaveText('~155 activos en Meta entre los 4');
   await expect(ads.locator('.cx-pmini')).toContainText('estimación');
   await expect(ads.locator('.cx-pm').first()).toContainText('Audi');
@@ -244,5 +246,5 @@ test('Competencia · una portada vencida se ve como ícono y la publicación igu
 test('Competencia · con acceso de lectura se ve todo, pero sin botones que cambien algo', async ({ page }) => {
   await studio(page, { rol: 'lector' });
   await expect(page.locator('.cx-g')).toHaveCount(8);
-  await expect(page.locator('[data-cx-asi], [data-cx-aprobar], [data-cx-descartar], [data-cx-proponer]')).toHaveCount(0);
+  await expect(page.locator('[data-cx-asi], [data-cx-adasi], [data-cx-aprobar], [data-cx-descartar], [data-cx-proponer]')).toHaveCount(0);
 });

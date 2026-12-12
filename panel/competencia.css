@@ -93,7 +93,20 @@
 .cx-ad2 h4{font:700 16px/1.25 inherit;margin:2px 0 0}
 .cx-ad2 p{margin:0;font-size:13.5px;line-height:1.4;color:var(--tinta);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cx-ad2 dl{margin:0;display:grid;gap:3px}.cx-ad2 dl>div{display:flex;gap:6px;font-size:13px}.cx-ad2 dt{font:500 11px/1.6 var(--f-m);color:var(--gris);text-transform:uppercase;letter-spacing:.06em}.cx-ad2 dd{margin:0}
-.cx-ad2 .btn{margin-top:auto;align-self:flex-start}
+/* (C4 · 11-dic) Los anuncios van primero: el competidor con su foto o inicial y la marca, y abajo «Hacer un ad así» y «Ver el anuncio». */
+.cx-ad2-q{display:flex;align-items:center;gap:8px;min-width:0}
+.cx-ad2-nm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.cx-ad2-q b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-ad2-q .mk-tg{min-height:18px;padding:0 6px;font-size:10px}
+.cx-ad2-q .cxc-av.mini{width:32px;height:32px;font-size:14px}
+.cx-ad2-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.cx-ad2-b .btn{flex:1 1 auto;justify-content:center;padding-left:10px;padding-right:10px}
+/* La columna de Competencia es angosta en la computadora (menú a la izquierda y «Tus competidores» a la derecha): con menos de 900 px
+   los anuncios van de a 2 por fila, para que el nombre, la fecha y los botones se lean sin cortarse. En el celular siguen en la tira. */
+.cx-ads-top,.cxd{container-type:inline-size}
+@container (max-width:899px){.cx-ads2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cx-pmini.abajo{margin:14px 0 0}
+.cx-g-mk{margin-top:-4px;font:500 11px/1.2 var(--f-m);color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* 4 · Qué podría responder */
 .cx-resp2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
