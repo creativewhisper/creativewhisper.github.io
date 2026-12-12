@@ -1208,7 +1208,7 @@ function senalTxt(s) {
 async function cargarPosts(silencio) {
   try {
     const d = await llamar({ accion: "posts", v: 3 });
-    CS.todos = d.posts || []; CS.posts = csDeMarca(); CS.yo = d.yo || CS.yo || null; CS.cierre = d.cierre || null; CS.horas = d.horas || null; if (!silencio) cargarReporteSemanal(); CS.redes = !!d.redes_conectadas; CS.producciones = d.producciones || []; CS.cargado = true;
+    CS.todos = d.posts || []; CS.demo = d.modo_demo === true; CS.posts = csDeMarca(); CS.yo = d.yo || CS.yo || null; CS.cierre = d.cierre || null; CS.horas = d.horas || null; if (!silencio) cargarReporteSemanal(); CS.redes = !!d.redes_conectadas; CS.producciones = d.producciones || []; CS.cargado = true;
     if (CS.reels === undefined) { CS.reels = null; llamar({ accion: "reels" }).then((r) => { CS.reels = r; pintarReelsCS(); }).catch(() => {}); }
     // Fase 7 · lo que armó la tanda automática (o la tanda de muestra de una prueba) se ve sin tocar «Generar contenido».
     if (CS.posts.some((p) => p.origen === "tanda" || p.origen === "prueba")) CS.visible = true;
@@ -1253,6 +1253,8 @@ function pintarCS() {
 // (V1 · 11-dic) Lo que se pasó de su fecha sin aprobar va aparte, plegado, en «Se pasó su fecha» (../assets/vencidas.js): no sale solo
 // ni se publica de golpe al aprobarlo (se elige la fecha nueva, con la sugerida, o «Publicar ya», que se confirma).
 const hayVencCS = () => typeof Vencidas !== "undefined";
+// (12-dic · demo) En una cuenta de demostración no hay vencidas: todo lo hecho se ve «Por aprobar», con su fecha (assets/vencidas.js).
+if (hayVencCS()) Vencidas.siDemo(() => S.cuenta?.modo_demo === true || CS.demo === true);
 const esVencCS = (p) => hayVencCS() && Vencidas.es(p);
 const vencidasCS = () => CS.posts.filter(esVencCS);
 const apruebaCS = () => CS.yo?.puede_aprobar !== false;
