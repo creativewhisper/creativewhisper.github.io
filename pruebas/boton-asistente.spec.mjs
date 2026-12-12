@@ -1,6 +1,6 @@
 // B1 · 10-dic-2026 (Matías, 00:11): el botón del asistente (el círculo de CW) reemplaza a «Ayuda» en la barra del celular.
-//   · En el celular (Studio, Mi cuenta y el panel de escucha) flota abajo a la DERECHA (11-dic, Matías 14:58; antes, a la izquierda), encima de la barra de abajo, y no tapa
-//     botones. En la compu se queda donde estaba.
+//   · En el celular (Studio, Mi cuenta y el panel de escucha) flota abajo a la DERECHA (11-dic, Matías 14:58; antes, a la izquierda), encima de la barra de abajo, y al final de
+//     cada pantalla no tapa botones. (B2 · 11-dic) Se queda quieto: no se corre al bajar ni al navegar. En la compu se queda donde estaba.
 //   · Un toque abre el chat. Con presión larga (400 ms) se arrastra; al soltar se pega al borde más cercano, sin salirse de la
 //     pantalla ni tapar la barra. La posición se recuerda (localStorage). «Volver a su lugar» lo devuelve.
 //   · Con «reducir movimiento», sin animaciones.
@@ -31,6 +31,8 @@ async function presionLargaYArrastrar(page, el, x, y) {
   await page.waitForTimeout(450);
 }
 // ¿El círculo tapa algo que se toca o un título? (mismo criterio que boton-flotante.spec.mjs, solo para el círculo)
+// (B2 · 11-dic) El círculo ya no se corre para esquivar lo que pasa debajo (eso era lo que «se movía raro»): se queda quieto en su
+// esquina. Se revisa al final de la pantalla, que deja ese espacio libre, y que bajar no lo mueve (ver asistente-quieto-b2.spec.mjs).
 const tapaAlgo = (sel) => {
   const b = document.querySelector(sel); if (!b) return []; const a = b.getBoundingClientRect(), out = [];
   for (const e of document.querySelectorAll('button, a[href], input:not([type=hidden]), select, h1, h2, h3')) {
@@ -41,6 +43,15 @@ const tapaAlgo = (sel) => {
   }
   return out;
 };
+
+async function libreAlFinal(page, sel) {
+  const antes = await page.locator(sel).boundingBox();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(300);
+  expect(await page.evaluate(tapaAlgo, sel), 'al final de la pantalla no tapa nada').toEqual([]);
+  const despues = await page.locator(sel).boundingBox();
+  expect(Math.abs(despues.x - antes.x) + Math.abs(despues.y - antes.y), 'bajar no lo mueve').toBeLessThanOrEqual(2);
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
 
 for (const ancho of [390, 360]) test(`Studio en el celular (${ancho} px): sin «Ayuda» en la barra; el círculo abajo a la derecha abre el chat con un toque`, async ({ page }, ti) => {
   test.skip(!esCel(ti), 'en el celular');
@@ -56,7 +67,7 @@ for (const ancho of [390, 360]) test(`Studio en el celular (${ancho} px): sin «
   await expect(b).toBeVisible();
   const [r, n] = await Promise.all([b.boundingBox(), nav.boundingBox()]);
   expect(r.x + r.width).toBeGreaterThanOrEqual(ancho - 16); expect(r.y + r.height).toBeLessThanOrEqual(n.y + 0.5);
-  expect(await page.evaluate(tapaAlgo, '#aeAbrir')).toEqual([]);
+  await libreAlFinal(page, '#aeAbrir');
   await b.tap();
   await expect(page.locator('.ae-p')).toBeVisible();
 });
@@ -118,7 +129,7 @@ test('Mi cuenta en el celular: el círculo abajo a la derecha abre el chat y se 
   const b = page.locator('#aeAbrir'); await expect(b).toBeVisible();
   await expect(page.locator('#ayudaTab')).toHaveCount(0);   // (00:28) sin pestaña «?»
   { const q = await b.boundingBox(); expect(q.x + q.width).toBeGreaterThanOrEqual(page.viewportSize().width - 16); }
-  expect(await page.evaluate(tapaAlgo, '#aeAbrir')).toEqual([]);
+  await libreAlFinal(page, '#aeAbrir');
   await presionLargaYArrastrar(page, b, 60, 400);
   const r = await b.boundingBox(); expect(r.x).toBeLessThanOrEqual(16);
   await b.tap(); await expect(page.locator('.ae-p')).toBeVisible();

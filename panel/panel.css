@@ -155,7 +155,9 @@ html,body{overflow-x:clip}
 [hidden]{display:none!important}
 /* El botón del asistente va siempre por encima de las barras fijas de abajo (pie del arranque, barra de aprobar, menú del celular). */
 :root{--ae-sube:0px}body:has(.arr){--ae-sube:74px}
-@media (max-width:860px){.arr-pie{padding-right:16px}:root{--ae-sube:74px}}
+/* (B2 · 11-dic) En el celular el círculo descansa a 12 px de la barra de abajo (63 px + el borde seguro del teléfono), como lo dejó B1;
+   ahora lo pone el CSS y nada lo recalcula. En el arranque (pie .arr) sigue a 74 px. */
+@media (max-width:860px){.arr-pie{padding-right:16px}:root{--ae-sube:calc(75px + env(safe-area-inset-bottom,0px) - max(16px,env(safe-area-inset-bottom,0px)))}}
 @media (max-width:560px){.cabeza #cuentaNombre{display:none}.cabeza{gap:8px}}
 .barra-ap .btn:not(.pri){color:var(--negro)}
 .btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--naranja,#F5A300);outline-offset:2px}
@@ -328,7 +330,8 @@ mark.conf{background:#FFE2A8;color:#5A3A00;border-radius:4px;padding:0 3px}.pz-e
   .movil-nav .cnt{position:absolute;left:calc(50% + 6px);top:-5px;background:var(--naranja);color:var(--negro);border-radius:99px;font:700 10px/1 var(--f-m);font-style:normal;padding:3px 5px}
   /* Con la barra de abajo, la ayuda se abre desde ahí: el botón flotante ya no tapa el texto. */
   /* (B1 · 10-dic) (11-dic: abajo a la DERECHA) El círculo del asistente flota encima de la barra, y se mueve (assets/arrastrable.js). */
-  .cont{padding-bottom:96px}
+  /* (B2 · 11-dic) El círculo ya no se corre solo: el final de cada pantalla queda libre por debajo de él (barra + círculo + aire). */
+  .cont{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}
   /* La cabecera del celular cabe en 360 px: marca, Mi cuenta | Studio, campana y créditos. El idioma va en «Más». */
   body:has(.movil-nav) .cabeza #idioma{display:none}
   .cabeza{gap:6px;padding-left:12px;padding-right:12px}.cabeza .sp{flex:1 1 0;min-width:0}

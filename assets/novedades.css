@@ -47,7 +47,7 @@ html:not(.tm-on) .nv-franja i:first-child{background:#F5A300}
 @media (max-width:860px){.cp .nv-pie.cp-pie .nv-burbuja{width:44px;height:44px}}
 /* Celular: arriba, a lo ancho, dejando libres la barra de abajo y la esquina del asistente. */
 @media (max-width:719px){
-  .nv{top:62px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 62px - 104px);border-radius:18px}
+  .nv{top:62px;left:12px;right:12px;width:auto;max-height:calc(100dvh - 62px - 104px - var(--ae-sube,0px));border-radius:18px}   /* (B2) en Studio también deja libre el círculo, que va encima de la barra */
   .nv-cuerpo{padding:12px 16px 14px}.nv-pie{padding:10px 16px 12px}
   .nv-t{font-size:24px}
   .nv-x{width:44px;height:44px;top:10px;right:6px}
