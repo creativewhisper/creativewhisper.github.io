@@ -1,0 +1,116 @@
+/* Mi cuenta → Archivos por carpetas y por marca (A3 · 10-dic-2026). Ver archivos.js.
+   Miniaturas grandes, poco texto y un solo desplazamiento: nada aquí tiene su propio scroll. El acento sigue a la marca elegida
+   (--ca-ac, con el color de la marca de Studio) y, en «Todas», es el naranja de CW. */
+.ca{position:relative;--ca-ac:var(--naranja);--ca-actx:var(--negro)}
+.ca-i{width:18px;height:18px;flex:none;vertical-align:-3px}.ca-i.grande{width:30px;height:30px}
+.ca-cab{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px;margin-bottom:12px}.ca-cab h2{margin:0}.ca-cab .ayuda{margin:2px 0 0}.ca-cab .barra{flex:0 1 260px;margin:0 0 6px}
+
+/* La barra: marca, buscar, subir, nueva carpeta */
+.ca-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.ca-barra .btn{min-height:40px}
+.ca-mq-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 10px;border-radius:12px;border:2px solid var(--ca-ac);background:var(--tarjeta);color:var(--texto);font:inherit;font-weight:700;cursor:pointer;transition:border-color .5s}
+.ca-mq-b b{max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ca-mq-l{font:600 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.ca-buscar{flex:1 1 220px;max-width:420px;display:flex;align-items:center;gap:8px;border:1px solid var(--linea);border-radius:12px;background:var(--campo);padding:0 10px;min-height:44px}
+.ca-buscar input{border:0!important;box-shadow:none!important;background:none;padding:9px 0;min-width:0}
+.ca-buscar:focus-within{border-color:var(--ca-ac);box-shadow:0 0 0 3px rgba(245,163,0,.18)}
+.ca-elegir[aria-pressed=true]{background:var(--negro);color:#fff}
+
+/* Avatares de marca (logo o letra, como en Studio) */
+.ca-av{--av:#0A0908;--avtx:#fff;display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--av);color:var(--avtx);font:800 13px/1 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden}
+.ca-av.con-logo{background:#fff;border:1px solid var(--linea)}.ca-av img{width:78%;height:78%;object-fit:contain}.ca-av img.cubrir{width:100%;height:100%;object-fit:cover}
+.ca-av.chico{width:26px;height:26px;font-size:12px}.ca-av.mini{width:20px;height:20px;font-size:10px}
+.ca-av.ca-todas{display:inline-grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--linea)}.ca-av.ca-todas i{display:block;width:100%;height:100%}
+
+/* Migas: Marca › Carpeta */
+.ca-migas{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0 12px;font-weight:700}
+.ca-miga{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border-radius:10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+button.ca-miga:hover{background:#EFE7DB}.ca-miga[aria-current=page]{cursor:default}.ca-sep{color:var(--suave)}
+
+/* Sugerencias */
+.ca-sug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:10px 12px;border:1px dashed var(--beige);border-radius:14px;background:#FFFBF3}
+.ca-sug-t{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--suave);margin-right:4px}
+.ca-sug-c{display:inline-flex;align-items:stretch;border:1px solid var(--linea);border-radius:999px;background:var(--tarjeta);overflow:hidden}
+.ca-sug-si{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0 6px 0 12px;min-height:38px;font:inherit;font-weight:700;cursor:pointer;color:var(--texto)}
+.ca-sug-si em{font-style:normal;font-weight:600;color:var(--suave)}.ca-sug-si small{color:var(--suave);font-weight:600}
+.ca-sug-si:hover{background:#FFF3DB}.ca-sug-no{border:0;background:none;padding:0 10px;cursor:pointer;color:var(--suave);min-width:38px}.ca-sug-no:hover{color:var(--texto);background:#F4EEE5}
+
+/* Carpetas */
+.ca-carpetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.ca-carpeta{position:relative;border:1px solid var(--linea);border-radius:16px;background:var(--tarjeta);transition:box-shadow .15s,outline-color .15s;outline:3px solid transparent;outline-offset:-3px}
+.ca-carpeta:hover{box-shadow:0 6px 18px rgba(10,9,8,.08)}
+.ca-c-abrir{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit;border-radius:16px}
+.ca-c-fotos{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:16/9;border-radius:15px 15px 0 0;overflow:hidden;background:#F4EEE5;place-items:center;color:var(--beige)}
+.ca-c-fotos img{width:100%;height:100%;object-fit:cover;display:block}.ca-c-fotos img:first-child{grid-row:1/3}
+.ca-c-fotos.n1 img{grid-column:1/3}.ca-c-fotos.n2 img:nth-child(2){grid-row:1/3}.ca-c-fotos.n0{grid-template-columns:1fr;grid-template-rows:1fr}
+.ca-c-pie{display:flex;align-items:center;gap:8px;padding:10px 44px 10px 12px;min-height:46px}.ca-c-pie b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ca-c-pie small{color:var(--suave);font-weight:700}
+.ca-c-marca{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:rgba(255,255,255,.94);font-size:12px;font-weight:700}
+.ca-c-menu{position:absolute;right:4px;bottom:4px;width:40px;height:40px;border:0;border-radius:10px;background:none;cursor:pointer;color:var(--suave);display:grid;place-items:center}.ca-c-menu:hover{background:#F4EEE5;color:var(--texto)}
+
+/* Destinos al arrastrar */
+.ca-arrastra [data-soltar]{outline:2px dashed var(--beige);outline-offset:-2px}
+.ca [data-soltar].ca-sobre{outline:3px solid var(--ca-ac)!important;outline-offset:-3px;background:#FFF6E2}
+
+/* Archivos: miniaturas grandes, como en Mercado */
+.ca-sub{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px;font-size:17px;padding:6px 8px;border-radius:10px}.ca-sub small,.ca-gcab small{color:var(--suave);font-weight:700;font-size:14px}
+.ca-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.ca-grupo{margin:0 0 22px}.ca-gcab{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:18px}
+.ca-ver{margin-left:auto;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--suave);cursor:pointer;padding:8px 6px;min-height:40px}.ca-ver:hover{color:var(--texto)}
+.ca-f{position:relative;border-radius:14px;overflow:hidden;background:#F4EEE5;aspect-ratio:1;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .12s,transform .12s}
+.ca-f.sel{outline-color:var(--ca-ac)}.ca-f.pend{opacity:.6}
+.ca-f[draggable=true]{cursor:grab}.ca-f[draggable=true]:active{cursor:grabbing}
+.ca-f-b{display:block;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+.ca-f-b img,.ca-f-b video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ca-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(10,9,8,.62);color:#fff;display:grid;place-items:center;pointer-events:none}.ca-play .ca-i{width:22px;height:22px;margin-left:3px}
+.ca-sinimg{display:grid;place-items:center;width:100%;height:100%;color:var(--beige)}
+.ca-f-pie{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(10,9,8,.8));color:#fff;font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ca-f-pie small{display:block;font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis}
+.ca-uso,.ca-dr{position:absolute;top:8px;left:8px;background:var(--negro);color:#fff;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;pointer-events:none}.ca-dr+.ca-uso,.ca-uso+.ca-dr{top:32px}
+.ca-chk{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .12s}
+.ca-chk input{width:22px;height:22px;accent-color:var(--ca-ac);cursor:pointer}
+.ca-f:hover .ca-chk,.ca-f.sel .ca-chk,.ca-chk:focus-within,.ca-con-sel .ca-chk,.ca-elegir[aria-pressed=true]~* .ca-chk{opacity:1}
+body.ca-con-sel .ca .ca-chk{opacity:1}
+@media (hover:none){.ca-chk{opacity:0;pointer-events:none}body.ca-con-sel .ca .ca-chk{opacity:1;pointer-events:auto}}
+.ca-asig{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFFBF3;border:1px dashed var(--beige)}
+.ca-msel{display:inline-flex;align-items:center;gap:8px;font-weight:700}.ca-msel select{width:auto;min-height:40px;padding:6px 10px}
+.ca-ccab{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px}.ca-ccab h3{margin:0;font-size:22px}.ca-ccab .sp{flex:1}
+.ca-vacio{padding:34px 16px;text-align:center;border:2px dashed var(--linea);border-radius:16px;color:var(--suave)}.ca-vacio .btn{margin-top:10px}
+.ca-nada,.ca-res{margin:4px 0 12px}
+
+/* Barra de lo elegido: abajo, pegada a la pantalla */
+.ca-sel{position:sticky;bottom:12px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding:10px 12px;border-radius:16px;background:var(--negro);color:#fff;box-shadow:0 10px 30px rgba(10,9,8,.25)}
+.ca-sel{margin-right:84px}   /* (IMG1) la esquina de abajo a la derecha queda libre para el círculo del asistente (60 px + 16 px) */
+.ca-sel b{margin-right:4px}.ca-sel .sp{flex:1}.ca-sel .btn.fantasma{color:#fff;background:none}.ca-sel .btn{min-height:40px}
+
+/* Menú desplegable (Marca ▾, Mover a ▾, opciones de carpeta) */
+.ca-menu{position:absolute;z-index:40;min-width:230px;max-width:min(340px,calc(100vw - 32px));padding:6px;border-radius:14px;background:var(--tarjeta);border:1px solid var(--linea);box-shadow:0 14px 36px rgba(10,9,8,.18)}
+.ca-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 10px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--texto)}
+.ca-menu button span{flex:1}.ca-menu button small{color:var(--suave);font-weight:600}.ca-menu button:hover,.ca-menu button:focus-visible{background:#F4EEE5}
+.ca-menu button.on{font-weight:800}.ca-menu button.on::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ca-ac)}.ca-menu button.peligro{color:var(--mal)}
+.ca-menu hr{border:0;border-top:1px solid var(--linea);margin:4px 6px}
+.ca-sel .ca-menu{bottom:calc(100% + 6px)}
+
+/* Diálogos (carpeta y hoja del archivo) */
+.ca-dlg label{display:block;margin:12px 0 6px;font-weight:700}.ca-dlg h2{margin-top:0}
+.ca-hoja img,.ca-hoja video{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#F4EEE5}
+.ca-hoja h2{margin:12px 0 2px;font-size:20px;overflow-wrap:anywhere}.ca-hoja-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ca-hoja-l{margin-top:10px;border:1px solid var(--linea);border-radius:12px;padding:6px}
+.ca-hoja-l button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:none;font:inherit;text-align:left;cursor:pointer}
+.ca-hoja-l button span{flex:1}.ca-hoja-l button small{color:var(--suave)}.ca-hoja-l button:hover,.ca-hoja-l button:focus-visible{background:#F4EEE5}.ca-hoja-l hr{border:0;border-top:1px solid var(--linea);margin:4px 6px}
+
+/* (IMG1 · 11-dic) «Creadas por la IA / <marca>»: aparte de las fotos reales, con su marca de agua de color tenue y la etiqueta «IA». */
+.ca-c-ia{border-style:dashed;background:#FBF8FF}.ca-c-ia .ca-c-fotos{background:#EFE9FA;color:#6B4FA0}.ca-c-ia .ca-c-pie{padding-right:12px}.ca-c-ia .ca-c-pie .ca-i{color:#6B4FA0}
+.ca-iab{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:3px;background:#4B2F86;color:#fff;border-radius:6px;padding:2px 7px 2px 5px;font-size:11px;font-weight:700;pointer-events:none}.ca-iab .ca-i{width:13px;height:13px}
+.ca-f.ca-ia .ca-f-b{cursor:zoom-in}
+.ca-ia-cab .ca-i.grande{color:#6B4FA0}.ca-ia-ayuda{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#F4F0FB;color:#3A2A5C;font-size:14px;line-height:1.45}
+.ca-sub .ca-i{color:#6B4FA0;margin-right:4px}
+
+@media (max-width:719px){
+  .ca-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ca-carpetas{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ca-c-pie{padding-right:40px}.ca-c-marca{display:none}
+  .ca-buscar{order:5;flex-basis:100%;max-width:none}
+  .ca-barra .btn{padding:7px 12px;min-height:44px}.ca-sel .btn{min-height:44px}   /* 44 px en el celular (movil-fase9) */
+  .ca-barra .ca-elegir{margin-left:auto}
+  .ca-sel{bottom:8px}.ca-sel .btn{padding:7px 10px}
+  .ca-f-pie{font-size:12px}
+}

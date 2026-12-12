@@ -38,6 +38,10 @@ const Crear = (() => {
   let OP = null, sel = [], desc = "", modo = "propio", prods = [], formato = "post", nOp = 1, escena = null, escenaCarga = false, subiendoProd = false, subiendo = false, armando = null, aviso = null;
   // (N3) El selector de Archivos (abierto o no) y si la foto o la portada del video lleva el texto de la marca encima.
   let archAbierto = false, conTexto = true, archCarga = null;
+  // (A3 · 10-dic) Las mismas carpetas de Mi cuenta → Archivos: se filtra por carpeta («Todas», cada carpeta, «Sin carpeta»).
+  // El mapa (carpetas y en cuál está cada archivo) se pide una vez al abrir; sin carpetas no se ve nada nuevo.
+  let CARP = null, archCarp = "";
+  const cargarCarpetas = () => { if (CARP || typeof api !== "function") return; CARP = { carpetas: [], medios: {} }; api("archivo_carpetas").then((r) => { CARP = { carpetas: r.carpetas || [], medios: r.medios || {} }; if (archAbierto) pintar(); }).catch(() => {}); };
   // (Fase 6) La marca del post nuevo: por defecto, la del filtro de arriba. null = todavía no la tocó en esta pantalla.
   let marcaCr = null, marcaPend = "";
   // (Fase 7) ¿Ad u orgánico? Si es ad, el monto y los días, dentro de lo que queda del mes de la marca (el servidor lo vuelve a revisar).
@@ -119,7 +123,7 @@ const Crear = (() => {
     }
     if (hayVideo()) return toast(t("Ya tienes un video: quítalo para usar fotos.", "You already have a video: remove it to use photos."));
     const max = OP?.max_fotos || 10; if (sel.length + 1 > max) return toast(t(`Hasta ${max} fotos por post.`, `Up to ${max} photos per post.`));
-    sel.push({ id: Number(a.id), archivo: true, vista: a.url, nombre: a.nombre }); pintar();
+    sel.push({ id: Number(a.id), archivo: true, vista: a.url, nombre: a.nombre, ...(a.ia ? { ia: true } : {}) }); pintar();
   }
   async function subirFoto(f) { const a = await CWImagenes.archivo(f); const r = await api("archivo_subir", { nombre: f.name, datos: a.datos, tipo: "foto" }); return { id: r.id, vista: a.datos }; }
   async function subirVideo(f) {
@@ -170,6 +174,7 @@ const Crear = (() => {
         </fieldset>
         ${modo === "propio" && (sel.length === 1 || hayVideo()) ? `<label class="cr-texto"><input type="checkbox" id="crConTexto" ${conTexto ? "checked" : ""}><span><b>${t("Con el texto de la marca encima", "With the brand's text on top")}</b><small>${hayVideo() ? t("El video va tal cual, como reel; su portada lleva el titular con las letras de la marca.", "The video goes as is, as a reel; its cover carries the headline in the brand's type.") : t("La foto completa y, encima, el titular con las letras de la marca. Sin marcar, la foto va tal cual.", "The full photo with the headline on top in the brand's type. Unticked, the photo goes as is.")}</small></span></label>` : ""}
         ${modo === "propio" && hayVideo() && OP?.video?.ia?.disponible ? `<p class="ayuda" id="crVideoIa">${t("También puedes pedir un video nuevo con IA a partir de este desde «Mercado».", "You can also request a new AI video from this one in “Market”.")}</p>` : ""}
+        ${modo === "ia" && sel.some((x) => x.ia) ? `<p class="aviso info" id="crIaRef">${t("Las imágenes creadas por la IA no se usan como referencia para una imagen nueva (se puede deformar): se usan solo tus fotos reales. Para publicar una creada por la IA, elige «Con mi material tal cual».", "Images created by AI are never used as a reference for a new image (it can get distorted): only your real photos are used. To post an AI-created image, choose “With my own material as is”.")}</p>` : ""}
         ${modo === "ia" && ia ? vGaleria() + vPermiso() + vEscena() + vOpciones(credUna, maxOp) : ""}
         ${modo === "ia" && ia ? `<p class="ayuda">${t(`Si una imagen no pasa el control de calidad, la pedimos otra vez: cada intento extra que tampoco pase usa ${Number(tar.imagen_ia || 2)} créditos. Lo que falla por el proveedor no se cobra.`, `If an image doesn't pass the quality check, we request it again: each extra attempt that also fails uses ${Number(tar.imagen_ia || 2)} credits. Provider failures are not charged.`)}</p>` : ""}
         ${window.Marcas && Marcas.varias() ? `<div class="cr-tit"><b>${t("¿De qué marca es?", "Which brand is it for?")}</b></div>
@@ -186,11 +191,16 @@ const Crear = (() => {
   }
   // (N3) Lo que ya está en Archivos (de la marca elegida): fotos y videos que se tocan para sumarlos al post.
   function vArchivos() {
-    const as = OP?.archivos || []; if (!archAbierto || !as.length) return "";
+    const todos = OP?.archivos || []; if (!archAbierto || !todos.length) return "";
     const m = marcaEl();
-    return `<div class="cr-arch" id="crArchivos2" role="group" aria-label="${t("Tus Archivos", "Your Files")}"><div class="cr-arch-t"><b>${t("Tus Archivos", "Your Files")}${m ? ` · ${esc(m)}` : ""}</b><span class="ayuda">${t("Toca para sumar o quitar. Lo de Archivos no se borra.", "Tap to add or remove. Nothing in Files is deleted.")}</span><button type="button" class="btn chico" id="crArchCerrar">${t("Listo", "Done")}</button></div>
+    // (A3) Carpetas con algo de lo que se puede elegir aquí (de esta marca).
+    const carpDe = (a) => Number(CARP?.medios?.[a.id] || 0), cs = (CARP?.carpetas || []).filter((c) => todos.some((a) => carpDe(a) === c.id));
+    if (archCarp && archCarp !== "0" && !cs.some((c) => String(c.id) === archCarp)) archCarp = "";
+    const as = !archCarp ? todos : todos.filter((a) => (archCarp === "0" ? !carpDe(a) : String(carpDe(a)) === archCarp));
+    const chips = cs.length ? `<div class="cr-arch-c" role="group" aria-label="${t("Carpetas", "Folders")}">${[["", t("Todas", "All")], ...cs.map((c) => [String(c.id), c.nombre]), ...(todos.some((a) => !carpDe(a)) ? [["0", t("Sin carpeta", "No folder")]] : [])].map(([v, n]) => `<button type="button" class="chip-c" data-arch-carp="${esc(v)}" aria-pressed="${archCarp === v}">${esc(n)}</button>`).join("")}</div>` : "";
+    return `<div class="cr-arch" id="crArchivos2" role="group" aria-label="${t("Tus Archivos", "Your Files")}"><div class="cr-arch-t"><b>${t("Tus Archivos", "Your Files")}${m ? ` · ${esc(m)}` : ""}</b><span class="ayuda">${t("Toca para sumar o quitar. Lo de Archivos no se borra.", "Tap to add or remove. Nothing in Files is deleted.")}</span><button type="button" class="btn chico" id="crArchCerrar">${t("Listo", "Done")}</button></div>${chips}
       <div class="cr-gal">${as.map((a) => { const i = sel.findIndex((x) => x.archivo && Number(x.id) === Number(a.id)), v = a.tipo === "video", img = v ? a.portada?.url : a.url, carga = archCarga === Number(a.id);
-        return `<button type="button" class="cr-p cr-a ${i >= 0 ? "on" : ""}" data-arch="${Number(a.id)}" aria-pressed="${i >= 0}" title="${esc(a.nombre || "")}" ${archCarga && !carga ? "disabled" : ""}>${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<span class="cr-p-sin cr-a-v" aria-hidden="true"></span>`}${v ? `<span class="cr-a-play" aria-hidden="true">${carga ? `<span class="cargando"></span>` : Piezas.ico("play")}</span>` : ""}<span class="cr-p-n">${v ? `${t("Video", "Video")} · ` : ""}${esc(a.nombre || "")}</span>${i >= 0 ? `<i aria-hidden="true">${v ? "✓" : i + 1}</i>` : ""}</button>`; }).join("")}</div></div>`;
+        return `<button type="button" class="cr-p cr-a ${i >= 0 ? "on" : ""}" data-arch="${Number(a.id)}" aria-pressed="${i >= 0}" title="${esc(a.nombre || "")}" ${archCarga && !carga ? "disabled" : ""}>${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : `<span class="cr-p-sin cr-a-v" aria-hidden="true"></span>`}${v ? `<span class="cr-a-play" aria-hidden="true">${carga ? `<span class="cargando"></span>` : Piezas.ico("play")}</span>` : ""}${a.ia ? `<span class="cr-ia" title="${esc(t("Creada por la IA: va tal cual, nunca como referencia de una imagen nueva", "Created by AI: used as is, never as a reference for a new image"))}">${t("IA", "AI")}</span>` : ""}<span class="cr-p-n">${v ? `${t("Video", "Video")} · ` : ""}${esc(a.nombre || "")}</span>${i >= 0 ? `<i aria-hidden="true">${v ? "✓" : i + 1}</i>` : ""}</button>`; }).join("")}</div></div>`;
   }
   // (Fase 7 · punto 21) «¿Para qué es?»: orgánico (se publica en tus redes) o ad (se paga para llegar a más gente).
   function vUso() {
@@ -300,7 +310,8 @@ const Crear = (() => {
     if (!$("#crCrear")) return;
     $("#crDesc").oninput = () => { desc = $("#crDesc").value; };
     $("#crElegir").onclick = () => $("#crArchivos").click();
-    const ba = $("#crArch"); if (ba) ba.onclick = () => { guarda(); archAbierto = !archAbierto; pintar(); };
+    const ba = $("#crArch"); if (ba) ba.onclick = () => { guarda(); archAbierto = !archAbierto; if (archAbierto) cargarCarpetas(); pintar(); };
+    $$("[data-arch-carp]").forEach((b) => (b.onclick = () => { guarda(); archCarp = b.dataset.archCarp; pintar(); }));
     const bc = $("#crArchCerrar"); if (bc) bc.onclick = () => { guarda(); archAbierto = false; pintar(); };
     $$("[data-arch]").forEach((b) => (b.onclick = () => elegirArchivo(Number(b.dataset.arch))));
     const ct = $("#crConTexto"); if (ct) ct.onchange = () => { conTexto = ct.checked; };

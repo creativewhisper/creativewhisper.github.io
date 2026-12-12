@@ -685,7 +685,7 @@ let sondeo = null;
 function esperarWhatsApp() { clearInterval(sondeo); let n = 0; sondeo = setInterval(async () => { if (vista !== "conexiones" || ++n > 120) return clearInterval(sondeo); try { const e = await api("whatsapp_estado"); if (e.estado === "conectado" || e.estado === "fallo") { clearInterval(sondeo); await vConexiones(); if (e.estado === "fallo") $("#conDetalle").innerHTML = `<div class="aviso mal">${esc(e.detalle)}</div>`; } } catch (x) { /* se reintenta */ } }, 5000); }
 // Selector de Google: la persona elige qué fotos, videos o carpetas puede leer la cuenta (permiso drive.file).
 async function elegirEnDrive(b) {
-  const det = $("#conDetalle") || $("#arcAviso"), fin = b ? ocupado(b, "Abriendo tu Drive…") : () => {};
+  const det = $("#conDetalle") || $("#caAviso") || $("#arcAviso"), fin = b ? ocupado(b, "Abriendo tu Drive…") : () => {};
   try {
     const { selector: sel } = await api("drive_selector");
     if (!window.google?.picker) { await new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://apis.google.com/js/api.js"; s.onload = () => gapi.load("picker", ok); s.onerror = () => mal(new Error("No se pudo abrir el selector de Google.")); document.head.appendChild(s); }); }
@@ -726,30 +726,17 @@ async function despuesDeVolver() {
 }
 
 // ---------- Archivos ----------
+// (A3 · 10-dic) La pestaña se pinta en cuenta/archivos.js (carpetas, marcas, mover, subir dentro de una carpeta). Aquí queda solo
+// lo que comparte con el resto de Mi cuenta: pedir los datos, el borrado en lote (borrarArchivos), Drive y los logos de las marcas.
 async function vArchivos() {
   const s = $('section[data-v="archivos"]');
-  s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Abriendo tus archivos…</div>`;
+  if (!$("#caRaiz", s)) s.innerHTML = `<div class="tarjeta"><span class="cargando"></span>Abriendo tus archivos…</div>`;
   let r; try { r = await api("archivos"); } catch (x) { s.innerHTML = `${noCargo(x)}`; return; }
-  const a = r.almacenamiento || {}, drive = (D.conexiones || []).find((c) => c.canal === "drive");
-  s.innerHTML = `<div class="tarjeta"><h2>Tus fotos y videos</h2><p class="ayuda">Con esto se arma tu contenido. Súbelos aquí o conéctalos desde tu Drive (esos no ocupan tu espacio).</p>
-    ${a.limite_bytes == null ? `<p class="ayuda" style="margin-top:8px">Usas ${mb(a.bytes || 0)}. Tu plan no tiene tope de espacio.</p>` : `<div class="barra ${esc(a.nivel)}"><i style="width:${Math.min(100, a.pct || 0)}%"></i></div><p class="ayuda">${mb(a.bytes || 0)} de ${mb(a.limite_bytes)} usados${a.externos ? ` · ${a.externos} conectados desde tu Drive` : ""}.</p>`}
-    <div class="acciones">${puedeCambiar() ? `<button class="btn pri" id="arcSubir" type="button">Subir fotos o videos</button>` : ""}${puedeCambiar() && drive?.estado === "conectado" ? `<button class="btn" id="arcDrive" type="button">Elegir de mi Drive</button>` : puedeCambiar() && drive?.modo === "boton" ? `<button class="btn" data-ir="conexiones" type="button">Conectar mi Drive</button>` : ""}</div>
-    <div id="arcAviso"></div>
-    ${puedeCambiar() && r.archivos.length ? `<div class="lote" id="arcLote"><label class="lote-todo"><input type="checkbox" id="arcTodo"><span>Seleccionar todo</span></label><span id="arcN" aria-live="polite">Ninguno elegido</span><span class="sp"></span><button class="btn chico peligro" id="arcBorrar" type="button" disabled>Borrar</button></div>` : ""}
-    <div class="archivos">${r.archivos.map((f) => `<div class="arch${ARC.sel.has(f.id) ? " sel" : ""}" data-id="${f.id}">${f.tipo === "video" ? `<div class="vid">${ico("video")}</div>` : f.url ? `<img src="${esc(f.url)}" alt="" loading="lazy" decoding="async">` : `<div class="vid">${ico("imagen")}</div>`}
-      ${f.origen !== "cw" ? `<span class="dr">Drive</span>` : ""}${f.en_uso ? `<span class="uso" title="Está en una pieza que todavía no se publica">En uso</span>` : ""}${puedeCambiar() && !f.pendiente ? `<label class="chk"><input type="checkbox" data-sel="${f.id}" ${ARC.sel.has(f.id) ? "checked" : ""} aria-label="Elegir este archivo"></label>` : ""}<div class="pie"><span title="${esc(f.titulo || "")}">${esc(f.pendiente ? "Subiendo…" : f.nombre || f.titulo || "")}</span></div></div>`).join("") || `<p class="ayuda">Todavía no hay archivos.</p>`}</div></div>`;
-  if ($("#arcSubir")) $("#arcSubir").onclick = () => $("#elegirArchivo").click();
-  if ($("#arcDrive")) $("#arcDrive").onclick = (e) => elegirEnDrive(e.target);
-  logosMarcas(s);
-  // (4-dic-2026) Borrar en lote: casillas, «Seleccionar todo», contador y UNA confirmación que dice cuántos se borran y si
-  // alguno está en una pieza que todavía no se publica.
-  ARC.lista = r.archivos.filter((f) => !f.pendiente); for (const id of [...ARC.sel]) if (!ARC.lista.some((f) => f.id === id)) ARC.sel.delete(id);
-  const cuenta = () => { const n = ARC.sel.size; if ($("#arcN")) $("#arcN").textContent = n === 0 ? "Ninguno elegido" : n === 1 ? "1 elegido" : `${n} elegidos`; if ($("#arcBorrar")) { $("#arcBorrar").disabled = !n; $("#arcBorrar").textContent = n ? `Borrar ${n}` : "Borrar"; } if ($("#arcTodo")) { $("#arcTodo").checked = n > 0 && n === ARC.lista.length; $("#arcTodo").indeterminate = n > 0 && n < ARC.lista.length; } };
-  cuenta();
-  s.onchange = (e) => { const c = e.target.closest("[data-sel]");
-    if (c) { const id = Number(c.dataset.sel); c.checked ? ARC.sel.add(id) : ARC.sel.delete(id); c.closest(".arch").classList.toggle("sel", c.checked); cuenta(); }
-    if (e.target.id === "arcTodo") { ARC.sel = new Set(e.target.checked ? ARC.lista.map((f) => f.id) : []); $$("[data-sel]", s).forEach((x) => { x.checked = e.target.checked; x.closest(".arch").classList.toggle("sel", x.checked); }); cuenta(); } };
-  if ($("#arcBorrar")) $("#arcBorrar").onclick = () => borrarArchivos();
+  const drive = (D.conexiones || []).find((c) => c.canal === "drive");
+  CuentaArchivos.pintar(s, r, { api, sb, mb, dialogo, cerrar, confirmar, drive, puede: puedeCambiar(), recargar: vArchivos, elegirEnDrive, irConexiones: () => ir("conexiones"),
+    borrar: (ids) => { ARC.lista = r.archivos.filter((f) => !f.pendiente); ARC.sel = new Set(ids); borrarArchivos(); } });
+  // Los logos de las marcas (B1) van debajo de los archivos.
+  if (!$("#lmCaja", s)) logosMarcas(s).then(() => { const c = $("#lmCaja", s); if (c) s.append(c); });
 }
 // (B1 · 9-dic-2026) «Logos de las marcas»: en una cuenta con varias marcas y el color por marca encendido (config.ui.tema_marca),
 // un lugar simple para subir, cambiar o quitar el logo de cada marca. Ese logo reemplaza la letra en Studio y en el panel.
@@ -788,7 +775,7 @@ function borrarArchivos(usoServidor) {
     if (que === "no") return d.close();
     $$("[data-lote]", d).forEach((x) => (x.disabled = true));
     try { const r = await api("archivo_borrar", { ids, ...(que === "libres" ? { solo_libres: true } : u ? { forzar: true } : {}) }); d.close(); ARC.sel.clear(); await vArchivos();
-      if ($("#arcAviso")) $("#arcAviso").innerHTML = `<div class="aviso ok" role="status">${r.borrados === 1 ? "Se borró 1 archivo." : `Se borraron ${r.borrados ?? n} archivos.`}</div>`; }
+      { const av = $("#caAviso") || $("#arcAviso"); if (av) av.innerHTML = `<div class="aviso ok" role="status">${r.borrados === 1 ? "Se borró 1 archivo." : `Se borraron ${r.borrados ?? n} archivos.`}</div>`; } }
     catch (x) { if (x.status === 409 && x.json?.en_uso) { d.close(); return borrarArchivos(x.json.en_uso); } $$("[data-lote]", d).forEach((y) => (y.disabled = false)); d.querySelector("p").textContent = CWError.texto(x); } }));
 }
 $("#elegirArchivo").addEventListener("change", async (e) => {

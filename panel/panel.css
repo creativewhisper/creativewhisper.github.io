@@ -434,6 +434,7 @@ em.mk-tg{cursor:default}.chips span .mk-tg,.chips span button.mk-tg{min-width:0;
 .cr-arch-t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cr-arch-t .ayuda{flex:1;min-width:160px;margin:0}
 .cr-arch .cr-gal{max-height:330px;overflow:auto;padding:2px}
 .cr-p.cr-a img,.cr-p.cr-a .cr-p-sin{object-fit:cover;background:#ddd}.cr-p.cr-a .cr-a-v{background:#1b1b1b}
+.cr-ia{position:absolute;top:10px;left:10px;background:#4B2F86;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;pointer-events:none}   /* (IMG1) creada por la IA */
 .cr-p.cr-a .cr-p-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cr-a-play{position:absolute;left:6px;right:6px;top:6px;height:96px;display:grid;place-items:center;pointer-events:none}.cr-a-play .pz-i{width:28px;height:28px;fill:rgba(255,255,255,.94);stroke:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.55))}
 .cr-texto{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px;border:1.5px solid var(--linea);border-radius:12px;cursor:pointer}.cr-texto input{margin-top:3px;width:18px;height:18px;flex:none}
@@ -743,3 +744,7 @@ body.rp-abierto{overflow:hidden}
 }
 @keyframes add-sube{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.add[open]{animation:none}.add,.ad-toca{transition:none}}
+/* (A3 · 10-dic) «Crear un post» → elegir de Archivos: las carpetas de Mi cuenta → Archivos como filtro. */
+.cr-arch-c{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.cr-arch-c .chip-c{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--linea,#E6DCCD);background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cr-arch-c .chip-c[aria-pressed=true]{background:var(--marca-ac,var(--naranja,#F5A300));border-color:var(--marca-ac,var(--naranja,#F5A300));color:var(--marca-actx,#0A0908)}
+@media (max-width:719px){.cr-arch-c .chip-c{min-height:44px}}

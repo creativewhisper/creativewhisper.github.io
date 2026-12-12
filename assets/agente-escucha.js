@@ -134,8 +134,12 @@
       if (t.etiqueta) { var et = document.createElement("em"); et.textContent = String(t.etiqueta).slice(0, 30); k.appendChild(et); }
       var ti = document.createElement("b"); ti.textContent = String(t.titulo).slice(0, 140); k.appendChild(ti);
       if (t.detalle) { var de = document.createElement("small"); de.textContent = String(t.detalle).slice(0, 200); k.appendChild(de); }
-      var bs = (Array.isArray(t.botones) ? t.botones : []).filter(function (x) { return x && x.texto && /^#\/[a-z]+(\?pz=\d+)?$/.test(String(x.ir)); }).slice(0, 2);
-      var z = null; if (bs.length) { z = document.createElement("div"); z.className = "ae-tb"; bs.forEach(function (x) { var q = document.createElement("button"); q.type = "button"; q.textContent = String(x.texto).slice(0, 40); q.setAttribute("data-abrir", x.ir); q.onclick = function () { if (!(FIJO && ancho())) abrir(false); abrirEnStudio(x.ir); }; z.appendChild(q); }); }
+      // (A3 · 10-dic) Un botón también puede «decir» algo en el chat (la confirmación de un toque: «Sí, hazlo»). Solo texto corto.
+      var bs = (Array.isArray(t.botones) ? t.botones : []).filter(function (x) { return x && x.texto && (/^#\/[a-z]+(\?pz=\d+)?$/.test(String(x.ir)) || (typeof x.decir === "string" && x.decir.length > 0 && x.decir.length <= 40)); }).slice(0, 2);
+      var z = null; if (bs.length) { z = document.createElement("div"); z.className = "ae-tb"; bs.forEach(function (x) { var q = document.createElement("button"); q.type = "button"; q.textContent = String(x.texto).slice(0, 40);
+        if (x.decir && !x.ir) { q.setAttribute("data-decir", ""); q.onclick = function () { z.querySelectorAll("button").forEach(function (y) { y.disabled = true; }); enviar(String(x.decir)); }; }
+        else { q.setAttribute("data-abrir", x.ir); q.onclick = function () { if (!(FIJO && ancho())) abrir(false); abrirEnStudio(x.ir); }; }
+        z.appendChild(q); }); }
       c.appendChild(k); if (bs.length) c.appendChild(z); m.appendChild(c);
     }
     async function enviar(texto) {
@@ -161,6 +165,8 @@
         resp = pt.texto || resp;
         espera.textContent = resp; if (j.texto && r.ok) chat.push({ rol: "asistente", texto: resp });
         if (pt.botones.length) { var z = document.createElement("div"); z.className = "ae-ir"; pt.botones.forEach(function (bt) { var q = document.createElement("button"); q.type = "button"; q.textContent = bt.texto; q.setAttribute("data-llevar-a", bt.clave); q.onclick = function () { if (!(FIJO && ancho())) abrir(false); window.Llevar.ir(bt.clave, bt.texto); }; z.appendChild(q); }); m.appendChild(z); }
+        // (A3 · 10-dic) El asistente cambió algo de la cuenta (p. ej. ordenó Archivos): la página se pone al día.
+        if (r.ok && typeof j.cambio === "string") { try { window.dispatchEvent(new CustomEvent("cw:cambio", { detail: j.cambio })); } catch (e) { /* */ } }
         var conTarjeta = r.ok && Array.isArray(j.tarjetas) && j.tarjetas.length;
         if (conTarjeta) j.tarjetas.slice(0, 3).forEach(tarjeta);
       } catch (err) { clearTimeout(lento); espera.textContent = L.red; }

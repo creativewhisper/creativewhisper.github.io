@@ -226,3 +226,21 @@ test('Crear un ad · quien solo lee no lo ve', async ({ page }) => {
   await expect(page.locator('.ad-pres')).toContainText('Lo pone la persona dueña de la cuenta');
   await expect(page.locator('#adsCrear')).toHaveCount(0);
 });
+
+// (IMG1 · 11-dic) Una imagen creada por la IA se puede publicar tal cual, pero nunca es referencia de una imagen nueva.
+test('Crear un post · (IMG1) una imagen creada por la IA lleva «IA»; en «Imagen nueva» se avisa que no se usa de referencia', async ({ page }) => {
+  await studio(page, { mercado: { crear_opciones: (b) => { const o = opciones(b.marca); o.archivos = [{ id: 552, tipo: 'foto', nombre: 'Ad · Miss Dior · Un perfume que huele a amor', url: IMG + 'm552.jpg', marca: 'DIOR', procedencia: 'ia', ia: true }, ...o.archivos]; return o; } } });
+  await page.locator('#crDesc').fill('Miss Dior para regalar en Navidad: elegante y directo.');
+  await page.locator('[data-crmarca="DIOR"]').click();
+  await page.locator('#crArch').click();
+  const arch = page.locator('#crArchivos2');
+  await expect(arch.locator('[data-arch="552"] .cr-ia')).toHaveText('IA');
+  await expect(arch.locator('[data-arch="453"] .cr-ia')).toHaveCount(0);                     // las reales no la llevan
+  await arch.locator('[data-arch="552"]').click();
+  await expect(page.locator('#crIaRef')).toHaveCount(0);                                     // tal cual: se publica, sin aviso
+  await page.locator('input[name="crModo"][value="ia"]').check();
+  await expect(page.locator('#crIaRef')).toContainText('no se usan como referencia');
+  await page.locator('input[name="crModo"][value="propio"]').check();
+  await expect(page.locator('#crIaRef')).toHaveCount(0);
+  await sinDesborde(page);
+});

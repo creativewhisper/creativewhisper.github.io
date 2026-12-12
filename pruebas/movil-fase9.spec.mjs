@@ -92,7 +92,7 @@ test('Los códigos de las piezas (lun-1, S-mar-2) ya no se ven en Studio ni en e
 
 // Tamaño de toque: en el celular, 44 px; en la computadora, 32 px. Se mide igual que en el recorrido.
 const PANTALLAS = [['/panel/?lang=es#/inicio', '.cifras'], ['/panel/?lang=es#/aprobar', '.pz-t'], ['/panel/?lang=es#/mercado', '.mk-gi'], ['/panel/?lang=es#/crear', '#crDesc'], ['/panel/?lang=es#/canales', '#app[data-v="canales"] .fila-c'],
-  ['/cuenta/?lang=es#inicio', 'section[data-v="inicio"] h1'], ['/cuenta/?lang=es#plan', '#planes'], ['/cuenta/?lang=es#archivos', '.arch'], [`/escucha/#t=${T}`, '#famBox .fam']];
+  ['/cuenta/?lang=es#inicio', 'section[data-v="inicio"] h1'], ['/cuenta/?lang=es#plan', '#planes'], ['/cuenta/?lang=es#archivos', '.ca-f'], [`/escucha/#t=${T}`, '#famBox .fam']];
 test('Lo que se toca tiene buen tamaño: 44 px en el celular y 32 px en la computadora', async ({ page, isMobile }) => {
   test.setTimeout(120_000);
   await montar(page);
