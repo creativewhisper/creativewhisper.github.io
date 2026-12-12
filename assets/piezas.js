@@ -214,7 +214,7 @@ const Piezas = (() => {
   // el mes es una cuadrícula con un punto por pieza: al tocar un día se abre su lista, y deslizar cambia de mes.
   const MOVIBLE = (p) => ["por_revisar", "ajuste", "aprobado"].includes(p.estado) && !!p.programar_en && !p.prueba;
   // «Se pasó su fecha»: sin aprobar y con la fecha pasada (o el estado «vencida», si el servidor lo trae).
-  const VENCIDA = (p) => ["vencida", "vencido"].includes(p.estado) || p.vencida === true || (["por_revisar", "ajuste"].includes(p.estado) && !!p.programar_en && !p.prueba && Date.parse(p.programar_en) < Date.now());
+  const VENCIDA = (p) => ["vencida", "vencido"].includes(p.estado) || p.vencida === true || (!!p.vencida && typeof p.vencida === "object") || (["por_revisar", "ajuste"].includes(p.estado) && !!p.programar_en && !p.prueba && Date.parse(p.programar_en) < Date.now());
   const estadoCal = (p) => VENCIDA(p) ? ["ven", t("Se pasó su fecha", "Past its date")] : p.estado === "por_revisar" ? ["rev", t("Por aprobar", "To approve")] : p.estado === "ajuste" ? ["aj", t("En cambio", "Being changed")]
     : ["aprobado", "programado", "publicando"].includes(p.estado) ? ["ok", t("Aprobada", "Approved")] : p.estado === "publicado" ? ["pub", t("Publicada", "Published")] : ["descartado", "descartada"].includes(p.estado) ? ["des", t("Descartada", "Discarded")]
     : p.estado === "en_reserva" ? ["res", t("Reserva", "Backup")] : p.estado === "error" ? ["mal", t("Con un problema", "With a problem")] : ["", ""];
