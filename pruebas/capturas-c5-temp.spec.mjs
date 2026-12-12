@@ -44,8 +44,8 @@ for (const cuando of ['antes', 'despues']) {
   test(`capturas · ${cuando}`, async ({ page }) => {
     await studio(page, cuando === 'antes');
     const w = page.viewportSize().width;
-    await page.screenshot({ path: `${DIR}${cuando}-al-abrir-${w}.png` });
-    await page.screenshot({ path: `${DIR}${cuando}-entera-${w}.png`, fullPage: true });
+    await page.screenshot({ path: `${DIR}${cuando}-al-abrir-${w}.jpg`, type: 'jpeg', quality: 70 });
+    await page.screenshot({ path: `${DIR}${cuando}-entera-${w}.jpg`, type: 'jpeg', quality: 60, fullPage: true });
     const alto = await page.evaluate(() => document.documentElement.scrollHeight);
     const palabras = await page.evaluate(() => [...document.querySelector('.cxc-main').children].filter((e) => !e.classList.contains('cx-pleg')).map((e) => e.innerText).join(' ').split(/\s+/).filter(Boolean).length);
     console.log(`MEDIDA ${cuando} ${w}: alto ${alto} px, palabras a la vista ${palabras}`);
