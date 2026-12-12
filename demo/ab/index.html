@@ -96,17 +96,17 @@ body.en-chat{padding:0;background:var(--wa-bg)}
   <!-- 1. Entrada -->
   <section id="vEntrada" class="oculto" aria-labelledby="tEntrada">
     <div class="marca"><i></i>Álvarez Barba · Demostración en vivo</div>
-    <h1 id="tEntrada">Escoja su área y converse con el Concierge</h1>
-    <p class="mut">Cuando la gerencia apruebe un caso de su área, el Concierge le escribe aquí; si es urgente, le llama. Usted le responde con sus palabras. No necesita instalar nada.</p>
-    <h2>¿Cuál es su área?</h2>
+    <h1 id="tEntrada">Escoge tu área y conversa con el Concierge</h1>
+    <p class="mut">Cuando la gerencia apruebe un caso de tu área, el Concierge te escribe aquí; si es urgente, te llama. Tú le respondes con tus palabras. No necesitas instalar nada.</p>
+    <h2>¿Cuál es tu área?</h2>
     <div class="roles" id="roles" role="group" aria-label="Área"></div>
-    <label for="nombre">¿Cómo se llama?</label>
-    <input id="nombre" type="text" maxlength="30" autocomplete="given-name" placeholder="Su nombre" enterkeyhint="go">
+    <label for="nombre">¿Cómo te llamas?</label>
+    <input id="nombre" type="text" maxlength="30" autocomplete="given-name" placeholder="Tu nombre" enterkeyhint="go">
     <div style="margin-top:18px"><button class="btn" id="btnEntrar" disabled>Entrar al chat y activar el sonido</button></div>
     <p class="err" id="errEntrar" role="alert"></p>
-    <p class="mut peq">Es una demostración con datos de ejemplo. Si el Concierge le llama, el navegador le pide permiso para el micrófono.</p>
+    <p class="mut peq">Es una demostración con datos de ejemplo. Si el Concierge te llama, el navegador te pide permiso para el micrófono.</p>
   </section>
-  <section id="vFin" class="oculto"><div class="marca"><i></i>Álvarez Barba</div><h1>La demostración en vivo terminó</h1><p class="mut">Gracias por participar. Si quiere ver el Concierge en su negocio, escríbanos.</p></section>
+  <section id="vFin" class="oculto"><div class="marca"><i></i>Álvarez Barba</div><h1>La demostración en vivo terminó</h1><p class="mut">Gracias por participar. Si quieres ver el Concierge en tu negocio, escríbenos.</p></section>
 </main>
 
 <!-- 2. Chat con el Concierge -->
@@ -114,7 +114,7 @@ body.en-chat{padding:0;background:var(--wa-bg)}
   <header class="wa-cab">
     <div class="wa-av" aria-hidden="true">C</div>
     <div class="wa-tit"><b id="cabNom">Concierge</b><small id="cabSub"><i></i><span id="cabEst">en línea</span> · <span id="cabYo"></span></small></div>
-    <button class="icono" id="btnLlamar" aria-label="Llamar al Concierge por su caso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg></button>
+    <button class="icono" id="btnLlamar" aria-label="Llamar al Concierge por tu caso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg></button>
     <button class="icono" id="btnMenu" aria-label="Más opciones" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
     <div class="menu oculto" id="menu" role="menu">
       <button role="menuitem" id="btnProbar">Probar el sonido</button>
@@ -122,13 +122,13 @@ body.en-chat{padding:0;background:var(--wa-bg)}
       <button role="menuitem" id="btnSalir">Salir de la demostración</button>
     </div>
   </header>
-  <div id="avSon" class="aviso-son oculto"><span>Toque para activar el sonido de los mensajes y llamadas.</span><button class="btn sec" id="btnSon">Activar</button></div>
+  <div id="avSon" class="aviso-son oculto"><span>Toca para activar el sonido de los mensajes y llamadas.</span><button class="btn sec" id="btnSon">Activar</button></div>
   <div id="msgs" class="wa-msgs" role="log" aria-live="polite" aria-label="Mensajes"></div>
   <div class="wa-pie">
     <div class="para oculto" id="para"></div>
     <div class="rapidas" id="rapidas" aria-label="Respuestas rápidas"></div>
     <form class="wa-input" id="fChat" autocomplete="off">
-      <textarea id="txt" rows="1" maxlength="500" placeholder="Escriba un mensaje" aria-label="Mensaje para el Concierge" enterkeyhint="send"></textarea>
+      <textarea id="txt" rows="1" maxlength="500" placeholder="Escribe un mensaje" aria-label="Mensaje para el Concierge" enterkeyhint="send"></textarea>
       <button class="enviar" id="btnEnviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg></button>
     </form>
   </div>
@@ -139,7 +139,7 @@ body.en-chat{padding:0;background:var(--wa-bg)}
   <div class="inner">
     <div class="avatar" aria-hidden="true">C</div>
     <div class="nom" id="llNom">Concierge</div>
-    <div class="sub" id="llEst">le está llamando…</div>
+    <div class="sub" id="llEst">te está llamando…</div>
     <div class="motivo" id="llMotivo"></div>
     <div class="subt" id="llSub" aria-live="polite"></div>
     <div id="llEntra" class="fila2">
@@ -176,6 +176,22 @@ async function api(accion, extra = {}, ms = 12000) {
     return { ...j, _s: r.status };
   } catch { return { error: "Sin conexión", _red: true }; } finally { clearTimeout(t); }
 }
+// (QR1 · 11-dic, «no usamos usted») Los avisos fijos que todavía manda el servidor de usted se muestran de tú. Solo frases
+// completas conocidas: lo demás (y la respuesta del Concierge) pasa tal cual.
+const TU = {
+  "Elija su área.": "Elige tu área.",
+  "Escriba su nombre.": "Escribe tu nombre.",
+  "Escriba su mensaje.": "Escribe tu mensaje.",
+  "Hay muchas personas entrando a la vez. Inténtelo en un minuto.": "Hay muchas personas entrando a la vez. Inténtalo en un minuto.",
+  "Su sesión terminó. Vuelva a entrar.": "Tu sesión terminó. Vuelve a entrar.",
+  "El chat no está disponible ahora. Use los botones.": "El chat no está disponible ahora. Usa los botones.",
+  "Vamos muy rápido. Espere un momento o use los botones.": "Vamos muy rápido. Espera un momento o usa los botones.",
+  "Por hoy el chat de la demostración llegó a su tope. Use los botones.": "Por hoy el chat de la demostración llegó a su tope. Usa los botones.",
+  "No se pudo completar. Inténtelo de nuevo.": "No se pudo completar. Inténtalo de nuevo.",
+  "Por hoy ya hubo muchas llamadas. Siga por la app.": "Por hoy ya hubo muchas llamadas. Sigue por la app.",
+  "Cuente cuál es el problema.": "Cuenta cuál es el problema.",
+};
+const aTu = (m) => (m == null ? m : TU[String(m).trim()] ?? m);
 let tt = null;
 function toast(m, ms = 3200) { const e = $("#toast"); e.textContent = m; e.classList.remove("oculto"); clearTimeout(tt); tt = setTimeout(() => e.classList.add("oculto"), ms); }
 function ver(id) {
@@ -223,7 +239,7 @@ $("#btnEntrar").onclick = async () => {
   const r = await api("entrar", { rol: S.rolSel, nombre: $("#nombre").value.trim() });
   b.textContent = "Entrar al chat y activar el sonido";
   if (r.terminada) return ver("#vFin");
-  if (!r.ok) { $("#errEntrar").textContent = r.error || "No pude entrar. Inténtelo de nuevo."; return validar(); }
+  if (!r.ok) { $("#errEntrar").textContent = aTu(r.error) || "No pude entrar. Inténtalo de nuevo."; return validar(); }
   S.ses = { sesion: r.sesion, id: r.id, rol: r.rol, nombre: r.nombre };
   ls.set(LLAVE, JSON.stringify(S.ses)); S.asis = r.asistente || S.asis;
   tono(); entrarChat();
@@ -250,7 +266,7 @@ function pintarChat() {
   pintarRapidas();
 }
 
-// La tarea a la que se refieren las respuestas rápidas: la abierta más reciente que le pasaron a usted; si no, la suya en curso.
+// La tarea a la que se refieren las respuestas rápidas: la abierta más reciente que te pasaron; si no, la tuya en curso.
 const abiertaParaMi = (t) => ["llamando", "sin_respuesta"].includes(t.estado) && t.llamado !== false && !S.pasadas.has(t.id);
 function foco() {
   const abierta = S.tareas.find(abiertaParaMi);
@@ -262,7 +278,7 @@ function pintarRapidas() {
   const f = foco(), r = $("#rapidas"), p = $("#para");
   if (!f) { r.innerHTML = ""; p.classList.add("oculto"); return; }
   const varias = S.tareas.filter((t) => abiertaParaMi(t) || (t.estado === "aceptada" && t.mia)).length > 1;
-  p.textContent = `Respuestas rápidas para ${f.t.caso?.codigo || "su caso"}`; p.classList.toggle("oculto", !varias);
+  p.textContent = `Respuestas rápidas para ${f.t.caso?.codigo || "tu caso"}`; p.classList.toggle("oculto", !varias);
   const html = f.modo === "abierta"
     ? [5, 10, 30].map((m) => `<button type="button" data-r="voy" data-m="${m}">Voy en ${m} min</button>`).join("") + `<button type="button" class="no" data-r="no">No puedo</button>`
     : `<button type="button" data-r="listo">Listo, ya terminé</button><button type="button" data-r="sigo">Sigo en eso</button>`;
@@ -271,11 +287,11 @@ function pintarRapidas() {
   r.querySelectorAll("button").forEach((b) => (b.onclick = () => rapida(f.t, b.dataset.r, Number(b.dataset.m))));
 }
 async function rapida(t, r, m) {
-  const cod = t.caso?.codigo || "su caso";
-  if (r === "voy") { decir("yo", `Voy en ${m} minutos`); S.ev.add(`acepto-${t.id}`); decir("bot", `Anotado: va en ${m} minutos al caso ${cod}. Cuando termine, escríbame qué hizo.`); await responder(t.id, "aceptada", { minutos: m }); }
-  if (r === "no") { decir("yo", "No puedo atenderlo ahora"); const x = await responder(t.id, "rechazada", { motivo: "No puedo atenderlo ahora" }); if (!x.error) decir("bot", x.pasada ? "Entendido. Se lo pasé a su equipo." : "Entendido. Le aviso a la gerencia."); }
+  const cod = t.caso?.codigo || "tu caso";
+  if (r === "voy") { decir("yo", `Voy en ${m} minutos`); S.ev.add(`acepto-${t.id}`); decir("bot", `Anotado: vas en ${m} minutos al caso ${cod}. Cuando termines, escríbeme qué hiciste.`); await responder(t.id, "aceptada", { minutos: m }); }
+  if (r === "no") { decir("yo", "No puedo atenderlo ahora"); const x = await responder(t.id, "rechazada", { motivo: "No puedo atenderlo ahora" }); if (!x.error) decir("bot", x.pasada ? "Entendido. Se lo pasé a tu equipo." : "Entendido. Le aviso a la gerencia."); }
   if (r === "listo") { decir("yo", "Listo, ya terminé"); S.ev.add(`hecha-${t.id}`); decir("bot", `¡Gracias, ${nom1()}! El caso ${cod} quedó resuelto y la gerencia ya lo ve.`); await responder(t.id, "hecha", { nota: "Resuelto" }); }
-  if (r === "sigo") { decir("yo", "Sigo en eso"); decir("bot", "Perfecto. Le vuelvo a preguntar en un rato; cuando termine, avíseme por aquí."); await responder(t.id, "sigo", {}); }
+  if (r === "sigo") { decir("yo", "Sigo en eso"); decir("bot", "Perfecto. Te vuelvo a preguntar en un rato; cuando termines, avísame por aquí."); await responder(t.id, "sigo", {}); }
 }
 
 // Lo que la persona tocó o dijo se ve enseguida (el servidor tarda unos segundos en avisar a la gerencia).
@@ -292,7 +308,7 @@ async function responder(id, estado, extra = {}) {
   if (["aceptada", "hecha"].includes(estado)) { PEND.set(id, { estado, minutos: extra?.minutos, en: Date.now() }); S.tareas = S.tareas.map(optimista); pintarRapidas(); }
   const r = await api("tarea", { id, estado, ...extra });
   PEND.delete(id);
-  if (r.error) { if (estado === "rechazada") S.pasadas.delete(id); decir("bot", `No pude anotarlo: ${r.error}`); }
+  if (r.error) { if (estado === "rechazada") S.pasadas.delete(id); decir("bot", `No pude anotarlo: ${aTu(r.error)}`); }
   latir();
   return r;
 }
@@ -312,7 +328,7 @@ $("#fChat").addEventListener("submit", async (e) => {
     if (a.estado === "rechazada") S.pasadas.add(a.tarea);
   }
   S.tareas = S.tareas.map(optimista); S.forzarAbajo = true;
-  if (r.error) decir("bot", r._red ? "No me llegó su mensaje por la conexión. Inténtelo de nuevo o use los botones de abajo." : r.error);
+  if (r.error) decir("bot", r._red ? "No me llegó tu mensaje por la conexión. Inténtalo de nuevo o usa los botones de abajo." : aTu(r.error));
   else decir("bot", r.respuesta || "Anotado.");
   latir();
 });
@@ -323,11 +339,11 @@ $("#txt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shift
 // ---------- Menú ----------
 $("#btnMenu").onclick = (e) => { e.stopPropagation(); const m = $("#menu"), cerrado = m.classList.toggle("oculto"); $("#btnMenu").setAttribute("aria-expanded", String(!cerrado)); };
 document.addEventListener("click", (e) => { if (!e.target.closest("#menu, #btnMenu")) { $("#menu").classList.add("oculto"); $("#btnMenu").setAttribute("aria-expanded", "false"); } });
-$("#btnProbar").onclick = () => { audio(); tono(); if (navigator.vibrate) navigator.vibrate(200); toast("Si escuchó el tono, el sonido está activo."); $("#menu").classList.add("oculto"); };
+$("#btnProbar").onclick = () => { audio(); tono(); if (navigator.vibrate) navigator.vibrate(200); toast("Si escuchaste el tono, el sonido está activo."); $("#menu").classList.add("oculto"); };
 $("#btnSon").onclick = () => { audio(); tono(); $("#avSon").classList.add("oculto"); };
 $("#btnSalir").onclick = async () => { clearInterval(S.timer); await api("salir"); ls.del(kChat()); ls.del(kEv()); ls.del(LLAVE); S.ses = null; location.reload(); };
-$("#btnNotif").onclick = async () => { try { const p = await Notification.requestPermission(); toast(p === "granted" ? "Listo: le avisamos aunque cambie de aplicación (con esta página abierta)." : "No se activaron los avisos."); } catch {} $("#btnNotif").classList.add("oculto"); };
-$("#btnLlamar").onclick = () => { const f = foco(); if (!f) return toast(`No tiene casos abiertos. ${S.asis} le escribe aquí cuando haya uno.`); if (!S.llamada) entrante(f.t, true, f.modo === "mia"); };
+$("#btnNotif").onclick = async () => { try { const p = await Notification.requestPermission(); toast(p === "granted" ? "Listo: te avisamos aunque cambies de aplicación (con esta página abierta)." : "No se activaron los avisos."); } catch {} $("#btnNotif").classList.add("oculto"); };
+$("#btnLlamar").onclick = () => { const f = foco(); if (!f) return toast(`No tienes casos abiertos. ${S.asis} te escribe aquí cuando haya uno.`); if (!S.llamada) entrante(f.t, true, f.modo === "mia"); };
 
 // ---------- En vivo ----------
 function entrarChat() {
@@ -337,16 +353,16 @@ function entrarChat() {
   ver("#vChat");
   if (!S.chat.length) {
     const t = Date.now();
-    S.chat.push({ de: "sis", txt: "Hoy", t }, { de: "sis", txt: `Usted entró como ${S.ses.rol?.nombre || "equipo"} · demostración con datos de ejemplo`, t },
+    S.chat.push({ de: "sis", txt: "Hoy", t }, { de: "sis", txt: `Entraste como ${S.ses.rol?.nombre || "equipo"} · demostración con datos de ejemplo`, t },
       { de: "bot", txt: `Hola ${nom1()}, soy el ${S.asis} de Álvarez Barba. 👋`, t },
-      { de: "bot", txt: "Cuando la gerencia apruebe un caso de su área, le escribo por aquí; si es urgente, le llamo. Respóndame con sus palabras, por ejemplo «voy en 10 minutos», «no puedo, estoy con un cliente» o «ya terminé».", t });
+      { de: "bot", txt: "Cuando la gerencia apruebe un caso de tu área, te escribo por aquí; si es urgente, te llamo. Respóndeme con tus palabras, por ejemplo «voy en 10 minutos», «no puedo, estoy con un cliente» o «ya terminé».", t });
     guardar();
   }
   S.forzarAbajo = true; pintarChat();
   if (audio()?.state !== "running") $("#avSon").classList.remove("oculto");
   if ("Notification" in window && Notification.permission === "default" && !/iPhone|iPad|iPod|Android/.test(navigator.userAgent)) $("#btnNotif").classList.remove("oculto");
   S.primera = true; pantallaEncendida(); clearInterval(S.timer); latir(); S.timer = setInterval(latir, 2500);
-  import(SDK_VOZ).catch(() => {});   // la voz queda cargada: si le llaman, conecta más rápido
+  import(SDK_VOZ).catch(() => {});   // la voz queda cargada: si te llaman, conecta más rápido
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.ses) { pantallaEncendida(); latir(); } });
 
@@ -359,7 +375,7 @@ async function latir() {
   if (otraVez) { otraVez = false; setTimeout(latir, 0); }
   $("#cabSub").classList.toggle("off", !!r._red); $("#cabEst").textContent = r._red ? "sin conexión" : "en línea";
   if (r.terminada) { clearInterval(S.timer); return ver("#vFin"); }
-  if (r.sesion_invalida) { clearInterval(S.timer); ls.del(LLAVE); S.ses = null; toast("Su sesión terminó. Vuelva a entrar."); return ver("#vEntrada"); }
+  if (r.sesion_invalida) { clearInterval(S.timer); ls.del(LLAVE); S.ses = null; toast("Tu sesión terminó. Vuelve a entrar."); return ver("#vEntrada"); }
   if (!r.ok) return;
   const antes = new Map(S.tareas.map((t) => [t.id, t.estado]));
   S.tareas = r.tareas.map(optimista); S.asis = r.asistente || S.asis;
@@ -375,31 +391,31 @@ function eventos(ahora, antes) {
     const c = casoDe(t), cod = c.codigo || "del área", alta = c.prioridad === "alta";
     const ronda = [...(t.pasos || [])].reverse().find((p) => p.tipo === "llamada")?.en || t.creado;
     const kN = `n${t.id}-${ronda}`, reciente = ahora - new Date(t.actualizado).getTime() < 100000;
-    // Caso nuevo para usted: lo urgente le llama (y queda escrito aquí); lo demás le llega por escrito.
+    // Caso nuevo para ti: lo urgente te llama (y queda escrito aquí); lo demás te llega por escrito.
     if (abiertaParaMi(t) && !S.ev.has(kN)) {
       S.ev.add(kN); S.ev.add(`a${t.id}`);
       if (alta) {
-        decir("bot", `${nom1()}, le estoy llamando por un caso urgente de su área. Aquí se lo dejo por escrito:`, { caso: c });
+        decir("bot", `${nom1()}, te estoy llamando por un caso urgente de tu área. Aquí te lo dejo por escrito:`, { caso: c });
         if (reciente && !S.llamada && !S.sonados.has(t.id)) { S.sonados.add(t.id); entrante(t); }
       } else {
-        decir("bot", `Hola ${nom1()}, le escribo por el caso ${cod}: ${String(c.resumen || "").replace(/[.\s]+$/, "")}. ¿Lo puede atender?`, { caso: { ...c, sinResumen: true } });
+        decir("bot", `Hola ${nom1()}, te escribo por el caso ${cod}: ${String(c.resumen || "").replace(/[.\s]+$/, "")}. ¿Lo puedes atender?`, { caso: { ...c, sinResumen: true } });
         nuevas.push(t);
       }
     }
     // Otra persona lo tomó, lo resolvió o la gerencia lo canceló.
     if (S.ev.has(`a${t.id}`) && !t.mia) {
-      if (t.estado === "aceptada" && t.responsable && !S.ev.has(`tom${t.id}`)) { S.ev.add(`tom${t.id}`); decir("bot", `${String(t.responsable).split(" · ")[0]} ya tomó el caso ${cod}. Gracias, no hace falta que vaya.`); }
+      if (t.estado === "aceptada" && t.responsable && !S.ev.has(`tom${t.id}`)) { S.ev.add(`tom${t.id}`); decir("bot", `${String(t.responsable).split(" · ")[0]} ya tomó el caso ${cod}. Gracias, no hace falta que vayas.`); }
       if (t.estado === "hecha" && !S.ev.has(`h${t.id}`) && !S.ev.has(`hecha-${t.id}`)) { S.ev.add(`h${t.id}`); decir("bot", `El caso ${cod} ya quedó resuelto.`); }
-      if (t.estado === "cancelada" && !S.ev.has(`can${t.id}`)) { S.ev.add(`can${t.id}`); decir("bot", `La gerencia canceló el caso ${cod}. No hace falta que vaya.`); }
+      if (t.estado === "cancelada" && !S.ev.has(`can${t.id}`)) { S.ev.add(`can${t.id}`); decir("bot", `La gerencia canceló el caso ${cod}. No hace falta que vayas.`); }
     }
-    // Sigue sin respuesta: le vuelve a escribir.
-    if (antes.get(t.id) === "llamando" && t.estado === "sin_respuesta" && t.llamado !== false && !S.pasadas.has(t.id) && !S.ev.has(`sr${t.id}`)) { S.ev.add(`sr${t.id}`); decir("bot", `Sigo esperando su respuesta sobre el caso ${cod}. ¿Lo puede atender?`); nuevas.push(t); }
-    // Seguimiento a los 10 min de aceptar: si es urgente le llama; si no, le escribe.
+    // Sigue sin respuesta: te vuelve a escribir.
+    if (antes.get(t.id) === "llamando" && t.estado === "sin_respuesta" && t.llamado !== false && !S.pasadas.has(t.id) && !S.ev.has(`sr${t.id}`)) { S.ev.add(`sr${t.id}`); decir("bot", `Sigo esperando tu respuesta sobre el caso ${cod}. ¿Lo puedes atender?`); nuevas.push(t); }
+    // Seguimiento a los 10 min de aceptar: si es urgente te llama; si no, te escribe.
     const sg = t.seguimiento;
     if (sg?.enviado && t.mia && t.estado === "aceptada" && !S.ev.has(`s${t.id}-${sg.en}`) && ahora - new Date(sg.en).getTime() < 120000) {
       S.ev.add(`s${t.id}-${sg.en}`);
-      if (alta) { decir("bot", `Le llamo para saber cómo va el caso ${cod}.`); if (!S.llamada) entrante(t, false, true); }
-      else { decir("bot", `¿Cómo va con el caso ${cod}? Cuando termine, escríbame qué hizo.`); nuevas.push(t); }
+      if (alta) { decir("bot", `Te llamo para saber cómo va el caso ${cod}.`); if (!S.llamada) entrante(t, false, true); }
+      else { decir("bot", `¿Cómo vas con el caso ${cod}? Cuando termines, escríbeme qué hiciste.`); nuevas.push(t); }
     }
   }
   guardar();
@@ -408,13 +424,13 @@ function eventos(ahora, antes) {
 
 // ---------- Llamada ----------
 function notificar(t, tipo) {
-  try { if (document.hidden && "Notification" in window && Notification.permission === "granted") new Notification(tipo === "mensaje" ? `💬 ${S.asis}` : `📞 ${S.asis} le está llamando`, { body: t.caso?.resumen || t.instruccion, tag: `t-${t.id}`, requireInteraction: tipo !== "mensaje" }); } catch {}
+  try { if (document.hidden && "Notification" in window && Notification.permission === "granted") new Notification(tipo === "mensaje" ? `💬 ${S.asis}` : `📞 ${S.asis} te está llamando`, { body: t.caso?.resumen || t.instruccion, tag: `t-${t.id}`, requireInteraction: tipo !== "mensaje" }); } catch {}
 }
 function entrante(t, directo, seg) {
   if (S.llamada) return;
   const c = t.caso;
   S.llamada = { id: t.id, fase: "entrante", seg: !!seg, cod: c?.codigo };
-  $("#llNom").textContent = S.asis; $("#llEst").textContent = directo ? "Toque contestar para hablar" : seg ? "le llama para saber cómo va…" : "le está llamando…";
+  $("#llNom").textContent = S.asis; $("#llEst").textContent = directo ? "Toca contestar para hablar" : seg ? "te llama para saber cómo va…" : "te está llamando…";
   $("#llMotivo").innerHTML = `<b>${S.ses.rol.icono || ""} ${seg ? "¿Cómo va la tarea?" : `Tarea de ${esc(S.ses.rol.nombre)}${c ? ` · ${c.prioridad === "alta" ? "urgente" : "prioridad " + esc(c.prioridad)}` : ""}`}</b>${esc(t.instruccion)}${c?.zona && !String(t.instruccion || "").includes(c.zona) ? `<br><span class="mut peq">${esc(c.zona)}</span>` : ""}`;
   $("#llSub").textContent = ""; $("#llEntra").classList.remove("oculto"); $("#llCurso").classList.add("oculto");
   $("#ll").classList.remove("oculto", "hablando"); $("#ll").classList.add("ring");
@@ -459,30 +475,30 @@ async function contestar() {
     document.querySelectorAll("#llEtas button").forEach((b) => (b.onclick = () => { rapida(t, "voy", Number(b.dataset.m)); colgar(); }));
   }
   try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((x) => x.stop()); }
-  catch { $("#llEst").textContent = "Sin micrófono: responda con los botones"; l.fase = "sin_voz"; return; }
+  catch { $("#llEst").textContent = "Sin micrófono: responde con los botones"; l.fase = "sin_voz"; return; }
   iniciarVoz(l);
 }
 // Si la voz no conecta o se corta al empezar sin que el Concierge alcance a hablar, se intenta una vez más con credenciales nuevas.
 async function reintentar(l, e) {
   if (S.llamada !== l || l.colgada) return;
   if (!l.reintento) { l.reintento = true; clearInterval(l.reloj); l.inicio = null; l.conv = null; $("#ll").classList.remove("hablando"); $("#llEst").textContent = "Reconectando…"; return iniciarVoz(l); }
-  console.warn(e); clearInterval(l.reloj); l.inicio = null; $("#ll").classList.remove("hablando"); $("#llEst").textContent = "No pude conectar la voz"; $("#llSub").textContent = "Responda con los botones o escríbame en el chat: la gerencia lo ve igual."; l.fase = "sin_voz";
+  console.warn(e); clearInterval(l.reloj); l.inicio = null; $("#ll").classList.remove("hablando"); $("#llEst").textContent = "No pude conectar la voz"; $("#llSub").textContent = "Responde con los botones o escríbeme en el chat: la gerencia lo ve igual."; l.fase = "sin_voz";
   // Sin voz, la conversación sigue en el chat: se cierra la llamada y el Concierge lo dice por escrito.
-  setTimeout(() => { if (S.llamada === l && l.fase === "sin_voz") { cerrarLlamada(); decir("bot", `No pude conectarle la llamada. El caso ${l.cod || ""} está escrito arriba: ¿lo puede atender? Respóndame por aquí.`); } }, 4000);
+  setTimeout(() => { if (S.llamada === l && l.fase === "sin_voz") { cerrarLlamada(); decir("bot", `No pude conectarte la llamada. El caso ${l.cod || ""} está escrito arriba: ¿lo puedes atender? Respóndeme por aquí.`); } }, 4000);
 }
 async function iniciarVoz(l) {
   try {
     const [cred, mod] = await Promise.all([api("llamada", l.seg ? { seguimiento: l.id } : { tarea: l.id }), import(SDK_VOZ)]);
     if (S.llamada !== l) return;
     if (cred.error || (!cred.token && !cred.signed_url)) throw new Error(cred.error || "sin voz");
-    const cod = l.cod || "su caso";
+    const cod = l.cod || "tu caso";
     const herr = {
-      aceptar_tarea: async (p) => { S.ev.add(`acepto-${l.id}`); await responder(l.id, "aceptada", { minutos: p?.minutos, nota: p?.nota }); decir("bot", `Anotado por la llamada: va${p?.minutos ? ` en ${p.minutos} minutos` : ""} al caso ${cod}. Cuando termine, escríbame qué hizo.`); return "ok"; },
+      aceptar_tarea: async (p) => { S.ev.add(`acepto-${l.id}`); await responder(l.id, "aceptada", { minutos: p?.minutos, nota: p?.nota }); decir("bot", `Anotado por la llamada: vas${p?.minutos ? ` en ${p.minutos} minutos` : ""} al caso ${cod}. Cuando termines, escríbeme qué hiciste.`); return "ok"; },
       tarea_lista: async (p) => { S.ev.add(`hecha-${l.id}`); await responder(l.id, "hecha", { nota: p?.nota }); decir("bot", `¡Gracias! El caso ${cod} quedó resuelto${p?.nota ? `: ${p.nota}` : ""}. La gerencia ya lo ve.`); return "ok"; },
-      rechazar_tarea: async (p) => { const r = await responder(l.id, "rechazada", { motivo: p?.motivo }); decir("bot", r.pasada ? "Entendido. Se lo pasé a su equipo." : "Entendido. Le aviso a la gerencia."); return "ok"; },
+      rechazar_tarea: async (p) => { const r = await responder(l.id, "rechazada", { motivo: p?.motivo }); decir("bot", r.pasada ? "Entendido. Se lo pasé a tu equipo." : "Entendido. Le aviso a la gerencia."); return "ok"; },
       // Seguimiento («¿cómo va?»).
-      sigo_en_eso: async (p) => { await responder(l.id, "sigo", { minutos: p?.minutos, nota: p?.nota }); decir("bot", "Perfecto, le vuelvo a preguntar en un rato."); return "ok"; },
-      pasar_tarea: async (p) => { await responder(l.id, "pasar", { nota: p?.motivo }); decir("bot", "Entendido. Se lo paso a otra persona de su área."); return "ok"; },
+      sigo_en_eso: async (p) => { await responder(l.id, "sigo", { minutos: p?.minutos, nota: p?.nota }); decir("bot", "Perfecto, te vuelvo a preguntar en un rato."); return "ok"; },
+      pasar_tarea: async (p) => { await responder(l.id, "pasar", { nota: p?.motivo }); decir("bot", "Entendido. Se lo paso a otra persona de tu área."); return "ok"; },
       reportar_problema: async (p) => { await responder(l.id, "problema", { nota: p?.nota }); decir("bot", "Le avisé a la gerencia del problema."); return "ok"; },
     };
     const op = {
@@ -495,7 +511,7 @@ async function iniciarVoz(l) {
       },
       onError: (m) => console.warn("llamada", m),
       onModeChange: (m) => $("#ll").classList.toggle("hablando", m?.mode === "speaking"),
-      onMessage: (m) => { const x = String(m?.message || "").trim(); if (!x) return; const u = m.role === "user" || m.source === "user"; if (!u) l.habla = true; $("#llSub").innerHTML = u ? `<span class="mut">Usted: ${esc(x)}</span>` : esc(x); },
+      onMessage: (m) => { const x = String(m?.message || "").trim(); if (!x) return; const u = m.role === "user" || m.source === "user"; if (!u) l.habla = true; $("#llSub").innerHTML = u ? `<span class="mut">Tú: ${esc(x)}</span>` : esc(x); },
     };
     const c = await conectarVoz(mod, cred, op);
     if (S.llamada !== l) { try { c.endSession(); } catch {} return; }
@@ -507,7 +523,7 @@ async function iniciarVoz(l) {
 (async function () {
   try { S.ses = JSON.parse(ls.get(LLAVE) || "null"); } catch { S.ses = null; }
   const st = await api("estado");
-  if (st._red) { ver("#vEntrada"); $("#errEntrar").textContent = "No hay conexión. Revise su internet."; }
+  if (st._red) { ver("#vEntrada"); $("#errEntrar").textContent = "No hay conexión. Revisa tu internet."; }
   if (st.vigente === false) return ver("#vFin");
   S.roles = st.roles || []; S.asis = st.asistente || S.asis; pintarRoles();
   if (S.ses?.sesion) { S.ses.rol = S.ses.rol || {}; entrarChat(); } else ver("#vEntrada");
