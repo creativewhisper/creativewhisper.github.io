@@ -6,6 +6,8 @@
 // CAPTURAS=<carpeta> guarda las capturas (r2-capturas).
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+// (V1 · 11-dic) Una fecha que todavía no pasa: una pieza por revisar con la fecha pasada ya no está en la semana (va en «Se pasó su fecha»).
+const FUTURA = new Date(Date.now() + 3 * 86_400_000).toISOString();
 
 const DC = JSON.parse(readFileSync(new URL('./competencia-e5c-datos.json', import.meta.url)));
 const MALO = '<img src=x onerror="window.__xss=1">';
@@ -226,7 +228,7 @@ test('Aprobar · la pieza recreada muestra en una línea el detalle que pidió e
   await page.route('**/functions/v1/cuenta-cliente', async (r) => { const b = r.request().postDataJSON() || {};
     await r.fulfill({ json: b.accion === 'inicio' ? { cuenta: { nombre: 'Bataka', etapa: 'activa' }, usuario: { nombre: 'Prueba', rol: 'admin' }, plan: { nombre: 'Completo', plan: 'completo' }, conexiones: [], panel: { token: 'b'.repeat(32) } }
       : b.accion === 'arranque' ? { terminado: true, paso: 6, pasos: [] } : b.accion === 'panel_token' ? { token: 'b'.repeat(32) } : {} }); });
-  const p = (id, det) => ({ id, lote: '2026-12-07', orden: 90, formato: 'Post', red: 'Instagram', titulo: `Pieza ${id}`, estado: 'por_revisar', programar_en: '2026-12-11T18:00:00Z', slides: [null], texto: 'Hola', hashtags: [], origen: 'manual', clase: 'post', por_que: 'Idea tomada de una publicación que funcionó en tu mercado.',
+  const p = (id, det) => ({ id, lote: '2026-12-07', orden: 90, formato: 'Post', red: 'Instagram', titulo: `Pieza ${id}`, estado: 'por_revisar', programar_en: FUTURA, slides: [null], texto: 'Hola', hashtags: [], origen: 'manual', clase: 'post', por_que: 'Idea tomada de una publicación que funcionó en tu mercado.',
     senal: { id: 'MERCADO', tipo: 'mercado', tema: 'producto frío', enlace: 'https://www.instagram.com/p/AbC11/', ...(det ? { detalle: det } : {}) }, mercado: true, confirmar: [] });
   await page.route('**/functions/v1/panel-cliente', async (r) => { const b = r.request().postDataJSON() || {};
     await r.fulfill({ json: b.accion === 'posts' ? { posts: [p(1, `el modelo X5 en blanco ${MALO}`), p(2, null)], yo: { rol: 'admin', puede_editar: true, puede_aprobar: true } } : b.accion === 'avisos' ? { avisos: [], no_leidos: 0 } : {} }); });

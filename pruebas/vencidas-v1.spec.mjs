@@ -134,6 +134,22 @@ test('Studio · aprobar una vencida desde la pieza grande pide la fecha nueva', 
   expect(pedidos.filter((x) => x.a === 'panel:revisar_posts' && !x.b.fechas)).toHaveLength(0);
 });
 
+test('Studio · la pieza vencida se abre grande igual: cambiar día y hora (reprogramar) y descartar desde el detalle', async ({ page }) => {
+  const pedidos = []; await studio(page, { pedidos });
+  await page.locator('details[data-vc-grupo] summary').click();
+  await page.locator('.vc-p[data-vc="901"] [data-vc-acc="abrir"]').click();
+  const m = page.locator('dialog#pzModal'); await expect(m).toBeVisible();
+  await expect(m).toContainText('Lata piña · sin azúcar');
+  for (const a of ['aprobar', 'cambio', 'fecha', 'descartar']) await expect(m.locator(`[data-ac="${a}"]`)).toBeVisible();
+  await m.locator('[data-ac="fecha"]').click();
+  await m.locator('#pzFecha').fill(new Date(Date.parse(SUG) - new Date(Date.parse(SUG)).getTimezoneOffset() * 60000).toISOString().slice(0, 16));
+  await m.locator('#fFecha button[type="submit"]').click();
+  await expect.poll(() => ultimo(pedidos, (b) => b.reprogramar)?.reprogramar.id).toBe(901);
+  await page.locator('dialog#pzModal [data-ac="descartar"]').click();
+  await page.locator('dialog#stDialogo button[value="si"]').click();
+  await expect.poll(() => ultimo(pedidos, (b) => b.descartar)?.descartar.id).toBe(901);
+});
+
 test('Studio · «Aprobar con fecha nueva» de todas, y «Aprobar el día» cuando el servidor encuentra una vencida', async ({ page }) => {
   const pedidos = []; await studio(page, { pedidos, diaConVencida: dia(1) });
   await page.locator('details[data-vc-grupo] summary').click();
