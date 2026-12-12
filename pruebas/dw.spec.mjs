@@ -1,6 +1,6 @@
 // La página pública de Digital Whisper (F3 · 11-dic-2026) y su sección en la portada de Creative Whisper.
 // La página es un AVANCE: dice qué consigue el cliente (su negocio responde, publica y escucha) y cómo se entra (por referencia,
-// con clientes exclusivos), y no cuenta cómo funciona por dentro. Lleva el movimiento de la portada de CW (escenas atadas al scroll,
+// con clientes exclusivos; si no te refirieron, pides una demo y el equipo la acepta o la rechaza en la Oficina), y no cuenta cómo funciona por dentro. Lleva el movimiento de la portada de CW (escenas atadas al scroll,
 // en los dos sentidos), respeta «reducir movimiento», no salta al cargar y el formulario sigue dejando el mismo pedido de siempre
 // (aquí no se envía nada de verdad: el servidor está simulado).
 // En la portada, la sección de Digital Whisper pasa la página a blanco al llegar y la devuelve a negro al terminar.
@@ -56,9 +56,13 @@ for (const [ruta, idioma] of [['/susurro-digital/', 'es'], ['/digital-whisper/',
       // sin capturas del producto: las únicas imágenes son el ícono de Digital Whisper
       const imgs = await page.evaluate(() => [...document.querySelectorAll('img')].map((i) => i.getAttribute('src')));
       for (const s of imgs) expect(s, 'solo el ícono').toMatch(/assets\/pwa\//);
-      // el llamado es pedir una conversación (no un registro abierto), y la privacidad está a la vista en el formulario
-      await expect(page.locator('main a[href="#conversar"]').first()).toHaveText(idioma === 'es' ? 'Pedir una conversación' : 'Request a conversation');
-      await expect(page.locator('#rEnviar')).toHaveText(idioma === 'es' ? 'Pedir una conversación' : 'Request a conversation');
+      // se entra por recomendación o pidiendo una demo (Matías, 11-dic 19:00): nada de «pide una conversación» ni de precios en el pie
+      expect(t).toMatch(idioma === 'es' ? /Si no te refirieron, pide una demo/i : /If nobody referred you, request a demo/i);
+      expect(t).not.toMatch(/conversaci[oó]n|conversation/i);
+      expect(await page.locator('a[href*="precios"], a[href*="pricing"]').count(), 'la página no enlaza a Precios').toBe(0);
+      // el llamado es pedir una demo (no un registro abierto), y la privacidad está a la vista en el formulario
+      await expect(page.locator('main a[href="#demo"]').first()).toHaveText(idioma === 'es' ? 'Pedir una demo' : 'Request a demo');
+      await expect(page.locator('#rEnviar')).toHaveText(idioma === 'es' ? 'Pedir una demo' : 'Request a demo');
       await expect(page.locator('#solicitud a[href*="privacidad"], #solicitud a[href*="privacy"]')).toHaveCount(1);
       expect(await page.title()).toContain('Digital Whisper');
     });
@@ -90,7 +94,7 @@ for (const [ruta, idioma] of [['/susurro-digital/', 'es'], ['/digital-whisper/',
       await irA(page, c.top + (c.alto - vh) * 0.99);
       e = await estado();
       expect(e.franjas.every((a) => a < 0)).toBe(true); expect(Math.min(...e.palabras)).toBeGreaterThan(0.95);
-      await expect(page.locator('#entrada a[href="#conversar"]')).toBeInViewport();
+      await expect(page.locator('#entrada a[href="#demo"]')).toBeInViewport();
       expect(await enLaEsquina(page), 'esquina libre al final de la escena').toEqual([]);
       // y de vuelta arriba: todo como al principio
       await irA(page, 0, 1900);
@@ -101,13 +105,13 @@ for (const [ruta, idioma] of [['/susurro-digital/', 'es'], ['/digital-whisper/',
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
     });
 
-    test('«Cómo se entra» y «Pedir una conversación» llevan a su lugar', async ({ page }) => {
+    test('«Cómo se entra» y «Pedir una demo» llevan a su lugar', async ({ page }) => {
       await page.goto(ruta, { waitUntil: 'load' }); await sinCookies(page); await page.waitForTimeout(2600);
       await page.locator('.hero-copy a[href="#entrada"]').click(); await page.waitForTimeout(2600);
       await expect(page.locator('.st-text')).toBeInViewport();
       expect(await page.evaluate(() => Math.min(...[...document.querySelectorAll('.st-text .w')].map((w) => +getComputedStyle(w).opacity)))).toBeGreaterThan(0.95);
-      await page.locator('#entrada a[href="#conversar"]').click(); await page.waitForTimeout(2600);
-      await expect(page.locator('#conversar h2')).toBeInViewport();
+      await page.locator('#entrada a[href="#demo"]').click(); await page.waitForTimeout(2600);
+      await expect(page.locator('#demo h2')).toBeInViewport();
       await expect(page.locator('#solicitud')).toBeVisible();
     });
 
@@ -117,12 +121,12 @@ for (const [ruta, idioma] of [['/susurro-digital/', 'es'], ['/digital-whisper/',
       await expect(page.locator('html')).toHaveClass(/static/);
       expect(await page.locator('.pin-spacer').count()).toBe(0);
       await expect(page.locator('.intro')).toHaveCount(0);
-      for (const sel of ['h1', '.strp:nth-of-type(2) .p-title', '.strp:nth-of-type(3) .p-title', '.strp:nth-of-type(4) .p-title', '.st-text', '#conversar h2', '#rEnviar']) {
+      for (const sel of ['h1', '.strp:nth-of-type(2) .p-title', '.strp:nth-of-type(3) .p-title', '.strp:nth-of-type(4) .p-title', '.st-text', '#demo h2', '#rEnviar']) {
         const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await expect(el, sel).toBeVisible();
         expect(await el.evaluate((x) => { let o = 1; for (let n = x; n && n !== document.documentElement; n = n.parentElement) o *= +getComputedStyle(n).opacity; return o; }), sel + ' sin transparencia').toBeGreaterThan(0.99);
       }
       // los títulos van uno debajo del otro, en orden
-      const ys = await page.evaluate(() => ['h1', ...[...document.querySelectorAll('.strp')].map((_, i) => `.strp:nth-of-type(${i + 2}) .p-copy`), '#conversar h2'].map((s) => document.querySelector(s).getBoundingClientRect().top + scrollY));
+      const ys = await page.evaluate(() => ['h1', ...[...document.querySelectorAll('.strp')].map((_, i) => `.strp:nth-of-type(${i + 2}) .p-copy`), '#demo h2'].map((s) => document.querySelector(s).getBoundingClientRect().top + scrollY));
       expect([...ys].sort((a, b) => a - b)).toEqual(ys);
       expect(await page.evaluate(() => Math.min(...[...document.querySelectorAll('.st-text .w')].map((w) => +getComputedStyle(w).opacity)))).toBe(1);
       expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length), 'nada se mueve').toBe(0);
@@ -220,6 +224,7 @@ for (const [ruta, idioma, destino] of [['/es/', 'es', '/susurro-digital/'], ['/'
       expect(t).not.toMatch(/WhatsApp|Instagram/i);
       expect(t).toMatch(idioma === 'es' ? /por referencia y con clientes exclusivos/i : /by referral, with exclusive clients/i);
       expect(await page.locator('.case img').count(), 'sin capturas del producto').toBe(0);
+      expect(await page.locator('.case a[href*="precios"], .case a[href*="pricing"]').count(), 'la escena no enlaza a Precios').toBe(0);
     });
 
     test('con «reducir movimiento» el cambio a blanco es directo, sin animación', async ({ page }) => {

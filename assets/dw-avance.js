@@ -108,7 +108,7 @@
   tl.to({}, { duration: .6 });
   tl.addLabel('entrada', tF + 1);
 
-  // «Cómo se entra» lleva al final de la escena fijada (allí está ese texto); «#conversar» y el resto, a su sección
+  // «Cómo se entra» lleva al final de la escena fijada (allí está ese texto); «#demo» y el resto, a su sección
   const escena = () => ScrollTrigger.getById('dw-escena');
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href'); if (id.length < 2) return;

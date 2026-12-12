@@ -5,16 +5,16 @@
 # Uso (desde la raíz del repo):  python3 pruebas/f3-landing/landing_dw.py
 import json, sys, re, os
 REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-V = '1'   # versión de dw-avance.css y dw-avance.js
+V = '2'   # versión de dw-avance.css y dw-avance.js
 
 T = {
  'es': dict(
   lang='es', dir='susurro-digital', url='https://creativewhisper.net/susurro-digital/', otra='/digital-whisper/', otra_l='en', locale='es_EC',
   redir='', redir_c='',   # la versión en español no redirige a nadie (así está hoy)
   title='Digital Whisper — Tu negocio responde, publica y escucha',
-  desc='Digital Whisper es un servicio de Creative Whisper. Tu negocio responde, publica y escucha. Trabajamos por referencia y con clientes exclusivos. Pide una conversación.',
+  desc='Digital Whisper es un servicio de Creative Whisper. Tu negocio responde, publica y escucha. Trabajamos por referencia y con clientes exclusivos. Si no te refirieron, pide una demo.',
   skip='Saltar al contenido', marca_aria='Digital Whisper, de Creative Whisper. Ir a Creative Whisper', lang_sw='ES <b>/</b> EN', lang_aria='Read this page in English',
-  entrar='Ingresar', cta='Pedir una conversación', cta2='Cómo se entra', cue='Desliza',
+  entrar='Ingresar', cta='Pedir una demo', cta2='Cómo se entra', cue='Desliza',
   label='Digital Whisper · Por invitación',
   h1='Tu negocio <span class="nb"><b class="k" style="--c:var(--orange)">responde</b>,</span> <span class="nb"><b class="k" style="--c:var(--red);--t:#fff">publica</b></span> y <span class="nb"><b class="k" style="--c:var(--teal)">escucha</b>.</span>',
   sub='Un servicio de Creative Whisper. Trabajamos por referencia y con clientes exclusivos.',
@@ -22,38 +22,38 @@ T = {
            ('Publica', 'Tu contenido de la semana llega listo. Nada sale sin tu aprobación.'),
            ('Escucha', 'Sabes qué piden tus clientes y qué les molesta.')],
   entrada_label='Cómo se entra',
-  entrada='Trabajamos por <b data-c="orange" data-fg="ink">referencia</b> y con clientes <b data-c="red" data-fg="paper">exclusivos</b>. Se entra por <b data-c="teal" data-fg="ink">recomendación</b>.',
-  talk_label='Por invitación', talk_h2='Pide una<br>conversación.',
-  talk_p='Cuéntanos de tu negocio. El equipo revisa cada pedido y te escribe por WhatsApp o por correo.',
+  entrada='Trabajamos por <b data-c="orange" data-fg="ink">referencia</b> y con clientes <b data-c="red" data-fg="paper">exclusivos</b>. Si no te refirieron, pide una <b data-c="teal" data-fg="ink">demo</b>.',
+  talk_label='Por invitación', talk_h2='Pide una<br>demo.',
+  talk_p='Trabajamos por referencia. Si no te refirieron, pide una demo y la revisamos. Te escribimos por WhatsApp o por correo.',
   faq_aria='Preguntas frecuentes',
-  faq=[('¿Cómo se entra?', 'Por recomendación. Si nadie te refirió, pide una conversación y el equipo te escribe.'),
-       ('¿Cómo funciona?', 'Te lo mostramos en la conversación.'),
+  faq=[('¿Cómo se entra?', 'Por recomendación. Si no te refirieron, pide una demo y la revisamos.'),
+       ('¿Cómo funciona?', 'Te lo mostramos en la demo.'),
        ('¿Se publica algo sin mi aprobación?', 'No. Cada publicación espera tu aprobación.'),
-       ('¿Cuánto cuesta?', 'Depende de tu negocio. Lo vemos en la conversación.'),
+       ('¿Cuánto cuesta?', 'Depende de tu negocio. Lo vemos en la demo.'),
        ('¿En qué idiomas atiende?', 'En español y en inglés.')],
-  card_h='Tus datos', card_p='Te respondemos por WhatsApp o por correo.',
+  card_h='Tus datos', card_p='Revisamos cada pedido. Te respondemos por WhatsApp o por correo.',
   f_nombre='Tu nombre', f_negocio='Nombre de tu negocio', f_wa='Tu WhatsApp', f_wa_ph='0991234567', f_tipo='Tipo de negocio',
   tipos=[('restaurante', 'Restaurante o cafetería'), ('clinica', 'Clínica o consultorio'), ('tienda', 'Tienda o comercio'), ('servicios_profesionales', 'Servicios profesionales'), ('otro', 'Otro tipo de negocio')],
   f_correo='Tu correo', f_acepta='Acepto el <a href="../privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> de Creative Whisper.',
-  f_enviar='Pedir una conversación', f_nota='Solo usamos tus datos para responderte.',
+  f_enviar='Pedir una demo', f_nota='Solo usamos tus datos para responderte.',
   ya='¿Ya eres cliente?', ya_entrar='Ingresar a tu cuenta', instalar='Instalar Digital Whisper',
   pie_sub='Un servicio de <a href="../">Creative Whisper</a> · Quito, Ecuador · <a href="mailto:hola@creativewhisper.net">hola@creativewhisper.net</a>',
   pie_aria='Legal',
-  pie=[('../privacidad.html', 'Privacidad'), ('../terminos.html', 'Términos'), ('../reembolsos.html', 'Reembolsos'), ('../precios.html', 'Precios')],
+  pie=[('../privacidad.html', 'Privacidad'), ('../terminos.html', 'Términos'), ('../reembolsos.html', 'Reembolsos')],   # sin «Precios» (Matías, 11-dic 19:00)
   cookies='Configurar cookies', otra_txt='EN',
   ld_org_desc=None,
-  ld_serv='Digital Whisper es un servicio de Creative Whisper para negocios: con él, el negocio responde a sus clientes, publica contenido y escucha lo que le dicen. Se trabaja por referencia y con clientes exclusivos; se entra por recomendación, pidiendo una conversación.',
+  ld_serv='Digital Whisper es un servicio de Creative Whisper para negocios: con él, el negocio responde a sus clientes, publica contenido y escucha lo que le dicen. Se trabaja por referencia y con clientes exclusivos; se entra por recomendación o pidiendo una demo, que el equipo revisa.',
   ld_tipo='Atención al cliente y contenido para negocios',
-  TXT={"e_nombre": "Escribe tu nombre.", "e_negocio": "Escribe el nombre de tu negocio.", "e_wa": "Escribe tu WhatsApp (ejemplo: 0991234567).", "e_correo": "Escribe un correo válido.", "e_acepta": "Para enviar tu pedido hay que aceptar el aviso de privacidad.", "e_red": "No se pudo enviar. Inténtalo otra vez en un momento.", "f_enviando": "Enviando…", "f_listo": "Recibido. El equipo revisa tu pedido y te escribe por WhatsApp o por correo.", "f_listo2": "¿Ya eres cliente? ", "f_listo_l": "Ingresa aquí", "ag_boton": "¿Dudas? Pregúntame", "ag_saludo": "Hola. Soy el asistente de Digital Whisper. Te cuento qué consigue tu negocio y cómo pedir una conversación.", "ag_sug": ["¿Qué consigue mi negocio?", "¿Cómo se entra?", "¿Cómo pido una conversación?"]},
+  TXT={"e_nombre": "Escribe tu nombre.", "e_negocio": "Escribe el nombre de tu negocio.", "e_wa": "Escribe tu WhatsApp (ejemplo: 0991234567).", "e_correo": "Escribe un correo válido.", "e_acepta": "Para enviar tu pedido hay que aceptar el aviso de privacidad.", "e_red": "No se pudo enviar. Inténtalo otra vez en un momento.", "f_enviando": "Enviando…", "f_listo": "Recibido. El equipo revisa tu pedido de demo y te escribe por WhatsApp o por correo.", "f_listo2": "¿Ya eres cliente? ", "f_listo_l": "Ingresa aquí", "ag_boton": "¿Dudas? Pregúntame", "ag_saludo": "Hola. Soy el asistente de Digital Whisper. Te cuento qué consigue tu negocio y cómo pedir una demo.", "ag_sug": ["¿Qué consigue mi negocio?", "¿Cómo se entra?", "¿Cómo pido una demo?"]},
  ),
  'en': dict(
   lang='en', dir='digital-whisper', url='https://creativewhisper.net/digital-whisper/', otra='/susurro-digital/', otra_l='es', locale='en_US',
   redir='(function(){try{var s=localStorage.getItem("cw-lang");if(s==="en")return;var l=(navigator.languages&&navigator.languages[0])||navigator.language||"";if(s==="es"||/^es\\b/i.test(l))location.replace("/susurro-digital/"+location.search+location.hash);}catch(e){}})();',
   redir_c='idioma: inglés por defecto; navegador en español -> versión en español (salvo elección manual)',
   title='Digital Whisper — Your business answers, posts and listens',
-  desc='Digital Whisper is a service by Creative Whisper. Your business answers, posts and listens. We work by referral, with exclusive clients. Request a conversation.',
+  desc='Digital Whisper is a service by Creative Whisper. Your business answers, posts and listens. We work by referral, with exclusive clients. If nobody referred you, request a demo.',
   skip='Skip to content', marca_aria='Digital Whisper, by Creative Whisper. Go to Creative Whisper', lang_sw='EN <b>/</b> ES', lang_aria='Leer esta página en español',
-  entrar='Log in', cta='Request a conversation', cta2='How to get in', cue='Scroll',
+  entrar='Log in', cta='Request a demo', cta2='How to get in', cue='Scroll',
   label='Digital Whisper · By invitation',
   h1='Your business <span class="nb"><b class="k" style="--c:var(--orange)">answers</b>,</span> <span class="nb"><b class="k" style="--c:var(--red);--t:#fff">posts</b></span> and <span class="nb"><b class="k" style="--c:var(--teal)">listens</b>.</span>',
   sub='A service by Creative Whisper. We work by referral, with exclusive clients.',
@@ -61,28 +61,28 @@ T = {
            ('Posts', 'Your week’s content arrives ready. Nothing goes out without your approval.'),
            ('Listens', 'You know what your customers ask for and what bothers them.')],
   entrada_label='How to get in',
-  entrada='We work by <b data-c="orange" data-fg="ink">referral</b>, with <b data-c="red" data-fg="paper">exclusive</b> clients. You get in by <b data-c="teal" data-fg="ink">recommendation</b>.',
-  talk_label='By invitation', talk_h2='Request a<br>conversation.',
-  talk_p='Tell us about your business. The team reviews every request and writes to you on WhatsApp or by email.',
+  entrada='We work by <b data-c="orange" data-fg="ink">referral</b>, with <b data-c="red" data-fg="paper">exclusive</b> clients. If nobody referred you, request a <b data-c="teal" data-fg="ink">demo</b>.',
+  talk_label='By invitation', talk_h2='Request a<br>demo.',
+  talk_p='We work by referral. If nobody referred you, request a demo and we will review it. We write to you on WhatsApp or by email.',
   faq_aria='Frequently asked questions',
-  faq=[('How do I get in?', 'By recommendation. If nobody referred you, request a conversation and the team will write to you.'),
-       ('How does it work?', 'We show you in the conversation.'),
+  faq=[('How do I get in?', 'By recommendation. If nobody referred you, request a demo and we will review it.'),
+       ('How does it work?', 'We show you in the demo.'),
        ('Is anything published without my approval?', 'No. Every post waits for your approval.'),
-       ('How much does it cost?', 'It depends on your business. We go over it in the conversation.'),
+       ('How much does it cost?', 'It depends on your business. We go over it in the demo.'),
        ('Which languages does it work in?', 'Spanish and English.')],
-  card_h='Your details', card_p='We reply on WhatsApp or by email.',
+  card_h='Your details', card_p='We review every request. We reply on WhatsApp or by email.',
   f_nombre='Your name', f_negocio='Your business name', f_wa='Your WhatsApp', f_wa_ph='+1 415 555 0123', f_tipo='Type of business',
   tipos=[('restaurante', 'Restaurant or café'), ('clinica', 'Clinic or practice'), ('tienda', 'Shop or retail'), ('servicios_profesionales', 'Professional services'), ('otro', 'Another type of business')],
   f_correo='Your email', f_acepta='I accept Creative Whisper’s <a href="../privacy.html" target="_blank" rel="noopener">privacy notice</a>.',
-  f_enviar='Request a conversation', f_nota='We only use your details to reply to you.',
+  f_enviar='Request a demo', f_nota='We only use your details to reply to you.',
   ya='Already a client?', ya_entrar='Log in to your account', instalar='Install Digital Whisper',
   pie_sub='A service by <a href="../">Creative Whisper</a> · Quito, Ecuador · <a href="mailto:hola@creativewhisper.net">hola@creativewhisper.net</a>',
   pie_aria='Legal',
-  pie=[('../privacy.html', 'Privacy'), ('../terms.html', 'Terms'), ('../refunds.html', 'Refunds'), ('../pricing.html', 'Pricing')],
+  pie=[('../privacy.html', 'Privacy'), ('../terms.html', 'Terms'), ('../refunds.html', 'Refunds')],
   cookies='Cookie settings', otra_txt='ES',
-  ld_serv='Digital Whisper is a service by Creative Whisper for businesses: with it, a business answers its customers, publishes content and listens to what they say. It works by referral, with exclusive clients; you get in by recommendation, by requesting a conversation.',
+  ld_serv='Digital Whisper is a service by Creative Whisper for businesses: with it, a business answers its customers, publishes content and listens to what they say. It works by referral, with exclusive clients; you get in by recommendation or by requesting a demo, which the team reviews.',
   ld_tipo='Customer care and content for businesses',
-  TXT={"e_nombre": "Please enter your name.", "e_negocio": "Please enter your business name.", "e_wa": "Please enter your WhatsApp number with country code (for example +1 415 555 0123).", "e_correo": "Please enter a valid email.", "e_acepta": "Please accept the privacy notice to send your request.", "e_red": "We could not send it. Please try again in a moment.", "f_enviando": "Sending…", "f_listo": "Got it. The team will review your request and write to you on WhatsApp or by email.", "f_listo2": "Already a client? ", "f_listo_l": "Log in here", "ag_boton": "Questions? Ask me", "ag_saludo": "Hi. I am the Digital Whisper assistant. I can tell you what your business gets and how to request a conversation.", "ag_sug": ["What does my business get?", "How do I get in?", "How do I request a conversation?"]},
+  TXT={"e_nombre": "Please enter your name.", "e_negocio": "Please enter your business name.", "e_wa": "Please enter your WhatsApp number with country code (for example +1 415 555 0123).", "e_correo": "Please enter a valid email.", "e_acepta": "Please accept the privacy notice to send your request.", "e_red": "We could not send it. Please try again in a moment.", "f_enviando": "Sending…", "f_listo": "Got it. The team will review your demo request and write to you on WhatsApp or by email.", "f_listo2": "Already a client? ", "f_listo_l": "Log in here", "ag_boton": "Questions? Ask me", "ag_saludo": "Hi. I am the Digital Whisper assistant. I can tell you what your business gets and how to request a demo.", "ag_sug": ["What does my business get?", "How do I get in?", "How do I request a demo?"]},
  ),
 }
 
@@ -181,7 +181,7 @@ def pagina(t, org):
     </a>
     <a class="pill-l" href="{t['otra']}" hreflang="{t['otra_l']}" lang="{t['otra_l']}" data-set-lang="{t['otra_l']}" aria-label="{t['lang_aria']}">{t['lang_sw']}</a>
     <a class="pill-l entrar" href="/cuenta/?lang={t['lang']}" data-entrar>{t['entrar']}</a>
-    <a class="btn btn--ink" href="#conversar">{t['cta']}</a>
+    <a class="btn btn--ink" href="#demo">{t['cta']}</a>
   </div>
   <i class="progress" aria-hidden="true"></i>
 </header>
@@ -198,7 +198,7 @@ def pagina(t, org):
           <h1 class="display">{t['h1']}</h1>
           <p class="sub">{t['sub']}</p>
           <div class="ctas">
-            <a class="btn btn--ink mag" href="#conversar">{t['cta']}</a>
+            <a class="btn btn--ink mag" href="#demo">{t['cta']}</a>
             <a class="btn btn--ghost" href="#entrada">{t['cta2']}</a>
           </div>
         </div>
@@ -214,7 +214,7 @@ def pagina(t, org):
         <div class="p-copy">
           <span class="label">{t['entrada_label']}</span>
           <p class="st-text js-words">{t['entrada']}</p>
-          <a class="btn btn--ink mag" href="#conversar">{t['cta']}</a>
+          <a class="btn btn--ink mag" href="#demo">{t['cta']}</a>
         </div>
       </div></div>
     </div>
@@ -224,8 +224,8 @@ def pagina(t, org):
 <!-- 2 · DE BLANCO A NEGRO -->
 <div class="bars" aria-hidden="true"><div><i style="--c:var(--orange)"></i><i style="--c:var(--red)"></i><i style="--c:var(--peach)"></i><i style="--c:var(--teal)"></i><i style="--c:var(--beige)"></i><i style="--c:var(--orange)"></i><i style="--c:var(--red)"></i><i style="--c:var(--peach)"></i><i style="--c:var(--teal)"></i><i style="--c:var(--beige)"></i></div></div>
 
-<!-- 3 · PEDIR UNA CONVERSACIÓN -->
-<section class="talk" id="conversar">
+<!-- 3 · PEDIR UNA DEMO -->
+<section class="talk" id="demo">
   <div class="wrap grid">
     <div>
       <span class="label">{t['talk_label']}</span>
@@ -272,12 +272,12 @@ def pagina(t, org):
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="../assets/dw-avance.js?v={V}" onerror="document.documentElement.classList.add('static')"></script>
 <script src="../assets/lang.js" defer></script>
-<script src="../assets/arrastrable.js?v=1"></script>
-<script src="../assets/agente-escucha.js?v=117"></script>
+<script src="../assets/arrastrable.js?v=2"></script>
+<script src="../assets/agente-escucha.js?v=119"></script>
 <script>
 "use strict";
-// Página pública de Digital Whisper. Con el servidor solo hace una cosa: dejar el pedido de una conversación. No crea cuentas:
-// cada pedido lo revisa el equipo. Aquí no hay planes, límites ni precios, ni se cuenta cómo funciona el servicio por dentro.
+// Página pública de Digital Whisper. Con el servidor solo hace una cosa: dejar el pedido de una demo. No crea cuentas:
+// cada pedido lo acepta o lo rechaza el equipo en la Oficina. Aquí no hay planes, límites ni precios, ni se cuenta cómo funciona el servicio por dentro.
 const API = "https://jlyrymgbykhpktabvlkl.supabase.co/functions/v1/cuenta-cliente";
 const IDIOMA = "{t['lang']}";
 const TXT = {txt_js};

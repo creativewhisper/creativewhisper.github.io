@@ -145,7 +145,7 @@ h1,h2,h3,p{margin:0}
 .bars i{flex:1;height:100%;background:var(--c);transform-origin:50% 100%;margin-right:-1px}
 .bars::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ink)}
 
-/* ---------- pedir una conversación ---------- */
+/* ---------- pedir una demo ---------- */
 .talk{background:var(--ink);color:var(--bone);padding:clamp(56px,8vw,112px) 0 clamp(64px,8vw,120px);scroll-margin-top:var(--header)}
 .talk .grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(36px,6vw,96px);align-items:start}
 .talk .label{color:var(--beige)}

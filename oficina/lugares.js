@@ -150,7 +150,7 @@
     // Clientes · lo general
     { k: "cli_nuevo", t: "Nuevo cliente", p: "crear cuenta alta enlace de alta dar de alta agregar cliente", g: "Clientes", ir: nuevoCliente, sel: () => ["#ncNombre"] },
     { k: "prod", t: "El producto", p: "planes cobros registro consumo", g: "Clientes", ir: () => subCli("producto"), sel: () => ["#prodCuerpo"] },
-    { k: "prod_solicitudes", t: "Solicitudes de prueba", p: "prueba gratuita aprobar rechazar solicitud pendiente quien pidio", g: "Clientes › El producto", ir: () => subCli("producto"), sel: () => ["[data-sol-fila]", "#prodDias", "#prodCuerpo"] },
+    { k: "prod_solicitudes", t: "Pedidos de demo", p: "demo pedido de demo aceptar aprobar rechazar solicitud prueba gratuita pendiente quien pidio", g: "Clientes › El producto", ir: () => subCli("producto"), sel: () => ["[data-sol-fila]", "#prodDias", "#prodCuerpo"] },
     { k: "prod_pagos", t: "Pagos por revisar", p: "comprobante transferencia deuna aprobar pago activar plan revisar cobro", g: "Clientes › El producto", ir: () => subCli("producto"), sel: () => ["[data-pago-fila]", "#prodTransfGuardar", "#prodCuerpo"] },
     { k: "prod_cobros", t: "Cobros en línea, transferencia y Paddle", p: "pasarela tarjeta paddle deuna datos de pago banco encender cobros", g: "Clientes › El producto", ir: () => subCli("producto"), sel: () => ['[data-prod-ajuste="pagos_modo"]', "#prodCuerpo"] },
     { k: "prod_planes", t: "Planes y precios", p: "plan precio creditos canales limites tope visible activo esencial completo empresas", g: "Clientes › El producto", ir: () => subCli("producto"), sel: () => ["[data-plan-fila]", "#prodCuerpo"] },
