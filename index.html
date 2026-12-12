@@ -277,23 +277,49 @@ ul.houses{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0}
 @media (max-width:700px){.card{height:min(52svh,470px)}.work-head .count{display:none}}
 
 /* =========================================================
-   ESCENA 5 · Caso: la foto crece hasta llenar la pantalla
+   ESCENA 5 · Digital Whisper: la página pasa a blanco y vuelve a negro
+   El círculo blanco del ícono de Digital Whisper crece hasta cubrir la
+   pantalla; al terminar la escena, el negro vuelve a cubrirla.
    ========================================================= */
 .case{position:relative}
-.case-stage{position:relative;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:flex-end}
-.case-media{position:absolute;inset:0;clip-path:inset(0% 0% 0% 0%)}
-.case-media img{width:100%;height:100%;object-fit:cover}
-.case-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,9,8,.94) 0%,rgba(10,9,8,.6) 50%,rgba(10,9,8,.25) 100%)}
-.case-tease{position:absolute;left:50%;top:calc(50% + 26vh);transform:translateX(-50%);font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap;opacity:0}
-.case-copy{position:relative;padding-bottom:clamp(40px,9vh,96px)}
-.case-copy .label{color:var(--orange)}
-.case-copy h2{font-size:clamp(68px,13vw,240px);line-height:.9;margin:6px 0 14px;overflow:hidden;padding:.2em 0 .06em}
+.case-stage{position:relative;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center;background:var(--ink);--d:min(46vh,34vw)}
+.dw-wash,.dw-night{position:absolute;left:50%;top:50%;width:calc(var(--d) * 1.19);height:calc(var(--d) * 1.19);margin:calc(var(--d) * -.595) 0 0 calc(var(--d) * -.595);border-radius:50%;pointer-events:none}
+.dw-wash{background:#fff}
+.dw-night{background:var(--ink);transform:scale(0);z-index:3}
+.dw-disc{position:absolute;right:max(var(--gutter),7vw);top:50%;width:var(--d);height:var(--d);margin-top:calc(var(--d) * -.5);z-index:4;pointer-events:none}
+.dw-disc svg{display:block;width:100%;height:100%;overflow:visible}
+.dw-disc::before{content:"";position:absolute;inset:-9.5%;border-radius:50%;background:#fff}
+.dw-disc svg{position:relative}
+.dw-disc::after{content:"";position:absolute;inset:-9.5%;border-radius:50%;border:2px solid var(--ink);opacity:var(--ring,0)}
+.case-tease{position:absolute;left:50%;top:calc(50% + var(--d) * .6 + 28px);transform:translateX(-50%);font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap;opacity:0;z-index:4}
+.case-copy{position:relative;z-index:2;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start}
+.case-copy .label{color:#5E564A}
+.case-copy h2{font-size:clamp(64px,10.5vw,190px);line-height:.9;margin:6px 0 10px;max-width:calc(100% - var(--d) - 4vw)}
 .case-copy h2 span{display:inline-block}
-.case-copy h2 .word{white-space:nowrap}
-.case-copy p{max-width:52ch;color:#D7CFC2;font-size:clamp(16px,1.25vw,19px)}
-.case-copy dl{display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,64px);margin-top:28px}
-.case-copy dt{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.case-copy dd{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,2.6vw,44px);line-height:1.1;text-transform:uppercase}
+.case-copy h2 .word{white-space:nowrap;overflow:hidden;vertical-align:top;padding:.14em 0 .05em;margin:-.08em 0 -.03em}
+.dw-line{font-weight:500;font-size:clamp(24px,2.7vw,44px);line-height:1.18;letter-spacing:-.025em;max-width:22ch}
+.dw-line b{font-weight:inherit}
+.js .dw-line .w{opacity:.16}
+.dw-line .key{position:relative;display:inline-block;isolation:isolate;padding:0 .12em}
+.dw-line .key .hl{position:absolute;inset:.06em -.02em -.02em;background:var(--c);z-index:-1;transform-origin:0 50%;transform:skewX(-11deg) scaleX(0)}
+.dw-note{margin-top:18px;max-width:44ch;color:#3A342D;font-size:clamp(16px,1.25vw,19px)}
+.btn--ink{background:var(--ink);color:var(--bone);margin-top:24px}
+@media (hover:hover){.btn--ink:hover{background:var(--orange);color:var(--ink)}}
+@media (max-width:900px){
+  .case-stage{align-items:flex-end;--d:min(22vh,44vw)}
+  .dw-disc{right:auto;left:50%;margin-left:calc(var(--d) * -.5);top:calc(var(--header) + 4vh);margin-top:0}
+  .case-copy{padding-bottom:calc(64px + clamp(20px,4vh,56px))}
+  .case-copy h2{max-width:none;font-size:clamp(52px,16vw,120px)}
+}
+@media (max-width:900px) and (max-height:740px){.dw-note{display:none}}
+/* mientras la página está en blanco, la barra de arriba y los botones flotantes se leen sobre blanco */
+.dw-claro .top.is-solid{background:rgba(255,255,255,.9);border-color:rgba(10,9,8,.12)}
+.dw-claro .top .brand span,.dw-claro .top .lang-sw,.dw-claro .top .cw-entrar,.dw-claro .top .menu-btn{color:var(--ink)}
+.dw-claro .top .lang-sw,.dw-claro .top .cw-entrar,.dw-claro .top .menu-btn{border-color:rgba(10,9,8,.3)}
+.dw-claro .top .btn--solid{background:var(--ink);color:var(--bone)}
+.dw-claro .fab{background:var(--ink);color:var(--bone);box-shadow:0 12px 30px rgba(10,9,8,.28)}
+.dw-claro .fab svg{color:#35D07F}
+@media (min-width:901px){.dw-claro .top .nav a{color:#5E564A}.dw-claro .top .nav a:hover{color:var(--ink)}}
 
 /* =========================================================
    ESCENA 6 · Cifras con rodillos que giran con el scroll
@@ -382,7 +408,14 @@ dialog.reel button{position:absolute;top:-44px;right:0;background:none;border:0;
    Modo estático: movimiento reducido o sin librerías.
    Todo queda visible, en orden y sin escenas fijadas.
    ========================================================= */
-.static .intro,.static .hero-mask,.static .verbs,.static .hero-media canvas,.static .edge,.static .tag,.static .work-bg,.static .fin-stage .strp,.static .case-tease,.static .cursor{display:none!important}
+.static .intro,.static .hero-mask,.static .verbs,.static .hero-media canvas,.static .edge,.static .tag,.static .work-bg,.static .fin-stage .strp,.static .case-tease,.static .dw-wash,.static .dw-night,.static .cursor{display:none!important}
+.static .case-stage{background:#fff;height:auto;min-height:100vh;min-height:100svh;padding:calc(var(--header) + 40px) 0 72px}
+.static .dw-line .w{opacity:1}
+.static .dw-line .key .hl{transform:skewX(-11deg) scaleX(1)}
+.static .dw-disc{--ring:1}
+.static .dw-note{display:block}
+@media (max-width:900px){.static .case-stage{flex-direction:column;align-items:stretch;justify-content:center;gap:36px}.static .dw-disc{position:relative;left:auto;top:auto;margin:5% auto 0;order:-1}.static .case-copy{padding-bottom:0}}
+.static .top,.static .top *,.static .fab{transition:none}
 .static .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,9,8,.9),rgba(10,9,8,.4))}
 .static .st-text .w{opacity:1}
 .static .st-text .key .hl{transform:skewX(-11deg) scaleX(1)}
@@ -670,24 +703,20 @@ dialog.reel button{position:absolute;top:-44px;right:0;background:none;border:0;
   </div>
 </section>
 
-<!-- 5 · CASO -->
-<section class="case" id="caso" aria-labelledby="case-t" data-scene="Case">
+<!-- 5 · DIGITAL WHISPER: un avance. La página pasa a blanco mientras dura la escena y vuelve a negro al terminar. -->
+<section class="case" id="caso" aria-labelledby="case-t" data-scene="Digital Whisper">
   <div class="case-stage">
-    <div class="case-media"><img src="assets/dw-escucha-en.webp" alt="Digital Whisper dashboard showing customer sentiment (sample data)" loading="lazy"></div>
-    <div class="case-shade"></div>
+    <i class="dw-wash" aria-hidden="true"></i>
     <span class="case-tease" aria-hidden="true">Product · Digital Whisper</span>
     <div class="case-copy wrap">
-      <span class="label">Our product · Sentiment analysis</span>
+      <span class="label">Our product · By invitation</span>
       <h2 class="display" id="case-t">Digital Whisper</h2>
-      <p>We read every conversation your customers have with you on WhatsApp, Instagram and your website and turn it into data: how they feel, what they ask for and what bothers them, in real time. With that you answer better, publish what your audience needs to see and sell more.</p>
-      <dl>
-        <div><dt>Sentiment</dt><dd>in every message</dd></div>
-        <div><dt>Channels</dt><dd>WhatsApp · IG · web</dd></div>
-        <div><dt>Complaints</dt><dd>instant alerts</dd></div>
-        <div><dt>Languages</dt><dd>EN · ES</dd></div>
-      </dl>
-      <a class="btn btn--solid" href="digital-whisper/" style="margin-top:22px">Discover Digital Whisper</a>
+      <p class="dw-line js-dwline">Your business <b data-c="orange" data-fg="ink">answers</b>, <b data-c="red" data-fg="bone">posts</b> and <b data-c="teal" data-fg="ink">listens</b>.</p>
+      <p class="dw-note">We work by referral, with exclusive clients.</p>
+      <a class="btn btn--ink" href="digital-whisper/">Discover Digital Whisper</a>
     </div>
+    <i class="dw-night" aria-hidden="true"></i>
+    <div class="dw-disc" aria-hidden="true"><svg viewBox="132 132 760 760" role="img" aria-hidden="true" focusable="false"><g class="dw-sl"><path d="M512,512L394.57,150.6A380,380 0 0 1 819.43,288.64Z" fill="#F5A300"/></g><g class="dw-sl"><path d="M512,512L819.43,288.64A380,380 0 0 1 819.43,735.36Z" fill="#E3120B"/></g><g class="dw-sl"><path d="M512,512L819.43,735.36A380,380 0 0 1 394.57,873.4Z" fill="#FFD7BD"/></g><g class="dw-sl"><path d="M512,512L394.57,873.4A380,380 0 0 1 132,512Z" fill="#3EA398"/></g><g class="dw-sl"><path d="M512,512L132,512A380,380 0 0 1 394.57,150.6Z" fill="#0A0908"/></g></svg></div>
   </div>
 </section>
 
@@ -860,6 +889,8 @@ dialog.reel button{position:absolute;top:-44px;right:0;background:none;border:0;
     return html.trim();
   };
   st.innerHTML = paintWords(st);
+  const dwLine = $('.js-dwline');
+  dwLine.innerHTML = paintWords(dwLine);
 
   // rodillos de las cifras
   const odos = $$('.odo').flatMap(el => {
@@ -878,7 +909,9 @@ dialog.reel button{position:absolute;top:-44px;right:0;background:none;border:0;
     root.classList.add('static');
     $('.intro').remove();
     $('.hero .poster').src = 'assets/hero-franjas.webp';
-    $$('.st-text .key').forEach(k => k.style.color = `var(${k.dataset.fg})`);
+    $$('.st-text .key, .dw-line .key').forEach(k => k.style.color = `var(${k.dataset.fg})`);
+    // Digital Whisper va sobre blanco: mientras su sección pasa bajo la barra de arriba, la barra también cambia (directo, sin animación)
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => root.classList.toggle('dw-claro', en.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe($('.case'));
     odos.forEach(o => o.inner.style.transform = `translateY(${-(20 + o.d)}em)`);
     top.classList.add('is-solid');
     $('.js-fab').classList.add('is-on');
@@ -1118,19 +1151,58 @@ dialog.reel button{position:absolute;top:-44px;right:0;background:none;border:0;
     scrollTrigger: { trigger: '.work', start: 'top top', end: () => '+=' + (railDist() + vh() * .4), pin: true, scrub: .8, invalidateOnRefresh: true }
   });
 
-  /* ---------- ESCENA 5: el caso crece a pantalla completa ---------- */
+  /* ---------- ESCENA 5: Digital Whisper. La página pasa a blanco y vuelve a negro ----------
+     Todo va atado al scroll (scrub): avanza al bajar y retrocede al subir.
+     1) llega el ícono de Digital Whisper sobre negro; 2) su círculo blanco crece hasta cubrir la pantalla (la página queda en blanco);
+     3) el avance: nombre, qué consigue el cliente y el botón; 4) el negro vuelve a cubrir todo y sigue la portada. */
   const caseTitle = $('.case-copy h2');
   caseTitle.innerHTML = caseTitle.textContent.split(' ').map(w => `<span class="word">${[...w].map(c => `<span>${c}</span>`).join('')}</span>`).join(' ');
-  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.case', start: 'top top', end: () => '+=' + vh() * 2.2, pin: true, scrub: .9 } })
-    .fromTo('.case-media', { clipPath: 'inset(26% 33% 26% 33% round 18px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1, ease: 'power2.inOut' }, 0)
-    .fromTo('.case-media img', { scale: 1.35 }, { scale: 1, duration: 1.1, ease: 'power2.inOut' }, 0)
-    .fromTo('.case-tease', { opacity: 1 }, { opacity: 0, duration: .2 }, .1)
-    .fromTo('.case-shade', { opacity: 0 }, { opacity: 1, duration: .5 }, .6)
-    .fromTo('.case-copy .label', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .25 }, .85)
-    .fromTo('.case-copy h2 .word > span', { yPercent: 175 }, { yPercent: 0, duration: .5, stagger: .03, ease: 'power3.out' }, .9)
-    .fromTo('.case-copy p', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .3 }, 1.25)
-    .fromTo('.case-copy dl > div', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .3, stagger: .06 }, 1.35)
-    .to({}, { duration: .4 });
+  const dwStage = $('.case-stage'), dwDisc = $('.dw-disc'), dwSl = $$('.dw-sl', dwDisc), dwWords = $$('.dw-line .w');
+  // del lugar de reposo del disco (a la derecha, o arriba en el celular) al centro de la pantalla
+  const dwAlCentro = () => { const d = dwDisc.offsetWidth; return { x: dwStage.clientWidth / 2 - (dwDisc.offsetLeft + d / 2), y: dwStage.clientHeight / 2 - (dwDisc.offsetTop + d / 2) }; };
+  const dwCubre = () => Math.hypot(dwStage.clientWidth, dwStage.clientHeight) / ($('.dw-wash').offsetWidth || 1) * 1.08;
+  const dwClaro = on => { if (root.classList.contains('dw-claro') !== on) { root.classList.toggle('dw-claro', on); const m = $('meta[name=theme-color]'); if (m) m.content = on ? '#FFFFFF' : '#0A0908'; } };
+  const dwEmpuja = [[.5878, -.809], [1, 0], [.5878, .809], [-.809, .5878], [-.809, -.5878]];   // hacia dónde sale cada porción (su bisectriz)
+  // la barra de arriba cambia con la escena misma (no con el scroll): la escena sigue un instante después de soltar la rueda
+  const dwTl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: () => dwClaro(dwTl.time() > .78 && dwTl.time() < 3.72),
+    scrollTrigger: { trigger: '.case', start: 'top top', end: () => '+=' + vh() * 3, pin: true, scrub: .9, invalidateOnRefresh: true } });
+  dwTl
+    .fromTo(dwDisc, { x: () => dwAlCentro().x, y: () => dwAlCentro().y, scale: .62, rotation: -90 }, { x: () => dwAlCentro().x, y: () => dwAlCentro().y, scale: 1, rotation: 0, duration: .45, ease: 'power2.out' }, 0)
+    .fromTo('.case-tease', { opacity: 1 }, { opacity: 0, duration: .2 }, .12)
+    // a blanco
+    .fromTo('.dw-wash', { scale: .5 }, { scale: dwCubre, duration: .8, ease: 'power2.inOut' }, .25)
+    .fromTo(document.body, { backgroundColor: '#0A0908' }, { backgroundColor: '#FFFFFF', duration: .45 }, .55)
+    .fromTo(dwDisc, { x: () => dwAlCentro().x, y: () => dwAlCentro().y, rotation: 0 }, { x: 0, y: 0, rotation: 144, duration: .7, ease: 'power2.inOut', immediateRender: false }, .7)
+    .fromTo(dwDisc, { '--ring': 0 }, { '--ring': 1, duration: .25 }, 1.15)
+    // el avance
+    .fromTo('.case-copy .label', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .25 }, 1.1)
+    .fromTo('.case-copy h2 .word > span', { yPercent: 130 }, { yPercent: 0, duration: .5, stagger: .03, ease: 'power3.out' }, 1.15)
+    .fromTo('.dw-line', { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, 1.5);
+  dwWords.forEach((w, i) => {
+    const t = 1.7 + i * .09;
+    dwTl.to(w, { opacity: 1, duration: .1 }, t);
+    if (w.classList.contains('key')) {
+      const hl = $('.hl', w), k = $$('.dw-line .key').indexOf(w), sl = dwSl[[0, 1, 3][k]], v = dwEmpuja[[0, 1, 3][k]];
+      gsap.set(hl, { skewX: -11, scaleX: 0 });
+      dwTl.to(hl, { scaleX: 1, duration: .28, ease: 'power3.out' }, t + .03)
+          .to(w, { color: cssVar(w.dataset.fg), duration: .08 }, t + .08)
+          // la porción del mismo color se asoma del disco y vuelve
+          .to(sl, { x: v[0] * 46, y: v[1] * 46, duration: .16, ease: 'power2.out' }, t + .03)
+          .to(sl, { x: 0, y: 0, duration: .22, ease: 'power2.inOut' }, t + .24);
+    }
+  });
+  dwTl
+    .fromTo('.dw-note', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .25 }, 2.4)
+    .fromTo('.case-copy .btn', { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .25 }, 2.5)
+    .to(dwDisc, { rotation: 216, duration: 2.2 }, 1.4)
+    // de vuelta a negro
+    .fromTo('.case-copy', { y: 0, opacity: 1 }, { y: -50, opacity: 0, duration: .35, ease: 'power2.in' }, 3.2)
+    .fromTo(dwDisc, { '--ring': 1 }, { '--ring': 0, duration: .2, immediateRender: false }, 3.25)
+    .fromTo(dwDisc, { x: 0, y: 0 }, { x: () => dwAlCentro().x, y: () => dwAlCentro().y, duration: .6, ease: 'power2.inOut', immediateRender: false }, 3.25)
+    .fromTo('.dw-night', { scale: 0 }, { scale: dwCubre, duration: .75, ease: 'power2.in' }, 3.4)
+    .fromTo(document.body, { backgroundColor: '#FFFFFF' }, { backgroundColor: '#0A0908', duration: .35, immediateRender: false }, 3.6)
+    .fromTo(dwDisc, { scale: 1 }, { scale: 0, rotation: 360, duration: .45, ease: 'power2.in', immediateRender: false }, 4.1)
+    .to({}, { duration: .15 });
 
   /* ---------- ESCENA 6: los rodillos giran con el scroll ---------- */
   odos.forEach((o, i) => {

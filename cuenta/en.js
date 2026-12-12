@@ -7,7 +7,7 @@
     exactos: {
       // Marco
       "Mi cuenta": "My account", "Termina tu alta": "Finish your setup", "Ir a mi alta": "Go to my setup", "Foto de la web": "Website photo", "El alta la termina la persona dueña de la cuenta, entrando con su correo.": "Setup is finished by the account owner, signing in with their email.", "Son unos 10 minutos: los datos de tu negocio y las condiciones del servicio. Hasta entonces tu asistente no empieza.": "It takes about 10 minutes: your business details and the service terms. Until then your assistant does not start.",
-      "¿Dudas? Pregúntame": "Questions? Ask me", "Hola. Si no te llega el código o todavía no tienes cuenta, te ayudo.": "Hi. If your code does not arrive or you do not have an account yet, I can help.", "No me llega el código": "My code does not arrive", "¿Cómo pido la prueba gratuita?": "How do I request the free trial?", "Elegir fotos o videos": "Choose photos or videos", "Mejorar plan": "Upgrade", "Elegir un plan": "Choose a plan", "Salir": "Sign out", "Cambiar de cuenta": "Switch account",
+      "¿Dudas? Pregúntame": "Questions? Ask me", "Hola. Si no te llega el código o todavía no tienes cuenta, te ayudo.": "Hi. If your code does not arrive or you do not have an account yet, I can help.", "No me llega el código": "My code does not arrive", "¿Cómo pido una demo?": "How do I request a demo?", "Elegir fotos o videos": "Choose photos or videos", "Mejorar plan": "Upgrade", "Elegir un plan": "Choose a plan", "Salir": "Sign out", "Cambiar de cuenta": "Switch account",
       "Historias diarias": "Daily stories", "Reels con voz": "Reels with voice-over",
       "Inicio": "Home", "Conversaciones": "Conversations", "Contenido": "Content", "Conexiones": "Connections", "Archivos": "Files", "Plan y consumo": "Plan & usage", "Ajustes": "Settings", "Conexiones de IA": "AI connections", "¿Cómo conecto mi IA?": "How do I connect my AI?",
       "Por seguridad no envié lo que pegaste: parece una clave de la API. Revócala en Conexiones de IA y crea otra; las claves nunca se comparten en un chat.": "For your security I did not send what you pasted: it looks like an API key. Revoke it under AI connections and create a new one; keys are never shared in a chat.",
@@ -46,8 +46,8 @@
       "Escribe el correo de tu cuenta. Te enviamos un código de 6 números: no hay contraseñas que recordar.": "Enter your account email. We will send you a 6-digit code: no passwords to remember.",
       "Tu correo": "Your email", "Enviarme el código": "Send me the code", "El código que llegó a": "The code we sent to",
       "Llega en menos de un minuto. Revisa también el correo no deseado. Si el correo trae un botón «Entrar», también sirve.": "It arrives in under a minute. Check your spam folder too. If the email has a “Sign in” button, that works as well.",
-      "Entrar": "Sign in", "Ingresar": "Sign in", "Ingresar con correo y contraseña": "Sign in with email and password", "Usar otro correo": "Use a different email", "¿Todavía no tienes cuenta?": "No account yet?", "Solicita tu prueba gratuita": "Request your free trial", ".": ".",
-      "Este correo no tiene una cuenta": "This email has no account", "Solicitar prueba gratuita": "Request a free trial", "Probar con otro correo": "Try a different email",
+      "Entrar": "Sign in", "Ingresar": "Sign in", "Ingresar con correo y contraseña": "Sign in with email and password", "Usar otro correo": "Use a different email", "¿Todavía no tienes cuenta?": "No account yet?", "Pide una demo": "Request a demo", ".": ".",
+      "Este correo no tiene una cuenta": "This email has no account", "Pedir una demo": "Request a demo", "Probar con otro correo": "Try a different email",
       "Escribe un correo válido.": "Please enter a valid email.", "Enviando…": "Sending…", "Entrando…": "Signing in…", "Ingresando…": "Signing in…",
       "Acceso con contraseña, solo para cuentas de revisión. Las cuentas de clientes entran con el código por correo.": "Password sign-in for review accounts only. Customer accounts sign in with the emailed code.", "Correo": "Email", "Contraseña": "Password", "El correo o la contraseña no son correctos.": "The email or password is incorrect.",
       "Para cuentas con contraseña. Si tu cuenta no tiene contraseña, ingresa con el código por correo.": "For accounts with a password. If your account has no password, sign in with the emailed code.",
@@ -55,7 +55,7 @@
       "Ese correo todavía no está confirmado. Ingresa con el código por correo.": "That email is not confirmed yet. Sign in with the emailed code.",
       "Esta cuenta ingresa con el código por correo: escribe tu correo arriba y te lo enviamos.": "This account signs in with the emailed code: enter your email above and we will send it.",
       "Acabamos de enviarte un código. Espera un minuto antes de pedir otro.": "We have just sent you a code. Please wait a minute before asking for another.",
-      "Ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita y el equipo te escribe.": "That email does not have an account yet. Access is by approval: request your free trial and the team will get back to you.",
+      "Ese correo todavía no tiene una cuenta. El acceso es por aprobación: pide una demo y el equipo te escribe.": "That email does not have an account yet. Access is by approval: request a demo and the team will get back to you.",
       "No pudimos enviar el código ahora. Inténtalo en un momento o escríbenos por WhatsApp.": "We could not send the code just now. Try again in a moment or message us on WhatsApp.",
       "Ese código no es correcto o ya venció. Pide uno nuevo.": "That code is wrong or has expired. Please request a new one.",
       // Límites
@@ -257,7 +257,7 @@
       [/^(.+) · Mi cuenta$/, "$1 · My account"],
       [/^Plan (.+)$/, "$1 plan"],
       [/^✓ (.+)$/, function (_m, a) { return "✓ " + T(a); }],
-      [/^Entraste con (.+), pero ese correo todavía no tiene una cuenta\. El acceso es por aprobación: solicita tu prueba gratuita\. Si te invitaron, pide que revisen cómo escribieron tu correo\.$/, function (_m, c) { return "You signed in with " + (c === "tu correo" ? "your email" : c) + ", but that email does not have an account yet. Access is by approval: request your free trial. If you were invited, ask them to check how they typed your email."; }],
+      [/^Entraste con (.+), pero ese correo todavía no tiene una cuenta\. El acceso es por aprobación: pide una demo\. Si te invitaron, pide que revisen cómo escribieron tu correo\.$/, function (_m, c) { return "You signed in with " + (c === "tu correo" ? "your email" : c) + ", but that email does not have an account yet. Access is by approval: request a demo. If you were invited, ask them to check how they typed your email."; }],
       // La prueba y los límites
       [/^Te quedan (\d+) días de prueba$/, "$1 days left in your trial"],
       [/^Termina el (.+)\. Elige un plan antes para que tu asistente no deje de responder\.$/, "It ends on $1. Choose a plan before then so your assistant keeps replying."],

@@ -69,7 +69,7 @@ const T = [
     antes: { pc: [NAV('cli'), FILA('e-cafe'), 'c #cuerpo [data-sw="e-cafe"]', 'd'], cel: [NAV('cli'), 'c [data-sw="e-cafe"]', 'd'] },
     despues: { pc: [...PAL('suspender cafe'), 'c #cuerpo [data-sw="e-cafe"]', 'd'], cel: [...LUPA('suspender cafe'), 'c [data-sw="e-cafe"]', 'd'] }, ok: hizo('estado', { empresa_id: 'e-cafe', estado: 'pausada' }), como: 'Ir a…',
     asis: { frase: 'Suspende a Café Uno', mas: ['c #f2AsisP .f2-conf:last-of-type button.pri'], ok: hizo('estado', { empresa_id: 'e-cafe', estado: 'pausada' }) } },
-  { t: 'Llegar a decidir una solicitud de prueba gratuita',
+  { t: 'Llegar a decidir un pedido de demo',
     antes: { pc: ['c #escLista [data-esc-para="2305"]'], cel: [] }, okAntes: ve('#cuerpo > .card[data-id="2305"] button[data-sol="aprobar"]'),
     despues: { pc: ['c #f2Hoy [data-f2-blq="para"] .f2-fila:nth-of-type(3) button'], cel: ['c #f2Hoy [data-f2-blq="para"] .f2-fila:nth-of-type(3) button'] }, ok: ve('#cuerpo > .card[data-id="2305"] button[data-sol="aprobar"]'), como: 'Hoy',
     asis: { frase: 'Aprueba la prueba de la cevichería', mas: ['c #f2AsisP .f2-ir:last-of-type button'], ok: async (page, ll) => (await page.locator('#cuerpo > .card[data-id="2305"]').isVisible()) && !hizo('solicitud_decidir')(ll) } },

@@ -90,7 +90,7 @@
     // 3 · Clientes: dinero primero, después lo que está fallando.
     const F = [], hoy = hoyISO(), saludDe = new Map((d.salud?.cuentas || []).map((x) => [x.empresa_id, x]));
     for (const g of d.pagos) F.push({ color: "var(--bataka)", etq: "Pago", t: `${g.cuenta}: ${usd(g.total)} por revisar`, s: `Plan ${g.plan}${g.comprobante ? " · ya subió el comprobante" : " · todavía sin comprobante"}`, boton: "Revisar", ir: () => L.ir("prod_pagos") });
-    for (const s of d.sols) if (!solEnPara.has(s.id)) F.push({ color: "var(--bataka)", etq: "Prueba", t: `${s.negocio || s.nombre || "Alguien"} pide una prueba gratuita`, s: [s.vertical, s.correo].filter(Boolean).join(" · "), boton: "Decidir", ir: () => L.ir("prod_solicitudes") });
+    for (const s of d.sols) if (!solEnPara.has(s.id)) F.push({ color: "var(--bataka)", etq: "Demo", t: `${s.negocio || s.nombre || "Alguien"} pide una demo`, s: [s.vertical, s.correo].filter(Boolean).join(" · "), boton: "Decidir", ir: () => L.ir("prod_solicitudes") });
     for (const c of cs) {
       const s = saludDe.get(c.id), rojas = (s?.alertas || []).filter((a) => a.nivel === "alerta");
       if (rojas.length) F.push({ color: "var(--torote)", etq: plural(rojas.length, "alerta", "alertas"), t: `${c.nombre}: ${rojas[0].titulo}`, s: rojas.length > 1 ? `y ${rojas.length - 1} más · ${rojas[0].detalle || ""}` : rojas[0].detalle || "", boton: "Ver", ir: () => L.ir("cta_salud", { cuenta: c.id }) });

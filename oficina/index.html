@@ -318,26 +318,26 @@ async function verProduccionRefs(b) {
     b.parentNode.remove();
   } catch (x) { out.textContent = "No se pudo abrir: " + x.message; b.disabled = false; }
 }
-// ---------- Fase 6 · Solicitudes de prueba gratuita: nadie entra a Digital Whisper sin que Matías apruebe ----------
-// «Aprobar» crea la cuenta con su prueba y le envía su entrada por correo; «Rechazar» no le envía nada. Lo hace la función
+// ---------- Fase 6 · Pedidos de demo (antes «solicitudes de prueba gratuita»; F3 · 11-dic, Matías 19:00): nadie entra a Digital Whisper
+// sin que Matías lo acepte. «Aceptar demo» crea la cuenta con sus días y le envía su entrada por correo; «Rechazar» no le envía nada. Lo hace la función
 // cuenta-cliente con la sesión de admin; aquí solo están los botones. La misma lista está en Clientes → El producto.
 let diasPruebaDefecto = 14;
 const IDIOMA_SOL = { es: "español", en: "inglés" };
 const solicitudDatos = (s) => `<div class="sub" style="margin-top:6px" data-sol-datos="${s.id}"><b>${esc(s.nombre || "Sin nombre")}</b> · ${esc(s.vertical || "")} · ${esc(IDIOMA_SOL[s.idioma] || "español")}<br>${s.whatsapp ? `<a href="https://wa.me/${esc(String(s.whatsapp).replace(/\D/g, ""))}" target="_blank" rel="noopener">${esc(s.whatsapp)}</a> · ` : ""}${esc(s.correo)}${s.nota ? `<br><span class="etq nec">${esc(s.nota)}</span>` : ""}</div>`;
-const solicitudBotones = (id) => `<label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:0">Días de prueba <input type="number" min="1" max="90" value="${diasPruebaDefecto}" data-sol-dias="${id}" style="width:64px;padding:8px;border-radius:10px"></label>
-  <button class="btn pri" data-sol="aprobar" data-id="${id}">Aprobar prueba</button><button class="btn" data-sol="rechazar" data-id="${id}">Rechazar</button>`;
+const solicitudBotones = (id) => `<label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:0">Días de la demo <input type="number" min="1" max="90" value="${diasPruebaDefecto}" data-sol-dias="${id}" style="width:64px;padding:8px;border-radius:10px"></label>
+  <button class="btn pri" data-sol="aprobar" data-id="${id}">Aceptar demo</button><button class="btn" data-sol="rechazar" data-id="${id}">Rechazar</button>`;
 async function decidirSolicitud(boton) {
   const id = Number(boton.dataset.id), aprobar = boton.dataset.sol === "aprobar", caja = boton.closest(".card") || boton.closest("[data-sol-fila]");
-  if (!aprobar && !confirm("¿Rechazar esta solicitud? No se le envía nada a la persona.")) return;
+  if (!aprobar && !confirm("¿Rechazar este pedido de demo? No se le envía nada a la persona.")) return;
   const dias = Number(caja.querySelector(`[data-sol-dias="${id}"]`)?.value || diasPruebaDefecto);
   caja.querySelectorAll("button").forEach((b) => (b.disabled = true));
   try {
     const r = await cta({ accion: "solicitud_decidir", id, decision: aprobar ? "aprobar" : "rechazar", dias });
     const cont = caja.querySelector(".acciones") || caja;
-    if (!aprobar) { toast("Solicitud rechazada"); }
+    if (!aprobar) { toast("Pedido de demo rechazado"); }
     else {
-      toast(r.acceso === "correo" ? "Aprobada: le llegó el correo con su código" : "Aprobada: el correo no salió, envíale su enlace");
-      cont.outerHTML = `<div class="enlace-alta" data-sol-hecho="${id}"><b>${r.acceso === "correo" ? `✅ Cuenta creada con ${r.dias} días de prueba. Le llegó un correo con su código de entrada.` : `✅ Cuenta creada con ${r.dias} días de prueba. ⚠️ El correo no salió: envíale este mensaje con su enlace personal.`}</b>
+      toast(r.acceso === "correo" ? "Demo aceptada: le llegó el correo con su código" : "Demo aceptada: el correo no salió, envíale su enlace");
+      cont.outerHTML = `<div class="enlace-alta" data-sol-hecho="${id}"><b>${r.acceso === "correo" ? `✅ Demo aceptada: cuenta creada con ${r.dias} días. Le llegó un correo con su código de entrada.` : `✅ Demo aceptada: cuenta creada con ${r.dias} días. ⚠️ El correo no salió: envíale este mensaje con su enlace personal.`}</b>
         <div style="margin-top:6px;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere">${esc(r.mensaje)}</div>
         <div class="enlaces">${r.whatsapp ? `<a href="${url(r.whatsapp)}" target="_blank" rel="noopener">Avisarle por WhatsApp</a>` : ""}<button data-copiar="${esc(r.mensaje)}">Copiar mensaje</button><button data-sol-listo="${id}">Listo</button></div></div>`;
       return;   // la tarjeta se queda hasta tocar «Listo», para que dé tiempo de avisarle
@@ -721,7 +721,7 @@ async function enviarBiblioteca(ev) {
 const cta = (cuerpo) => llamarFn("cuenta-cliente", cuerpo);
 const usd = (n) => (n == null ? "—" : "US$ " + Number(n).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const tarjetaProducto = () => `<div class="card" style="--color:var(--bataka)"><div class="marca">El producto</div>
-  <div class="sub" style="margin-top:4px">Solicitudes de prueba, cobros, planes y el consumo de cada cuenta con su costo real. Solo tú lo ves.</div>
+  <div class="sub" style="margin-top:4px">Pedidos de demo, cobros, planes y el consumo de cada cuenta con su costo real. Solo tú lo ves.</div>
   <details data-producto="1" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Abrir</summary><div id="prodCuerpo" class="sub" style="margin-top:8px">Cargando…</div></details></div>`;
 // ---------- Fase 8 · Conexiones de IA: qué IAs tiene conectadas cada cuenta, con qué permisos, y el registro de lo que hicieron ----------
 // Habla con la función api-cliente con la sesión de admin. Desde aquí se revoca una conexión, se apaga la API entera o se cambia el límite.
@@ -760,9 +760,9 @@ async function pintarProducto() {
     if (so?.prueba_dias) diasPruebaDefecto = Number(so.prueba_dias);
     const pendientes = (so?.solicitudes || []).filter((x) => x.estado === "pendiente"), decididas = (so?.solicitudes || []).filter((x) => x.estado !== "pendiente").slice(0, 8);
     const a = p.ajustes || {}, sw = (clave, on, si, no, txt) => `<label class="chk"><input type="checkbox" data-prod-ajuste="${clave}" data-si="${si}" data-no="${no}" ${on ? "checked" : ""}> ${txt}</label>`;
-    el.innerHTML = `<div><b>Acceso: solo con tu aprobación.</b> La página pública solo deja «Solicitar una prueba gratuita»; nadie crea una cuenta por su lado ni recibe un código si no lo aprobaste.</div>
-      <div class="fila2" style="align-items:flex-end;margin-top:8px"><div style="flex:0 0 200px"><label>Días de prueba por defecto</label><input type="number" min="1" max="90" id="prodDias" value="${esc(a.prueba_dias || diasPruebaDefecto)}"></div><button class="btn" style="flex:0 0 auto;padding:10px 12px" id="prodDiasGuardar">Guardar</button></div>
-      <div style="margin-top:12px"><b>Solicitudes pendientes${pendientes.length ? ` (${pendientes.length})` : ""}</b>${so ? "" : " — todavía no disponible (falta desplegar la función nueva)"}</div>
+    el.innerHTML = `<div><b>Acceso: solo con tu aprobación.</b> La página pública solo deja «Pedir una demo»; nadie crea una cuenta por su lado ni recibe un código si no lo aprobaste.</div>
+      <div class="fila2" style="align-items:flex-end;margin-top:8px"><div style="flex:0 0 200px"><label>Días de la demo por defecto</label><input type="number" min="1" max="90" id="prodDias" value="${esc(a.prueba_dias || diasPruebaDefecto)}"></div><button class="btn" style="flex:0 0 auto;padding:10px 12px" id="prodDiasGuardar">Guardar</button></div>
+      <div style="margin-top:12px"><b>Pedidos de demo pendientes${pendientes.length ? ` (${pendientes.length})` : ""}</b>${so ? "" : " — todavía no disponible (falta desplegar la función nueva)"}</div>
       ${pendientes.map((x) => `<div data-sol-fila="${x.id}" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,128,128,.25)"><b>${esc(x.negocio)}</b> <span class="sub">· ${esc(hora(x.creado))}</span>${solicitudDatos(x)}<div class="acciones">${solicitudBotones(x.id)}</div></div>`).join("") || (so ? `<div class="sub">Ninguna por ahora.</div>` : "")}
       ${decididas.length ? `<details style="margin-top:8px"><summary style="cursor:pointer">Últimas decididas</summary>${decididas.map((x) => `<div style="margin-top:4px">${x.estado === "aprobada" ? "✅" : "✖️"} ${esc(x.negocio)} · ${esc(x.correo)} · ${esc(x.estado)}${x.dias_prueba ? ` (${x.dias_prueba} días${x.acceso === "enlace" ? ", entrada por enlace" : ""})` : ""}${x.decidido ? " · " + esc(hora(x.decidido)) : ""}</div>`).join("")}</details>` : ""}
       <div style="margin-top:12px"></div>
@@ -1365,8 +1365,8 @@ document.addEventListener("visibilitychange", () => {
 </script>
 <!-- (11-dic · F2) «Hoy», «Ir a…» (Ctrl/Cmd + K) y el asistente de la Oficina. Van después del código de arriba (lo envuelven) y
      antes de entrar(), para que la primera pantalla ya los encuentre. Si alguno no carga, la Oficina abre como siempre. -->
-<script src="lugares.js?v=1"></script>
-<script src="hoy.js?v=1"></script>
+<script src="lugares.js?v=2"></script>
+<script src="hoy.js?v=2"></script>
 <script src="asistente.js?v=1"></script>
 <script>entrar();</script>
 </body>

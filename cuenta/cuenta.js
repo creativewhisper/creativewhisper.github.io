@@ -74,7 +74,7 @@ CWIdioma.alCambiar(tituloEntrada);
 let correoEnCurso = "";
 let agentePublico = null, yaEntro = false, porClave = false;
 function verEntrar() { tituloEntrada();
-  if (!agentePublico && !yaEntro) { const T = CWIdioma.t; agentePublico = AgenteEscucha({ api: API, accion: "agente_publico", idioma: CWIdioma.idioma, titulo: "Digital Whisper", boton: T("¿Dudas? Pregúntame"), saludo: T("Hola. Si no te llega el código o todavía no tienes cuenta, te ayudo."), sugerencias: ["No me llega el código", "¿Cómo pido la prueba gratuita?"].map(T), datos: () => ({ idioma: CWIdioma.idioma }) }); }
+  if (!agentePublico && !yaEntro) { const T = CWIdioma.t; agentePublico = AgenteEscucha({ api: API, accion: "agente_publico", idioma: CWIdioma.idioma, titulo: "Digital Whisper", boton: T("¿Dudas? Pregúntame"), saludo: T("Hola. Si no te llega el código o todavía no tienes cuenta, te ayudo."), sugerencias: ["No me llega el código", "¿Cómo pido una demo?"].map(T), datos: () => ({ idioma: CWIdioma.idioma }) }); }
   for (const s of ["#vCargando", "#vSinCuenta"]) $(s).hidden = true; $("#vEntrar").hidden = false; $("#tabs").hidden = true; $("#hPestana").hidden = true; $("#saltar").hidden = true; $("#mejorar").hidden = true; $("#subCon").hidden = true; for (const s of $$("section[data-v]")) s.hidden = true; }
 $("#fCorreo").addEventListener("submit", async (e) => {
   e.preventDefault(); const er = $("#eCorreo"); er.hidden = true;
@@ -84,7 +84,7 @@ $("#fCorreo").addEventListener("submit", async (e) => {
   // El acceso es por aprobación: aquí NO se crean usuarios. A un correo que el equipo no aprobó no le llega ningún código.
   const { error } = await sb.auth.signInWithOtp({ email: correoEnCurso, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
   fin();
-  if (error) { er.textContent = /rate|seconds|too many/i.test(error.message || "") ? "Acabamos de enviarte un código. Espera un minuto antes de pedir otro." : /signups? not allowed|otp_disabled|user not found/i.test((error.message || "") + " " + (error.code || "")) ? "Ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita y el equipo te escribe." : "No pudimos enviar el código ahora. Inténtalo en un momento o escríbenos por WhatsApp."; er.hidden = false; return; }
+  if (error) { er.textContent = /rate|seconds|too many/i.test(error.message || "") ? "Acabamos de enviarte un código. Espera un minuto antes de pedir otro." : /signups? not allowed|otp_disabled|user not found/i.test((error.message || "") + " " + (error.code || "")) ? "Ese correo todavía no tiene una cuenta. El acceso es por aprobación: pide una demo y el equipo te escribe." : "No pudimos enviar el código ahora. Inténtalo en un momento o escríbenos por WhatsApp."; er.hidden = false; return; }
   $("#aCorreo").textContent = correoEnCurso; $("#fCorreo").hidden = true; $("#fCodigo").hidden = false; $("#codigo").focus();
 });
 $("#otroCorreo").onclick = () => { $("#fCodigo").hidden = true; $("#fCorreo").hidden = false; $("#codigo").value = ""; };
@@ -149,7 +149,7 @@ async function abrir() {
     // Entró con contraseña, pero esta cuenta no la acepta (hoy solo las de revisión): se dice claro en vez de volver en silencio.
     if (porClave && x.status === 401 && !TOKEN) { porClave = false; try { await sb.auth.signOut(); } catch (e) { /* ya estaba fuera */ } verEntrar(); verClave();
       $("#eClave").textContent = "No pudimos abrir tu cuenta con la contraseña. Ingresa con un código por correo."; $("#eClave").hidden = false; return; }
-    if (x.status === 403 && !TOKEN) { $("#tSinCuenta").textContent = `Entraste con ${sesion?.user?.email || "tu correo"}, pero ese correo todavía no tiene una cuenta. El acceso es por aprobación: solicita tu prueba gratuita. Si te invitaron, pide que revisen cómo escribieron tu correo.`; $("#vSinCuenta").hidden = false; return; }
+    if (x.status === 403 && !TOKEN) { $("#tSinCuenta").textContent = `Entraste con ${sesion?.user?.email || "tu correo"}, pero ese correo todavía no tiene una cuenta. El acceso es por aprobación: pide una demo. Si te invitaron, pide que revisen cómo escribieron tu correo.`; $("#vSinCuenta").hidden = false; return; }
     // Un enlace que no abre la cuenta (vencido, o el compartido de antes): se dice por qué y se ofrece entrar con el correo.
     const porQue = TOKEN && x.status === 403 ? CWError.texto(x) : null;
     if (TOKEN) { TOKEN = null; ss.set("cw-cuenta-token", null); }

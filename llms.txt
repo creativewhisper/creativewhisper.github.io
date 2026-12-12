@@ -4,7 +4,7 @@
 
 Creative Whisper starts every project with the client's data (sales, CRM, social media and customer conversations) to decide who to talk to, with which product and when. It then produces the content, publishes it and answers every customer who writes back. Its main segments are car dealerships and brands, shopping malls and consumer brands. Its strongest production experience is automotive: more than 700 automotive photographs for nine brands.
 
-Its own service, Digital Whisper (same name in Spanish; formerly "Susurro digital"), listens to what customers say in a business's WhatsApp, Instagram and website conversations, shows it in a dashboard with sentiment and urgent complaints, and turns it into the brand's next social media content. Free trial by invitation.
+Its own service, Digital Whisper (same name in Spanish; formerly "Susurro digital"), is for businesses: with it, a business answers its customers, publishes content and listens to what they say. Digital Whisper works by referral, with exclusive clients: you get in by recommendation, or by requesting a demo on its page, which the team reviews.
 
 Projects are quoted individually according to their scope. Contact: hola@creativewhisper.net · WhatsApp +593 96 923 5680.
 
@@ -12,7 +12,7 @@ Projects are quoted individually according to their scope. Contact: hola@creativ
 
 - [Home](https://creativewhisper.net/): what Creative Whisper does and how it works
 - [Services](https://creativewhisper.net/services.html): 20 services in four areas (data, production, digital marketing and automation), including DropAgent, which sells, collects and delivers on WhatsApp
-- [Digital Whisper](https://creativewhisper.net/digital-whisper/): data-driven advertising based on customer conversations
+- [Digital Whisper](https://creativewhisper.net/digital-whisper/): Creative Whisper's own service for businesses (answers customers, publishes content, listens); by referral, with exclusive clients
 - [Data](https://creativewhisper.net/data.html): how data and conversation analysis shape each campaign
 - [Portfolio](https://creativewhisper.net/portfolio.html): photography and video work by brand
 

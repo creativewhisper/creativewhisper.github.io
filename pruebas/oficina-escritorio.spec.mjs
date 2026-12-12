@@ -194,7 +194,7 @@ test.describe('computadora', () => {
   test('Clientes → El producto, Conexiones de IA, Salud del servicio y Nuevo cliente siguen ahí', async ({ page }) => {
     await abrir(page); await clientes(page);
     await page.locator('[data-esc-sub="producto"]').click();
-    await expect(page.locator('#prodCuerpo')).toContainText('Solicitudes pendientes');
+    await expect(page.locator('#prodCuerpo')).toContainText('Pedidos de demo pendientes');
     await expect(page.locator('#prodCuerpo [data-plan-guardar]')).toHaveCount(4);
     await page.locator('[data-esc-sub="ia"]').click();
     await expect(page.locator('#iaCuerpo')).toContainText('conexiones activas');
