@@ -1250,13 +1250,44 @@ function pintarCS() {
   pintarTel();
 }
 // ----- (4-dic · Fase 4) Tablero, calendario y la pieza grande, igual que «Aprobar» en Studio -----
+// (V1 · 11-dic) Lo que se pasó de su fecha sin aprobar va aparte, plegado, en «Se pasó su fecha» (../assets/vencidas.js): no sale solo
+// ni se publica de golpe al aprobarlo (se elige la fecha nueva, con la sugerida, o «Publicar ya», que se confirma).
+const hayVencCS = () => typeof Vencidas !== "undefined";
+const esVencCS = (p) => hayVencCS() && Vencidas.es(p);
+const vencidasCS = () => CS.posts.filter(esVencCS);
+const apruebaCS = () => CS.yo?.puede_aprobar !== false;
 function listaCS() {
-  const deFiltro = Piezas.filtrar(CS.posts, CS.filtro);
-  if (CS.modo === "calendario") return Piezas.calendarioHtml(deFiltro, { horas: CS.horas });
-  if (CS.modo === "lista") return bloqueHistorias() + deFiltro.filter((p) => !esDiaria(p)).map(filaPost).join("");
+  const grupo = hayVencCS() ? Vencidas.grupoHtml(vencidasCS(), { puede: CS.yo?.puede_editar !== false, aprueba: apruebaCS(), recrear: CS.yo?.puede_editar !== false, verbo: (es) => AP(es) }) : "";
+  const deFiltro = Piezas.filtrar(CS.posts.filter((p) => !esVencCS(p)), CS.filtro);
+  if (CS.modo === "calendario") return grupo + Piezas.calendarioHtml(Piezas.filtrar(CS.posts, CS.filtro), { horas: CS.horas });   // el calendario (CAL1) pinta también lo vencido, en su día
+  if (CS.modo === "lista") return grupo + bloqueHistorias() + deFiltro.filter((p) => !esDiaria(p)).map(filaPost).join("");
   const posts = deFiltro.filter((p) => !esDiaria(p));
-  return bloqueHistorias() + `<div class="cs-tablero">${Piezas.tableroHtml(posts, { modo: CS.orden, tarjeta: filaPost, vacio: "No hay publicaciones con este filtro." })}</div>`;
+  return grupo + bloqueHistorias() + `<div class="cs-tablero">${Piezas.tableroHtml(posts, { modo: CS.orden, tarjeta: filaPost, vacio: "No hay publicaciones con este filtro." })}</div>`;
 }
+async function aprobarVencidasCS(ps) {
+  const d = await Vencidas.pedirFechas(ps, { verbo: (es) => AP(es), aviso: toastTxt }); if (!d) return;
+  const ids = d.publicar_ya || Object.keys(d.fechas).map(Number);
+  revisar({ aprobar: ids, ...d }, d.publicar_ya ? "Aprobadas: salen en los próximos minutos" : ids.length === 1 ? "Aprobada con su fecha nueva" : "Aprobadas con sus fechas nuevas");
+}
+// «Recrear» (regla de Matías: abre la hoja del detalle y, en Empresas, «Agendar una producción»). El pedido queda escrito en Studio.
+async function recrearVencidaCS(p) {
+  const tv = Vencidas.textoV(p); let det = "";
+  if (window.HojaDetalle) {
+    const v = await HojaDetalle.abrir({ titulo: "Recrear", img: (p.slides || [])[0] || "", sub: p.titulo || "", produccion: produccionCS(),
+      cuerpo: `<p>${usted() ? "La llevamos a «Crear un post» de Studio con esta pieza como referencia, sin la fecha que ya pasó. La de antes sigue aquí hasta que la descarte." : "La llevamos a «Crear un post» de Studio con esta pieza como referencia, sin la fecha que ya pasó. La de antes sigue aquí hasta que la descartes."}</p>`, crear: "Seguir en Crear un post" });
+    if (!v) return;
+    if (v.accion === "produccion") return agendarDesdeCS({ enlace: "", que: `Rehacer «${p.titulo || ""}» sin la fecha que ya pasó`, detalle: v.detalle });
+    det = v.detalle;
+  }
+  try { sessionStorage.setItem("cw-crear-pedido", `Rehacer «${p.titulo || ""}» con el mismo estilo, sin la fecha que ya pasó${tv ? ` (decía «${tv.frase}»)` : ""}.` + (det ? `\nDetalle: ${det}` : "")); } catch (e) { /* sin almacenamiento */ }
+  (window.top || window).location.href = new URL("../panel/#/crear", location.href).href;
+}
+if (typeof Vencidas !== "undefined") Vencidas.enlazar({ piezas: vencidasCS, abrir: (p) => abrirVisorCS(p.id), recrear: recrearVencidaCS, todas: () => aprobarVencidasCS(vencidasCS().filter((p) => Vencidas.aprobable(p) && !Vencidas.textoV(p))),
+  reprogramar: async (p) => { const d = await Vencidas.pedirFecha(p, { aprueba: apruebaCS(), verbo: (es) => AP(es), aviso: toastTxt }); if (!d) return; const cu = fechaPost(d.iso);
+    if (d.aprobar) revisar({ aprobar: [p.id], fechas: { [p.id]: d.iso } }, `Aprobada: sale el ${cu}`); else revisar({ reprogramar: { id: p.id, en: d.iso } }, `Listo: ahora es para el ${cu}. Falta aprobarla`); },
+  publicarYa: async (p) => { if (await Vencidas.confirmarYa([p])) revisar({ aprobar: [p.id], publicar_ya: [p.id] }, "Aprobada: sale en los próximos minutos"); },
+  descartar: async (p) => { const v = await Piezas.preguntar({ titulo: "¿Descartar esta pieza?", cuerpo: `<p><b>${esc(p.titulo || "")}</b></p><p>Sale de tu contenido y no se publica.</p>`, botones: [{ valor: "cancelar", texto: "Cancelar" }, { valor: "si", texto: "Descartar", pri: true }] });
+    if (v === "si") revisar({ descartar: { id: p.id } }, "Descartada: no se publica"); } });
 function pintarHerrCS(vis) {
   const h = $("#csHerr"); if (!h) return;
   $("#csCuerpo")?.classList.toggle("ancho", CS.modo !== "lista");
@@ -1371,6 +1402,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("#csVisor [data-csv]"); if (!b) return;
   const a = b.dataset.csv, p = CS.posts.find((x) => x.id === CS.visor); if (!p && a !== "cerrar") return;
   if (a === "cerrar") return cerrarVisorCS();
+  if (a === "aprobar" && esVencCS(p)) { cerrarVisorCS(); return aprobarVencidasCS([p]); }   // (V1) nunca con la fecha vieja
   if (a === "aprobar") return revisar({ aprobar: [p.id] }, "Aprobada: se programa en su fecha");
   if (a === "reabrir") return revisar({ reabrir: p.id });
   if (a === "cambio" || a === "fecha") { CS.visorForm = CS.visorForm === a ? null : a; return pintarVisorCS(); }
@@ -1395,7 +1427,7 @@ $("#csVisor")?.addEventListener("close", () => { CS.visor = null; CS.visorForm =
 // (5-dic) Ya no se pide un cambio escribiendo un código (lun-1, S-mar-2): cada pieza tiene su «Ajustar», y los códigos no se ven.
 const diaQ = (iso) => new Date(new Date(iso).getTime() - Q).toISOString().slice(0, 10);
 function bloqueSemana() {
-  const c = CS.cierre, pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba && p.programar_en);
+  const c = CS.cierre, pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba && p.programar_en && !esVencCS(p));
   const cuando = (iso) => new Date(iso).toLocaleDateString(locEscucha(), { weekday: "long", timeZone: "America/Guayaquil" }) + " a las " + new Date(iso).toLocaleTimeString(locEscucha(), { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Guayaquil" });
   let plazo = "";
   if (c?.activo && c.cerrado) plazo = `<div class="cs-plazo fin">${ico("reloj")} El plazo de esta semana ya pasó. ${c.cerrado.reservas_programadas ? `Como no había publicaciones aprobadas, programamos <b>${c.cerrado.reservas_programadas} reserva${c.cerrado.reservas_programadas === 1 ? "" : "s"}</b> (una por día a las ${esc(c.hora_reserva)}).` : c.cerrado.sin_aprobar ? `Quedaron <b>${c.cerrado.sin_aprobar}</b> piezas sin aprobar: esas no se publican.` : "Todo quedó aprobado."} Todavía puedes aprobar lo que falta.</div>`;
@@ -1408,7 +1440,7 @@ function bloqueSemana() {
 // semana») y, quien quiera, las abre una por una para ajustar o aprobar solo algunas. Cada una se aprueba en SU versión.
 const esDiaria = (p) => p.clase === "historia";
 function bloqueHistorias() {
-  const hs = CS.posts.filter(esDiaria); if (!hs.length) return "";
+  const hs = CS.posts.filter((p) => esDiaria(p) && !esVencCS(p)); if (!hs.length) return "";
   const pend = hs.filter((p) => ["por_revisar", "ajuste"].includes(p.estado)), lote = (pend[0] || hs[0]).lote, ok = hs.filter((p) => ["aprobado", "programado", "publicado", "publicando"].includes(p.estado)).length;
   const dia = (p) => new Date(p.programar_en).toLocaleDateString(locEscucha(), { weekday: "short", timeZone: "America/Guayaquil" });
   return `<div class="cs-hist" id="csHist"><div class="cs-hist-cab"><div><b>${ico("celular")} Historias de la semana: ${hs.length}</b><span>${pend.length ? `${pend.length} por revisar` : "todas revisadas"}${ok ? ` · ${ok} aprobadas` : ""} · se publican solas en Instagram, cada una en su día</span></div>
@@ -1516,9 +1548,12 @@ async function revisar(cuerpo, ok) {
     const conNombre = CS.yo && CS.yo.rol && CS.yo.rol !== "enlace";
     const firma = { desde: "panel", quien: conNombre ? CS.yo.nombre : (quienAprueba(false) || (aprueba ? await pedirQuien() : "")) };
     if (aprueba && !firma.quien) { toastTxt("Escribe tu nombre para aprobar."); return; }
-    const r = await llamar({ accion: "revisar_posts", v: 3, ...firma, ...cuerpo });
+    let r = await llamar({ accion: "revisar_posts", v: 3, ...firma, ...cuerpo });
+    // (V1) Si algo se pasó de su fecha (p. ej. «Aprobar un día entero» con una pieza de hace una hora), se pregunta y se reenvía solo eso.
+    if (hayVencCS()) r = await Vencidas.conRespuesta(r, (x) => llamar({ accion: "revisar_posts", v: 3, ...firma, ...x }), { verbo: (es) => AP(es), aviso: toastTxt });
     const prop = r.propuestos != null;
     if ((r.rechazados || []).length) toastTxt(`${r.aprobados} ${prop ? "propuesta(s)" : "aprobado(s)"}. ${r.rechazados.length} no se pudo: ${r.rechazados[0].motivo}`);
+    else if (r.sin_fecha) toastTxt(`${r.aprobados ?? 0} aprobada(s). ${r.sin_fecha} siguen sin aprobar porque se pasó su fecha: están en «Se pasó su fecha»`);
     else if (prop) toastTxt(r.propuestos ? `Listo: se lo propusiste a quien aprueba (${r.propuestos}). Te avisamos cuando lo apruebe.` : "No había nada que proponer.");
     else if (ok) toastTxt(ok);
     await cargarPosts(); if (window.campanaDW) window.campanaDW.refrescar();
@@ -1578,7 +1613,7 @@ $("#btnSubir").addEventListener("click", () => $("#archivoFotos").click());
 $("#archivoFotos").addEventListener("change", (e) => { if (e.target.files?.length) subirFotos(e.target.files); e.target.value = ""; });
 $("#btnGenerar").addEventListener("click", generarDemo);
 $("#btnGenerarDemo").addEventListener("click", generarDemo);
-$("#chkTodos").addEventListener("change", (e) => { const pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba); CS.sel = new Set(e.target.checked ? pend.map((p) => p.id) : []); pintarCS(); });
+$("#chkTodos").addEventListener("change", (e) => { const pend = CS.posts.filter((p) => ["por_revisar", "ajuste"].includes(p.estado) && !p.prueba && !esVencCS(p)); CS.sel = new Set(e.target.checked ? pend.map((p) => p.id) : []); pintarCS(); });
 document.addEventListener("click", (e) => { const b = e.target.closest('[data-reintentar="contenido"]'); if (b) { b.disabled = true; cargarPosts(); } });
 document.addEventListener("click", (e) => { const b = e.target.closest('[data-cs="aprobar-historias"]'); if (b) revisar({ aprobar_historias: b.dataset.lote }, "Historias de la semana aprobadas: cada una sale en su día"); });
 document.addEventListener("toggle", (e) => { if (e.target.id === "csHistDet") CS.histAbierto = e.target.open; }, true);

@@ -45,6 +45,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- (V1 · 11-dic) Una pieza que se pasó de su fecha no se aprueba con la fecha vieja: se pregunta la nueva (o «Publicar ya»). -->
+<link rel="stylesheet" href="../assets/vencidas.css?v=1">
+<script>window.VENCIDAS_TRATO = "usted";</script>
+<script src="../assets/vencidas.js?v=1" defer></script>
 <style>
 :root{
   --g950:#021F18;--g900:#032B21;--g800:#043E2F;--g700:#0A5340;--g600:#14684F;
@@ -1287,6 +1291,7 @@ function extraPostApp(x) {
   if ((x.confirmar || []).length && x.estado === "por_revisar") h += `<div class="sub" style="padding:0 14px 8px">⚠️ Falta confirmar: ${x.confirmar.map((c) => esc(c)).join(", ")}. Corrija el texto desde el panel o pida un ajuste.</div>`;
   if (x.estado === "necesita_pieza") h += `<div class="sub" style="padding:0 14px 8px">🎬 El equipo está produciendo esta pieza. Aparecerá aquí para su aprobación.</div>`;
   if (x.estado === "error") h += `<div class="sub" style="padding:0 14px 8px">⚠️ No se pudo publicar. El equipo ya recibió el aviso.</div>`;
+  if (x.vencida && ["por_revisar", "ajuste"].includes(x.estado)) h += `<div class="sub" style="padding:0 14px 8px" data-vencida="${x.id}">⏰ Se pasó su fecha: no sale sola ni se publica tarde. Al aprobarla le pedimos la fecha nueva (sugerida: ${esc(window.Vencidas ? Vencidas.cuando(x.vencida.sugerencia) : "")}) o «Publicar ya».${x.vencida.texto ? ` Su texto dice «${esc(x.vencida.texto.frase)}», que ya pasó: mejor pida un ajuste o descártela.` : ""}</div>`;
   if (x.estado === "publicado" && x.resultados && x.resultados.horas) h += `<div class="sub" style="padding:0 14px 8px">📈 A las ${x.resultados.horas} h: alcance ${numF(x.resultados.alcance)} · interacciones ${numF(x.resultados.interacciones)} · guardados ${numF(x.resultados.guardados)}${x.efecto && x.efecto.cambio_pct != null ? ` · mensajes del tema ${x.efecto.cambio_pct > 0 ? "+" : ""}${x.efecto.cambio_pct} %` : ""}</div>`;
   return h;
 }
@@ -1302,7 +1307,10 @@ async function reporteSemanalApp() {
 }
 async function aprobarPosts(ids, b) {
   if (!ids.length) return; b.disabled = true;
-  const r = await P({ accion: "revisar_posts", v: 3, desde: "app", dispositivo: DISP, aprobar: ids }); b.disabled = false;
+  let r = await P({ accion: "revisar_posts", v: 3, desde: "app", dispositivo: DISP, aprobar: ids });
+  // (V1) Lo que se pasó de su fecha vuelve en «necesitan_fecha»: se pregunta la fecha nueva (o «Publicar ya», confirmado) y se reenvía.
+  if (!r.error && window.Vencidas) r = await Vencidas.conRespuesta(r, (x) => P({ accion: "revisar_posts", v: 3, desde: "app", dispositivo: DISP, ...x }), { aviso: toast });
+  b.disabled = false;
   if (r.error) return toast(r.error);
   for (const id of ids) S.sel.delete(id);
   toast((r.rechazados || []).length ? `${r.aprobados} aprobado(s). ${r.rechazados[0].motivo}` : `${r.aprobados} post${r.aprobados === 1 ? "" : "s"} aprobado${r.aprobados === 1 ? "" : "s"} ✅`); cargarPosts();

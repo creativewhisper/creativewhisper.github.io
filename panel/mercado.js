@@ -643,7 +643,8 @@ const Mercado = (() => {
         window.ponerCreditos?.(r.creditos); toast(t("Listo: la verás en «Aprobar» en un momento.", "Done: you'll see it under Approve in a moment.")); ponRecreadas(await m({ accion: "recreadas" })); vigilar(); });
     }));
     $$("[data-rev-quitar]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { await m({ accion: "revisar_descartada", id: Number(b.dataset.revQuitar), decision: "descartar" }); ponRecreadas(await m({ accion: "recreadas" })); })));
-    $$("[data-aprobar]").forEach((b) => (b.onclick = () => hacer(b, t("Aprobando…", "Approving…"), async () => { const r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", aprobar: [Number(b.dataset.aprobar)] }); D.posts = null;
+    $$("[data-aprobar]").forEach((b) => (b.onclick = () => hacer(b, t("Aprobando…", "Approving…"), async () => { let r = await panel({ accion: "revisar_posts", quien: quien(), desde: "panel", aprobar: [Number(b.dataset.aprobar)] }); D.posts = null;
+      if (typeof Vencidas !== "undefined") r = await Vencidas.conRespuesta(r, (x) => panel({ accion: "revisar_posts", quien: quien(), desde: "panel", ...x }), { aviso: toast });   // (V1) si ya pasó su fecha, se pide la nueva
       toast((r.rechazados || []).length ? r.rechazados[0].motivo : t("Aprobada. Sale en la fecha que ves en Aprobar.", "Approved. It goes out on the date shown under Approve.")); ponRecreadas(await m({ accion: "recreadas" })); })));
     $$("[data-quitar]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { E = await m({ accion: "lista", quitar: Number(b.dataset.quitar) }); })));
     $$("[data-sugerida]").forEach((b) => (b.onclick = () => hacer(b, "", async () => { E = await m({ accion: "lista", agregar: b.dataset.sugerida, sugerida: true, ...(b.dataset.salcance ? { marca: b.dataset.smarca || "", alcance: b.dataset.salcance } : {}) }); })));
