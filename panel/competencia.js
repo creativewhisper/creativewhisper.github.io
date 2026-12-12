@@ -18,7 +18,15 @@
    anuncios (cada uno con el competidor, su marca, la fecha, «Hacer un ad así» y «Ver el anuncio»), enseguida lo que les funcionó
    (las imágenes con «Hacer una así») y después lo demás: la presión, su marca frente a la competencia, las propuestas y, plegado,
    el detalle por competidor, donde cada competidor también empieza por sus anuncios. Los textos se escriben de tú y assets/usted.js
-   los pasa a usted si la cuenta lo pide. */
+   los pasa a usted si la cuenta lo pide.
+   C5 (12-dic), pedido de Matías (12:21): «que primero salga lo que les funcionó este mes y lo demás… más sencillo para comunicar al
+   cliente sin tanto texto». Con las reglas de la app simple (una idea por bloque, frases cortas, celular primero):
+   · arriba, lo que les funcionó (las imágenes con «Hacer una así»); en el celular, en una tira que se desliza;
+   · después, sus anuncios: 4 tarjetas (2 de los que llevan más tiempo y 2 nuevos), cada una con el competidor, «170 días» o
+     «Nuevo», el titular y la oferta, y los dos botones; el resto, a un toque en «Ver los N anuncios» (el detalle);
+   · su marca frente a la competencia (la frase y las barras), las ideas para responder (título, texto corto y botones), las otras
+     marcas y lo plegado. Fuera de la vista: la línea de fechas, la presión (queda en el detalle), los grupos con subtítulo, el
+     mensaje y el llamado de cada anuncio, las notas de fuente y el «por qué» y la marca «Revisada» de las propuestas. */
 "use strict";
 const Competencia = (() => {
   let C = null, repMes = null;
@@ -57,10 +65,11 @@ const Competencia = (() => {
     const g = conNombre && typeof Competidores !== "undefined" ? Competidores.enLista(a.comp_id) : null;
     const av = conNombre && typeof Competidores !== "undefined" ? Competidores.avatar(g || { nombre: a.quien }, "mini") : "";
     const mk = conNombre && C.marcas?.length > 1 && a.marca && !marcaAct() ? `<em class="mk-tg">${esc(a.marca)}</em>` : "";
-    return `<article class="cx-ad2" data-cx-ad="${i}"><div class="cx-ad2-c">${conNombre ? `<span class="cx-ad2-q">${av}<span class="cx-ad2-nm"><b>${esc(a.quien || "")}</b>${mk}</span></span>` : ""}<span class="cx-ad2-n ${a.dias >= 30 ? "largo" : ""}">${a.dias} ${t("días", "days")}</span></div>
-      <span class="cx-ad2-d">${ico("reloj")} ${t(`Activo desde el ${dia(a.activo_desde)}`, `Running since ${dia(a.activo_desde)}`)}</span>
-      <h4>${esc(a.titular)}</h4><p>${esc(a.mensaje)}</p>
-      <dl>${vale(a.oferta) ? `<div><dt>${t("Oferta", "Offer")}</dt><dd>${esc(a.oferta)}</dd></div>` : ""}${vale(a.llamado) ? `<div><dt>${t("Llamado", "Call to action")}</dt><dd>${esc(a.llamado)}</dd></div>` : ""}</dl>
+    // (C5 · 12-dic) Menos texto: «170 días» (lleva tiempo: le funciona) o «Nuevo», el titular y la oferta. El mensaje y el llamado
+    // están en «Ver el anuncio»; la fecha exacta, al pasar el mouse.
+    const nuevo = !(a.dias >= 30);
+    return `<article class="cx-ad2" data-cx-ad="${i}"><div class="cx-ad2-c">${conNombre ? `<span class="cx-ad2-q">${av}<span class="cx-ad2-nm"><b>${esc(a.quien || "")}</b>${mk}</span></span>` : ""}<span class="cx-ad2-n ${nuevo ? "nuevo" : "largo"}" title="${t(`Activo desde el ${dia(a.activo_desde)}`, `Running since ${dia(a.activo_desde)}`)}">${nuevo ? t("Nuevo", "New") : `${a.dias} ${t("días", "days")}`}</span></div>
+      <h4>${esc(a.titular)}</h4>${vale(a.oferta) ? `<p class="cx-ad2-o">${esc(a.oferta)}</p>` : ""}
       <div class="cx-ad2-b">${puede() && !a.ejemplo ? `<button type="button" class="btn chico cx-ad2-h" data-cx-adasi="${i}">${ico("chispa")} ${t("Hacer un ad así", "Make an ad like it")}</button>` : ""}${enlaceAdOk(a.enlace) ? `<a class="btn chico fantasma" href="${esc(enlaceAdOk(a.enlace))}" target="_blank" rel="noopener noreferrer">${t("Ver el anuncio", "View the ad")} ${ico("abrir")}</a>` : ""}</div></article>`;
   }
   const ICO_I = `<svg class="pz-i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 6h2v7h-2zm0-3h2v2h-2z"/></svg>`;
@@ -138,7 +147,6 @@ const Competencia = (() => {
   // anuncios. Lo que se puede hacer va con un toque: «Hacer una así con mi marca» (el Recrear de Mercado, con el costo antes de
   // confirmar), «Pedir un post así», «Aprobar» o «No me interesa». El detalle, la nota y el reporte quedan abajo, plegados.
   // =====================================================================================================================
-  const nombreCuenta = () => esc((typeof D !== "undefined" && D.inicio?.cuenta?.nombre) || C?.cuenta_nombre || t("tu marca", "your brand"));
   const lista2 = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${t("y", "and")} ${xs[xs.length - 1]}`);
   const portadaOk = (u) => /^https:\/\/[a-z0-9.-]+\.(cdninstagram\.com|fbcdn\.net)\//i.test(String(u || ""));
   const fmtIco = (g) => (g.formato === "reel" ? ico("play") : g.formato === "carrusel" ? ico("laminas") : ico("imagen"));
@@ -169,11 +177,10 @@ const Competencia = (() => {
     const p = g.propia, cn = g.cs.filter((c) => c.organico?.publicaciones);
     if (!cn.length) return "";
     const filas = [...(p ? [{ nombre: `@${p.usuario}`, i1000: p.i1000, por_semana: p.por_semana, suya: true }] : []), ...cn.map((c) => ({ nombre: c.nombre, i1000: c.organico.i1000, por_semana: c.organico.por_semana }))];
-    const desde = [p, ...cn.map((c) => c.organico)].filter(Boolean).map((o) => o.desde).filter(Boolean).sort()[0], hasta = [p, ...cn.map((c) => c.organico)].filter(Boolean).map((o) => o.hasta).filter(Boolean).sort().pop();
     return `<section class="cx-s cx-frente" aria-labelledby="cxFr-${esc(g.marca)}"><div class="cx-s-c"><h2 id="cxFr-${esc(g.marca)}">${t("Tu marca frente a la competencia", "Your brand vs. the competition")}</h2>${C.marcas?.length > 1 ? `<em class="mk-tg">${esc(g.marca)}</em>` : ""}</div>
       ${p ? `<p class="cx-concl">${frase(p, cn)}</p>` : ""}
-      <div class="tarjeta cx-bars">${barras(t("Respuesta por cada 1.000 seguidores", "Response per 1,000 followers"), filas, "i1000", 2, t("«Me gusta» más comentarios, mediana del mes", "Likes plus comments, monthly median"))}${barras(t("Publicaciones por semana", "Posts per week"), filas, "por_semana", 1)}</div>
-      <p class="cx-fuente mono">${t("Instagram en Ecuador", "Instagram in Ecuador")}${desde && hasta ? ` · ${dia(desde)} – ${dia(hasta)}` : ""}${C.medido ? ` · ${t(`medido el ${dia(C.medido)}`, `measured ${dia(C.medido)}`)}` : ""}</p></section>`;
+      <div class="tarjeta cx-bars">${barras(t("Respuesta por cada 1.000 seguidores", "Response per 1,000 followers"), filas, "i1000", 2)}${barras(t("Publicaciones por semana", "Posts per week"), filas, "por_semana", 1)}</div>
+      </section>`;
   }
 
   // 2 · Lo que les funcionó este mes: las imágenes de sus mejores publicaciones. Al tocar una, se abre el visor.
@@ -182,14 +189,13 @@ const Competencia = (() => {
       .sort((a, b) => (b.i1000 ?? 0) - (a.i1000 ?? 0)).slice(0, 8);
     GAL = items;
     if (!items.length) return "";
-    return `<section class="cx-s" aria-labelledby="cxGalT"><div class="cx-s-c"><h2 id="cxGalT">${t("Lo que les funcionó este mes", "What worked for them this month")}</h2><span class="cx-s-a">${t("Toca una para verla", "Tap one to view it")}</span></div>
+    return `<section class="cx-s cx-funciono" id="cxFun" aria-labelledby="cxGalT"><div class="cx-s-c"><h2 id="cxGalT">${t("Lo que les funcionó este mes", "What worked for them this month")}</h2><span class="cx-s-a">${t("Toca una para verla", "Tap one to view it")}</span></div>
       <div class="cx-gal">${items.map((g, i) => `<article class="cx-g">
         <button type="button" class="cx-g-img ${portadaOk(g.portada) ? "" : "sin"}" data-cx-ver="${i}" aria-label="${t(`Ver la publicación de ${esc(g.quien)}`, `View ${esc(g.quien)}'s post`)}">${portadaOk(g.portada) ? `<img src="${esc(g.portada)}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">` : `<span class="cx-g-sin">${fmtIco(g)}<span>${t("Ver la publicación", "View the post")}</span></span>`}
           <span class="cx-g-f">${fmtIco(g)}${esc(fmtTx(g))}</span><span class="cx-g-r"><b>${nf(g.i1000, 1)}</b> ${t("por 1.000", "per 1,000")}</span></button>
         <div class="cx-g-p"><b>${esc(g.quien)}</b><span>${dia(g.dia)}</span></div>${C.marcas?.length > 1 && g.marca && !marcaAct() ? `<span class="cx-g-mk">${esc(g.marca)}</span>` : ""}
         ${puede() ? `<button type="button" class="btn chico cx-g-h" data-cx-asi="${i}">${ico("chispa")} ${t("Hacer una así", "Make one like it")}</button>` : ""}
-      </article>`).join("")}</div>
-      <p class="cx-fuente mono">${t("Imágenes servidas por Instagram (conexión oficial). Respuesta = «me gusta» más comentarios por cada 1.000 seguidores.", "Images served by Instagram (official connection). Response = likes plus comments per 1,000 followers.")}</p></section>`;
+      </article>`).join("")}</div></section>`;
   }
 
   // El visor de Digital Whisper: la imagen (o el reel) y el pie con el visor oficial de Instagram, y al lado los números y las acciones.
@@ -267,28 +273,33 @@ const Competencia = (() => {
     location.hash = "#/crear";
   }
 
-  // 1 · (C4 · 11-dic) Lo primero: los anuncios de la competencia. Los que llevan más tiempo y los nuevos, en tarjetas compactas, cada
-  // una con el competidor, su marca y la fecha, «Hacer un ad así» y «Ver el anuncio». Debajo, la presión publicitaria (estimación).
+  // 2 · Sus anuncios. (C4 · 11-dic) iban primero; (C5 · 12-dic) van después de lo que les funcionó y con menos: 4 tarjetas (2 de los
+  // que llevan más tiempo, que son los que les funcionan, y 2 nuevos; si faltan de un lado se completan con el otro), de a uno por
+  // competidor. El resto está en el detalle, a un toque. Arriba a la derecha, cuántos tienen activos y cuándo se revisaron.
   function anuncios(gs) {
     const cs = gs.flatMap((g) => g.cs).filter((c) => c.revisado);
     const todos = cs.flatMap((c) => (c.anuncios || []).filter((a) => a.estado === "activo" && !a.ejemplo).map((a) => ({ ...a, quien: c.nombre, marca: c.marca, comp_id: c.id })));
-    const pend = gs.flatMap((g) => g.cs).filter((c) => !c.revisado);
     const tit = t("Los anuncios de tu competencia", "Your competitors' ads");
-    if (!todos.length && !cs.length) return `<section class="cx-s cx-ads-top" id="cxAds"><div class="cx-s-c"><h2>${tit}</h2></div><div class="vacio">${t("La revisión de anuncios de este mes todavía no está hecha.", "This month's ad review is not done yet.")}</div></section>`;
-    // De a uno por competidor (para que no sean los 4 de la misma marca); entre los del mismo día, primero los que dicen oferta o llamado.
-    const variado = (xs) => { const por = new Map(); xs.forEach((a) => por.set(a.quien, [...(por.get(a.quien) || []), a])); const out = [];
-      for (let k = 0; out.length < 4 && k < 50; k++) for (const v of por.values()) if (v[k] && out.length < 4) out.push(v[k]); return out; };
+    if (!cs.length) return `<section class="cx-s cx-ads-top" id="cxAds"><div class="cx-s-c"><h2>${tit}</h2></div><div class="vacio">${t("La revisión de anuncios de este mes todavía no está hecha.", "This month's ad review is not done yet.")}</div></section>`;
+    // De a uno por competidor (para que no sean todos de la misma marca); entre los del mismo día, primero los que dicen oferta.
+    const variado = (xs, n) => { const por = new Map(); xs.forEach((a) => por.set(a.quien, [...(por.get(a.quien) || []), a])); const out = [];
+      for (let k = 0; out.length < n && k < 50; k++) for (const v of por.values()) if (v[k] && out.length < n) out.push(v[k]); return out; };
     const dice = (a) => (vale(a.oferta) ? 2 : 0) + (vale(a.llamado) ? 1 : 0);
-    const largos = variado(todos.filter((a) => a.dias >= 30).sort((a, b) => b.dias - a.dias || dice(b) - dice(a)));
-    const nuevos = variado(todos.filter((a) => a.dias < 30).sort((a, b) => String(b.activo_desde).localeCompare(String(a.activo_desde)) || dice(b) - dice(a) || b.id - a.id));
+    const porTiempo = (xs) => [...xs].sort((a, b) => b.dias - a.dias || dice(b) - dice(a));
+    const porFecha = (xs) => [...xs].sort((a, b) => String(b.activo_desde).localeCompare(String(a.activo_desde)) || dice(b) - dice(a) || b.id - a.id);
+    const L = todos.filter((a) => a.dias >= 30), N = todos.filter((a) => !(a.dias >= 30));
+    // Los nuevos, primero de competidores que no salieron entre los que llevan más tiempo.
+    const otros = (xs, ya) => { const q = new Set(ya.map((a) => a.quien)); return [...xs.filter((a) => !q.has(a.quien)), ...xs.filter((a) => q.has(a.quien))]; };
+    let largos = variado(porTiempo(L), 2), nuevos = variado(otros(porFecha(N), largos), 2);
+    if (largos.length < 2) nuevos = variado(otros(porFecha(N), largos), 4 - largos.length);
+    if (nuevos.length < 2) largos = variado(porTiempo(L), 4 - nuevos.length);
+    const elegidos = [...largos, ...nuevos];
     const tot = cs.reduce((s, c) => s + (c.total_activos ?? c.activos ?? 0), 0), aprox = cs.some((c) => c.total_aprox);
-    const pres = cs.filter((c) => c.indice).sort((a, b) => b.indice.valor - a.indice.valor);
-    return `<section class="cx-s cx-ads-top" id="cxAds" aria-labelledby="cxAdT"><div class="cx-s-c"><h2 id="cxAdT">${tit}</h2>${tot ? `<span class="cx-s-a">${t(`${aprox ? "~" : ""}${nf(tot)} activos en Meta entre ${cs.length === 1 ? "1 competidor" : `los ${cs.length}`}`, `${aprox ? "~" : ""}${nf(tot)} active on Meta across ${cs.length}`)}</span>` : ""}</div>
-      ${largos.length ? `<h3 class="cx-sub">${t("Los que llevan más tiempo", "Running the longest")}</h3><div class="cx-ads2">${largos.map((a) => tarjetaAd(a)).join("")}</div>` : ""}
-      ${nuevos.length ? `<h3 class="cx-sub">${t("Nuevos este mes", "New this month")}</h3><div class="cx-ads2">${nuevos.map((a) => tarjetaAd(a)).join("")}</div>` : ""}
-      ${todos.length > largos.length + nuevos.length ? `<p class="cx-fuente mono">${t(`${todos.length - largos.length - nuevos.length} anuncios más en el detalle por competidor, abajo.`, `${todos.length - largos.length - nuevos.length} more ads in the competitor detail below.`)}</p>` : ""}
-      ${pend.length ? `<p class="cx-fuente mono">${t(`Sin revisar todavía: ${lista2(pend.map((c) => esc(c.nombre)))}.`, `Not reviewed yet: ${lista2(pend.map((c) => esc(c.nombre)))}.`)}</p>` : ""}
-      ${pres.length ? `<div class="cx-pmini abajo" role="list" aria-label="${t("Presión publicitaria, estimación", "Ad pressure, estimate")}"><span class="cx-pmini-t">${t("Presión publicitaria", "Ad pressure")} <span class="cx-est">${t("estimación", "estimate")}</span></span>${pres.map((c) => `<span class="cx-pm" role="listitem" title="${t("No es lo que invierten: resume cuántos anuncios tiene y cuánto tiempo llevan.", "Not their spend: it sums up how many ads they run and for how long.")}"><b>${esc(c.nombre)}</b><i class="cx-pm-b" aria-hidden="true"><i style="width:${c.indice.valor}%"></i></i><span>${c.indice.valor} · ${esc(c.indice.nivel)}</span></span>`).join("")}</div>` : ""}</section>`;
+    const rev = cs.map((c) => c.revisado?.cuando).filter(Boolean).sort().pop();
+    const lado = [tot ? t(`${aprox ? "~" : ""}${nf(tot)} activos`, `${aprox ? "~" : ""}${nf(tot)} active`) : "", rev ? t(`revisados el ${dia(rev)}`, `reviewed ${dia(rev)}`) : ""].filter(Boolean).join(" · ");
+    return `<section class="cx-s cx-ads-top" id="cxAds" aria-labelledby="cxAdT"><div class="cx-s-c"><h2 id="cxAdT">${tit}</h2>${lado ? `<span class="cx-s-a">${Mayus(lado)}</span>` : ""}</div>
+      ${elegidos.length ? `<div class="cx-ads2">${elegidos.map((a) => tarjetaAd(a)).join("")}</div>` : `<div class="vacio">${t("No tienen anuncios activos.", "They have no active ads.")}</div>`}
+      ${todos.length > elegidos.length ? `<button type="button" class="btn chico fantasma cx-ads-mas" data-cx-vertodos>${t(`Ver los ${nf(todos.length)} anuncios`, `See all ${nf(todos.length)} ads`)}</button>` : ""}</section>`;
   }
 
   // «Hacer un ad así» (C4 · 11-dic): como todo botón de recrear, primero la hoja del detalle y, en Empresas, «Agendar una producción».
@@ -308,16 +319,16 @@ const Competencia = (() => {
     else if (typeof Crear !== "undefined") { Crear.prellenar(pedido); location.hash = "#/crear"; }
   }
 
-  // 4 · Qué podría responder: las propuestas que pasaron la coherencia. «Aprobar», «Pedir un post así» o «No me interesa».
+  // 4 · Ideas para responder: las propuestas que pasaron la coherencia. «Aprobar», «Pedir un post así» o «No me interesa».
+  // (C5 · 12-dic) Sin propuestas no hay bloque; cada una con su formato, su título y su texto (3 líneas a lo más).
   function respuestas(marca) {
     const ps = (C.propuestas || []).filter((p) => !marca || p.marca === marca);
-    if (!ps.length) return `<section class="cx-s"><div class="cx-s-c"><h2>${t(`Qué podría responder ${nombreCuenta()}`, `How ${nombreCuenta()} could respond`)}</h2></div><div class="vacio">${C.propuestas_de ? t("No hay propuestas para esta marca este mes.", "No proposals for this brand this month.") : t("Las propuestas llegan con la revisión del mes.", "Proposals come with the monthly review.")}</div></section>`;
-    return `<section class="cx-s" aria-labelledby="cxPrT"><div class="cx-s-c"><h2 id="cxPrT">${t(`Qué podría responder ${nombreCuenta()}`, `How ${nombreCuenta()} could respond`)}</h2>${C.propuestas_vista_previa ? `<span class="pill">${t("Propuestas del mes, antes del cierre", "This month's proposals, before closing")}</span>` : ""}</div>
-      <div class="cx-resp2">${ps.map((p) => `<article class="tarjeta cx-p2 ${p.aprobada ? "ok" : ""}" data-ref="${esc(p.ref)}"><div class="cx-p-c">${C.marcas?.length > 1 && p.marca ? `<em class="mk-tg">${esc(p.marca)}</em>` : ""}<span class="pill">${esc(FMT[p.formato] || p.formato)}</span>${p.prioridad === "alta" ? `<span class="pill pend">${t("Prioridad alta", "High priority")}</span>` : ""}<span class="pill ok" title="${t("Pasó los 8 puntos de la revisión de coherencia, incluido que no nombra a la competencia ni copia sus ofertas.", "Passed the 8 consistency checks, including not naming competitors or copying their offers.")}">${ico("escudo")} ${t("Revisada", "Reviewed")}</span></div>
-        <h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p>${p.por_que ? `<p class="cx-p2-q">${ico("senal")} ${esc(p.por_que)}</p>` : ""}
+    if (!ps.length) return "";
+    return `<section class="cx-s cx-ideas" aria-labelledby="cxPrT"><div class="cx-s-c"><h2 id="cxPrT">${t("Ideas para responder", "Ideas to respond")}</h2></div>
+      <div class="cx-resp2">${ps.map((p) => `<article class="tarjeta cx-p2 ${p.aprobada ? "ok" : ""}" data-ref="${esc(p.ref)}"><div class="cx-p-c">${C.marcas?.length > 1 && p.marca && !marca ? `<em class="mk-tg">${esc(p.marca)}</em>` : ""}<span class="pill">${esc(FMT[p.formato] || p.formato)}</span>${p.prioridad === "alta" ? `<span class="pill pend">${t("Prioridad alta", "High priority")}</span>` : ""}</div>
+        <h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p>
         <div class="cx-p2-b">${p.aprobada ? `<span class="cx-p2-ok">${ico("check")} ${t("Aprobada: Creative Whisper la prepara y te llega a «Aprobar».", "Approved: Creative Whisper prepares it and it reaches «Approve».")}</span>`
-          : puede() ? `<button class="btn chico pri" type="button" data-cx-aprobar="${esc(p.ref)}">${ico("check")} ${t("Aprobar", "Approve")}</button><button class="btn chico" type="button" data-cx-usar="${esc(p.ref)}" data-para="post">${ico("mas")} ${t("Pedir un post así", "Request a post like it")}</button><button class="btn chico fantasma" type="button" data-cx-descartar="${esc(p.ref)}">${t("No me interesa", "Not interested")}</button>` : ""}</div></article>`).join("")}</div>
-      ${C.no_pasaron?.n ? `<p class="cx-fuente mono">${ico("escudo")} ${C.no_pasaron.n === 1 ? t("1 propuesta no pasó la revisión y no se muestra.", "1 proposal did not pass the review and is not shown.") : t(`${C.no_pasaron.n} propuestas no pasaron la revisión y no se muestran.`, `${C.no_pasaron.n} proposals did not pass the review and are not shown.`)}</p>` : ""}</section>`;
+          : puede() ? `<button class="btn chico pri" type="button" data-cx-aprobar="${esc(p.ref)}">${ico("check")} ${t("Aprobar", "Approve")}</button><button class="btn chico" type="button" data-cx-usar="${esc(p.ref)}" data-para="post">${ico("mas")} ${t("Pedir un post así", "Request a post like it")}</button><button class="btn chico fantasma" type="button" data-cx-descartar="${esc(p.ref)}">${t("No me interesa", "Not interested")}</button>` : ""}</div></article>`).join("")}</div></section>`;
   }
 
   // Marca sin competidores: una frase y un solo botón para proponerlos.
@@ -359,17 +370,14 @@ const Competencia = (() => {
     if (cxc) cxc.envolver(C, "");   // deja listos los datos de la lista antes de armar el detalle (avatares y menú)
     const bm = cxc ? cxc.botonMovil() : "";
     const der = ult || bm ? `<div class="der">${bm}${ult ? `<button class="btn chico" type="button" data-cx-rep="${esc(ult.mes)}">${ico("bajar")} ${t("Descargar el reporte", "Download the report")}</button>` : ""}</div>` : "";
-    const rev = gs.flatMap((g) => g.cs).filter((c) => c.revisado).map((c) => c.revisado.cuando).sort().pop();
-    // (C4) Primero lo de los anuncios, también en esta línea.
-    const linea = `<p class="cx-fuente mono cx-top">${rev ? t(`Anuncios: revisados el ${dia(rev)}`, `Ads: reviewed ${dia(rev)}`) : t("Anuncios: revisión pendiente", "Ads: review pending")} · ${C.medido ? t(`Instagram: medido el ${dia(C.medido)}`, `Instagram: measured ${dia(C.medido)}`) : t("Instagram: sin medir", "Instagram: not measured")}</p>`;
     ADS = [];
     let cuerpo;
     if (marca && !gs.length) { GAL = []; cuerpo = porDefinir(marca) + plegados(marca, gs); }
     else {
       const faltan = marca ? [] : lista().filter((m) => !C.competidores.some((c) => !c.ejemplo && c.marca === m));
-      // (C4 · pedido de Matías, 11-dic 21:33) Primero los anuncios de la competencia y lo que les funcionó (con las imágenes); después
-      // lo demás: su marca frente a la competencia, las propuestas, las otras marcas y, plegado, el detalle por competidor.
-      cuerpo = linea + anuncios(gs) + galeria(gs) + gs.map(frente).join("") + respuestas(marca)
+      // (C5 · pedido de Matías, 12-dic 12:21) Primero lo que les funcionó este mes (las imágenes); después sus anuncios, su marca
+      // frente a la competencia, las ideas para responder, las otras marcas y, plegado, el detalle por competidor.
+      cuerpo = galeria(gs) + anuncios(gs) + gs.map(frente).join("") + respuestas(marca)
         + (faltan.length ? `<section class="cx-s cx-faltan"><div class="cx-s-c"><h2>${t("Otras marcas", "Other brands")}</h2></div><ul>${faltan.map((m) => `<li><b>${esc(m)}</b><span>${t("Falta decidir a quién mirar.", "Still to decide who to watch.")}</span>${puede() ? `<button type="button" class="btn chico" data-cx-proponer="${esc(m)}">${t("Proponer competidores", "Suggest competitors")}</button>` : ""}</li>`).join("")}</ul></section>` : "")
         + plegados(marca, gs);
     }
@@ -427,6 +435,8 @@ const Competencia = (() => {
     $$("[data-cx-proponer]").forEach((b) => (b.onclick = () => proponer(b.dataset.cxProponer, b)));
     $$("[data-cx-rep]").forEach((b) => (b.onclick = () => abrirReporte(b.dataset.cxRep, b.dataset.imprimir === "1")));
     $$("[data-cx-marca]").forEach((b) => (b.onclick = () => { if (typeof Marcas !== "undefined") Marcas.elegir(b.dataset.cxMarca); }));
+    $$("[data-cx-vertodos]").forEach((b) => (b.onclick = () => { const det = $("#cxDet"); if (!det) return; det.open = true; DET_ABIERTO = true;
+      det.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }));
     $$("[data-cxd-todos]").forEach((b) => (b.onclick = () => { const g = b.previousElementSibling; g.classList.add("todos"); b.remove(); }));
     $$(".cxd .cx-g-img img").forEach((im) => { const q = () => { const p = im.parentNode; p.classList.add("sin"); im.remove(); p.insertAdjacentHTML("afterbegin", `<span class="cx-g-sin">${ico("imagen")}<span>${t("Ver la publicación", "View the post")}</span></span>`); }; if (im.complete && !im.naturalWidth) q(); else im.onerror = q; });
     if (typeof Competidores !== "undefined") { Competidores.enlazar(); $$(".cxd [data-cxc-menu]").forEach((b) => Competidores.enlazarEn(b.parentNode)); }
