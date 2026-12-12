@@ -12,14 +12,14 @@ const en = (n, h) => new Date(`${dia(n)}T${h}:00-05:00`).toISOString();
 const hace = (min) => new Date(Date.now() - min * 60000).toISOString();
 const SUG = en(1, '19:00');
 const posts = () => [
-  { id: 801, lote: dia(1), formato: 'Post', red: 'Instagram', titulo: 'Sí hacemos envíos', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(1, '13:00'), slides: [IMG + 'a.jpg'], texto: 'Hacemos envíos a todo Quito.', hashtags: [], senal: { tipo: 'pregunta', tema: 'envíos' }, marca: 'BMW', vencida: null },
-  { id: 802, lote: dia(1), formato: 'Post', red: 'Instagram', titulo: 'Viernes de piña', origen: 'manual', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(2, '13:00'), slides: [IMG + 'b.jpg'], texto: 'Viernes de piña.', hashtags: [], senal: { tipo: 'pedido' }, marca: 'BMW', vencida: null },
+  { id: 801, lote: dia(1), formato: 'Post', red: 'Instagram', titulo: 'Sí hacemos envíos', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(1, '13:00'), slides: [IMG + 'a.jpg'], texto: 'Hacemos envíos a todo Quito.', hashtags: [], senal: { tipo: 'pregunta', tema: 'envíos' }, marca: 'Norte', vencida: null },
+  { id: 802, lote: dia(1), formato: 'Post', red: 'Instagram', titulo: 'Viernes de piña', origen: 'manual', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(2, '13:00'), slides: [IMG + 'b.jpg'], texto: 'Viernes de piña.', hashtags: [], senal: { tipo: 'pedido' }, marca: 'Norte', vencida: null },
   // Vencidas (de la semana pasada: igual salen en el grupo).
-  { id: 901, lote: dia(-7), formato: 'Post', red: 'Instagram', titulo: 'BMW iX3 · sin IVA', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(-2, '13:00'), slides: [IMG + 'c.jpg'], texto: 'Eléctrico y sin IVA.', hashtags: [], senal: { tipo: 'base' }, marca: 'BMW',
+  { id: 901, lote: dia(-7), formato: 'Post', red: 'Instagram', titulo: 'Lata piña · sin azúcar', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(-2, '13:00'), slides: [IMG + 'c.jpg'], texto: 'Piña y sin azúcar.', hashtags: [], senal: { tipo: 'base' }, marca: 'Norte',
     vencida: { desde: en(-2, '13:00'), sugerencia: SUG, texto: null, nota: null } },
-  { id: 902, lote: dia(-7), formato: 'Post', red: 'Instagram', titulo: 'Open house <b>MINI</b>', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(-1, '13:00'), slides: [IMG + 'd.jpg'], texto: 'Te esperamos este sábado.', hashtags: [], senal: { tipo: 'base' }, marca: 'MINI',
+  { id: 902, lote: dia(-7), formato: 'Post', red: 'Instagram', titulo: 'Open house <b>Sur</b>', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 1, programar_en: en(-1, '13:00'), slides: [IMG + 'd.jpg'], texto: 'Te esperamos este sábado.', hashtags: [], senal: { tipo: 'base' }, marca: 'Sur',
     vencida: { desde: en(-1, '13:00'), sugerencia: en(2, '19:00'), texto: { frase: 'este sábado', motivo: 'relativa' }, nota: null } },
-  { id: 903, lote: dia(-7), formato: 'Post', red: 'Instagram', titulo: 'DIOR · Miss Dior', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 2, programar_en: hace(200), slides: [IMG + 'e.jpg'], texto: 'Miss Dior Eau de Parfum.', hashtags: [], senal: { tipo: 'base' }, marca: 'DIOR',
+  { id: 903, lote: dia(-7), formato: 'Post', red: 'Instagram', titulo: 'Aroma · para regalar', origen: 'tanda', clase: 'post', estado: 'por_revisar', version: 2, programar_en: hace(200), slides: [IMG + 'e.jpg'], texto: 'Un regalo que se reconoce.', hashtags: [], senal: { tipo: 'base' }, marca: 'Aroma',
     vencida: { desde: hace(200), sugerencia: en(1, '13:00'), texto: null, nota: 'Se pasó su hora (era para…) y no se publicó.' } },
 ];
 const VENC = [901, 902, 903];
@@ -77,7 +77,7 @@ test('Studio · Aprobar: las vencidas salen de la semana y quedan plegadas en «
   const t2 = g.locator('.vc-p[data-vc="902"]');
   await expect(t2.locator('[data-vc-txt]')).toContainText('Fecha vencida en el texto');
   await expect(t2.locator('[data-vc-txt]')).toContainText('este sábado');
-  await expect(t2.locator('.vc-tit')).toHaveText('Open house <b>MINI</b>');
+  await expect(t2.locator('.vc-tit')).toHaveText('Open house <b>Sur</b>');
   await expect(t2.locator('[data-vc-acc="recrear"]')).toHaveClass(/pri/);
   await expect(t2.locator('[data-vc-acc="descartar"]')).toBeVisible();
   await expect(t2.locator('[data-vc-acc="ya"]')).toHaveCount(0);
@@ -97,7 +97,7 @@ test('Studio · Reprogramar: pide la fecha con la sugerida puesta y aprueba para
   await page.locator('.vc-p[data-vc="901"] [data-vc-acc="reprogramar"]').click();
   const d = page.locator('dialog#vcDialogo'); await expect(d).toBeVisible();
   await expect(d).toContainText('Sugerida');
-  await expect(d).toContainText('BMW');
+  await expect(d).toContainText('Norte');
   const v = await d.locator('input[type="datetime-local"]').inputValue();
   expect(Date.parse(v)).toBe(Date.parse(SUG));                         // la sugerida, en la hora de este dispositivo
   await d.locator('button[value="aprobar"]').click();
