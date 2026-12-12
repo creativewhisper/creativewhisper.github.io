@@ -1,15 +1,15 @@
-// C4 · 11-dic-2026 · Studio → Competencia: primero los anuncios de la competencia y después lo demás (pedido de Matías, 11-dic 21:33:
-// «En competencia que salgan primero los ads de la competencia y después la demás info»). Se prueba a 1366 (pc) y a 390 (cel):
-// · lo primero, debajo del título, son sus anuncios (competidor, marca, fecha, «Hacer un ad así» y «Ver el anuncio»), y se ven sin bajar;
-// · después, en este orden: la presión (estimación), lo que les funcionó (imágenes con «Hacer una así»), su marca frente a la
-//   competencia, las propuestas, las otras marcas y, plegado, el detalle por competidor;
-// · en el detalle, cada competidor también empieza por sus anuncios, y la cuenta propia va al final;
-// · «Hacer un ad así» abre la hoja del detalle (y en Empresas «Agendar una producción») y sigue en «Crear un ad» sin pedir nada al servidor;
-// · tú (AB desde el 11-dic), usted e inglés.
+// C5 · 12-dic-2026 · Studio → Competencia, más simple (pedido de Matías, 12-dic 12:21: «En la pestaña de competencia… que primero
+// salga lo que les funcionó este mes y lo demás… más sencillo para comunicar al cliente sin tanto texto»). Antes C4 (11-dic) ponía
+// primero los anuncios; ahora, a 1366 (pc) y a 390 (cel):
+// · lo primero es lo que les funcionó este mes (las imágenes con «Hacer una así»), y se ve sin bajar; en el celular, en una tira;
+// · después sus anuncios: 4 tarjetas cortas (2 que llevan más tiempo y 2 nuevas, de competidores distintos), cada una con el
+//   competidor, «170 días» o «Nuevo», el titular, la oferta si hay, «Hacer un ad así» y «Ver el anuncio»; el resto en el detalle;
+// · su marca frente a la competencia, «Ideas para responder» (sin propuestas no hay bloque), las otras marcas y lo plegado;
+// · fuera de la vista: la línea de fechas, la presión, los subtítulos de grupo y las notas de fuente;
+// · en el detalle, cada competidor sigue empezando por sus anuncios; «Hacer un ad así» abre la hoja y sigue en «Crear un ad»;
+// · tú, usted e inglés; quien solo lee no tiene los botones de hacer.
 // Datos: competencia-c3-datos.json (competencia_vista de Álvarez Barba del 10-dic, más Ducati y Harley-Davidson). Las respuestas del
 // servidor se simulan: no se crea ningún ad ni pieza, no se gastan créditos y no se aprueba nada.
-import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 
 const D = JSON.parse(readFileSync(new URL('./competencia-c3-datos.json', import.meta.url)));
 const portada = (id) => `https://scontent.cdninstagram.com/v/prueba-${id}.jpg`;
@@ -21,7 +21,7 @@ const MARCAS = D.marcas;
 const adsVer = { listo_db: true, mes: '2026-12-01', hoy: '2026-12-11', marcas: MARCAS, trato: 'tu', modo_demo: true, ejemplo: false, ads: [], descartados: [], puedo: { editar: true, aprobar: true },
   por_marca: MARCAS.map((m) => ({ marca: m, tope: 1000, comprometido: 0, restante: 1000, uso_pct: 0, por_aprobar: 0 })) };
 
-async function studio(page, { trato = 'tu', plan = 'empresas', rol = 'dueno', lang = 'es' } = {}) {
+async function studio(page, { trato = 'tu', plan = 'empresas', rol = 'dueno', lang = 'es', mod = (d) => d } = {}) {
   const st = { pedidos: [] };
   await page.route(/https:\/\/[a-z0-9.-]+\.cdninstagram\.com\//, (r) => r.fulfill({ body: PNG, contentType: 'image/png' }));
   await page.route('https://www.instagram.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body>Visor de Instagram (simulado)</body>' }));
@@ -35,7 +35,7 @@ async function studio(page, { trato = 'tu', plan = 'empresas', rol = 'dueno', la
     if (b.accion === 'posts') return r.fulfill({ json: { posts: [], yo: { rol, puede_editar: rol !== 'lector', puede_aprobar: rol !== 'lector' }, horas: null, cierre: null, producciones: [] } });
     if (b.accion === 'marcas') return r.fulfill({ json: { marcas: MARCAS, yo: 'u:7', uso: [] } });
     if (b.accion === 'avisos') return r.fulfill({ json: { avisos: [], no_leidos: 0, yo: { rol }, push: { disponible: false } } });
-    if (b.accion === 'competencia_ver') return r.fulfill({ json: ver(trato) });
+    if (b.accion === 'competencia_ver') return r.fulfill({ json: mod(ver(trato)) });
     if (b.accion === 'ads_ver') return r.fulfill({ json: { ...adsVer, trato } });
     if (b.accion === 'producciones') return r.fulfill({ json: { producciones: [], marcas: [], sedes: [], puedo: { pedir: true }, trato } });
     return r.fulfill({ json: {} });
@@ -48,66 +48,114 @@ async function sinDesborde(page) { const a = await page.evaluate(() => [document
 const elegirMarca = (page, m) => page.evaluate((x) => Marcas.elegir(x), m);
 // Lo que hay en la columna de Competencia, en el orden de la página: un nombre por bloque.
 const bloques = (page) => page.evaluate(() => [...document.querySelector('.cxc-main').children].map((e) =>
-  e.id === 'cxAds' ? 'anuncios' : e.classList.contains('cx-top') ? 'linea' : e.querySelector('.cx-gal') ? 'funciono' : e.classList.contains('cx-frente') ? 'frente'
-    : e.querySelector('.cx-resp2') || e.querySelector('#cxPrT') ? 'propuestas' : e.classList.contains('cx-faltan') ? 'otras' : e.classList.contains('cx-pleg') ? 'plegado' : e.className || e.tagName));
+  e.id === 'cxFun' ? 'funciono' : e.id === 'cxAds' ? 'anuncios' : e.classList.contains('cx-top') ? 'linea' : e.classList.contains('cx-frente') ? 'frente'
+    : e.classList.contains('cx-ideas') ? 'propuestas' : e.classList.contains('cx-faltan') ? 'otras' : e.classList.contains('cx-pleg') ? 'plegado' : e.className || e.tagName));
 const arriba = async (loc) => (await loc.boundingBox()).y;
+// Lo que se ve sin abrir nada (todo menos lo plegado de abajo).
+const vista = (page) => page.locator('.cxc-main > :not(.cx-pleg)');
 
-test('Competencia · lo primero son los anuncios de la competencia y se ven sin bajar; después lo demás, en orden', async ({ page }) => {
+test('Competencia · lo primero es lo que les funcionó este mes y se ve sin bajar; después los anuncios y lo demás, en orden', async ({ page }) => {
   await studio(page);
   const vh = page.viewportSize().height;
-  await expect(page.locator('.cx-top')).toHaveText(/^Anuncios: revisados el 9 dic · Instagram: medido el 10 dic$/);
-  await expect(page.locator('#cxAds h2')).toHaveText('Los anuncios de tu competencia');
-  expect(await bloques(page)).toEqual(['linea', 'anuncios', 'funciono', 'frente', 'frente', 'propuestas', 'otras', 'plegado']);
-  // Sin bajar: el título de los anuncios y el primer anuncio están en la primera pantalla.
-  const primera = page.locator('#cxAds .cx-ad2').first();
+  await expect(page.locator('#cxFun h2')).toHaveText('Lo que les funcionó este mes');
+  expect(await bloques(page)).toEqual(['funciono', 'anuncios', 'frente', 'frente', 'propuestas', 'otras', 'plegado']);
+  // Sin bajar: el título y la primera imagen están en la primera pantalla.
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  expect(await arriba(page.locator('#cxAds h2'))).toBeLessThan(vh);
-  expect(await arriba(primera), 'el primer anuncio se ve al abrir').toBeLessThan(vh - 60);
-  // Nada de «lo demás» va antes de los anuncios.
-  const yAds = await arriba(page.locator('#cxAds'));
-  for (const sel of ['.cx-gal', '.cx-frente', '.cx-concl', '.cx-bars', '.cx-resp2', '.cx-faltan', '#cxDet']) expect(await arriba(page.locator(sel).first()), `${sel} va después de los anuncios`).toBeGreaterThan(yAds);
-  // Dentro de los anuncios: primero las tarjetas y al final la presión (estimación).
-  const ultima = page.locator('#cxAds .cx-ad2').last();
-  expect(await arriba(page.locator('#cxAds .cx-pmini'))).toBeGreaterThan(await arriba(ultima));
-  await expect(page.locator('#cxAds .cx-pmini')).toContainText('estimación');
-  // Y en el orden de la página: anuncios < lo que les funcionó < su marca frente a la competencia < propuestas < detalle.
+  expect(await arriba(page.locator('#cxFun h2'))).toBeLessThan(vh);
+  expect(await arriba(page.locator('#cxFun .cx-g-img').first()), 'la primera imagen se ve al abrir').toBeLessThan(vh - 60);
+  // En el orden de la página: lo que les funcionó < sus anuncios < su marca frente a la competencia < ideas < detalle.
   const ys = [];
-  for (const sel of ['#cxAds', '.cx-gal', '.cx-frente', '.cx-resp2', '#cxDet']) ys.push(await arriba(page.locator(sel).first()));
+  for (const sel of ['#cxFun', '#cxAds', '.cx-frente', '.cx-resp2', '#cxDet']) ys.push(await arriba(page.locator(sel).first()));
   expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+  // Menos texto a la vista: sin la línea de fechas, sin la presión, sin subtítulos de grupo y sin notas de fuente fuera de lo plegado.
+  await expect(page.locator('.cx-top')).toHaveCount(0);
+  await expect(page.locator('#cxAds .cx-pmini, #cxAds .cx-sub')).toHaveCount(0);
+  await expect(vista(page).locator('.cx-fuente, .cx-bar-n')).toHaveCount(0);
   await sinDesborde(page);
 });
 
-test('Competencia · cada anuncio de arriba trae el competidor, la marca, la fecha, «Hacer un ad así» y «Ver el anuncio»', async ({ page }) => {
+test('Competencia · lo que les funcionó: 8 imágenes con «Hacer una así»; en el celular, en una tira que se desliza', async ({ page }) => {
   await studio(page);
-  const a1 = page.locator('#cxAds .cx-ads2').first().locator('.cx-ad2').first();
-  await expect(a1.locator('.cx-ad2-q b')).toHaveText('Audi');
+  const g = page.locator('#cxFun .cx-g');
+  await expect(g).toHaveCount(8);
+  await expect(page.locator('#cxFun [data-cx-asi]')).toHaveCount(8);
+  await expect(g.first()).toContainText('Porsche');
+  await expect(page.locator('#cxFun .cx-s-a')).toHaveText('Toca una para verla');
+  const gal = page.locator('#cxFun .cx-gal');
+  if (page.viewportSize().width < 500) {
+    expect(await gal.evaluate((e) => getComputedStyle(e).display)).toBe('flex');
+    expect(await gal.evaluate((e) => e.scrollWidth > e.clientWidth + 10), 'la tira se desliza').toBe(true);
+    // Los anuncios quedan cerca: el título de los anuncios está a menos de dos pantallas.
+    expect(await arriba(page.locator('#cxAds h2'))).toBeLessThan(page.viewportSize().height * 2);
+  } else {
+    expect(await gal.evaluate((e) => getComputedStyle(e).display)).toBe('grid');
+  }
+  await sinDesborde(page);
+});
+
+test('Competencia · sus anuncios: 4 tarjetas cortas (2 que llevan más tiempo y 2 nuevos), y el resto a un toque', async ({ page }) => {
+  await studio(page);
+  const ads = page.locator('#cxAds');
+  await expect(ads.locator('h2')).toHaveText('Los anuncios de tu competencia');
+  await expect(ads.locator('.cx-s-a')).toHaveText('~155 activos · revisados el 9 dic');
+  const c = ads.locator('.cx-ad2');
+  await expect(c).toHaveCount(4);
+  // De a uno por competidor: Audi y Porsche (los que llevan más tiempo), Volvo y Mercedes-Benz (los nuevos).
+  expect(await c.locator('.cx-ad2-q b').allInnerTexts()).toEqual(['Audi', 'Porsche', 'Volvo', 'Mercedes-Benz']);
+  const a1 = c.first();
   await expect(a1.locator('.cx-ad2-q .cxc-av')).toBeVisible();
   await expect(a1.locator('.cx-ad2-q .mk-tg')).toHaveText('BMW');   // «Todas» con varias marcas: dice con cuál compite
   await expect(a1.locator('.cx-ad2-n')).toHaveText('170 días');
-  await expect(a1.locator('.cx-ad2-d')).toHaveText('Activo desde el 22 jun');
+  await expect(a1.locator('.cx-ad2-n')).toHaveClass(/largo/);
+  await expect(a1.locator('.cx-ad2-n')).toHaveAttribute('title', 'Activo desde el 22 jun');
   await expect(a1.locator('h4')).toHaveText('All New Audi Q5');
-  await expect(a1.locator('[data-cx-adasi]')).toHaveText(/Hacer un ad así/);
   await expect(a1.locator('a', { hasText: 'Ver el anuncio' })).toHaveAttribute('href', 'https://www.facebook.com/ads/library/?id=4613847318837468');
-  // Todas las tarjetas: nombre, fecha y los dos botones; nada se corta ni se sale de su tarjeta.
-  const n = await page.locator('#cxAds .cx-ad2').count();
-  expect(n).toBe(8);
-  for (let i = 0; i < n; i++) {
-    const c = page.locator('#cxAds .cx-ad2').nth(i);
-    await expect(c.locator('.cx-ad2-d')).toContainText('Activo desde el');
-    await expect(c.locator('[data-cx-adasi]')).toHaveCount(1);
-    expect(await c.locator('.cx-ad2-q b').evaluate((b) => b.scrollWidth <= b.clientWidth + 1), 'el nombre del competidor se lee entero').toBe(true);
+  await expect(c.nth(2).locator('.cx-ad2-n')).toHaveText('Nuevo');
+  await expect(c.nth(2).locator('.cx-ad2-o')).toHaveText('Una noche en Mashpi Lodge');
+  // Cada tarjeta: el titular, como mucho la oferta y los dos botones. Sin el mensaje, el llamado ni la fecha escrita.
+  for (let i = 0; i < 4; i++) {
+    const t = c.nth(i);
+    await expect(t.locator('[data-cx-adasi]')).toHaveCount(1);
+    await expect(t.locator('a', { hasText: 'Ver el anuncio' })).toHaveCount(1);
+    await expect(t.locator('dl, .cx-ad2-d')).toHaveCount(0);
+    expect(await t.locator('p').count()).toBeLessThanOrEqual(1);
+    expect(await t.locator('.cx-ad2-q b').evaluate((b) => b.scrollWidth <= b.clientWidth + 1), 'el nombre del competidor se lee entero').toBe(true);
   }
-  // Las imágenes de lo que les funcionó siguen con «Hacer una así», debajo de los anuncios.
-  await expect(page.locator('.cx-g')).toHaveCount(8);
-  await expect(page.locator('.cx-g [data-cx-asi]')).toHaveCount(8);
-  // Con una marca elegida: sin la etiqueta de marca, y los anuncios siguen primero.
+  // «Ver los 20 anuncios» abre el detalle por competidor y lleva ahí.
+  const mas = ads.locator('[data-cx-vertodos]');
+  await expect(mas).toHaveText('Ver los 20 anuncios');
+  await mas.click();
+  await expect(page.locator('#cxDet')).toHaveAttribute('open', '');
+  await expect.poll(async () => (await page.locator('#cxDet').boundingBox()).y).toBeLessThan(page.viewportSize().height / 2);
+  // Con una marca elegida: sin la etiqueta de marca, y el mismo orden.
   await elegirMarca(page, 'BMW');
   await expect(page.locator('#cxAds .cx-ad2').first().locator('.mk-tg')).toHaveCount(0);
-  expect((await bloques(page)).slice(0, 2)).toEqual(['linea', 'anuncios']);
+  expect((await bloques(page)).slice(0, 2)).toEqual(['funciono', 'anuncios']);
   // El panel de la derecha de C3 sigue (en el celular, su botón arriba).
   if (page.viewportSize().width < 700) await expect(page.locator('[data-cxc-hoja]')).toBeVisible();
   else await expect(page.locator('.cxc-panel')).toBeVisible();
   await sinDesborde(page);
+});
+
+test('Competencia · ideas para responder: título, texto corto y los tres botones; sin propuestas no hay bloque', async ({ page }) => {
+  await studio(page);
+  await expect(page.locator('.cx-ideas h2')).toHaveText('Ideas para responder');
+  const p = page.locator('.cx-p2');
+  await expect(p).toHaveCount(2);
+  await expect(p.first().locator('h3')).toHaveText('BMW · el momento de la entrega');
+  await expect(p.first().locator('[data-cx-aprobar]')).toHaveText(/Aprobar/);
+  await expect(p.first().locator('[data-cx-usar]')).toHaveText(/Pedir un post así/);
+  await expect(p.first().locator('[data-cx-descartar]')).toHaveText('No me interesa');
+  await expect(page.locator('.cx-p2-q')).toHaveCount(0);
+  await expect(page.locator('.cx-ideas')).not.toContainText('Revisada');
+  await expect(page.locator('.cx-ideas')).not.toContainText('no pasó la revisión');
+  // El texto se corta a 3 líneas.
+  expect(await p.first().locator('> p').evaluate((e) => getComputedStyle(e).webkitLineClamp)).toBe('3');
+  const p2 = await page.context().newPage();
+  await studio(p2, { mod: (d) => ({ ...d, propuestas: [] }) });
+  await expect(p2.locator('.cx-ideas')).toHaveCount(0);
+  await expect(p2.locator('.cxc-main')).not.toContainText('Las propuestas llegan');
+  await p2.close();
 });
 
 test('Competencia · en el detalle, cada competidor empieza por sus anuncios y la cuenta propia va al final', async ({ page }) => {
@@ -174,8 +222,8 @@ test('Competencia · de usted y en inglés, el mismo orden y los textos de cada 
   await studio(page, { trato: 'usted' });
   await expect(page.locator('#cxAds h2')).toHaveText('Los anuncios de su competencia');
   await expect(page.locator('.cx-frente h2').first()).toHaveText('Su marca frente a la competencia');
-  await expect(page.locator('.cx-s', { has: page.locator('.cx-gal') }).locator('.cx-s-a')).toHaveText('Toque una para verla');
-  expect((await bloques(page)).slice(0, 4)).toEqual(['linea', 'anuncios', 'funciono', 'frente']);
+  await expect(page.locator('#cxFun .cx-s-a')).toHaveText('Toque una para verla');
+  expect((await bloques(page)).slice(0, 3)).toEqual(['funciono', 'anuncios', 'frente']);
   await page.locator('#cxAds [data-cx-adasi]').first().click();
   await expect(page.locator('#hdHoja')).toContainText('nada sale sin su aprobación');
   await page.locator('#hdHoja .hd-bot button', { hasText: 'Cancelar' }).click();
@@ -183,26 +231,31 @@ test('Competencia · de usted y en inglés, el mismo orden y los textos de cada 
   const p2 = await page.context().newPage();
   await studio(p2, { trato: 'tu' });
   await expect(p2.locator('.cx-frente h2').first()).toHaveText('Tu marca frente a la competencia');
-  await expect(p2.locator('.cx-s', { has: p2.locator('.cx-gal') }).locator('.cx-s-a')).toHaveText('Toca una para verla');
+  await expect(p2.locator('#cxFun .cx-s-a')).toHaveText('Toca una para verla');
   await p2.locator('#cxAds [data-cx-adasi]').first().click();
   await expect(p2.locator('#hdHoja')).toContainText('nada sale sin tu aprobación');
   await p2.close();
   // En inglés.
   const p3 = await page.context().newPage();
   await studio(p3, { lang: 'en' });
+  await expect(p3.locator('#cxFun h2')).toHaveText('What worked for them this month');
   await expect(p3.locator('#cxAds h2')).toHaveText("Your competitors' ads");
-  await expect(p3.locator('.cx-top')).toHaveText(/^Ads: reviewed/);
+  await expect(p3.locator('#cxAds .cx-ad2-n').first()).toHaveText('170 days');
+  await expect(p3.locator('#cxAds .cx-ad2-n').nth(2)).toHaveText('New');
+  await expect(p3.locator('#cxAds [data-cx-vertodos]')).toHaveText('See all 20 ads');
+  await expect(p3.locator('.cx-ideas h2')).toHaveText('Ideas to respond');
   await expect(p3.locator('#cxAds [data-cx-adasi]').first()).toHaveText(/Make an ad like it/);
   await expect(p3.locator('#cxAds .cx-ad2').first().locator('a')).toHaveText(/View the ad/);
-  expect((await bloques(p3)).slice(0, 3)).toEqual(['linea', 'anuncios', 'funciono']);
+  expect((await bloques(p3)).slice(0, 2)).toEqual(['funciono', 'anuncios']);
   await sinDesborde(p3);
   await p3.close();
 });
 
-test('Competencia · con acceso de lectura los anuncios van primero, con «Ver el anuncio» y sin «Hacer un ad así»', async ({ page }) => {
+test('Competencia · con acceso de lectura se ve lo mismo, con «Ver el anuncio» y sin botones de hacer', async ({ page }) => {
   await studio(page, { rol: 'lector' });
-  expect((await bloques(page)).slice(0, 2)).toEqual(['linea', 'anuncios']);
-  await expect(page.locator('#cxAds .cx-ad2')).toHaveCount(8);
-  await expect(page.locator('[data-cx-adasi], [data-cx-asi]')).toHaveCount(0);
-  await expect(page.locator('#cxAds .cx-ad2 a', { hasText: 'Ver el anuncio' })).toHaveCount(8);
+  expect((await bloques(page)).slice(0, 2)).toEqual(['funciono', 'anuncios']);
+  await expect(page.locator('#cxAds .cx-ad2')).toHaveCount(4);
+  await expect(page.locator('[data-cx-adasi], [data-cx-asi], [data-cx-aprobar]')).toHaveCount(0);
+  await expect(page.locator('#cxAds .cx-ad2 a', { hasText: 'Ver el anuncio' })).toHaveCount(4);
+  await expect(page.locator('#cxAds [data-cx-vertodos]')).toHaveCount(1);
 });

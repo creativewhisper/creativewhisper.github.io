@@ -74,30 +74,30 @@ test('Competencia · arriba, de un vistazo: la frase, las barras contra los 4 de
   await expect(g.first().locator('.cx-g-r')).toContainText('11,2');
   await expect(g.first().locator('img')).toHaveAttribute('src', /cdninstagram\.com/);
   await expect(page.locator('.cx-g', { hasText: 'Audi' }).first().locator('.cx-g-f')).toContainText('Reel');
-  // 3 · Sus anuncios: los que llevan más tiempo (Audi, 170 días, primero) y los nuevos; «Ver el anuncio» va a la Biblioteca de Meta.
-  // (C4 · 11-dic) Ahora van primero, con el título «Los anuncios de su competencia»; el orden lo prueba competencia-c4.spec.mjs.
+  // 3 · Sus anuncios. (C5 · 12-dic) Van después de lo que les funcionó y en 4 tarjetas cortas: 2 que llevan más tiempo (Audi, 170
+  // días, primero) y 2 nuevos, de competidores distintos; «Ver el anuncio» va a la Biblioteca de Meta. El orden lo prueba
+  // competencia-c5.spec.mjs.
   const ads = page.locator('#cxAds');
   await expect(ads.locator('h2')).toHaveText('Los anuncios de su competencia');
-  await expect(ads.locator('.cx-s-a')).toHaveText('~155 activos en Meta entre los 4');
-  await expect(ads.locator('.cx-pmini')).toContainText('estimación');
-  await expect(ads.locator('.cx-pm').first()).toContainText('Audi');
-  await expect(ads.locator('.cx-pm').first()).toContainText('100 · alta');
-  const largos = ads.locator('.cx-ads2').first().locator('.cx-ad2');
-  await expect(largos).toHaveCount(4);
-  await expect(largos.first()).toContainText('All New Audi Q5');
-  await expect(largos.first().locator('.cx-ad2-d')).toHaveText('Activo desde el 22 jun');
-  await expect(largos.first().locator('.cx-ad2-n')).toHaveText('170 días');
-  await expect(largos.first().locator('a', { hasText: 'Ver el anuncio' })).toHaveAttribute('href', 'https://www.facebook.com/ads/library/?id=4613847318837468');
-  await expect(largos.nth(1)).toContainText('Porsche');   // de a uno por competidor
-  const nuevos = ads.locator('.cx-ads2').nth(1).locator('.cx-ad2');
-  await expect(nuevos).toHaveCount(4);
-  await expect(nuevos.first()).toContainText('Taller oficial (Service Factory)');   // el más reciente: 2 dic
-  await expect(nuevos.filter({ hasText: 'Volvo' }).first()).toContainText('Una noche en Mashpi Lodge');   // con oferta, primero
-  // 4 · Las propuestas que pasaron la coherencia, con sus tres botones.
+  await expect(ads.locator('.cx-s-a')).toHaveText('~155 activos · revisados el 9 dic');
+  await expect(ads.locator('.cx-pmini')).toHaveCount(0);   // la presión queda en el detalle
+  const tarjetas = ads.locator('.cx-ad2');
+  await expect(tarjetas).toHaveCount(4);
+  await expect(tarjetas.first()).toContainText('All New Audi Q5');
+  await expect(tarjetas.first().locator('.cx-ad2-n')).toHaveText('170 días');
+  await expect(tarjetas.first().locator('.cx-ad2-n')).toHaveAttribute('title', 'Activo desde el 22 jun');
+  await expect(tarjetas.first().locator('a', { hasText: 'Ver el anuncio' })).toHaveAttribute('href', 'https://www.facebook.com/ads/library/?id=4613847318837468');
+  await expect(tarjetas.nth(1)).toContainText('Porsche');   // de a uno por competidor
+  await expect(tarjetas.nth(2)).toContainText('Volvo');
+  await expect(tarjetas.nth(2).locator('.cx-ad2-n')).toHaveText('Nuevo');
+  await expect(tarjetas.nth(2).locator('.cx-ad2-o')).toHaveText('Una noche en Mashpi Lodge');   // con oferta, primero
+  await expect(ads.locator('[data-cx-vertodos]')).toHaveText('Ver los 20 anuncios');
+  // 4 · Ideas para responder: las propuestas que pasaron la coherencia, con sus tres botones y sin notas.
+  await expect(page.locator('.cx-ideas h2')).toHaveText('Ideas para responder');
   await expect(page.locator('.cx-p2')).toHaveCount(2);
   await expect(page.locator('.cx-p2').first().locator('[data-cx-aprobar]')).toHaveText(/Aprobar/);
   await expect(page.locator('.cx-p2').first().locator('[data-cx-descartar]')).toHaveText('No me interesa');
-  await expect(page.locator('.cx-s', { hasText: 'Qué podría responder' }).locator('.cx-fuente')).toContainText('1 propuesta no pasó la revisión');
+  await expect(page.locator('.cx-ideas')).not.toContainText('no pasó la revisión');
   // Otras marcas, abajo y plegado, la nota en una línea. Lo de ejemplo no aparece arriba (ya hay anuncios reales).
   await expect(page.locator('.cx-faltan li')).toHaveCount(4);
   await expect(page.locator('details.cx-det')).toHaveCount(2);
